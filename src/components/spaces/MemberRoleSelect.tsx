@@ -24,6 +24,7 @@ interface MemberRoleSelectProps {
   onValueChange: (role: MemberRole) => void;
   options?: readonly MemberRole[];
   disabled?: boolean;
+  modal?: boolean;
   variant?: "compact" | "detailed";
   className?: string;
   triggerClassName?: string;
@@ -35,6 +36,7 @@ const MemberRoleSelect = ({
   onValueChange,
   options,
   disabled = false,
+  modal = true,
   variant = "detailed",
   className,
   triggerClassName,
@@ -53,16 +55,17 @@ const MemberRoleSelect = ({
 
   return (
     <div className={className}>
-      <DropdownMenu modal={false}>
+      <DropdownMenu modal={modal}>
         <DropdownMenuTrigger asChild>
           <button
             type="button"
             disabled={disabled}
+            aria-label={t("membersManager.selectRole")}
             className={cn(
-              "flex w-full items-center justify-between outline-none transition-colors disabled:pointer-events-none",
+              "flex w-full cursor-pointer items-center justify-between outline-none transition-colors disabled:pointer-events-none",
               isCompact
                 ? "h-8 min-w-[120px] gap-2 rounded-md bg-transparent px-2 text-sm font-normal text-neutral-700 hover:bg-neutral-100 disabled:cursor-default disabled:opacity-100 dark:text-neutral-200 dark:hover:bg-neutral-800"
-                : "min-h-20 rounded-xl border border-neutral-200 bg-neutral-50 px-4 py-4 text-left hover:border-primary/50 hover:bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-900 dark:hover:bg-neutral-800",
+                : "min-h-20 rounded-xl border border-neutral-200 bg-neutral-50 px-4 py-4 text-start hover:border-primary/50 hover:bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-900 dark:hover:bg-neutral-800",
               triggerClassName,
             )}
           >
@@ -78,7 +81,7 @@ const MemberRoleSelect = ({
                     />
                   </div>
                 </div>
-                <div className="flex flex-1 flex-col gap-0.5">
+                <div className="flex flex-1 flex-col gap-0.5 text-start">
                   <span className="font-medium text-sm text-neutral-700 dark:text-neutral-200">
                     {t(selectedRole.labelKey)}
                   </span>
@@ -89,7 +92,7 @@ const MemberRoleSelect = ({
               </div>
             )}
             {!disabled ? (
-              <ChevronDown className="ml-2 h-4 w-4 shrink-0 text-neutral-500 dark:text-neutral-400" />
+              <ChevronDown className="ms-2 h-4 w-4 shrink-0 text-neutral-500 dark:text-neutral-400" />
             ) : null}
           </button>
         </DropdownMenuTrigger>
@@ -97,15 +100,16 @@ const MemberRoleSelect = ({
         <DropdownMenuContent
           align="start"
           sideOffset={8}
+          style={{ pointerEvents: "auto" }}
           className={cn(
-            "z-[100001] rounded-[22px] border border-neutral-200 bg-white p-0 shadow-[0_24px_48px_rgba(15,23,42,0.14)] dark:border-neutral-800 dark:bg-neutral-950 dark:shadow-none",
+            "z-[100001] pointer-events-auto rounded-[22px] border border-neutral-200 bg-white p-0 shadow-[0_24px_48px_rgba(15,23,42,0.14)] dark:border-neutral-800 dark:bg-neutral-950 dark:shadow-none",
             isCompact
               ? "w-[min(320px,calc(100vw-2rem))]"
               : "w-[var(--radix-dropdown-menu-trigger-width)] max-w-[calc(100vw-2rem)]",
             contentClassName,
           )}
         >
-          <div className="px-4 pt-4 pb-2 text-sm font-medium text-neutral-500 dark:text-neutral-400">
+          <div className="px-4 pt-4 pb-2 text-start text-sm font-medium text-neutral-500 dark:text-neutral-400">
             {t("membersManager.selectRole")}
           </div>
 
@@ -113,8 +117,8 @@ const MemberRoleSelect = ({
             {roleOptions.map((roleOption) => (
               <DropdownMenuItem
                 key={roleOption.value}
-                onClick={() => onValueChange(roleOption.value)}
-                className="relative flex items-start gap-3 px-4 py-3 focus:bg-neutral-100 dark:focus:bg-neutral-900"
+                onSelect={() => onValueChange(roleOption.value)}
+                className="relative flex cursor-pointer items-start gap-3 px-4 py-3 focus:bg-neutral-100 dark:focus:bg-neutral-900"
               >
                 <div className="mt-1 h-4 w-4 shrink-0 text-neutral-600 dark:text-neutral-300">
                   <HugeiconsIcon
@@ -123,7 +127,7 @@ const MemberRoleSelect = ({
                   />
                 </div>
 
-                <div className="flex min-w-0 flex-1 flex-col gap-1 pr-8 text-left">
+                <div className="flex min-w-0 flex-1 flex-col gap-1 pe-8 text-start">
                   <span className="text-base font-medium text-neutral-900 dark:text-neutral-100">
                     {t(roleOption.labelKey)}
                   </span>
@@ -133,7 +137,7 @@ const MemberRoleSelect = ({
                 </div>
 
                 {value === roleOption.value ? (
-                  <div className="absolute right-4 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full bg-primary dark:text-zinc-800 text-white  dark:text-zinc-800">
+                  <div className="absolute end-4 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full bg-primary text-white dark:text-zinc-800">
                     <Check className="h-3.5 w-3.5" />
                   </div>
                 ) : null}
