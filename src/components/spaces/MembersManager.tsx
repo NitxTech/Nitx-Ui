@@ -141,7 +141,7 @@ const MembersManager = ({
     const handleReset = () => {
         setPendingEmails([]);
         setEmail("");
-        setPendingRole("viewer");
+        setPendingRole(initialRole ?? "viewer");
         setIsSuccess(false);
     };
 
