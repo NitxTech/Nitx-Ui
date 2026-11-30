@@ -2733,6 +2733,7 @@ function DrawerDialog({
   bodyClassName,
   headerClassName,
   overlayClassName,
+  drawerClassName,
   size = "default",
   back,
   backLabel,
@@ -2822,7 +2823,7 @@ function DrawerDialog({
     DrawerContent,
     {
       overlayClassName,
-      className: "max-h-[calc(100vh-3rem)]",
+      className: cn("max-h-[calc(100vh-3rem)]", drawerClassName),
       dir,
       children: [
         /* @__PURE__ */ jsxs6(DrawerHeader, { className: cn("text-start px-4 pt-3 pb-2", headerClassName), children: [
@@ -5955,7 +5956,7 @@ var MemberRoleSelect = ({
       {
         type: "button",
         disabled,
-        "aria-label": t("membersManager.selectRole"),
+        "aria-label": `${t("membersManager.selectRole")}: ${t(selectedRole.labelKey)}`,
         className: cn(
           "flex w-full cursor-pointer items-center justify-between outline-none transition-colors disabled:pointer-events-none",
           isCompact ? "h-8 min-w-[120px] gap-2 rounded-md bg-transparent px-2 text-sm font-normal text-neutral-700 hover:bg-neutral-100 disabled:cursor-default disabled:opacity-100 dark:text-neutral-200 dark:hover:bg-neutral-800" : "min-h-20 rounded-xl border border-neutral-200 bg-neutral-50 px-4 py-4 text-start hover:border-primary/50 hover:bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-900 dark:hover:bg-neutral-800",
@@ -5986,7 +5987,7 @@ var MemberRoleSelect = ({
         sideOffset: 8,
         style: { pointerEvents: "auto" },
         className: cn(
-          "z-[100001] pointer-events-auto rounded-[22px] border border-neutral-200 bg-white p-0 shadow-[0_24px_48px_rgba(15,23,42,0.14)] dark:border-neutral-800 dark:bg-neutral-950 dark:shadow-none",
+          "z-[100001] rounded-[22px] border border-neutral-200 bg-white p-0 shadow-[0_24px_48px_rgba(15,23,42,0.14)] dark:border-neutral-800 dark:bg-neutral-950 dark:shadow-none",
           isCompact ? "w-[min(320px,calc(100vw-2rem))]" : "w-[var(--radix-dropdown-menu-trigger-width)] max-w-[calc(100vw-2rem)]",
           contentClassName
         ),
@@ -6239,6 +6240,7 @@ var ManageMembersModal = ({
       onClose: handleClose,
       className: "sm:max-w-[500px] p-0 overflow-hidden z-[10011] bg-neutral-50 dark:bg-black",
       overlayClassName: "z-[10010]",
+      drawerClassName: "z-[10011]",
       children: effectiveOpen && canRenderManager ? /* @__PURE__ */ jsx31(
         MembersManager_default,
         {
@@ -6871,6 +6873,7 @@ var MembersTable = ({
               options: member.role === "owner" ? ["owner"] : DEFAULT_MEMBER_ROLE_OPTIONS,
               disabled: member.role === "owner",
               variant: "compact",
+              modal: false,
               triggerClassName: "w-auto max-w-full",
               contentClassName: "z-[10005]"
             }

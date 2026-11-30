@@ -247,6 +247,7 @@ const MembersTable = ({
                 }
                 disabled={member.role === "owner"}
                 variant="compact"
+                modal={false}
                 triggerClassName="w-auto max-w-full"
                 contentClassName="z-[10005]"
               />

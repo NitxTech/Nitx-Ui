@@ -14,7 +14,8 @@ test("MemberRoleSelect works inside modal DrawerDialog (modal=true, pointerEvent
   assert.match(source, /<DropdownMenu\s+modal=\{modal\}>/);
   assert.match(source, /pointerEvents:\s*"auto"/);
   assert.match(source, /onSelect=\{\(\)\s*=>\s*onValueChange\(roleOption\.value\)\}/);
-  assert.match(source, /aria-label=\{t\("membersManager\.selectRole"\)\}/);
+  // The accessible name keeps the current role, so screen readers announce it.
+  assert.match(source, /aria-label=\{`\$\{t\("membersManager\.selectRole"\)\}: \$\{t\(selectedRole\.labelKey\)\}`\}/);
 
   // Logical RTL classes instead of physical left/right
   assert.ok(!source.includes("text-left"), "should use text-start instead of text-left");
@@ -35,4 +36,28 @@ test("MembersManager forwards selected pendingRole to inviteMembers and resets t
     /await\s+api\.inviteMembers\(spaceId,\s*emailsToSubmit,\s*pendingRole\)/,
   );
   assert.match(source, /setPendingRole\(initialRole\s*\?\?\s*"viewer"\)/);
+});
+
+test("MembersTable keeps the inline role menu non-modal", () => {
+  const source = readSource(
+    "src/components/spaces/MembersAndNumbersParts/MembersTable.tsx",
+  );
+
+  assert.match(source, /<MemberRoleSelect[\s\S]*?modal=\{false\}[\s\S]*?\/>/);
+});
+
+test("ManageMembersModal raises the mobile drawer above its own overlay", () => {
+  const dialog = readSource("src/components/ui/drawer-dialog.tsx");
+  const modal = readSource(
+    "src/components/space-selector/components/modals/ManageMembersModal.tsx",
+  );
+
+  assert.match(dialog, /cn\("max-h-\[calc\(100vh-3rem\)\]", drawerClassName\)/);
+
+  const zIndex = (attr) => {
+    const match = modal.match(new RegExp(`${attr}="[^"]*z-\\[(\\d+)\\]`));
+    assert.ok(match, `${attr} with a z-index not found`);
+    return Number(match[1]);
+  };
+  assert.ok(zIndex("drawerClassName") > zIndex("overlayClassName"));
 });
