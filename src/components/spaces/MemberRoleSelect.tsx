@@ -60,7 +60,7 @@ const MemberRoleSelect = ({
           <button
             type="button"
             disabled={disabled}
-            aria-label={t("membersManager.selectRole")}
+            aria-label={`${t("membersManager.selectRole")}: ${t(selectedRole.labelKey)}`}
             className={cn(
               "flex w-full cursor-pointer items-center justify-between outline-none transition-colors disabled:pointer-events-none",
               isCompact
@@ -102,7 +102,7 @@ const MemberRoleSelect = ({
           sideOffset={8}
           style={{ pointerEvents: "auto" }}
           className={cn(
-            "z-[100001] pointer-events-auto rounded-[22px] border border-neutral-200 bg-white p-0 shadow-[0_24px_48px_rgba(15,23,42,0.14)] dark:border-neutral-800 dark:bg-neutral-950 dark:shadow-none",
+            "z-[100001] rounded-[22px] border border-neutral-200 bg-white p-0 shadow-[0_24px_48px_rgba(15,23,42,0.14)] dark:border-neutral-800 dark:bg-neutral-950 dark:shadow-none",
             isCompact
               ? "w-[min(320px,calc(100vw-2rem))]"
               : "w-[var(--radix-dropdown-menu-trigger-width)] max-w-[calc(100vw-2rem)]",

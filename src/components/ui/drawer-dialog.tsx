@@ -44,6 +44,8 @@ export interface DrawerDialogProps {
   bodyClassName?: string;
   headerClassName?: string;
   overlayClassName?: string;
+  /** Classes for the mobile drawer content. `className` only styles the desktop dialog. */
+  drawerClassName?: string;
   size?: DrawerDialogSize;
   back?: () => void;
   backLabel?: string;
@@ -71,6 +73,7 @@ export function DrawerDialog({
   bodyClassName,
   headerClassName,
   overlayClassName,
+  drawerClassName,
   size = "default",
   back,
   backLabel,
@@ -183,7 +186,7 @@ export function DrawerDialog({
     <Drawer open={open} onOpenChange={handleOpenChange}>
       <DrawerContent
         overlayClassName={overlayClassName}
-        className="max-h-[calc(100vh-3rem)]"
+        className={cn("max-h-[calc(100vh-3rem)]", drawerClassName)}
         dir={dir}
       >
         <DrawerHeader className={cn("text-start px-4 pt-3 pb-2", headerClassName)}>

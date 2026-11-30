@@ -1878,6 +1878,8 @@ interface DrawerDialogProps {
     bodyClassName?: string;
     headerClassName?: string;
     overlayClassName?: string;
+    /** Classes for the mobile drawer content. `className` only styles the desktop dialog. */
+    drawerClassName?: string;
     size?: DrawerDialogSize;
     back?: () => void;
     backLabel?: string;
@@ -1887,7 +1889,7 @@ interface DrawerDialogProps {
     hideClose?: boolean;
     dir?: "ltr" | "rtl";
 }
-declare function DrawerDialog({ title, accessibleTitle, description, children, className, bodyClassName, headerClassName, overlayClassName, size, back, backLabel, onClose, onOpenChange, open, hideClose, dir, }: DrawerDialogProps): React$1.JSX.Element | null;
+declare function DrawerDialog({ title, accessibleTitle, description, children, className, bodyClassName, headerClassName, overlayClassName, drawerClassName, size, back, backLabel, onClose, onOpenChange, open, hideClose, dir, }: DrawerDialogProps): React$1.JSX.Element | null;
 
 declare function cn(...inputs: ClassValue[]): string;
 declare function cx(...args: ClassValue[]): string;
