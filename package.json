@@ -1,6 +1,6 @@
 {
   "name": "nitxui",
-  "version": "2.3.15",
+  "version": "2.3.19",
   "type": "module",
   "private": false,
   "description": "The official UI component library for Nitx projects.",
@@ -27,7 +27,8 @@
     "build:js": "tsup",
     "build:css": "tailwindcss -c tailwind.config.js -i ./src/styles.css -o ./dist/styles.css --minify && node -e \"const fs=require('fs');const uppy=fs.readFileSync('./node_modules/@uppy/dashboard/dist/style.css','utf8');fs.appendFileSync('./dist/styles.css','\\n'+uppy);\"",
     "storybook": "storybook dev -p 6006",
-    "build-storybook": "storybook build"
+    "build-storybook": "storybook build",
+    "test": "node --test \"src/**/__tests__/*.test.mjs\""
   },
   "repository": {
     "type": "git",

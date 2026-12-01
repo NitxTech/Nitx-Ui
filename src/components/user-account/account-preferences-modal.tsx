@@ -25,7 +25,13 @@ import {
   RefreshCw,
   ExternalLink,
   AlertCircle,
+  AlertTriangle,
   Sparkles,
+  Trash2,
+  Loader2,
+  Copy,
+  Check,
+  Plug,
 } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "../../lib/utils";
@@ -33,13 +39,29 @@ import { useNitxUiTranslation } from "../../i18n/nitxuilib";
 import { getSharedApiClient } from "../../lib/api-client";
 import { Skeleton } from "../ui/skeleton";
 
-export type SettingsSectionKey = "profile" | "preferences" | "plan";
+export type SettingsSectionKey = "profile" | "preferences" | "plan" | "mcp";
+
+export type McpAppTabKey = "claude" | "chatgpt" | "claude-code" | "cursor" | "codex";
+
+export interface McpConnectedApp {
+  id: string;
+  name: string;
+  appType?: McpAppTabKey | string;
+  scope?: string;
+  lastUsed?: string;
+  status?: "connected" | "disconnected";
+}
 
 export interface UpdateBasicInfoPayload {
   language?: string;
   display_mode?: 0 | 1 | 2;
   name?: string;
   last_name?: string;
+}
+
+export interface DeleteAccountPayload {
+  /** Verification code when the host requires email OTP confirmation. */
+  code?: string;
 }
 
 /** Host-owned data state for one settings section. */
@@ -88,6 +110,30 @@ export interface AccountPreferencesModalProps {
   apiUrl?: string;
   apiClient?: any;
   onUpdateUser?: (payload: UpdateBasicInfoPayload) => Promise<unknown>;
+  /** Whether to show the Delete My Account entry in settings (defaults to true when user data is present). */
+  showDeleteAccount?: boolean;
+  /** Whether the confirmation flow requires a verification code before deleting. */
+  requiresDeleteVerificationCode?: boolean;
+  /** Optional handler to send/resend an account-deletion verification code. */
+  onRequestDeleteAccountCode?: () => Promise<unknown>;
+  /** Host-owned handler that executes account deletion and handles session cleanup/redirect. */
+  onDeleteAccount?: (payload?: DeleteAccountPayload) => Promise<unknown>;
+  /** Whether to show the Connect to MCP section (defaults to true). */
+  showMcp?: boolean;
+  /** MCP connector endpoint URL (defaults to "https://mcp.nitx.io/mcp"). */
+  mcpUrl?: string;
+  /** MCP server key used in CLI/JSON snippets (defaults to "nitx-studio"). */
+  mcpServerName?: string;
+  /** Documentation link for full MCP setup guide. */
+  mcpDocsUrl?: string;
+  /** Starter prompt copied by the "Copy starter prompt" actions. */
+  mcpStarterPrompt?: string;
+  /** Connected AI apps displayed in the Connected apps card. */
+  connectedMcpApps?: McpConnectedApp[];
+  /** Optional handler to disconnect a connected AI app. */
+  onDisconnectMcpApp?: (appId: string) => Promise<unknown>;
+  /** Optional handler when clicking "Start creating" in the Claude tab. */
+  onMcpStartCreating?: (app: McpAppTabKey) => void;
 }
 
 function getSessionTokenFromCookie(): string | null {
@@ -346,6 +392,18 @@ export function AccountPreferencesModal({
   apiUrl,
   apiClient,
   onUpdateUser,
+  showDeleteAccount,
+  requiresDeleteVerificationCode,
+  onRequestDeleteAccountCode,
+  onDeleteAccount,
+  showMcp = true,
+  mcpUrl = "https://mcp.nitx.io/mcp",
+  mcpServerName = "nitx-studio",
+  mcpDocsUrl = "https://docs.nitx.io/mcp",
+  mcpStarterPrompt,
+  connectedMcpApps = [],
+  onDisconnectMcpApp,
+  onMcpStartCreating,
   sectionStatus,
 }: AccountPreferencesModalProps) {
   let params: any = null;
@@ -384,6 +442,23 @@ export function AccountPreferencesModal({
     { kind: "language"; value: string } | { kind: "theme"; value: "light" | "dark" } | null
   >(null);
   const nameFieldId = useId();
+  const deleteFieldId = useId();
+
+  // Delete My Account flow state
+  const [isDeleteFlowOpen, setIsDeleteFlowOpen] = useState(false);
+  const [deleteConfirmText, setDeleteConfirmText] = useState("");
+  const [deleteCodeInput, setDeleteCodeInput] = useState("");
+  const [isSendingDeleteCode, setIsSendingDeleteCode] = useState(false);
+  const [deleteCodeSent, setDeleteCodeSent] = useState(false);
+  const [isDeletingAccount, setIsDeletingAccount] = useState(false);
+  const [deleteAccountError, setDeleteAccountError] = useState<string | null>(null);
+
+  // Connect to MCP section state
+  const [activeMcpTab, setActiveMcpTab] = useState<McpAppTabKey>("claude");
+  const [copiedMcpKey, setCopiedMcpKey] = useState<string | null>(null);
+  const [disconnectingAppId, setDisconnectingAppId] = useState<string | null>(null);
+  const [mcpError, setMcpError] = useState<string | null>(null);
+  const mcpTabId = useId();
 
   useEffect(() => {
     setFirstNameInput(initialFirstName);
@@ -447,11 +522,20 @@ export function AccountPreferencesModal({
     };
   }, []);
 
-  // When modal closes, reset mobile view to section list
+  // When modal closes, reset mobile view and transient editing/delete states
   useEffect(() => {
-    if (!open && isMobile) {
-      setActiveSection(null);
+    if (!open) {
+      if (isMobile) {
+        setActiveSection(null);
+      }
       setIsEditingName(false);
+      setIsDeleteFlowOpen(false);
+      setDeleteConfirmText("");
+      setDeleteCodeInput("");
+      setDeleteCodeSent(false);
+      setDeleteAccountError(null);
+      setIsDeletingAccount(false);
+      setIsSendingDeleteCode(false);
     }
   }, [open, isMobile]);
 
@@ -773,6 +857,99 @@ export function AccountPreferencesModal({
     }
   };
 
+  const shouldShowDeleteAccount = (showDeleteAccount ?? true) && hasUser;
+  const needsDeleteCode = Boolean(
+    requiresDeleteVerificationCode || onRequestDeleteAccountCode
+  );
+  const trimmedDeleteConfirm = deleteConfirmText.trim();
+  const isDeletePhraseValid =
+    trimmedDeleteConfirm.toLowerCase() === "delete" ||
+    trimmedDeleteConfirm === "حذف";
+  const isDeleteCodeValid = !needsDeleteCode || deleteCodeInput.trim().length >= 4;
+  const canConfirmDelete =
+    isDeletePhraseValid && isDeleteCodeValid && !isDeletingAccount;
+
+  const openDeleteFlow = () => {
+    setDeleteAccountError(null);
+    setIsDeleteFlowOpen(true);
+  };
+
+  const resetDeleteFlow = () => {
+    if (isDeletingAccount) return;
+    setIsDeleteFlowOpen(false);
+    setDeleteConfirmText("");
+    setDeleteCodeInput("");
+    setDeleteCodeSent(false);
+    setDeleteAccountError(null);
+  };
+
+  const handleRequestDeleteCode = async () => {
+    if (isSendingDeleteCode || isDeletingAccount) return;
+    if (!onRequestDeleteAccountCode) {
+      setDeleteAccountError(
+        isRTL
+          ? "إرسال رمز التحقق غير متاح حاليا. يرجى المحاولة لاحقا."
+          : "Sending a verification code is not available right now. Please try again later."
+      );
+      return;
+    }
+
+    setIsSendingDeleteCode(true);
+    setDeleteAccountError(null);
+    try {
+      await onRequestDeleteAccountCode();
+      setDeleteCodeSent(true);
+      toast.success(
+        isRTL
+          ? "تم إرسال رمز التحقق إلى بريدك الإلكتروني."
+          : "Verification code sent to your email."
+      );
+    } catch (err) {
+      const msg =
+        err instanceof Error && err.message
+          ? err.message
+          : isRTL
+          ? "تعذر إرسال رمز التحقق. يرجى المحاولة مرة أخرى."
+          : "Could not send verification code. Please try again.";
+      setDeleteAccountError(msg);
+      toast.error(msg);
+    } finally {
+      setIsSendingDeleteCode(false);
+    }
+  };
+
+  const handleConfirmDeleteAccount = async () => {
+    if (!canConfirmDelete) return;
+
+    if (!onDeleteAccount) {
+      setDeleteAccountError(
+        isRTL
+          ? "حذف الحساب غير متاح من هذا التطبيق حاليا. يمكنك المتابعة من مركز حسابات My Nitx."
+          : "Account deletion is not available from this app right now. You can continue from the My Nitx Account Portal."
+      );
+      return;
+    }
+
+    setIsDeletingAccount(true);
+    setDeleteAccountError(null);
+    try {
+      await onDeleteAccount(
+        needsDeleteCode ? { code: deleteCodeInput.trim() } : undefined
+      );
+    } catch (err) {
+      const msg =
+        err instanceof Error && err.message
+          ? err.message
+          : isRTL
+          ? "تعذر حذف الحساب. يرجى المحاولة مرة أخرى."
+          : "Could not delete your account. Please try again.";
+      setDeleteAccountError(msg);
+      toast.error(msg);
+    } finally {
+      setIsDeletingAccount(false);
+    }
+  };
+
   // Section configs for navigation
   const sections = useMemo(() => {
     const list: Array<{
@@ -812,12 +989,26 @@ export function AccountPreferencesModal({
       });
     }
 
+    if (showMcp) {
+      list.push({
+        key: "mcp",
+        title: "Connect to MCP",
+        titleAr: "الاتصال بـ MCP",
+        description: `Use ${platformDisplayName} from your AI app`,
+        descriptionAr: `استخدم ${platformDisplayName} من تطبيق الذكاء الاصطناعي`,
+        icon: <Plug className="size-4 shrink-0 text-zinc-700 dark:text-zinc-300" />,
+      });
+    }
+
     return list;
-  }, [shouldShowPlan, platformDisplayName]);
+  }, [shouldShowPlan, showMcp, platformDisplayName]);
 
   // Modal Title calculation
   const modalTitle = useMemo(() => {
     if (isMobile) {
+      if (isDeleteFlowOpen) {
+        return isRTL ? "حذف حسابي" : "Delete My Account";
+      }
       if (activeSection === null) {
         return isRTL ? "الإعدادات العامة" : "General Settings";
       }
@@ -825,10 +1016,12 @@ export function AccountPreferencesModal({
       return section ? (isRTL ? section.titleAr : section.title) : (isRTL ? "الإعدادات" : "Settings");
     }
     return isRTL ? "الإعدادات العامة" : "General Settings";
-  }, [isMobile, activeSection, sections, isRTL]);
+  }, [isMobile, isDeleteFlowOpen, activeSection, sections, isRTL]);
 
   // Back handler for mobile drawer
-  const handleBack = isMobile && activeSection !== null
+  const handleBack = isMobile && isDeleteFlowOpen
+    ? resetDeleteFlow
+    : isMobile && activeSection !== null
     ? () => {
         setActiveSection(null);
         setIsEditingName(false);
@@ -1071,6 +1264,30 @@ export function AccountPreferencesModal({
             </a>
           </div>
         </div>
+
+        {/* Danger Zone: Delete My Account */}
+        {shouldShowDeleteAccount && (
+          <div className="bg-white dark:bg-zinc-900 border border-red-200/80 dark:border-red-900/50 rounded-[16px] sm:rounded-[20px] corner-squircle p-4 sm:px-6 sm:py-5 shadow-[0_1px_2px_rgba(0,0,0,0.02)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex flex-col min-w-0">
+              <h4 className="text-sm font-semibold text-red-700 dark:text-red-400">
+                {isRTL ? "حذف الحساب" : "Delete Account"}
+              </h4>
+              <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-0.5">
+                {isRTL
+                  ? "حذف حسابك في Nitx وجميع البيانات المرتبطة به نهائيا."
+                  : "Permanently remove your Nitx account and associated data."}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={openDeleteFlow}
+              className="inline-flex items-center justify-center gap-2 min-h-[40px] px-4 py-2 rounded-[10px] corner-squircle border border-red-200 dark:border-red-900/70 bg-red-50 dark:bg-red-950/40 text-xs sm:text-sm font-medium text-red-700 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-950/70 transition-colors shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
+            >
+              <Trash2 className="size-4 shrink-0" />
+              <span>{isRTL ? "حذف حسابي" : "Delete My Account"}</span>
+            </button>
+          </div>
+        )}
       </div>
     );
   };
@@ -1302,6 +1519,768 @@ export function AccountPreferencesModal({
     );
   };
 
+  // Render detail contents for Connect to MCP
+  const renderMcpDetail = () => {
+    const mcpTabs: Array<{ key: McpAppTabKey; label: string }> = [
+      { key: "claude", label: "Claude" },
+      { key: "chatgpt", label: "ChatGPT" },
+      { key: "claude-code", label: "Claude Code" },
+      { key: "cursor", label: "Cursor" },
+      { key: "codex", label: "Codex" },
+    ];
+
+    const resolvedStarterPrompt =
+      mcpStarterPrompt ||
+      `Use ${platformDisplayName} to create a new project and summarize my recent assets.`;
+
+    const claudeCodeCommand = `claude mcp add --transport http ${mcpServerName} ${mcpUrl}`;
+    const cursorConfigJson = JSON.stringify(
+      {
+        mcpServers: {
+          [mcpServerName]: {
+            type: "http",
+            url: mcpUrl,
+          },
+        },
+      },
+      null,
+      2
+    );
+    const codexCommands = `codex mcp add ${mcpServerName} --url ${mcpUrl}\ncodex mcp login ${mcpServerName}`;
+
+    const handleCopyMcp = async (key: string, value: string, successLabel?: string) => {
+      try {
+        if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(value);
+        }
+        setCopiedMcpKey(key);
+        toast.success(
+          successLabel || (isRTL ? "تم النسخ إلى الحافظة" : "Copied to clipboard")
+        );
+        setTimeout(() => {
+          setCopiedMcpKey((prev) => (prev === key ? null : prev));
+        }, 2000);
+      } catch {
+        toast.error(isRTL ? "تعذر النسخ إلى الحافظة" : "Could not copy to clipboard");
+      }
+    };
+
+    const handleMcpTabKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
+      const last = mcpTabs.length - 1;
+      let nextIndex: number | null = null;
+      if (e.key === "ArrowRight") {
+        nextIndex = isRTL ? (index === 0 ? last : index - 1) : (index === last ? 0 : index + 1);
+      } else if (e.key === "ArrowLeft") {
+        nextIndex = isRTL ? (index === last ? 0 : index + 1) : (index === 0 ? last : index - 1);
+      } else if (e.key === "Home") {
+        nextIndex = 0;
+      } else if (e.key === "End") {
+        nextIndex = last;
+      }
+      if (nextIndex !== null) {
+        e.preventDefault();
+        const nextTab = mcpTabs[nextIndex];
+        setActiveMcpTab(nextTab.key);
+        const btn = document.getElementById(`${mcpTabId}-tab-${nextTab.key}`);
+        btn?.focus();
+      }
+    };
+
+    const handleDisconnectApp = async (appId: string) => {
+      if (disconnectingAppId) return;
+      if (!onDisconnectMcpApp) {
+        setMcpError(
+          isRTL
+            ? "فصل التطبيق غير متاح حاليا."
+            : "Disconnecting this app is not available right now."
+        );
+        return;
+      }
+      setDisconnectingAppId(appId);
+      setMcpError(null);
+      try {
+        await onDisconnectMcpApp(appId);
+        toast.success(isRTL ? "تم فصل التطبيق بنجاح" : "App disconnected");
+      } catch (err) {
+        const msg =
+          err instanceof Error && err.message
+            ? err.message
+            : isRTL
+            ? "تعذر فصل التطبيق. يرجى المحاولة مرة أخرى."
+            : "Could not disconnect app. Please try again.";
+        setMcpError(msg);
+        toast.error(msg);
+      } finally {
+        setDisconnectingAppId(null);
+      }
+    };
+
+    const renderStepBadge = (num: number) => (
+      <span className="size-[22px] rounded-full bg-[#212121] dark:bg-zinc-100 text-white dark:text-zinc-900 text-[11.5px] font-medium flex items-center justify-center shrink-0 mt-0.5">
+        {num}
+      </span>
+    );
+
+    const renderCopyBox = (copyKey: string, text: string, multiline = false) => {
+      const isCopied = copiedMcpKey === copyKey;
+      return (
+        <div
+          dir="ltr"
+          className="w-full rounded-[10px] corner-squircle bg-[#fafafa] dark:bg-zinc-950 border border-[#d9dae4] dark:border-zinc-800 px-3.5 py-3 flex items-start justify-between gap-3"
+        >
+          {multiline ? (
+            <pre className="flex-1 min-w-0 font-mono text-[12px] sm:text-[12.5px] text-zinc-900 dark:text-zinc-100 whitespace-pre-wrap break-all leading-relaxed m-0">
+              {text}
+            </pre>
+          ) : (
+            <code className="flex-1 min-w-0 font-mono text-[12.5px] sm:text-[13px] text-zinc-900 dark:text-zinc-100 break-all leading-normal">
+              {text}
+            </code>
+          )}
+          <button
+            type="button"
+            onClick={() => handleCopyMcp(copyKey, text)}
+            aria-label={isRTL ? "نسخ" : "Copy"}
+            className="shrink-0 p-1 rounded-[6px] text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 hover:bg-zinc-200/60 dark:hover:bg-zinc-800 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+          >
+            {isCopied ? (
+              <Check className="size-4 text-emerald-600 dark:text-emerald-400" />
+            ) : (
+              <Copy className="size-4" />
+            )}
+          </button>
+        </div>
+      );
+    };
+
+    const renderStarterPromptButton = (variant: "dark" | "green") => {
+      const isCopied = copiedMcpKey === `prompt-${activeMcpTab}`;
+      return (
+        <button
+          type="button"
+          onClick={() =>
+            handleCopyMcp(
+              `prompt-${activeMcpTab}`,
+              resolvedStarterPrompt,
+              isRTL ? "تم نسخ موجه البداية" : "Starter prompt copied"
+            )
+          }
+          className={cn(
+            "w-full min-h-[40px] px-4 py-2.5 rounded-[10px] corner-squircle text-[13.5px] font-medium inline-flex items-center justify-center gap-2 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600",
+            variant === "green"
+              ? "bg-[#71d083] hover:bg-[#5ec271] text-[#212121]"
+              : "bg-[#212121] hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-zinc-200 text-white dark:text-zinc-900"
+          )}
+        >
+          {isCopied ? <Check className="size-4 shrink-0" /> : <Copy className="size-4 shrink-0" />}
+          <span>
+            {isCopied
+              ? isRTL
+                ? "تم النسخ"
+                : "Copied"
+              : isRTL
+              ? "نسخ موجه البداية"
+              : "Copy starter prompt"}
+          </span>
+        </button>
+      );
+    };
+
+    return (
+      <div className="flex flex-col gap-4">
+        {mcpError && renderErrorBanner(mcpError)}
+
+        {/* Main Card: Connect to MCP */}
+        <div className="w-full bg-white dark:bg-zinc-900 border border-[#d9dae4] dark:border-zinc-800/90 rounded-[14px] sm:rounded-[16px] corner-squircle shadow-[0_1px_2px_rgba(0,0,0,0.02)] overflow-hidden">
+          <div className="px-5 sm:px-6 pt-5 pb-4">
+            <h3 className="text-[15.5px] font-semibold text-[#212121] dark:text-zinc-100">
+              {isRTL ? "الاتصال بـ MCP" : "Connect to MCP"}
+            </h3>
+            <p className="text-[12.5px] text-zinc-600 dark:text-zinc-400 mt-1">
+              {isRTL
+                ? `استخدم ${platformDisplayName} من تطبيق الذكاء الاصطناعي الخاص بك`
+                : `Use ${platformDisplayName} from your AI app`}
+            </p>
+          </div>
+
+          <div className="h-px w-full bg-[#d9dae4] dark:bg-zinc-800" />
+
+          {/* App Tablist */}
+          <div
+            role="tablist"
+            aria-label={isRTL ? "اختر تطبيق الذكاء الاصطناعي" : "Choose your AI app"}
+            className="px-4 py-3 flex items-center gap-1 flex-wrap"
+          >
+            {mcpTabs.map((tab, idx) => {
+              const isSelected = activeMcpTab === tab.key;
+              return (
+                <button
+                  key={tab.key}
+                  id={`${mcpTabId}-tab-${tab.key}`}
+                  role="tab"
+                  type="button"
+                  aria-selected={isSelected}
+                  aria-controls={`${mcpTabId}-panel`}
+                  tabIndex={isSelected ? 0 : -1}
+                  onClick={() => setActiveMcpTab(tab.key)}
+                  onKeyDown={(e) => handleMcpTabKeyDown(e, idx)}
+                  className={cn(
+                    "px-3 py-1.5 rounded-[8px] corner-squircle text-[13.5px] font-medium transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600",
+                    isSelected
+                      ? "bg-[#212121] dark:bg-white text-white dark:text-zinc-900"
+                      : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800/60"
+                  )}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="h-px w-full bg-[#d9dae4] dark:bg-zinc-800" />
+
+          {/* Tabpanel */}
+          <div
+            id={`${mcpTabId}-panel`}
+            role="tabpanel"
+            aria-labelledby={`${mcpTabId}-tab-${activeMcpTab}`}
+            className="p-5 sm:p-6 flex flex-col gap-6"
+          >
+            {activeMcpTab === "claude" && (
+              <>
+                <div className="flex items-start gap-3">
+                  {renderStepBadge(1)}
+                  <div className="flex-1 min-w-0 flex flex-col gap-2">
+                    <h4 className="text-[15px] sm:text-[15.5px] font-semibold text-zinc-900 dark:text-zinc-100">
+                      {isRTL
+                        ? `انسخ رابط موصل ${platformDisplayName}`
+                        : `Copy the ${platformDisplayName} connector URL`}
+                    </h4>
+                    <p className="text-[12.5px] text-zinc-600 dark:text-zinc-400">
+                      {isRTL
+                        ? "ستلصق هذا الرابط في Claude في الخطوة التالية."
+                        : "You'll paste this URL into Claude in the next step."}
+                    </p>
+                    {renderCopyBox("claude-url", mcpUrl)}
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3">
+                  {renderStepBadge(2)}
+                  <div className="flex-1 min-w-0 flex flex-col gap-2">
+                    <h4 className="text-[15px] sm:text-[15.5px] font-semibold text-zinc-900 dark:text-zinc-100">
+                      {isRTL
+                        ? `أضف ${platformDisplayName} كموصل مخصص`
+                        : `Add ${platformDisplayName} as a custom connector`}
+                    </h4>
+                    <p className="text-[12.5px] text-zinc-600 dark:text-zinc-400">
+                      {isRTL
+                        ? `في تطبيق Claude أو claude.ai، افتح Customize ثم Connectors ثم + Add ثم Add custom connector. سمه ${platformDisplayName} والصق الرابط واضغط Add.`
+                        : `In the Claude desktop app or claude.ai, open Customize -> Connectors, then + Add -> Add custom connector. Name it ${platformDisplayName}, paste the URL and click Add.`}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        handleCopyMcp(
+                          "claude-connector",
+                          mcpUrl,
+                          isRTL
+                            ? "تم نسخ الرابط. الصقه في إعدادات موصل Claude."
+                            : "Connector URL copied. Paste it in Claude's connector settings."
+                        );
+                      }}
+                      className="w-full min-h-[40px] px-4 py-2.5 rounded-[10px] corner-squircle bg-white dark:bg-zinc-900 border border-[#d9dae4] dark:border-zinc-700 text-[13.5px] font-medium text-zinc-900 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                    >
+                      {isRTL ? "إضافة موصل مخصص" : "Add custom connector"}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3">
+                  {renderStepBadge(3)}
+                  <div className="flex-1 min-w-0 flex flex-col gap-2">
+                    <h4 className="text-[15px] sm:text-[15.5px] font-semibold text-zinc-900 dark:text-zinc-100">
+                      {isRTL ? "سجل الدخول وابدأ الإنشاء" : "Sign in and start creating"}
+                    </h4>
+                    <p className="text-[12.5px] text-zinc-600 dark:text-zinc-400">
+                      {isRTL
+                        ? `اضغط Connect على ${platformDisplayName} وسجل الدخول، ثم افتح Claude مع جاهزية الموجه.`
+                        : `Click Connect on ${platformDisplayName} and sign in, then open Claude with the prompt ready.`}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (onMcpStartCreating) {
+                          onMcpStartCreating("claude");
+                        } else if (typeof window !== "undefined") {
+                          window.open(
+                            `https://claude.ai/new?q=${encodeURIComponent(resolvedStarterPrompt)}`,
+                            "_blank",
+                            "noopener,noreferrer"
+                          );
+                        }
+                      }}
+                      className="w-full sm:w-auto sm:min-w-[260px] max-w-[462px] min-h-[40px] px-5 py-2.5 rounded-[12px] corner-squircle bg-[#eb8f70] hover:bg-[#e07d5c] text-white text-[14px] font-medium inline-flex items-center justify-center gap-2 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb8f70] focus-visible:ring-offset-2"
+                    >
+                      <Sparkles className="size-4 shrink-0" />
+                      <span>{isRTL ? "ابدأ الإنشاء" : "Start creating"}</span>
+                    </button>
+                    <p className="text-[12px] text-zinc-500 dark:text-zinc-400">
+                      {isRTL
+                        ? "يتطلب إكمال الخطوتين 1 و 2 أولا."
+                        : "Requires steps 1 and 2 completed first."}
+                    </p>
+                  </div>
+                </div>
+              </>
+            )}
+
+            {activeMcpTab === "chatgpt" && (
+              <>
+                <div className="flex items-start gap-3">
+                  {renderStepBadge(1)}
+                  <div className="flex-1 min-w-0 flex flex-col gap-2">
+                    <h4 className="text-[15px] sm:text-[15.5px] font-semibold text-zinc-900 dark:text-zinc-100">
+                      {isRTL
+                        ? `انسخ رابط موصل ${platformDisplayName}`
+                        : `Copy the ${platformDisplayName} connector URL`}
+                    </h4>
+                    <p className="text-[12.5px] text-zinc-600 dark:text-zinc-400">
+                      {isRTL
+                        ? "ستلصق هذا الرابط في ChatGPT في الخطوة التالية."
+                        : "You'll paste this URL into ChatGPT in the next step."}
+                    </p>
+                    {renderCopyBox("chatgpt-url", mcpUrl)}
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3">
+                  {renderStepBadge(2)}
+                  <div className="flex-1 min-w-0 flex flex-col gap-2">
+                    <h4 className="text-[15px] sm:text-[15.5px] font-semibold text-zinc-900 dark:text-zinc-100">
+                      {isRTL ? "اربط حسابك في Nitx" : "Connect your Nitx account"}
+                    </h4>
+                    <p className="text-[12.5px] text-zinc-600 dark:text-zinc-400">
+                      {isRTL
+                        ? `اتبع الخطوات في ChatGPT لتسجيل الدخول إلى ${platformDisplayName} والاتصال.`
+                        : `Follow the prompts in ChatGPT to sign in to ${platformDisplayName} and connect.`}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3">
+                  {renderStepBadge(3)}
+                  <div className="flex-1 min-w-0 flex flex-col gap-2">
+                    <h4 className="text-[15px] sm:text-[15.5px] font-semibold text-zinc-900 dark:text-zinc-100">
+                      {isRTL ? "ابدأ الإنشاء في ChatGPT" : "Start creating in ChatGPT"}
+                    </h4>
+                    <p className="text-[12.5px] text-zinc-600 dark:text-zinc-400">
+                      {isRTL
+                        ? `بعد الاتصال، اطلب من ChatGPT الإنشاء باستخدام ${platformDisplayName}. جرب هذا الموجه مع صورة منتج.`
+                        : `Once connected, ask ChatGPT to create with ${platformDisplayName}. Try this prompt with a product image.`}
+                    </p>
+                    {renderStarterPromptButton("dark")}
+                  </div>
+                </div>
+              </>
+            )}
+
+            {activeMcpTab === "claude-code" && (
+              <>
+                <div className="flex items-start gap-3">
+                  {renderStepBadge(1)}
+                  <div className="flex-1 min-w-0 flex flex-col gap-2">
+                    <h4 className="text-[15px] sm:text-[15.5px] font-semibold text-zinc-900 dark:text-zinc-100">
+                      {isRTL ? `أضف ${platformDisplayName}` : `Add ${platformDisplayName}`}
+                    </h4>
+                    <p className="text-[12.5px] text-zinc-600 dark:text-zinc-400">
+                      {isRTL
+                        ? `شغل هذا الأمر في الطرفية لإضافة خادم MCP الخاص بـ ${platformDisplayName}.`
+                        : `Run this command in your terminal to add the ${platformDisplayName} MCP server.`}
+                    </p>
+                    {renderCopyBox("claude-code-cmd", claudeCodeCommand, true)}
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3">
+                  {renderStepBadge(2)}
+                  <div className="flex-1 min-w-0 flex flex-col gap-2">
+                    <h4 className="text-[15px] sm:text-[15.5px] font-semibold text-zinc-900 dark:text-zinc-100">
+                      {isRTL ? "اتصل وابدأ الإنشاء" : "Connect and start creating"}
+                    </h4>
+                    <p className="text-[12.5px] text-zinc-600 dark:text-zinc-400">
+                      {isRTL
+                        ? `شغل /mcp في Claude Code وسجل الدخول، ثم اطلب من Claude Code الإنشاء باستخدام ${platformDisplayName}.`
+                        : `Run /mcp in Claude Code and sign in, then ask Claude Code to create with ${platformDisplayName}.`}
+                    </p>
+                  </div>
+                </div>
+              </>
+            )}
+
+            {activeMcpTab === "cursor" && (
+              <>
+                <div className="flex items-start gap-3">
+                  {renderStepBadge(1)}
+                  <div className="flex-1 min-w-0 flex flex-col gap-2">
+                    <h4 className="text-[15px] sm:text-[15.5px] font-semibold text-zinc-900 dark:text-zinc-100">
+                      {isRTL
+                        ? `أضف ${platformDisplayName} إلى إعدادات MCP`
+                        : `Add ${platformDisplayName} to your MCP config`}
+                    </h4>
+                    <p className="text-[12.5px] text-zinc-600 dark:text-zinc-400">
+                      {isRTL
+                        ? "أضف هذا الإعداد في ~/.cursor/mcp.json أو ملف .cursor/mcp.json داخل المشروع."
+                        : "Drop this into ~/.cursor/mcp.json, or the project's .cursor/mcp.json."}
+                    </p>
+                    {renderCopyBox("cursor-json", cursorConfigJson, true)}
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3">
+                  {renderStepBadge(2)}
+                  <div className="flex-1 min-w-0 flex flex-col gap-2">
+                    <h4 className="text-[15px] sm:text-[15.5px] font-semibold text-zinc-900 dark:text-zinc-100">
+                      {isRTL ? "ابدأ الإنشاء في Cursor" : "Start creating in Cursor"}
+                    </h4>
+                    <p className="text-[12.5px] text-zinc-600 dark:text-zinc-400">
+                      {isRTL
+                        ? `يسجل Cursor الدخول عبر المتصفح في المرة الأولى التي يستدعي فيها أداة ${platformDisplayName}.`
+                        : `Cursor signs in through the browser the first time it calls a ${platformDisplayName} tool.`}
+                    </p>
+                    {renderStarterPromptButton("green")}
+                    <p className="text-[12px] text-zinc-500 dark:text-zinc-400">
+                      {isRTL ? "الصقه في محادثة Cursor." : "Paste into Cursor's chat."}
+                    </p>
+                  </div>
+                </div>
+              </>
+            )}
+
+            {activeMcpTab === "codex" && (
+              <>
+                <div className="flex items-start gap-3">
+                  {renderStepBadge(1)}
+                  <div className="flex-1 min-w-0 flex flex-col gap-2">
+                    <h4 className="text-[15px] sm:text-[15.5px] font-semibold text-zinc-900 dark:text-zinc-100">
+                      {isRTL ? `أضف خادم ${platformDisplayName}` : `Add the ${platformDisplayName} server`}
+                    </h4>
+                    <p className="text-[12.5px] text-zinc-600 dark:text-zinc-400">
+                      {isRTL
+                        ? "أمران: أضف الخادم، ثم سجل الدخول عبر المتصفح."
+                        : "Two commands: add the server, then sign in through the browser."}
+                    </p>
+                    {renderCopyBox("codex-cmds", codexCommands, true)}
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3">
+                  {renderStepBadge(2)}
+                  <div className="flex-1 min-w-0 flex flex-col gap-2">
+                    <h4 className="text-[15px] sm:text-[15.5px] font-semibold text-zinc-900 dark:text-zinc-100">
+                      {isRTL ? "ابدأ الإنشاء في Codex" : "Start creating in Codex"}
+                    </h4>
+                    <p className="text-[12.5px] text-zinc-600 dark:text-zinc-400">
+                      {isRTL
+                        ? `وجه Codex إلى ${platformDisplayName} ثم اطلب المهمة.`
+                        : `Point Codex at ${platformDisplayName}, then at the job.`}
+                    </p>
+                    {renderStarterPromptButton("dark")}
+                    <p className="text-[12px] text-zinc-500 dark:text-zinc-400">
+                      {isRTL ? "الصقه في محادثة Codex." : "Paste into Codex's chat."}
+                    </p>
+                  </div>
+                </div>
+              </>
+            )}
+
+            <div>
+              <a
+                href={mcpDocsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[12.5px] text-zinc-900 dark:text-zinc-200 underline underline-offset-4 hover:opacity-80 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded-[4px]"
+              >
+                {isRTL
+                  ? "دليل الإعداد الكامل في وثائق Nitx"
+                  : "Full setup guide in the Nitx docs"}
+              </a>
+            </div>
+          </div>
+        </div>
+
+        {/* Secondary Card: Connected apps */}
+        <div className="w-full bg-white dark:bg-zinc-900 border border-[#e6e7ec] dark:border-zinc-800/90 rounded-[14px] sm:rounded-[16px] corner-squircle px-5 py-4 shadow-[0_1px_2px_rgba(0,0,0,0.02)] flex flex-col gap-3">
+          <div className="flex flex-col gap-1">
+            <h4 className="text-[15px] sm:text-[16px] font-medium text-zinc-900 dark:text-zinc-100">
+              {isRTL ? "التطبيقات المتصلة" : "Connected apps"}
+            </h4>
+            <p className="text-[12px] sm:text-[13px] text-zinc-500 dark:text-zinc-400">
+              {connectedMcpApps.length === 0
+                ? isRTL
+                  ? "لا توجد تطبيقات ذكاء اصطناعي متصلة بعد. اتبع الخطوات أعلاه لربط تطبيق."
+                  : "No AI apps connected yet. Follow the steps above to connect one."
+                : isRTL
+                ? "التطبيقات التي يمكنها الوصول إلى Nitx نيابة عنك"
+                : "Apps that can access Nitx on your behalf"}
+            </p>
+          </div>
+
+          {connectedMcpApps.length > 0 && (
+            <div className="flex flex-col divide-y divide-zinc-200/80 dark:divide-zinc-800/80">
+              {connectedMcpApps.map((app) => {
+                const isConnected = app.status !== "disconnected";
+                const isDisconnecting = disconnectingAppId === app.id;
+                const metaParts = [app.scope, app.lastUsed].filter(Boolean);
+                return (
+                  <div
+                    key={app.id}
+                    className="py-3 first:pt-1 last:pb-1 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="size-9 rounded-full bg-[#d97757] text-white flex items-center justify-center shrink-0">
+                        <Sparkles className="size-4" />
+                      </div>
+                      <div className="flex flex-col min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="text-sm font-medium text-zinc-900 dark:text-zinc-100 truncate">
+                            {app.name}
+                          </span>
+                          <span
+                            className={cn(
+                              "px-2 py-0.5 rounded-full text-[10px] font-medium leading-none",
+                              isConnected
+                                ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
+                                : "bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400"
+                            )}
+                          >
+                            {isConnected
+                              ? isRTL
+                                ? "متصل"
+                                : "Connected"
+                              : isRTL
+                              ? "غير متصل"
+                              : "Disconnected"}
+                          </span>
+                        </div>
+                        {metaParts.length > 0 && (
+                          <span className="text-xs text-zinc-500 dark:text-zinc-400 truncate mt-0.5">
+                            {metaParts.join(" · ")}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    {isConnected && (
+                      <button
+                        type="button"
+                        onClick={() => handleDisconnectApp(app.id)}
+                        disabled={isDisconnecting}
+                        className="min-h-[34px] px-3.5 py-1.5 rounded-[9px] corner-squircle border border-[#d9dae4] dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs font-medium text-zinc-900 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50 shrink-0 self-start sm:self-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                      >
+                        {isDisconnecting
+                          ? isRTL
+                            ? "جاري الفصل..."
+                            : "Disconnecting..."
+                          : isRTL
+                          ? "فصل"
+                          : "Disconnect"}
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  };
+
+  // Render confirmation flow for Delete My Account
+  const renderDeleteAccountDetail = () => {
+    const scrollFieldIntoView = (e: React.FocusEvent<HTMLInputElement>) => {
+      e.currentTarget.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    };
+
+    return (
+      <form
+        className="flex flex-col gap-4"
+        onSubmit={(e) => {
+          e.preventDefault();
+          handleConfirmDeleteAccount();
+        }}
+      >
+        {deleteAccountError &&
+          renderErrorBanner(
+            deleteAccountError,
+            onDeleteAccount && canConfirmDelete
+              ? handleConfirmDeleteAccount
+              : undefined
+          )}
+
+        <div className="w-full bg-white dark:bg-zinc-900 border border-red-200/90 dark:border-red-900/60 rounded-[16px] sm:rounded-[20px] corner-squircle p-4 sm:p-6 shadow-[0_1px_2px_rgba(0,0,0,0.02)] flex flex-col gap-4">
+          <div className="flex items-start gap-3">
+            <div className="size-10 rounded-[12px] corner-squircle bg-red-50 dark:bg-red-950/60 text-red-600 dark:text-red-400 flex items-center justify-center shrink-0">
+              <AlertTriangle className="size-5" />
+            </div>
+            <div className="flex flex-col min-w-0">
+              <h3 className="text-[15px] sm:text-base font-semibold text-zinc-900 dark:text-zinc-100">
+                {isRTL ? "تأكيد حذف الحساب" : "Confirm account deletion"}
+              </h3>
+              <p className="text-xs sm:text-[13px] text-zinc-600 dark:text-zinc-400 mt-1">
+                {isRTL
+                  ? "يرجى مراجعة ما سيحدث قبل المتابعة. لا يمكن التراجع عن هذا الإجراء."
+                  : "Please review what will happen before continuing. This action cannot be undone."}
+              </p>
+            </div>
+          </div>
+
+          {(userName || userEmail) && (
+            <div className="rounded-[12px] corner-squircle bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-200/80 dark:border-zinc-800/80 px-3.5 py-2.5 flex flex-col gap-0.5">
+              {userName && (
+                <span className="text-xs sm:text-sm font-medium text-zinc-900 dark:text-zinc-100 truncate">
+                  {userName}
+                </span>
+              )}
+              {userEmail && (
+                <span className="text-xs text-zinc-500 dark:text-zinc-400 truncate">
+                  {userEmail}
+                </span>
+              )}
+            </div>
+          )}
+
+          <ul className="flex flex-col gap-2 text-xs sm:text-[13px] text-zinc-700 dark:text-zinc-300 bg-red-50/60 dark:bg-red-950/25 border border-red-200/60 dark:border-red-900/40 rounded-[12px] corner-squircle p-3.5 list-disc ps-7">
+            <li>
+              {isRTL
+                ? "سيتم إزالة حسابك وملفك الشخصي وإلغاء وصولك إلى منتجات Nitx."
+                : "Your account, profile, and access across Nitx products will be removed."}
+            </li>
+            <li>
+              {isRTL
+                ? "قد تتأثر المساحات والاشتراكات والبيانات المحفوظة بشكل دائم."
+                : "Active spaces, memberships, and stored data may be permanently affected."}
+            </li>
+            <li>
+              {isRTL
+                ? "سيتم تسجيل خروجك وإنهاء جلستك الحالية فور اكتمال الحذف."
+                : "Your current session will be signed out immediately once deletion completes."}
+            </li>
+          </ul>
+
+          {needsDeleteCode && (
+            <div className="flex flex-col gap-2 pt-1">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <label
+                  htmlFor={`${deleteFieldId}-code`}
+                  className="text-xs sm:text-sm font-medium text-zinc-900 dark:text-zinc-100"
+                >
+                  {isRTL ? "رمز التحقق عبر البريد" : "Email verification code"}
+                </label>
+                {onRequestDeleteAccountCode && (
+                  <button
+                    type="button"
+                    onClick={handleRequestDeleteCode}
+                    disabled={isSendingDeleteCode || isDeletingAccount}
+                    className="text-xs font-medium text-[#183EC2] dark:text-blue-400 hover:underline disabled:opacity-50 cursor-pointer rounded-[6px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                  >
+                    {isSendingDeleteCode
+                      ? isRTL
+                        ? "جاري الإرسال..."
+                        : "Sending..."
+                      : deleteCodeSent
+                      ? isRTL
+                        ? "إعادة إرسال الرمز"
+                        : "Resend code"
+                      : isRTL
+                      ? "إرسال رمز التحقق"
+                      : "Send verification code"}
+                  </button>
+                )}
+              </div>
+              <input
+                id={`${deleteFieldId}-code`}
+                type="text"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={12}
+                value={deleteCodeInput}
+                onChange={(e) => setDeleteCodeInput(e.target.value)}
+                onFocus={scrollFieldIntoView}
+                disabled={isDeletingAccount}
+                placeholder={isRTL ? "أدخل رمز التحقق" : "Enter verification code"}
+                className="min-h-[44px] px-3 text-base sm:text-sm rounded-[10px] corner-squircle border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
+              />
+            </div>
+          )}
+
+          <div className="flex flex-col gap-1.5 pt-1">
+            <label
+              htmlFor={`${deleteFieldId}-phrase`}
+              className="text-xs sm:text-sm font-medium text-zinc-900 dark:text-zinc-100"
+            >
+              {isRTL
+                ? 'اكتب "حذف" أو "DELETE" للتأكيد'
+                : 'Type "DELETE" to confirm'}
+            </label>
+            <input
+              id={`${deleteFieldId}-phrase`}
+              type="text"
+              autoComplete="off"
+              autoCapitalize="characters"
+              spellCheck={false}
+              value={deleteConfirmText}
+              onChange={(e) => setDeleteConfirmText(e.target.value)}
+              onFocus={scrollFieldIntoView}
+              disabled={isDeletingAccount}
+              placeholder={isRTL ? "حذف" : "DELETE"}
+              aria-describedby={`${deleteFieldId}-hint`}
+              className="min-h-[44px] px-3 text-base sm:text-sm rounded-[10px] corner-squircle border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
+            />
+            <span
+              id={`${deleteFieldId}-hint`}
+              className="text-[11px] sm:text-xs text-zinc-500 dark:text-zinc-400"
+            >
+              {isRTL
+                ? "لن يتم حذف الحساب إلا بعد كتابة كلمة التأكيد والضغط على زر الحذف."
+                : "Your account will only be deleted after entering the confirmation word and submitting."}
+            </span>
+          </div>
+
+          <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5 pt-2">
+            <button
+              type="button"
+              onClick={resetDeleteFlow}
+              disabled={isDeletingAccount}
+              className="min-h-[44px] sm:min-h-[40px] px-4 rounded-[10px] corner-squircle border border-zinc-200 dark:border-zinc-800 text-sm font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+            >
+              {isRTL ? "إلغاء" : "Cancel"}
+            </button>
+            <button
+              type="submit"
+              disabled={!canConfirmDelete}
+              aria-busy={isDeletingAccount}
+              className="min-h-[44px] sm:min-h-[40px] px-4 rounded-[10px] corner-squircle bg-red-600 text-white text-sm font-medium hover:bg-red-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2"
+            >
+              {isDeletingAccount ? (
+                <>
+                  <Loader2 className="size-4 animate-spin shrink-0" />
+                  <span>{isRTL ? "جاري حذف الحساب..." : "Deleting account..."}</span>
+                </>
+              ) : (
+                <>
+                  <Trash2 className="size-4 shrink-0" />
+                  <span>{isRTL ? "حذف حسابي" : "Delete My Account"}</span>
+                </>
+              )}
+            </button>
+          </div>
+        </div>
+      </form>
+    );
+  };
+
   // Main Mobile Section List
   const renderMobileSectionList = () => {
     return (
@@ -1360,12 +2339,43 @@ export function AccountPreferencesModal({
             </button>
           ))}
         </div>
+
+        {/* Destructive Account Action in Mobile Drawer */}
+        {shouldShowDeleteAccount && (
+          <div className="w-full bg-white dark:bg-zinc-900 border border-red-200/80 dark:border-red-900/50 rounded-[16px] corner-squircle shadow-[0_1px_2px_rgba(0,0,0,0.02)] overflow-hidden">
+            <button
+              type="button"
+              onClick={openDeleteFlow}
+              className="w-full p-4 flex items-center justify-between gap-3 hover:bg-red-50/70 dark:hover:bg-red-950/30 active:bg-red-100/70 dark:active:bg-red-950/50 transition-colors text-start cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-red-500"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="size-9 rounded-[10px] corner-squircle bg-red-50 dark:bg-red-950/60 text-red-600 dark:text-red-400 flex items-center justify-center shrink-0">
+                  <Trash2 className="size-4 shrink-0" />
+                </div>
+                <div className="flex flex-col min-w-0">
+                  <span className="text-sm font-medium text-red-700 dark:text-red-400 truncate">
+                    {isRTL ? "حذف حسابي" : "Delete My Account"}
+                  </span>
+                  <span className="text-xs text-zinc-500 dark:text-zinc-400 truncate mt-0.5">
+                    {isRTL
+                      ? "حذف حسابك وبياناتك نهائيا"
+                      : "Permanently delete your account and data"}
+                  </span>
+                </div>
+              </div>
+              <ChevronRight className={cn("size-4 text-red-400 shrink-0", isRTL && "rotate-180")} />
+            </button>
+          </div>
+        )}
       </div>
     );
   };
 
   // Active detail view dispatcher
   const renderActiveDetailView = () => {
+    if (isDeleteFlowOpen) {
+      return renderDeleteAccountDetail();
+    }
     switch (activeSection) {
       case "profile":
         return renderProfileDetail();
@@ -1373,6 +2383,8 @@ export function AccountPreferencesModal({
         return renderPreferencesDetail();
       case "plan":
         return renderPlanDetail();
+      case "mcp":
+        return renderMcpDetail();
       default:
         return renderProfileDetail();
     }
@@ -1395,17 +2407,32 @@ export function AccountPreferencesModal({
       {isMobile ? (
         // Mobile View: Either the Section List, or the Selected Detail View with top back navigation
         <div className="flex flex-col w-full">
-          {activeSection === null ? (
+          {activeSection === null && !isDeleteFlowOpen ? (
             renderMobileSectionList()
           ) : (
             <div className="flex flex-col w-full">
               <button
                 type="button"
-                onClick={() => setActiveSection(null)}
-                className="flex items-center gap-1.5 text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:text-black dark:hover:text-white mb-3 cursor-pointer self-start"
+                onClick={() => {
+                  if (isDeleteFlowOpen) {
+                    resetDeleteFlow();
+                  } else {
+                    setActiveSection(null);
+                  }
+                }}
+                disabled={isDeletingAccount}
+                className="flex items-center gap-1.5 text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:text-black dark:hover:text-white mb-3 cursor-pointer self-start disabled:opacity-50"
               >
                 <ChevronLeft className={cn("size-4", isRTL && "rotate-180")} />
-                <span>{isRTL ? "الرجوع إلى قائمة الإعدادات" : "Back to settings list"}</span>
+                <span>
+                  {isDeleteFlowOpen && activeSection === "profile"
+                    ? isRTL
+                      ? "الرجوع إلى الملف والحساب"
+                      : "Back to Profile & Account"
+                    : isRTL
+                    ? "الرجوع إلى قائمة الإعدادات"
+                    : "Back to settings list"}
+                </span>
               </button>
               {renderActiveDetailView()}
             </div>
@@ -1422,7 +2449,10 @@ export function AccountPreferencesModal({
                 <button
                   key={section.key}
                   type="button"
-                  onClick={() => setActiveSection(section.key)}
+                  onClick={() => {
+                    resetDeleteFlow();
+                    setActiveSection(section.key);
+                  }}
                   className={cn(
                     "flex items-center gap-3 w-full px-3 py-2.5 rounded-[12px] corner-squircle text-xs sm:text-sm font-medium transition-all text-start cursor-pointer",
                     isActive

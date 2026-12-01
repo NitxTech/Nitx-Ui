@@ -8,7 +8,8 @@ interface ManageMembersModalProps {
   isOpen?: boolean;
   onClose?: () => void;
   spaceId?: string;
-  api?: Pick<SpaceSelectorApi, "inviteMembers">;
+  api?: Pick<SpaceSelectorApi, "inviteMembers"> &
+    Partial<Pick<SpaceSelectorApi, "fetchMembers">>;
   initialEmail?: string;
   initialRole?: MemberRole;
   onSuccess?: () => void;
@@ -52,6 +53,7 @@ const ManageMembersModal = ({
       onClose={handleClose}
       className="sm:max-w-[500px] p-0 overflow-hidden z-[10011] bg-neutral-50 dark:bg-black"
       overlayClassName="z-[10010]"
+      drawerClassName="z-[10011]"
     >
       {effectiveOpen && canRenderManager ? (
         <MembersManager

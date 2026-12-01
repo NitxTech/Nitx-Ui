@@ -25,25 +25,42 @@ import {
   type StatCardProps,
 } from "./MembersAndNumbersParts";
 import { useNitxUiTranslation } from "../../i18n/nitxuilib";
+import { describeActionError, isPermissionDenied } from "../../lib/api-errors";
+import { canManageSpace } from "./member-role-config";
 
 export interface MembersAndNumbersProps {
   spaceId: string;
   spaceName?: string;
+  spaceImage?: string | null;
+  enableImageUpload?: boolean;
   api?: SpaceSelectorApi;
   isOpen?: boolean;
   onRefreshSpaces?: () => void | Promise<void>;
   onSpaceNameChange?: (spaceName: string) => void;
+  onSpaceImageChange?: (imageUrl?: string) => void;
+  /**
+   * The signed-in user's role in this space ("owner", "manager", ...). Roles
+   * that can't manage the space see the members read-only: no invite, role
+   * menu, Remove, invitation actions or rename. Leave it out to show every
+   * control, as before.
+   */
+  currentUserRole?: string | null;
 }
 
 const MembersAndNumbers = ({
   spaceId,
   spaceName,
+  spaceImage,
+  enableImageUpload,
   api,
   isOpen = true,
   onRefreshSpaces,
   onSpaceNameChange,
+  onSpaceImageChange,
+  currentUserRole,
 }: MembersAndNumbersProps) => {
   const { t } = useNitxUiTranslation();
+  const canManage = canManageSpace(currentUserRole);
 
   const [activeTab, setActiveTab] = useState<MembersAndNumbersTab>("members");
   const [licenseCount, setLicenseCount] = useState(0);
@@ -61,6 +78,11 @@ const MembersAndNumbers = ({
   const [invitesCurrentPage, setInvitesCurrentPage] = useState(1);
   const [invitesRowsPerPage, setInvitesRowsPerPage] = useState(5);
   const [settingsSpaceName, setSettingsSpaceName] = useState("");
+  const [selectedImageFile, setSelectedImageFile] = useState<File | null>(null);
+  const [settingsSpaceImage, setSettingsSpaceImage] = useState<string | null>(
+    spaceImage || null
+  );
+  const [imageRemoved, setImageRemoved] = useState(false);
   const [savingSettings, setSavingSettings] = useState(false);
   const [showInviteModal, setShowInviteModal] = useState(false);
 
@@ -69,6 +91,20 @@ const MembersAndNumbers = ({
       setSettingsSpaceName(spaceName);
     }
   }, [spaceName]);
+
+  useEffect(() => {
+    setSettingsSpaceImage(spaceImage || null);
+    setSelectedImageFile(null);
+    setImageRemoved(false);
+  }, [spaceImage]);
+
+  useEffect(() => {
+    return () => {
+      if (settingsSpaceImage && settingsSpaceImage.startsWith("blob:")) {
+        URL.revokeObjectURL(settingsSpaceImage);
+      }
+    };
+  }, [settingsSpaceImage]);
 
   const fetchData = async () => {
     if (!spaceId || !api) return;
@@ -121,22 +157,53 @@ const MembersAndNumbers = ({
     invitesCurrentPage * invitesRowsPerPage,
   );
 
+  const handleImageChange = (file: File | null, previewUrl: string | null) => {
+    if (settingsSpaceImage && settingsSpaceImage.startsWith("blob:") && settingsSpaceImage !== previewUrl) {
+      URL.revokeObjectURL(settingsSpaceImage);
+    }
+    setSelectedImageFile(file);
+    setSettingsSpaceImage(previewUrl);
+    setImageRemoved(file === null && previewUrl === null);
+  };
+
   const handleUpdateSpace = async () => {
     const nextSpaceName = settingsSpaceName.trim();
     if (!spaceId || !nextSpaceName || !api) return;
 
     setSavingSettings(true);
     try {
-      await api.renameSpace(spaceId, nextSpaceName);
+      const imageParam = enableImageUpload
+        ? selectedImageFile
+          ? selectedImageFile
+          : imageRemoved
+          ? null
+          : undefined
+        : undefined;
+
+      await api.renameSpace(spaceId, nextSpaceName, imageParam);
       await onRefreshSpaces?.();
       onSpaceNameChange?.(nextSpaceName);
       setSettingsSpaceName(nextSpaceName);
+
+      if (enableImageUpload) {
+        if (settingsSpaceImage && !settingsSpaceImage.startsWith("blob:")) {
+          onSpaceImageChange?.(settingsSpaceImage);
+        } else if (imageRemoved) {
+          onSpaceImageChange?.(undefined);
+        }
+      }
+
+      if (settingsSpaceImage && settingsSpaceImage.startsWith("blob:")) {
+        URL.revokeObjectURL(settingsSpaceImage);
+      }
+
       toast.success(t("membersAndNumbers.toasts.spaceNameUpdated"));
     } catch (error: any) {
-      const renameErrorMessage =
-        error?.response?.data?.errors?.name?.[0] ??
-        error?.response?.data?.message ??
-        t("membersAndNumbers.toasts.failedToUpdateSpaceName");
+      const renameErrorMessage = isPermissionDenied(error)
+        ? t("permissionErrors.action")
+        : error?.response?.data?.errors?.name?.[0] ??
+          error?.response?.data?.message ??
+          t("membersAndNumbers.toasts.failedToUpdateSpaceName");
 
       toast.error(renameErrorMessage);
     } finally {
@@ -158,7 +225,9 @@ const MembersAndNumbers = ({
       await api.updateMemberRole(spaceId, memberId, newRole, member.email);
       toast.success(t("manageMembersModal.role_success"));
     } catch (error) {
-      toast.error(t("manageMembersModal.error"));
+      toast.error(
+        describeActionError(error, t("manageMembersModal.error"), t("permissionErrors.action")),
+      );
       fetchData();
     }
   };
@@ -174,7 +243,13 @@ const MembersAndNumbers = ({
       toast.success(t("membersAndNumbers.toasts.invitationCancelled"));
       setInvitationToCancel(null);
     } catch (error) {
-      toast.error(t("membersAndNumbers.toasts.failedToCancelInvitation"));
+      toast.error(
+        describeActionError(
+          error,
+          t("membersAndNumbers.toasts.failedToCancelInvitation"),
+          t("permissionErrors.action"),
+        ),
+      );
       fetchData();
     }
   };
@@ -193,7 +268,9 @@ const MembersAndNumbers = ({
       toast.success(t("manageMembersModal.removed"));
       setMemberToRemove(null);
     } catch (error) {
-      toast.error(t("manageMembersModal.error_remove"));
+      toast.error(
+        describeActionError(error, t("manageMembersModal.error_remove"), t("permissionErrors.action")),
+      );
       fetchData();
     }
   };
@@ -203,7 +280,13 @@ const MembersAndNumbers = ({
       await api.resendInvitation(spaceId, id);
       toast.success(t("membersAndNumbers.toasts.invitationResent"));
     } catch (error) {
-      toast.error(t("membersAndNumbers.toasts.failedToResendInvitation"));
+      toast.error(
+        describeActionError(
+          error,
+          t("membersAndNumbers.toasts.failedToResendInvitation"),
+          t("permissionErrors.action"),
+        ),
+      );
     }
   };
 
@@ -219,7 +302,13 @@ const MembersAndNumbers = ({
       toast.success(t("membersAndNumbers.toasts.inviteLinkCopied"));
     } catch (error) {
       console.error(error);
-      toast.error(t("membersAndNumbers.toasts.failedToGetInviteLink"));
+      toast.error(
+        describeActionError(
+          error,
+          t("membersAndNumbers.toasts.failedToGetInviteLink"),
+          t("permissionErrors.action"),
+        ),
+      );
     }
   };
 
@@ -263,6 +352,7 @@ const MembersAndNumbers = ({
         onCopyEmail={handleCopyEmail}
         onCopyInviteLink={handleCopyInviteLink}
         onRevoke={setInvitationToCancel}
+        canManage={canManage}
       />
     ) : null;
 
@@ -289,6 +379,7 @@ const MembersAndNumbers = ({
       onRoleChange={handleRolesUpdate}
       onCopyEmail={handleCopyEmail}
       onRemove={setMemberToRemove}
+      canManage={canManage}
     />
   );
 
@@ -314,9 +405,13 @@ const MembersAndNumbers = ({
             <SettingsTabContent
               title={t("manageMembersModal.settings")}
               spaceName={settingsSpaceName}
+              currentImageUrl={settingsSpaceImage}
+              enableImageUpload={enableImageUpload}
               isSaving={savingSettings}
               onSpaceNameChange={setSettingsSpaceName}
+              onImageChange={handleImageChange}
               onSave={handleUpdateSpace}
+              canEdit={canManage}
             />
           }
         />

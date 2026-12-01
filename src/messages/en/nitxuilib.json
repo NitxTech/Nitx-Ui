@@ -481,6 +481,14 @@
     "emptyDescription": "Try a different search term or create a new space.",
     "errorTitle": "Couldn't load spaces"
   },
+  "spaceAvatar": {
+    "uploadImage": "Upload space image",
+    "changeImage": "Change space image",
+    "removeImage": "Remove image",
+    "fileTooLarge": "Image must be under 5MB.",
+    "invalidType": "Please upload a valid image: PNG, JPEG, or WebP.",
+    "uploadError": "Failed to load image. Please try again."
+  },
   "spaceCard": {
     "members": "members",
     "rename": "Rename",
@@ -582,7 +590,8 @@
       "previous": "Previous",
       "next": "Next",
       "pageCount": "{{current}} / {{total}} pages"
-    }
+    },
+    "settingsOwnerOnly": "Only the space owner can change the name and image."
   },
   "membersManager": {
     "title": "Add Members",
@@ -612,7 +621,8 @@
         "description": "Full ownership of the space, including billing, settings, and member permissions.",
         "shortDescription": "Full ownership"
       }
-    }
+    },
+    "alreadyMember": "{{email}} is already a member of this space. To change their role, use the role menu in the Members list."
   },
   "renameSpaceModal": {
     "title": "Rename Space",
@@ -693,7 +703,10 @@
     "draft": "Draft",
     "add": "Add",
     "addItem": "Add Item",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "noItems": "No items found",
+    "loadFailed": "Couldn't load this content.",
+    "retry": "Try again"
   },
   "uploadModal": {
     "title": "Upload Files",
@@ -1018,5 +1031,9 @@
     "hintNavigate": "Navigate",
     "hintOpen": "Open",
     "hintClose": "Close"
+  },
+  "permissionErrors": {
+    "action": "You don't have permission to do this in this space.",
+    "upload": "You don't have permission to upload files in this space."
   }
 }

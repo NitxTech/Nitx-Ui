@@ -39,6 +39,8 @@ interface InvitationsTableProps {
   onCopyEmail: (email: string) => void;
   onCopyInviteLink: (invite: Invitation) => void;
   onRevoke: (invite: Invitation) => void;
+  /** False for roles that can't resend, share or cancel invitations. */
+  canManage?: boolean;
 }
 
 interface InvitationRowActionsProps {
@@ -47,6 +49,7 @@ interface InvitationRowActionsProps {
   onCopyEmail: (email: string) => void;
   onCopyInviteLink: (invite: Invitation) => void;
   onRevoke: (invite: Invitation) => void;
+  canManage: boolean;
 }
 
 const InvitationRowActions = ({
@@ -55,6 +58,7 @@ const InvitationRowActions = ({
   onCopyEmail,
   onCopyInviteLink,
   onRevoke,
+  canManage,
 }: InvitationRowActionsProps) => {
   const { t } = useNitxUiTranslation();
 
@@ -71,15 +75,17 @@ const InvitationRowActions = ({
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-[200px] p-2 z-[10005]">
-          <DropdownMenuItem
-            className="gap-2 cursor-pointer py-2.5"
-            onClick={() => onResend(invite.id)}
-          >
-            <div className="w-4 h-4 flex items-center justify-center">
-              <HugeiconsIcon icon={Refresh01Icon} />
-            </div>
-            <span>{t("membersAndNumbers.table.actions.resendInvitation")}</span>
-          </DropdownMenuItem>
+          {canManage ? (
+            <DropdownMenuItem
+              className="gap-2 cursor-pointer py-2.5"
+              onClick={() => onResend(invite.id)}
+            >
+              <div className="w-4 h-4 flex items-center justify-center">
+                <HugeiconsIcon icon={Refresh01Icon} />
+              </div>
+              <span>{t("membersAndNumbers.table.actions.resendInvitation")}</span>
+            </DropdownMenuItem>
+          ) : null}
 
           <DropdownMenuItem
             className="gap-2 cursor-pointer py-2.5"
@@ -91,25 +97,29 @@ const InvitationRowActions = ({
             <span>{t("membersAndNumbers.table.actions.copyEmail")}</span>
           </DropdownMenuItem>
 
-          <DropdownMenuItem
-            className="gap-2 cursor-pointer py-2.5"
-            onClick={() => onCopyInviteLink(invite)}
-          >
-            <div className="w-4 h-4 flex items-center justify-center">
-              <HugeiconsIcon icon={Link01Icon} />
-            </div>
-            <span>{t("membersAndNumbers.table.actions.copyInviteLink")}</span>
-          </DropdownMenuItem>
+          {canManage ? (
+            <>
+              <DropdownMenuItem
+                className="gap-2 cursor-pointer py-2.5"
+                onClick={() => onCopyInviteLink(invite)}
+              >
+                <div className="w-4 h-4 flex items-center justify-center">
+                  <HugeiconsIcon icon={Link01Icon} />
+                </div>
+                <span>{t("membersAndNumbers.table.actions.copyInviteLink")}</span>
+              </DropdownMenuItem>
 
-          <DropdownMenuItem
-            className="gap-2 cursor-pointer py-2.5 text-red-600 focus:text-red-600 focus:bg-red-50"
-            onClick={() => onRevoke(invite)}
-          >
-            <div className="w-4 h-4 flex items-center justify-center">
-              <HugeiconsIcon icon={Cancel01Icon} />
-            </div>
-            <span>{t("membersAndNumbers.table.actions.cancelInvitation")}</span>
-          </DropdownMenuItem>
+              <DropdownMenuItem
+                className="gap-2 cursor-pointer py-2.5 text-red-600 focus:text-red-600 focus:bg-red-50"
+                onClick={() => onRevoke(invite)}
+              >
+                <div className="w-4 h-4 flex items-center justify-center">
+                  <HugeiconsIcon icon={Cancel01Icon} />
+                </div>
+                <span>{t("membersAndNumbers.table.actions.cancelInvitation")}</span>
+              </DropdownMenuItem>
+            </>
+          ) : null}
         </DropdownMenuContent>
       </DropdownMenu>
     </div>
@@ -128,6 +138,7 @@ const InvitationsTable = ({
   onCopyEmail,
   onCopyInviteLink,
   onRevoke,
+  canManage = true,
 }: InvitationsTableProps) => {
   const { t } = useNitxUiTranslation();
   const columns = getSharedTableColumns(t);
@@ -163,6 +174,7 @@ const InvitationsTable = ({
               onCopyEmail={onCopyEmail}
               onCopyInviteLink={onCopyInviteLink}
               onRevoke={onRevoke}
+              canManage={canManage}
             />
           </div>
         ))}

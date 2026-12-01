@@ -6,3 +6,4 @@ export type { MembersManagerProps } from './MembersManager';
 
 export { default as MembersAndNumbers } from "./MembersAndNumbers";
 export type { MembersAndNumbersProps } from "./MembersAndNumbers";
+export { canManageSpace, toMemberRole } from "./member-role-config";
