@@ -708,7 +708,10 @@ var nitxuilib_default = {
     draft: "\u0645\u0633\u0648\u062F\u0629",
     add: "\u0625\u0636\u0627\u0641\u0629",
     addItem: "\u0625\u0636\u0627\u0641\u0629 \u0639\u0646\u0635\u0631",
-    cancel: "\u0625\u0644\u063A\u0627\u0621"
+    cancel: "\u0625\u0644\u063A\u0627\u0621",
+    noItems: "\u0644\u0627 \u062A\u0648\u062C\u062F \u0639\u0646\u0627\u0635\u0631",
+    loadFailed: "\u062A\u0639\u0630\u0651\u0631 \u062A\u062D\u0645\u064A\u0644 \u0647\u0630\u0627 \u0627\u0644\u0645\u062D\u062A\u0648\u0649.",
+    retry: "\u0625\u0639\u0627\u062F\u0629 \u0627\u0644\u0645\u062D\u0627\u0648\u0644\u0629"
   },
   uploadModal: {
     title: "\u0631\u0641\u0639 \u0627\u0644\u0645\u0644\u0641\u0627\u062A",
@@ -1742,7 +1745,10 @@ var nitxuilib_default2 = {
     draft: "Draft",
     add: "Add",
     addItem: "Add Item",
-    cancel: "Cancel"
+    cancel: "Cancel",
+    noItems: "No items found",
+    loadFailed: "Couldn't load this content.",
+    retry: "Try again"
   },
   uploadModal: {
     title: "Upload Files",
@@ -8221,7 +8227,7 @@ var createSpaceSelectorApi = (client) => {
 };
 
 // src/components/content-browser/components/AddContentModal.tsx
-import React27, { useEffect as useEffect12, useState as useState14 } from "react";
+import React27, { useEffect as useEffect12, useRef as useRef2, useState as useState14 } from "react";
 import { format } from "date-fns";
 import {
   Check as Check6,
@@ -8330,7 +8336,51 @@ var SkeletonCard = () => /* @__PURE__ */ jsxs41("div", { className: "relative fl
   ] })
 ] });
 var SkeletonGrid = ({ count = 6 }) => /* @__PURE__ */ jsx55("div", { className: "grid grid-cols-1 md:grid-cols-3 lg:grid-cols-3 gap-4 py-2", children: Array.from({ length: count }).map((_, i) => /* @__PURE__ */ jsx55(SkeletonCard, {}, i)) });
-var EmptyState = () => /* @__PURE__ */ jsx55("div", { className: "flex flex-col items-center justify-center h-40 text-gray-400 dark:text-zinc-500 text-sm", children: "No items found" });
+var FOCUS_RING = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background";
+var PRIMARY_BUTTON_DARK_TEXT = "dark:text-primary-foreground";
+var CARD_BASE = "relative w-full cursor-pointer flex items-center rounded-md border overflow-hidden shadow text-start transition-colors";
+var SelectionIndicator = ({ selected }) => /* @__PURE__ */ jsx55(
+  "span",
+  {
+    "aria-hidden": "true",
+    className: cn2(
+      "w-5 h-5 rounded-full flex absolute end-4 items-center justify-center",
+      selected ? "bg-primary" : "bg-white dark:bg-card border border-gray-300 dark:border-zinc-700"
+    ),
+    children: selected && /* @__PURE__ */ jsx55(Check6, { className: "w-3 h-3 text-white" })
+  }
+);
+var SelectableCard = ({
+  selected,
+  onToggle,
+  title,
+  className,
+  style,
+  children
+}) => /* @__PURE__ */ jsxs41(
+  "button",
+  {
+    type: "button",
+    "aria-pressed": selected,
+    title,
+    onClick: onToggle,
+    style,
+    className: cn2(
+      CARD_BASE,
+      FOCUS_RING,
+      selected ? "border-primary bg-primary/5 dark:bg-primary/20" : "border-[#ECEFF1] dark:border-zinc-800 hover:border-primary/40",
+      className
+    ),
+    children: [
+      children,
+      /* @__PURE__ */ jsx55(SelectionIndicator, { selected })
+    ]
+  }
+);
+var CardText = ({ name, children }) => /* @__PURE__ */ jsxs41("span", { className: "flex-1 min-w-0 ps-3 pe-10 py-2 text-start", children: [
+  /* @__PURE__ */ jsx55("span", { dir: "auto", className: "block text-sm font-medium truncate text-left rtl:text-right", children: name }),
+  children
+] });
 var documentsImages = {
   "application/pdf": "/pdf.svg",
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "/doc.svg"
@@ -8343,7 +8393,8 @@ var AddContentModal = ({
   spaceUuid,
   allowedTabs = ALL_TABS,
   onUploadClick,
-  singleSelect = false
+  singleSelect = false,
+  emptyAction
 }) => {
   const { t } = useNitxUiTranslation();
   const [activeTab, setActiveTab] = useState14("Assets");
@@ -8366,6 +8417,18 @@ var AddContentModal = ({
   const [isLoadingChannels, setIsLoadingChannels] = useState14(false);
   const [isLoadingApps, setIsLoadingApps] = useState14(false);
   const [isLoadingCanvas, setIsLoadingCanvas] = useState14(false);
+  const [loadErrors, setLoadErrors] = useState14({});
+  const [reloadKeys, setReloadKeys] = useState14({
+    assets: 0,
+    layouts: 0,
+    sequences: 0,
+    channels: 0,
+    apps: 0,
+    canvas: 0
+  });
+  const retry = (resource) => setReloadKeys((prev) => ({ ...prev, [resource]: prev[resource] + 1 }));
+  const currentCrumbRef = useRef2(null);
+  const focusCurrentCrumb = useRef2(false);
   const [selectedAssets, setSelectedAssets] = useState14([]);
   const [selectedLayout, setSelectedLayout] = useState14(null);
   const [selectedSequences, setSelectedSequences] = useState14([]);
@@ -8387,44 +8450,73 @@ var AddContentModal = ({
     setSelectedAppInstances([]);
     setSelectedCanvasAssets([]);
   }, [open]);
+  const load = (resource, setLoading, fetcher, onData) => {
+    let active = true;
+    setLoading(true);
+    setLoadErrors((prev) => ({ ...prev, [resource]: false }));
+    fetcher().then((data) => {
+      if (active) onData(data);
+    }).catch((error) => {
+      console.error(error);
+      if (active) setLoadErrors((prev) => ({ ...prev, [resource]: true }));
+    }).finally(() => {
+      if (active) setLoading(false);
+    });
+    return () => {
+      active = false;
+    };
+  };
   useEffect12(() => {
     if (!open) return;
-    setIsLoadingAssets(true);
-    api.fetchAssets(currentFolderId).then(({ assets: assets2, folders: folders2 }) => {
-      setAssets(assets2);
-      setFolders(folders2);
-    }).catch(console.error).finally(() => setIsLoadingAssets(false));
-  }, [open, currentFolderId, api]);
+    return load(
+      "assets",
+      setIsLoadingAssets,
+      () => api.fetchAssets(currentFolderId),
+      ({ assets: assets2, folders: folders2 }) => {
+        setAssets(assets2);
+        setFolders(folders2);
+      }
+    );
+  }, [open, currentFolderId, api, reloadKeys.assets]);
   useEffect12(() => {
     if (!open || !effectiveTabs.includes("Layout")) return;
-    setIsLoadingLayouts(true);
-    api.fetchLayouts().then(setLayouts).catch(console.error).finally(() => setIsLoadingLayouts(false));
-  }, [open]);
+    return load("layouts", setIsLoadingLayouts, () => api.fetchLayouts(), setLayouts);
+  }, [open, reloadKeys.layouts]);
   useEffect12(() => {
     if (!open || !effectiveTabs.includes("Sequences")) return;
-    setIsLoadingSequences(true);
-    api.fetchSequences().then(setSequences).catch(console.error).finally(() => setIsLoadingSequences(false));
-  }, [open]);
+    return load("sequences", setIsLoadingSequences, () => api.fetchSequences(), setSequences);
+  }, [open, reloadKeys.sequences]);
   useEffect12(() => {
     if (!open || !effectiveTabs.includes("Channels")) return;
-    setIsLoadingChannels(true);
-    api.fetchChannels().then(setChannels).catch(console.error).finally(() => setIsLoadingChannels(false));
-  }, [open]);
+    return load("channels", setIsLoadingChannels, () => api.fetchChannels(), setChannels);
+  }, [open, reloadKeys.channels]);
   useEffect12(() => {
     if (!open || !effectiveTabs.includes("Apps")) return;
-    setIsLoadingApps(true);
-    api.fetchApps(spaceUuid).then((fetchedApps) => {
-      setApps(fetchedApps);
-      return Promise.all(
-        fetchedApps.map((app) => api.fetchAppInstances(spaceUuid, app.id))
-      );
-    }).then((results) => setAppInstances(results.flat())).catch(console.error).finally(() => setIsLoadingApps(false));
-  }, [open, spaceUuid]);
+    return load(
+      "apps",
+      setIsLoadingApps,
+      async () => {
+        const fetchedApps = await api.fetchApps(spaceUuid);
+        const instances = await Promise.all(
+          fetchedApps.map((app) => api.fetchAppInstances(spaceUuid, app.id))
+        );
+        return { fetchedApps, instances: instances.flat() };
+      },
+      ({ fetchedApps, instances }) => {
+        setApps(fetchedApps);
+        setAppInstances(instances);
+      }
+    );
+  }, [open, spaceUuid, reloadKeys.apps]);
   useEffect12(() => {
     if (!open || !effectiveTabs.includes("Canvas")) return;
-    setIsLoadingCanvas(true);
-    api.fetchCanvasAssets().then(setCanvasAssets).catch(console.error).finally(() => setIsLoadingCanvas(false));
-  }, [open]);
+    return load("canvas", setIsLoadingCanvas, () => api.fetchCanvasAssets(), setCanvasAssets);
+  }, [open, reloadKeys.canvas]);
+  useEffect12(() => {
+    if (!focusCurrentCrumb.current) return;
+    focusCurrentCrumb.current = false;
+    currentCrumbRef.current?.focus();
+  }, [currentPath]);
   const term = searchTerm.toLowerCase();
   const filteredAssets = assets.filter((a) => a.name.toLowerCase().includes(term));
   const filteredFolders = folders.filter((f) => f.name.toLowerCase().includes(term));
@@ -8442,10 +8534,12 @@ var AddContentModal = ({
   );
   const formatDate = (dateString) => format(new Date(dateString), "MMM d, yyyy");
   const handleFolderClick = (folder) => {
+    focusCurrentCrumb.current = true;
     setCurrentPath((prev) => [...prev, { id: folder.id, label: folder.name }]);
     setCurrentFolderId(folder.id);
   };
   const handlePathClick = (index) => {
+    focusCurrentCrumb.current = true;
     const newPath = currentPath.slice(0, index + 1);
     setCurrentPath(newPath);
     setCurrentFolderId(newPath[newPath.length - 1].id);
@@ -8559,113 +8653,137 @@ var AddContentModal = ({
     onClose();
   };
   const hasSelection = selectedAssets.length > 0 || selectedAppInstances.length > 0 || selectedCanvasAssets.length > 0 || !!selectedLayout || selectedSequences.length > 0 || !!selectedChannel;
-  const BreadcrumbNavigation = () => /* @__PURE__ */ jsxs41("div", { className: "flex items-center gap-1 text-sm text-gray-600 dark:text-zinc-400 mb-3 px-1", children: [
-    /* @__PURE__ */ jsx55(Home, { className: "size-4" }),
-    currentPath.map((pathItem, index) => /* @__PURE__ */ jsxs41(React27.Fragment, { children: [
-      /* @__PURE__ */ jsx55(
-        "button",
-        {
-          onClick: () => handlePathClick(index),
-          className: cn2(
-            "hover:text-blue-600 dark:hover:text-blue-400 transition-colors",
-            index === currentPath.length - 1 ? "text-gray-900 dark:text-zinc-100 font-medium" : "text-gray-500 dark:text-zinc-400"
-          ),
-          children: pathItem.label
-        }
-      ),
-      index < currentPath.length - 1 && /* @__PURE__ */ jsx55(ChevronRight5, { className: "size-3 text-gray-400 dark:text-zinc-500 rtl:rotate-180" })
-    ] }, index))
-  ] });
-  const renderAssetCard = (asset) => {
-    const isSelected = selectedAssets.includes(asset.uuid);
-    return /* @__PURE__ */ jsxs41(
-      "div",
-      {
-        className: cn2(
-          "relative cursor-pointer flex items-center rounded-md border overflow-hidden shadow",
-          isSelected ? "border-blue-500 dark:border-blue-400 bg-blue-50 dark:bg-blue-900/20" : "border-[#ECEFF1] dark:border-zinc-800"
+  const renderBreadcrumbs = () => /* @__PURE__ */ jsxs41("div", { className: "flex items-center gap-1 text-sm text-gray-600 dark:text-zinc-400 mb-3 px-1", children: [
+    /* @__PURE__ */ jsx55(Home, { className: "size-4", "aria-hidden": "true" }),
+    currentPath.map((pathItem, index) => {
+      const isCurrent = index === currentPath.length - 1;
+      return /* @__PURE__ */ jsxs41(React27.Fragment, { children: [
+        /* @__PURE__ */ jsx55(
+          "button",
+          {
+            type: "button",
+            ref: isCurrent ? currentCrumbRef : void 0,
+            "aria-current": isCurrent ? "location" : void 0,
+            onClick: () => handlePathClick(index),
+            className: cn2(
+              "rounded-sm hover:text-blue-600 dark:hover:text-blue-400 transition-colors",
+              FOCUS_RING,
+              isCurrent ? "text-gray-900 dark:text-zinc-100 font-medium" : "text-gray-500 dark:text-zinc-400"
+            ),
+            children: pathItem.label
+          }
         ),
-        onClick: () => toggleAssetSelection(asset.uuid),
-        children: [
-          /* @__PURE__ */ jsxs41("div", { className: "w-[110px] h-[86px] flex-shrink-0 relative", children: [
-            asset.type === "image" && /* @__PURE__ */ jsx55(
-              "img",
-              {
-                src: asset.is_ready ? asset.image?.thumbnail_path : "/clock.svg",
-                alt: asset.name,
-                className: cn2(
-                  "object-cover object-center h-full w-[110px]",
-                  !asset.is_ready && "bg-amber-50 p-10"
-                )
-              }
-            ),
-            asset.type === "link" && /* @__PURE__ */ jsx55(
-              "img",
-              {
-                src: asset.is_ready ? asset.link?.thumbnail_url || "/link-fallback.svg" : "/link-fallback.svg",
-                alt: asset.name,
-                className: "w-full object-cover inset-0 shrink-0"
-              }
-            ),
-            asset.type === "video" && /* @__PURE__ */ jsxs41(Fragment6, { children: [
-              /* @__PURE__ */ jsx55(
-                "img",
-                {
-                  src: asset.is_ready ? asset.video?.thumbnail_path : "/clock.svg",
-                  alt: asset.name,
-                  className: cn2(
-                    "object-cover object-center h-full w-[110px]",
-                    !asset.is_ready && "bg-amber-50 p-20"
-                  )
-                }
-              ),
-              asset.is_ready && /* @__PURE__ */ jsx55("div", { className: "absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2", children: /* @__PURE__ */ jsx55("img", { src: "/video-play.svg", alt: "video" }) })
-            ] }),
-            asset.type === "document" && /* @__PURE__ */ jsx55(
-              "img",
-              {
-                src: asset.is_ready ? documentsImages[asset.document?.mime_type ?? ""] ?? "/doc.svg" : "/clock.svg",
-                alt: asset.name,
-                className: cn2(
-                  "object-cover object-center h-full w-[110px]",
-                  !asset.is_ready && "bg-amber-50"
-                )
-              }
-            )
-          ] }),
-          /* @__PURE__ */ jsxs41("div", { className: "ps-3 pe-8 text-start", children: [
-            /* @__PURE__ */ jsx55("p", { className: "text-sm font-medium truncate", children: asset.name.slice(0, 10) }),
-            /* @__PURE__ */ jsxs41("p", { className: "text-xs text-gray-600 dark:text-zinc-300", children: [
-              t("addContentModal.upload"),
-              " ",
-              formatDate(asset.created_at)
-            ] })
-          ] }),
-          /* @__PURE__ */ jsx55(
-            "div",
-            {
-              className: cn2(
-                "w-5 h-5 rounded-full flex absolute end-4 right-4 rtl:right-auto rtl:left-4 items-center justify-center",
-                isSelected ? "bg-blue-500" : "bg-white dark:bg-card border border-gray-300 dark:border-zinc-700"
-              ),
-              children: isSelected && /* @__PURE__ */ jsx55(Check6, { className: "w-3 h-3 text-white" })
-            }
-          )
-        ]
-      },
-      asset.uuid
-    );
-  };
-  const renderFolderCard = (folder) => /* @__PURE__ */ jsxs41(
+        index < currentPath.length - 1 && /* @__PURE__ */ jsx55(
+          ChevronRight5,
+          {
+            "aria-hidden": "true",
+            className: "size-3 text-gray-400 dark:text-zinc-500 rtl:rotate-180"
+          }
+        )
+      ] }, index);
+    })
+  ] });
+  const renderEmptyState = () => /* @__PURE__ */ jsxs41("div", { className: "flex flex-col items-center justify-center gap-3 h-40 text-sm text-center", children: [
+    /* @__PURE__ */ jsx55("p", { className: "text-gray-500 dark:text-zinc-400", children: t("addContentModal.noItems") }),
+    emptyAction && /* @__PURE__ */ jsx55(Button2, { type: "button", size: "sm", variant: "outline", onClick: emptyAction.onClick, children: emptyAction.label })
+  ] });
+  const renderLoadError = (resource) => /* @__PURE__ */ jsxs41(
     "div",
     {
-      className: "relative cursor-pointer flex items-center rounded-md border overflow-hidden shadow border-[#ECEFF1] dark:border-zinc-800 hover:border-blue-300 dark:hover:border-blue-400 transition-colors",
-      onClick: () => handleFolderClick(folder),
+      role: "alert",
+      className: "flex flex-col items-center justify-center gap-3 h-40 text-sm text-center",
       children: [
-        /* @__PURE__ */ jsx55("div", { className: "w-[110px] h-[86px] flex-shrink-0 flex items-center justify-center bg-sky-100", children: /* @__PURE__ */ jsx55(FolderOpen, { className: "text-sky-600 size-8" }) }),
-        /* @__PURE__ */ jsxs41("div", { className: "ps-3 text-start", children: [
-          /* @__PURE__ */ jsx55("p", { className: "text-sm font-medium truncate", children: folder.name.length > 20 ? `${folder.name.slice(0, 20)}...` : folder.name }),
-          /* @__PURE__ */ jsxs41("p", { className: "text-xs text-gray-600 dark:text-zinc-300", children: [
+        /* @__PURE__ */ jsx55("p", { className: "text-gray-700 dark:text-zinc-300", children: t("addContentModal.loadFailed") }),
+        /* @__PURE__ */ jsx55(Button2, { type: "button", size: "sm", variant: "outline", onClick: () => retry(resource), children: t("addContentModal.retry") })
+      ]
+    }
+  );
+  const renderAssetThumbnail = (asset) => /* @__PURE__ */ jsxs41("span", { className: "block w-[110px] h-[86px] flex-shrink-0 relative", children: [
+    asset.type === "image" && /* @__PURE__ */ jsx55(
+      "img",
+      {
+        src: asset.is_ready ? asset.image?.thumbnail_path : "/clock.svg",
+        alt: "",
+        className: cn2(
+          "object-cover object-center h-full w-[110px]",
+          !asset.is_ready && "bg-amber-50 p-10"
+        )
+      }
+    ),
+    asset.type === "link" && /* @__PURE__ */ jsx55(
+      "img",
+      {
+        src: asset.is_ready ? asset.link?.thumbnail_url || "/link-fallback.svg" : "/link-fallback.svg",
+        alt: "",
+        className: "w-full object-cover inset-0 shrink-0"
+      }
+    ),
+    asset.type === "video" && /* @__PURE__ */ jsxs41(Fragment6, { children: [
+      /* @__PURE__ */ jsx55(
+        "img",
+        {
+          src: asset.is_ready ? asset.video?.thumbnail_path : "/clock.svg",
+          alt: "",
+          className: cn2(
+            "object-cover object-center h-full w-[110px]",
+            !asset.is_ready && "bg-amber-50 p-20"
+          )
+        }
+      ),
+      asset.is_ready && /* @__PURE__ */ jsx55("span", { className: "absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2", children: /* @__PURE__ */ jsx55("img", { src: "/video-play.svg", alt: "" }) })
+    ] }),
+    asset.type === "document" && /* @__PURE__ */ jsx55(
+      "img",
+      {
+        src: asset.is_ready ? documentsImages[asset.document?.mime_type ?? ""] ?? "/doc.svg" : "/clock.svg",
+        alt: "",
+        className: cn2(
+          "object-cover object-center h-full w-[110px]",
+          !asset.is_ready && "bg-amber-50"
+        )
+      }
+    )
+  ] });
+  const renderAssetCard = (asset) => /* @__PURE__ */ jsxs41(
+    SelectableCard,
+    {
+      selected: selectedAssets.includes(asset.uuid),
+      onToggle: () => toggleAssetSelection(asset.uuid),
+      title: asset.name,
+      children: [
+        renderAssetThumbnail(asset),
+        /* @__PURE__ */ jsx55(CardText, { name: asset.name, children: /* @__PURE__ */ jsxs41("span", { className: "block text-xs text-gray-600 dark:text-zinc-300", children: [
+          t("addContentModal.upload"),
+          " ",
+          formatDate(asset.created_at)
+        ] }) })
+      ]
+    },
+    asset.uuid
+  );
+  const renderFolderCard = (folder) => /* @__PURE__ */ jsxs41(
+    "button",
+    {
+      type: "button",
+      title: folder.name,
+      onClick: () => handleFolderClick(folder),
+      className: cn2(
+        CARD_BASE,
+        FOCUS_RING,
+        "border-[#ECEFF1] dark:border-zinc-800 hover:border-primary/40"
+      ),
+      children: [
+        /* @__PURE__ */ jsx55("span", { className: "w-[110px] h-[86px] flex-shrink-0 flex items-center justify-center bg-sky-100", children: /* @__PURE__ */ jsx55(FolderOpen, { "aria-hidden": "true", className: "text-sky-600 size-8" }) }),
+        /* @__PURE__ */ jsxs41("span", { className: "flex-1 min-w-0 ps-3 pe-3 py-2 text-start", children: [
+          /* @__PURE__ */ jsx55(
+            "span",
+            {
+              dir: "auto",
+              className: "block text-sm font-medium truncate text-left rtl:text-right",
+              children: folder.name
+            }
+          ),
+          /* @__PURE__ */ jsxs41("span", { className: "block text-xs text-gray-600 dark:text-zinc-300", children: [
             folder.assets_count || 0,
             " ",
             t("addContentModal.items")
@@ -8675,102 +8793,51 @@ var AddContentModal = ({
     },
     folder.id
   );
-  const renderLayoutCard = (layout) => {
-    const isSelected = selectedLayout === layout.uuid;
-    return /* @__PURE__ */ jsxs41(
-      "div",
-      {
-        className: cn2(
-          "relative cursor-pointer flex items-center rounded-md border overflow-hidden shadow",
-          isSelected ? "border-blue-500 dark:border-blue-400 bg-blue-50 dark:bg-blue-900/20" : "border-[#ECEFF1] dark:border-zinc-800"
-        ),
-        onClick: () => toggleLayoutSelection(layout.uuid),
-        children: [
-          /* @__PURE__ */ jsx55("div", { className: "w-[110px] h-[86px] flex-shrink-0 flex items-center justify-center bg-[#FEBC2E]", children: /* @__PURE__ */ jsx55(Layout, { className: "fill-white text-[#FEBC2E] size-8" }) }),
-          /* @__PURE__ */ jsx55("div", { className: "ps-3 pe-8 text-start", children: /* @__PURE__ */ jsx55("p", { className: "text-sm font-medium truncate", children: layout.name }) }),
-          /* @__PURE__ */ jsx55(
-            "div",
-            {
-              className: cn2(
-                "w-5 h-5 rounded-full flex absolute end-4 right-4 rtl:right-auto rtl:left-4 items-center justify-center",
-                isSelected ? "bg-blue-500" : "bg-white dark:bg-card border border-gray-300 dark:border-zinc-700"
-              ),
-              children: isSelected && /* @__PURE__ */ jsx55(Check6, { className: "w-3 h-3 text-white" })
-            }
-          )
-        ]
-      },
-      layout.uuid
-    );
-  };
-  const renderSequenceCard = (sequence) => {
-    const isSelected = selectedSequences.includes(sequence.id);
-    return /* @__PURE__ */ jsxs41(
-      "div",
-      {
-        className: cn2(
-          "relative cursor-pointer flex items-center rounded-md border overflow-hidden shadow",
-          isSelected ? "border-blue-500 dark:border-blue-400 bg-blue-50 dark:bg-blue-900/20" : "border-[#ECEFF1] dark:border-zinc-800"
-        ),
-        onClick: () => toggleSequenceSelection(sequence.id),
-        children: [
-          /* @__PURE__ */ jsx55("div", { className: "w-[110px] h-[86px] flex-shrink-0 flex items-center justify-center bg-[#00C4CC]", children: /* @__PURE__ */ jsx55(Film, { className: "text-white size-8" }) }),
-          /* @__PURE__ */ jsxs41("div", { className: "ps-3 pe-8 text-start", children: [
-            /* @__PURE__ */ jsx55("p", { className: "text-sm font-medium truncate", children: sequence.name }),
-            /* @__PURE__ */ jsx55(
-              SequenceDuration,
-              {
-                seconds: sequence.total_duration,
-                className: "text-xs text-gray-600 dark:text-zinc-300"
-              }
-            )
-          ] }),
-          /* @__PURE__ */ jsx55(
-            "div",
-            {
-              className: cn2(
-                "w-5 h-5 rounded-full flex absolute end-4 right-4 rtl:right-auto rtl:left-4 items-center justify-center",
-                isSelected ? "bg-blue-500" : "bg-white dark:bg-card border border-gray-300 dark:border-zinc-700"
-              ),
-              children: isSelected && /* @__PURE__ */ jsx55(Check6, { className: "w-3 h-3 text-white" })
-            }
-          )
-        ]
-      },
-      sequence.id
-    );
-  };
-  const renderChannelCard = (channel) => {
-    const isSelected = selectedChannel === channel.id;
-    return /* @__PURE__ */ jsxs41(
-      "div",
-      {
-        className: cn2(
-          "relative cursor-pointer flex items-center rounded-md border overflow-hidden shadow",
-          isSelected ? "border-blue-500 dark:border-blue-400 bg-blue-50 dark:bg-blue-900/20" : "border-[#ECEFF1] dark:border-zinc-800"
-        ),
-        onClick: () => toggleChannelSelection(channel.id),
-        children: [
-          /* @__PURE__ */ jsx55("div", { className: "w-[110px] h-[86px] flex-shrink-0 flex items-center justify-center bg-[#575DFC]", children: /* @__PURE__ */ jsx55(ChannelSolidPlayIcon, { baseColor: "white", playColor: "#4B53FB" }) }),
-          /* @__PURE__ */ jsxs41("div", { className: "ps-3 pe-8 text-start", children: [
-            /* @__PURE__ */ jsx55("p", { className: "text-sm font-medium truncate", children: channel.name }),
-            /* @__PURE__ */ jsx55("p", { className: "text-xs text-gray-600 dark:text-zinc-300", children: channel.isPublished ? t("addContentModal.published") : t("addContentModal.draft") })
-          ] }),
-          /* @__PURE__ */ jsx55(
-            "div",
-            {
-              className: cn2(
-                "w-5 h-5 rounded-full flex absolute end-4 right-4 rtl:right-auto rtl:left-4 items-center justify-center",
-                isSelected ? "bg-blue-500" : "bg-white dark:bg-card border border-gray-300 dark:border-zinc-700"
-              ),
-              children: isSelected && /* @__PURE__ */ jsx55(Check6, { className: "w-3 h-3 text-white" })
-            }
-          )
-        ]
-      },
-      channel.id
-    );
-  };
+  const renderLayoutCard = (layout) => /* @__PURE__ */ jsxs41(
+    SelectableCard,
+    {
+      selected: selectedLayout === layout.uuid,
+      onToggle: () => toggleLayoutSelection(layout.uuid),
+      title: layout.name,
+      children: [
+        /* @__PURE__ */ jsx55("span", { className: "w-[110px] h-[86px] flex-shrink-0 flex items-center justify-center bg-[#FEBC2E]", children: /* @__PURE__ */ jsx55(Layout, { "aria-hidden": "true", className: "fill-white text-[#FEBC2E] size-8" }) }),
+        /* @__PURE__ */ jsx55(CardText, { name: layout.name })
+      ]
+    },
+    layout.uuid
+  );
+  const renderSequenceCard = (sequence) => /* @__PURE__ */ jsxs41(
+    SelectableCard,
+    {
+      selected: selectedSequences.includes(sequence.id),
+      onToggle: () => toggleSequenceSelection(sequence.id),
+      title: sequence.name,
+      children: [
+        /* @__PURE__ */ jsx55("span", { className: "w-[110px] h-[86px] flex-shrink-0 flex items-center justify-center bg-[#00C4CC]", children: /* @__PURE__ */ jsx55(Film, { "aria-hidden": "true", className: "text-white size-8" }) }),
+        /* @__PURE__ */ jsx55(CardText, { name: sequence.name, children: /* @__PURE__ */ jsx55("span", { className: "block", children: /* @__PURE__ */ jsx55(
+          SequenceDuration,
+          {
+            seconds: sequence.total_duration,
+            className: "text-xs text-gray-600 dark:text-zinc-300"
+          }
+        ) }) })
+      ]
+    },
+    sequence.id
+  );
+  const renderChannelCard = (channel) => /* @__PURE__ */ jsxs41(
+    SelectableCard,
+    {
+      selected: selectedChannel === channel.id,
+      onToggle: () => toggleChannelSelection(channel.id),
+      title: channel.name,
+      children: [
+        /* @__PURE__ */ jsx55("span", { className: "w-[110px] h-[86px] flex-shrink-0 flex items-center justify-center bg-[#575DFC]", children: /* @__PURE__ */ jsx55(ChannelSolidPlayIcon, { baseColor: "white", playColor: "#4B53FB" }) }),
+        /* @__PURE__ */ jsx55(CardText, { name: channel.name, children: /* @__PURE__ */ jsx55("span", { className: "block text-xs text-gray-600 dark:text-zinc-300", children: channel.isPublished ? t("addContentModal.published") : t("addContentModal.draft") }) })
+      ]
+    },
+    channel.id
+  );
   const renderGrid = (children) => /* @__PURE__ */ jsx55("div", { className: "grid grid-cols-1 md:grid-cols-3 lg:grid-cols-3 gap-4 py-2", children: children.map((child, i) => /* @__PURE__ */ jsx55(
     "div",
     {
@@ -8785,7 +8852,7 @@ var AddContentModal = ({
       case "Assets": {
         if (isLoadingAssets) {
           return /* @__PURE__ */ jsxs41("div", { className: "space-y-4", children: [
-            /* @__PURE__ */ jsx55(BreadcrumbNavigation, {}),
+            renderBreadcrumbs(),
             /* @__PURE__ */ jsxs41("div", { children: [
               /* @__PURE__ */ jsx55(Skeleton2, { className: "h-5 w-16 mb-2" }),
               /* @__PURE__ */ jsx55(SkeletonGrid, { count: 3 })
@@ -8796,9 +8863,15 @@ var AddContentModal = ({
             ] })
           ] });
         }
+        if (loadErrors.assets) {
+          return /* @__PURE__ */ jsxs41("div", { className: "space-y-4", children: [
+            renderBreadcrumbs(),
+            renderLoadError("assets")
+          ] });
+        }
         const hasContent = filteredAssets.length > 0 || filteredFolders.length > 0;
         return /* @__PURE__ */ jsxs41("div", { className: "space-y-4", children: [
-          /* @__PURE__ */ jsx55(BreadcrumbNavigation, {}),
+          renderBreadcrumbs(),
           hasContent ? /* @__PURE__ */ jsxs41(Fragment6, { children: [
             filteredFolders.length > 0 && /* @__PURE__ */ jsxs41("div", { children: [
               /* @__PURE__ */ jsx55("h3", { className: "text-sm font-medium text-gray-700 dark:text-zinc-300 mb-2", children: t("addContentModal.folders") }),
@@ -8824,101 +8897,80 @@ var AddContentModal = ({
                 a.uuid
               )) })
             ] })
-          ] }) : /* @__PURE__ */ jsx55(EmptyState, {})
+          ] }) : renderEmptyState()
         ] });
       }
       case "Links":
         if (isLoadingAssets) return /* @__PURE__ */ jsx55(SkeletonGrid, { count: 6 });
-        return filteredLinkAssets.length > 0 ? renderGrid(filteredLinkAssets.map((a) => renderAssetCard(a))) : /* @__PURE__ */ jsx55(EmptyState, {});
+        if (loadErrors.assets) return renderLoadError("assets");
+        return filteredLinkAssets.length > 0 ? renderGrid(filteredLinkAssets.map((a) => renderAssetCard(a))) : renderEmptyState();
       case "Apps":
         if (isLoadingApps) return /* @__PURE__ */ jsx55(SkeletonGrid, { count: 6 });
+        if (loadErrors.apps) return renderLoadError("apps");
         return filteredAppInstances.length > 0 ? /* @__PURE__ */ jsxs41("div", { children: [
           /* @__PURE__ */ jsx55("h3", { className: "text-sm font-medium text-gray-700 dark:text-zinc-300 mb-2", children: t("addContentModal.apps") }),
-          /* @__PURE__ */ jsx55("div", { className: "grid grid-cols-1 md:grid-cols-3 lg:grid-cols-3 gap-4 py-2", children: filteredAppInstances.map((inst, index) => {
-            const isSelected = selectedAppInstances.includes(inst.id);
-            return /* @__PURE__ */ jsxs41(
-              "div",
-              {
-                className: cn2(
-                  "animate-in fade-in slide-in-from-bottom-4 duration-200 relative cursor-pointer flex items-center rounded-md border overflow-hidden shadow",
-                  isSelected ? "border-blue-500 dark:border-blue-400 bg-blue-50 dark:bg-blue-900/20" : "border-[#ECEFF1] dark:border-zinc-800"
-                ),
-                style: { animationDelay: `${index * 30}ms` },
-                onClick: () => setSelectedAppInstances(
-                  (prev) => prev.includes(inst.id) ? prev.filter((id) => id !== inst.id) : [...prev, inst.id]
-                ),
-                children: [
-                  /* @__PURE__ */ jsx55("div", { className: "w-[86px] h-[86px] flex-shrink-0 flex items-center justify-center bg-gray-50 dark:bg-card", children: inst.app_icon_url ? /* @__PURE__ */ jsx55("img", { src: inst.app_icon_url, alt: inst.app_name, className: "w-10 h-10" }) : /* @__PURE__ */ jsx55("div", { className: "w-10 h-10 rounded bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 flex items-center justify-center text-sm font-semibold", children: (inst.app_name || "A").charAt(0) }) }),
-                  /* @__PURE__ */ jsxs41("div", { className: "ps-3 pe-8 py-2 text-start", children: [
-                    /* @__PURE__ */ jsx55("p", { className: "text-sm font-medium truncate max-w-[220px]", children: inst.name }),
-                    /* @__PURE__ */ jsx55("p", { className: "text-xs text-gray-600 dark:text-zinc-300 truncate max-w-[220px]", children: inst.app_name })
-                  ] }),
-                  /* @__PURE__ */ jsx55(
-                    "div",
-                    {
-                      className: cn2(
-                        "w-5 h-5 rounded-full flex absolute end-4 right-4 rtl:right-auto rtl:left-4 items-center justify-center",
-                        isSelected ? "bg-blue-500 dark:bg-blue-600" : "bg-white dark:bg-card border border-gray-300 dark:border-zinc-700"
-                      ),
-                      children: isSelected && /* @__PURE__ */ jsx55(Check6, { className: "w-3 h-3 text-white" })
-                    }
-                  )
-                ]
-              },
-              inst.id
-            );
-          }) })
-        ] }) : /* @__PURE__ */ jsx55(EmptyState, {});
+          /* @__PURE__ */ jsx55("div", { className: "grid grid-cols-1 md:grid-cols-3 lg:grid-cols-3 gap-4 py-2", children: filteredAppInstances.map((inst, index) => /* @__PURE__ */ jsxs41(
+            SelectableCard,
+            {
+              selected: selectedAppInstances.includes(inst.id),
+              onToggle: () => setSelectedAppInstances(
+                (prev) => prev.includes(inst.id) ? prev.filter((id) => id !== inst.id) : [...prev, inst.id]
+              ),
+              title: inst.name,
+              className: "animate-in fade-in slide-in-from-bottom-4 duration-200",
+              style: { animationDelay: `${index * 30}ms` },
+              children: [
+                /* @__PURE__ */ jsx55("span", { className: "w-[86px] h-[86px] flex-shrink-0 flex items-center justify-center bg-gray-50 dark:bg-card", children: inst.app_icon_url ? /* @__PURE__ */ jsx55("img", { src: inst.app_icon_url, alt: "", className: "w-10 h-10" }) : /* @__PURE__ */ jsx55(
+                  "span",
+                  {
+                    "aria-hidden": "true",
+                    className: "w-10 h-10 rounded bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 flex items-center justify-center text-sm font-semibold",
+                    children: (inst.app_name || "A").charAt(0)
+                  }
+                ) }),
+                /* @__PURE__ */ jsx55(CardText, { name: inst.name, children: /* @__PURE__ */ jsx55("span", { dir: "auto", className: "block text-xs text-gray-600 dark:text-zinc-300 truncate text-left rtl:text-right", children: inst.app_name }) })
+              ]
+            },
+            inst.id
+          )) })
+        ] }) : renderEmptyState();
       case "Sequences":
         if (isLoadingSequences) return /* @__PURE__ */ jsx55(SkeletonGrid, { count: 6 });
-        return filteredSequences.length > 0 ? renderGrid(filteredSequences.map((s) => renderSequenceCard(s))) : /* @__PURE__ */ jsx55(EmptyState, {});
+        if (loadErrors.sequences) return renderLoadError("sequences");
+        return filteredSequences.length > 0 ? renderGrid(filteredSequences.map((s) => renderSequenceCard(s))) : renderEmptyState();
       case "Channels":
         if (isLoadingChannels) return /* @__PURE__ */ jsx55(SkeletonGrid, { count: 6 });
-        return filteredChannels.length > 0 ? renderGrid(filteredChannels.map((c) => renderChannelCard(c))) : /* @__PURE__ */ jsx55(EmptyState, {});
+        if (loadErrors.channels) return renderLoadError("channels");
+        return filteredChannels.length > 0 ? renderGrid(filteredChannels.map((c) => renderChannelCard(c))) : renderEmptyState();
       case "Layout":
         if (isLoadingLayouts) return /* @__PURE__ */ jsx55(SkeletonGrid, { count: 6 });
-        return filteredLayouts.length > 0 ? renderGrid(filteredLayouts.map((l) => renderLayoutCard(l))) : /* @__PURE__ */ jsx55(EmptyState, {});
+        if (loadErrors.layouts) return renderLoadError("layouts");
+        return filteredLayouts.length > 0 ? renderGrid(filteredLayouts.map((l) => renderLayoutCard(l))) : renderEmptyState();
       case "Canvas":
         if (isLoadingCanvas) return /* @__PURE__ */ jsx55(SkeletonGrid, { count: 6 });
+        if (loadErrors.canvas) return renderLoadError("canvas");
         return filteredCanvasAssets.length > 0 ? /* @__PURE__ */ jsxs41("div", { children: [
           /* @__PURE__ */ jsx55("h3", { className: "text-sm font-medium text-gray-700 dark:text-zinc-300 mb-2", children: t("addContentModal.canvas") }),
-          /* @__PURE__ */ jsx55("div", { className: "grid grid-cols-1 md:grid-cols-3 lg:grid-cols-3 gap-4 py-2", children: filteredCanvasAssets.map((canvas, index) => {
-            const isSelected = selectedCanvasAssets.includes(canvas.uuid);
-            return /* @__PURE__ */ jsxs41(
-              "div",
-              {
-                className: cn2(
-                  "animate-in fade-in slide-in-from-bottom-4 duration-200 relative cursor-pointer flex items-center rounded-md border overflow-hidden shadow",
-                  isSelected ? "border-blue-500 dark:border-blue-400 bg-blue-50 dark:bg-blue-900/20" : "border-[#ECEFF1] dark:border-zinc-800"
-                ),
-                style: { animationDelay: `${index * 30}ms` },
-                onClick: () => toggleCanvasSelection(canvas.uuid),
-                children: [
-                  /* @__PURE__ */ jsx55("div", { className: "w-[110px] h-[86px] flex-shrink-0 flex items-center justify-center bg-[#7C3AED]", children: /* @__PURE__ */ jsx55(Monitor, { className: "text-white size-8" }) }),
-                  /* @__PURE__ */ jsxs41("div", { className: "ps-3 pe-8 py-2 text-start", children: [
-                    /* @__PURE__ */ jsx55("p", { className: "text-sm font-medium truncate max-w-[220px]", children: canvas.name }),
-                    /* @__PURE__ */ jsxs41("p", { className: "text-xs text-gray-600 dark:text-zinc-300", children: [
-                      t("addContentModal.upload"),
-                      " ",
-                      format(new Date(canvas.created_at), "MMM d, yyyy")
-                    ] })
-                  ] }),
-                  /* @__PURE__ */ jsx55(
-                    "div",
-                    {
-                      className: cn2(
-                        "w-5 h-5 rounded-full flex absolute end-4 right-4 rtl:right-auto rtl:left-4 items-center justify-center",
-                        isSelected ? "bg-blue-500 dark:bg-blue-600" : "bg-white dark:bg-card border border-gray-300 dark:border-zinc-700"
-                      ),
-                      children: isSelected && /* @__PURE__ */ jsx55(Check6, { className: "w-3 h-3 text-white" })
-                    }
-                  )
-                ]
-              },
-              canvas.uuid
-            );
-          }) })
-        ] }) : /* @__PURE__ */ jsx55(EmptyState, {});
+          /* @__PURE__ */ jsx55("div", { className: "grid grid-cols-1 md:grid-cols-3 lg:grid-cols-3 gap-4 py-2", children: filteredCanvasAssets.map((canvas, index) => /* @__PURE__ */ jsxs41(
+            SelectableCard,
+            {
+              selected: selectedCanvasAssets.includes(canvas.uuid),
+              onToggle: () => toggleCanvasSelection(canvas.uuid),
+              title: canvas.name,
+              className: "animate-in fade-in slide-in-from-bottom-4 duration-200",
+              style: { animationDelay: `${index * 30}ms` },
+              children: [
+                /* @__PURE__ */ jsx55("span", { className: "w-[110px] h-[86px] flex-shrink-0 flex items-center justify-center bg-[#7C3AED]", children: /* @__PURE__ */ jsx55(Monitor, { "aria-hidden": "true", className: "text-white size-8" }) }),
+                /* @__PURE__ */ jsx55(CardText, { name: canvas.name, children: /* @__PURE__ */ jsxs41("span", { className: "block text-xs text-gray-600 dark:text-zinc-300", children: [
+                  t("addContentModal.upload"),
+                  " ",
+                  format(new Date(canvas.created_at), "MMM d, yyyy")
+                ] }) })
+              ]
+            },
+            canvas.uuid
+          )) })
+        ] }) : renderEmptyState();
       default:
         return null;
     }
@@ -8957,12 +9009,21 @@ var AddContentModal = ({
     /* @__PURE__ */ jsxs41("div", { className: "px-3 lg:px-5 flex flex-col gap-3 flex-1 min-h-0", children: [
       /* @__PURE__ */ jsxs41("div", { className: "flex gap-3 items-center flex-shrink-0 pt-5", children: [
         /* @__PURE__ */ jsx55(search_input_default, { onChange: (e) => setSearchTerm(e.target.value) }),
-        onUploadClick && /* @__PURE__ */ jsxs41(Button2, { size: "lg", onClick: onUploadClick, className: "shrink-0", children: [
-          /* @__PURE__ */ jsx55("span", { className: "w-5 h-5 me-2 flex items-center justify-center border-[1px] border-gray-200 dark:border-zinc-700 rounded-[4px]", children: /* @__PURE__ */ jsx55(Plus, { className: "stroke-[1.8]" }) }),
-          t("addContentModal.upload")
-        ] })
+        onUploadClick && /* @__PURE__ */ jsxs41(
+          Button2,
+          {
+            type: "button",
+            size: "lg",
+            onClick: onUploadClick,
+            className: cn2("shrink-0", PRIMARY_BUTTON_DARK_TEXT),
+            children: [
+              /* @__PURE__ */ jsx55("span", { className: "w-5 h-5 me-2 flex items-center justify-center border-[1px] border-gray-200 dark:border-zinc-700 rounded-[4px]", children: /* @__PURE__ */ jsx55(Plus, { className: "stroke-[1.8]" }) }),
+              t("addContentModal.upload")
+            ]
+          }
+        )
       ] }),
-      /* @__PURE__ */ jsx55("div", { className: "flex-1 overflow-y-auto min-h-0", children: renderTabContent() }),
+      /* @__PURE__ */ jsx55("div", { className: "flex-1 overflow-y-auto min-h-0 -mx-1 px-1", children: renderTabContent() }),
       /* @__PURE__ */ jsxs41("div", { className: "flex justify-between items-center gap-4 py-5 flex-shrink-0 border-t dark:border-zinc-800", children: [
         /* @__PURE__ */ jsxs41("div", { className: "text-sm text-gray-600 dark:text-zinc-400 text-start", children: [
           selectedAssets.length > 0 && /* @__PURE__ */ jsxs41("span", { children: [
@@ -9005,9 +9066,10 @@ var AddContentModal = ({
           /* @__PURE__ */ jsx55(
             Button2,
             {
+              type: "button",
               disabled: !hasSelection,
               onClick: handleAddContent,
-              className: "disabled:cursor-not-allowed",
+              className: cn2("disabled:cursor-not-allowed", PRIMARY_BUTTON_DARK_TEXT),
               children: `${t("addContentModal.add")}${selectedAssets.length > 1 ? ` (${selectedAssets.length})` : ""}`
             }
           )
@@ -9739,7 +9801,7 @@ function useMoveFolderMutation(folderId) {
 }
 
 // src/components/assets/hooks/use-lazy-loading.ts
-import { useState as useState16, useEffect as useEffect16, useRef as useRef2, useCallback as useCallback4, useMemo as useMemo9 } from "react";
+import { useState as useState16, useEffect as useEffect16, useRef as useRef3, useCallback as useCallback4, useMemo as useMemo9 } from "react";
 function useLazyLoading(items, options = {}) {
   const {
     itemsPerBatch = 12,
@@ -9749,7 +9811,7 @@ function useLazyLoading(items, options = {}) {
   } = options;
   const [visibleCount, setVisibleCount] = useState16(itemsPerBatch);
   const [loadingMore, setLoadingMore] = useState16(false);
-  const observerRef = useRef2(null);
+  const observerRef = useRef3(null);
   const visibleItems = useMemo9(() => {
     return items.slice(0, visibleCount);
   }, [items, visibleCount]);
@@ -10703,7 +10765,7 @@ var AssetsHeader = ({
 var AssetsHeader_default = AssetsHeader;
 
 // src/components/assets/components/AssetCard.tsx
-import { useState as useState20, useRef as useRef4, useEffect as useEffect18, useCallback as useCallback5 } from "react";
+import { useState as useState20, useRef as useRef5, useEffect as useEffect18, useCallback as useCallback5 } from "react";
 import {
   Check as Check8,
   Download,
@@ -10870,8 +10932,8 @@ var AssetCard = ({
   const isMenuOpen = openMenuId === data.uuid;
   const isListLike = viewType === "list" || viewType === "grid-list";
   const [newTitle, setNewTitle] = useState20(data.name);
-  const inputRef = useRef4(null);
-  const isCancelledRef = useRef4(false);
+  const inputRef = useRef5(null);
+  const isCancelledRef = useRef5(false);
   useEffect18(() => {
     if (!isRenaming) return;
     setNewTitle(data.name);
@@ -11321,7 +11383,7 @@ var AssetCardSkeleton = ({
 var AssetCard_default = AssetCard;
 
 // src/components/assets/components/FolderCard.tsx
-import React35, { useState as useState21, useRef as useRef5, useEffect as useEffect19, useCallback as useCallback6 } from "react";
+import React35, { useState as useState21, useRef as useRef6, useEffect as useEffect19, useCallback as useCallback6 } from "react";
 import {
   Check as Check9,
   Download as Download2,
@@ -11389,8 +11451,8 @@ var FolderCard = React35.forwardRef(
     const isList = viewType !== "grid";
     const isRenaming = renamingItemId === data.id;
     const [newTitle, setNewTitle] = useState21(data.name);
-    const inputRef = useRef5(null);
-    const isCancelledRef = useRef5(false);
+    const inputRef = useRef6(null);
+    const isCancelledRef = useRef6(false);
     useEffect19(() => {
       setNewTitle(data.name);
     }, [data.name]);
@@ -14395,7 +14457,7 @@ async function detectAdBlocker(options = {}) {
 }
 
 // src/components/ad-blocker/use-ad-blocker.ts
-import { useCallback as useCallback7, useEffect as useEffect24, useRef as useRef6, useState as useState27 } from "react";
+import { useCallback as useCallback7, useEffect as useEffect24, useRef as useRef7, useState as useState27 } from "react";
 var DEFAULT_STORAGE_KEY = "nitx_adblocker_dismissed";
 var DEFAULT_CONFIRM_DELAY_MS = 1500;
 var DEFAULT_RECHECK_INTERVAL_MS = 15e3;
@@ -14467,11 +14529,11 @@ function useAdBlocker(options = {}) {
   const [isDismissed, setIsDismissed] = useState27(() => {
     return getStorageItem(storageType, storageKey) === "true";
   });
-  const onDetectedRef = useRef6(onDetected);
+  const onDetectedRef = useRef7(onDetected);
   onDetectedRef.current = onDetected;
-  const onRecheckRef = useRef6(onRecheck);
+  const onRecheckRef = useRef7(onRecheck);
   onRecheckRef.current = onRecheck;
-  const mountedRef = useRef6(true);
+  const mountedRef = useRef7(true);
   useEffect24(() => {
     mountedRef.current = true;
     return () => {
