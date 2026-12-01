@@ -70,6 +70,7 @@ export function AssetsUploadModal({
         filesWillAppear: t("assets.uploadModal.filesWillAppear"),
         uploadFailed: t("assets.uploadModal.uploadFailed"),
         pleaseTryAgain: t("assets.uploadModal.pleaseTryAgain"),
+        noUploadPermission: t("permissionErrors.upload"),
       },
       onUploadComplete: () => {
         queryClient.invalidateQueries({ queryKey: assetKeys.all(spaceUuid) });

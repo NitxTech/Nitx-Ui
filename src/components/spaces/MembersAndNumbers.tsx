@@ -25,6 +25,7 @@ import {
   type StatCardProps,
 } from "./MembersAndNumbersParts";
 import { useNitxUiTranslation } from "../../i18n/nitxuilib";
+import { describeActionError, isPermissionDenied } from "../../lib/api-errors";
 
 export interface MembersAndNumbersProps {
   spaceId: string;
@@ -188,10 +189,11 @@ const MembersAndNumbers = ({
 
       toast.success(t("membersAndNumbers.toasts.spaceNameUpdated"));
     } catch (error: any) {
-      const renameErrorMessage =
-        error?.response?.data?.errors?.name?.[0] ??
-        error?.response?.data?.message ??
-        t("membersAndNumbers.toasts.failedToUpdateSpaceName");
+      const renameErrorMessage = isPermissionDenied(error)
+        ? t("permissionErrors.action")
+        : error?.response?.data?.errors?.name?.[0] ??
+          error?.response?.data?.message ??
+          t("membersAndNumbers.toasts.failedToUpdateSpaceName");
 
       toast.error(renameErrorMessage);
     } finally {
@@ -213,7 +215,9 @@ const MembersAndNumbers = ({
       await api.updateMemberRole(spaceId, memberId, newRole, member.email);
       toast.success(t("manageMembersModal.role_success"));
     } catch (error) {
-      toast.error(t("manageMembersModal.error"));
+      toast.error(
+        describeActionError(error, t("manageMembersModal.error"), t("permissionErrors.action")),
+      );
       fetchData();
     }
   };
@@ -229,7 +233,13 @@ const MembersAndNumbers = ({
       toast.success(t("membersAndNumbers.toasts.invitationCancelled"));
       setInvitationToCancel(null);
     } catch (error) {
-      toast.error(t("membersAndNumbers.toasts.failedToCancelInvitation"));
+      toast.error(
+        describeActionError(
+          error,
+          t("membersAndNumbers.toasts.failedToCancelInvitation"),
+          t("permissionErrors.action"),
+        ),
+      );
       fetchData();
     }
   };
@@ -248,7 +258,9 @@ const MembersAndNumbers = ({
       toast.success(t("manageMembersModal.removed"));
       setMemberToRemove(null);
     } catch (error) {
-      toast.error(t("manageMembersModal.error_remove"));
+      toast.error(
+        describeActionError(error, t("manageMembersModal.error_remove"), t("permissionErrors.action")),
+      );
       fetchData();
     }
   };
@@ -258,7 +270,13 @@ const MembersAndNumbers = ({
       await api.resendInvitation(spaceId, id);
       toast.success(t("membersAndNumbers.toasts.invitationResent"));
     } catch (error) {
-      toast.error(t("membersAndNumbers.toasts.failedToResendInvitation"));
+      toast.error(
+        describeActionError(
+          error,
+          t("membersAndNumbers.toasts.failedToResendInvitation"),
+          t("permissionErrors.action"),
+        ),
+      );
     }
   };
 
@@ -274,7 +292,13 @@ const MembersAndNumbers = ({
       toast.success(t("membersAndNumbers.toasts.inviteLinkCopied"));
     } catch (error) {
       console.error(error);
-      toast.error(t("membersAndNumbers.toasts.failedToGetInviteLink"));
+      toast.error(
+        describeActionError(
+          error,
+          t("membersAndNumbers.toasts.failedToGetInviteLink"),
+          t("permissionErrors.action"),
+        ),
+      );
     }
   };
 
