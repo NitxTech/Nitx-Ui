@@ -3002,7 +3002,13 @@ import {
   RefreshCw,
   ExternalLink,
   AlertCircle,
-  Sparkles
+  AlertTriangle,
+  Sparkles,
+  Trash2,
+  Loader2,
+  Copy,
+  Check as Check3,
+  Plug
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -3043,7 +3049,7 @@ function Skeleton({
 }
 
 // src/components/user-account/account-preferences-modal.tsx
-import { jsx as jsx11, jsxs as jsxs8 } from "react/jsx-runtime";
+import { Fragment, jsx as jsx11, jsxs as jsxs8 } from "react/jsx-runtime";
 function getSessionTokenFromCookie() {
   if (typeof document === "undefined") return null;
   const cookieNames = [
@@ -3252,6 +3258,18 @@ function AccountPreferencesModal({
   apiUrl,
   apiClient,
   onUpdateUser,
+  showDeleteAccount,
+  requiresDeleteVerificationCode,
+  onRequestDeleteAccountCode,
+  onDeleteAccount,
+  showMcp = true,
+  mcpUrl = "https://mcp.nitx.io/mcp",
+  mcpServerName = "nitx-studio",
+  mcpDocsUrl = "https://docs.nitx.io/mcp",
+  mcpStarterPrompt,
+  connectedMcpApps = [],
+  onDisconnectMcpApp,
+  onMcpStartCreating,
   sectionStatus
 }) {
   let params = null;
@@ -3276,6 +3294,19 @@ function AccountPreferencesModal({
   const [sectionErrors, setSectionErrors] = useState3({});
   const [failedPreference, setFailedPreference] = useState3(null);
   const nameFieldId = useId();
+  const deleteFieldId = useId();
+  const [isDeleteFlowOpen, setIsDeleteFlowOpen] = useState3(false);
+  const [deleteConfirmText, setDeleteConfirmText] = useState3("");
+  const [deleteCodeInput, setDeleteCodeInput] = useState3("");
+  const [isSendingDeleteCode, setIsSendingDeleteCode] = useState3(false);
+  const [deleteCodeSent, setDeleteCodeSent] = useState3(false);
+  const [isDeletingAccount, setIsDeletingAccount] = useState3(false);
+  const [deleteAccountError, setDeleteAccountError] = useState3(null);
+  const [activeMcpTab, setActiveMcpTab] = useState3("claude");
+  const [copiedMcpKey, setCopiedMcpKey] = useState3(null);
+  const [disconnectingAppId, setDisconnectingAppId] = useState3(null);
+  const [mcpError, setMcpError] = useState3(null);
+  const mcpTabId = useId();
   useEffect3(() => {
     setFirstNameInput(initialFirstName);
     setLastNameInput(initialLastName);
@@ -3331,9 +3362,18 @@ function AccountPreferencesModal({
     };
   }, []);
   useEffect3(() => {
-    if (!open && isMobile) {
-      setActiveSection(null);
+    if (!open) {
+      if (isMobile) {
+        setActiveSection(null);
+      }
       setIsEditingName(false);
+      setIsDeleteFlowOpen(false);
+      setDeleteConfirmText("");
+      setDeleteCodeInput("");
+      setDeleteCodeSent(false);
+      setDeleteAccountError(null);
+      setIsDeletingAccount(false);
+      setIsSendingDeleteCode(false);
     }
   }, [open, isMobile]);
   const language = controlledLanguage ?? internalLanguage;
@@ -3543,6 +3583,72 @@ function AccountPreferencesModal({
       window.location.href = myNitxDashboardUrl;
     }
   };
+  const shouldShowDeleteAccount = (showDeleteAccount ?? true) && hasUser;
+  const needsDeleteCode = Boolean(
+    requiresDeleteVerificationCode || onRequestDeleteAccountCode
+  );
+  const trimmedDeleteConfirm = deleteConfirmText.trim();
+  const isDeletePhraseValid = trimmedDeleteConfirm.toLowerCase() === "delete" || trimmedDeleteConfirm === "\u062D\u0630\u0641";
+  const isDeleteCodeValid = !needsDeleteCode || deleteCodeInput.trim().length >= 4;
+  const canConfirmDelete = isDeletePhraseValid && isDeleteCodeValid && !isDeletingAccount;
+  const openDeleteFlow = () => {
+    setDeleteAccountError(null);
+    setIsDeleteFlowOpen(true);
+  };
+  const resetDeleteFlow = () => {
+    if (isDeletingAccount) return;
+    setIsDeleteFlowOpen(false);
+    setDeleteConfirmText("");
+    setDeleteCodeInput("");
+    setDeleteCodeSent(false);
+    setDeleteAccountError(null);
+  };
+  const handleRequestDeleteCode = async () => {
+    if (isSendingDeleteCode || isDeletingAccount) return;
+    if (!onRequestDeleteAccountCode) {
+      setDeleteAccountError(
+        isRTL ? "\u0625\u0631\u0633\u0627\u0644 \u0631\u0645\u0632 \u0627\u0644\u062A\u062D\u0642\u0642 \u063A\u064A\u0631 \u0645\u062A\u0627\u062D \u062D\u0627\u0644\u064A\u0627. \u064A\u0631\u062C\u0649 \u0627\u0644\u0645\u062D\u0627\u0648\u0644\u0629 \u0644\u0627\u062D\u0642\u0627." : "Sending a verification code is not available right now. Please try again later."
+      );
+      return;
+    }
+    setIsSendingDeleteCode(true);
+    setDeleteAccountError(null);
+    try {
+      await onRequestDeleteAccountCode();
+      setDeleteCodeSent(true);
+      toast.success(
+        isRTL ? "\u062A\u0645 \u0625\u0631\u0633\u0627\u0644 \u0631\u0645\u0632 \u0627\u0644\u062A\u062D\u0642\u0642 \u0625\u0644\u0649 \u0628\u0631\u064A\u062F\u0643 \u0627\u0644\u0625\u0644\u0643\u062A\u0631\u0648\u0646\u064A." : "Verification code sent to your email."
+      );
+    } catch (err) {
+      const msg = err instanceof Error && err.message ? err.message : isRTL ? "\u062A\u0639\u0630\u0631 \u0625\u0631\u0633\u0627\u0644 \u0631\u0645\u0632 \u0627\u0644\u062A\u062D\u0642\u0642. \u064A\u0631\u062C\u0649 \u0627\u0644\u0645\u062D\u0627\u0648\u0644\u0629 \u0645\u0631\u0629 \u0623\u062E\u0631\u0649." : "Could not send verification code. Please try again.";
+      setDeleteAccountError(msg);
+      toast.error(msg);
+    } finally {
+      setIsSendingDeleteCode(false);
+    }
+  };
+  const handleConfirmDeleteAccount = async () => {
+    if (!canConfirmDelete) return;
+    if (!onDeleteAccount) {
+      setDeleteAccountError(
+        isRTL ? "\u062D\u0630\u0641 \u0627\u0644\u062D\u0633\u0627\u0628 \u063A\u064A\u0631 \u0645\u062A\u0627\u062D \u0645\u0646 \u0647\u0630\u0627 \u0627\u0644\u062A\u0637\u0628\u064A\u0642 \u062D\u0627\u0644\u064A\u0627. \u064A\u0645\u0643\u0646\u0643 \u0627\u0644\u0645\u062A\u0627\u0628\u0639\u0629 \u0645\u0646 \u0645\u0631\u0643\u0632 \u062D\u0633\u0627\u0628\u0627\u062A My Nitx." : "Account deletion is not available from this app right now. You can continue from the My Nitx Account Portal."
+      );
+      return;
+    }
+    setIsDeletingAccount(true);
+    setDeleteAccountError(null);
+    try {
+      await onDeleteAccount(
+        needsDeleteCode ? { code: deleteCodeInput.trim() } : void 0
+      );
+    } catch (err) {
+      const msg = err instanceof Error && err.message ? err.message : isRTL ? "\u062A\u0639\u0630\u0631 \u062D\u0630\u0641 \u0627\u0644\u062D\u0633\u0627\u0628. \u064A\u0631\u062C\u0649 \u0627\u0644\u0645\u062D\u0627\u0648\u0644\u0629 \u0645\u0631\u0629 \u0623\u062E\u0631\u0649." : "Could not delete your account. Please try again.";
+      setDeleteAccountError(msg);
+      toast.error(msg);
+    } finally {
+      setIsDeletingAccount(false);
+    }
+  };
   const sections = useMemo2(() => {
     const list = [
       {
@@ -3572,10 +3678,23 @@ function AccountPreferencesModal({
         icon: /* @__PURE__ */ jsx11(CreditCard, { className: "size-4 shrink-0 text-zinc-700 dark:text-zinc-300" })
       });
     }
+    if (showMcp) {
+      list.push({
+        key: "mcp",
+        title: "Connect to MCP",
+        titleAr: "\u0627\u0644\u0627\u062A\u0635\u0627\u0644 \u0628\u0640 MCP",
+        description: `Use ${platformDisplayName} from your AI app`,
+        descriptionAr: `\u0627\u0633\u062A\u062E\u062F\u0645 ${platformDisplayName} \u0645\u0646 \u062A\u0637\u0628\u064A\u0642 \u0627\u0644\u0630\u0643\u0627\u0621 \u0627\u0644\u0627\u0635\u0637\u0646\u0627\u0639\u064A`,
+        icon: /* @__PURE__ */ jsx11(Plug, { className: "size-4 shrink-0 text-zinc-700 dark:text-zinc-300" })
+      });
+    }
     return list;
-  }, [shouldShowPlan, platformDisplayName]);
+  }, [shouldShowPlan, showMcp, platformDisplayName]);
   const modalTitle = useMemo2(() => {
     if (isMobile) {
+      if (isDeleteFlowOpen) {
+        return isRTL ? "\u062D\u0630\u0641 \u062D\u0633\u0627\u0628\u064A" : "Delete My Account";
+      }
       if (activeSection === null) {
         return isRTL ? "\u0627\u0644\u0625\u0639\u062F\u0627\u062F\u0627\u062A \u0627\u0644\u0639\u0627\u0645\u0629" : "General Settings";
       }
@@ -3583,8 +3702,8 @@ function AccountPreferencesModal({
       return section ? isRTL ? section.titleAr : section.title : isRTL ? "\u0627\u0644\u0625\u0639\u062F\u0627\u062F\u0627\u062A" : "Settings";
     }
     return isRTL ? "\u0627\u0644\u0625\u0639\u062F\u0627\u062F\u0627\u062A \u0627\u0644\u0639\u0627\u0645\u0629" : "General Settings";
-  }, [isMobile, activeSection, sections, isRTL]);
-  const handleBack = isMobile && activeSection !== null ? () => {
+  }, [isMobile, isDeleteFlowOpen, activeSection, sections, isRTL]);
+  const handleBack = isMobile && isDeleteFlowOpen ? resetDeleteFlow : isMobile && activeSection !== null ? () => {
     setActiveSection(null);
     setIsEditingName(false);
   } : void 0;
@@ -3792,6 +3911,24 @@ function AccountPreferencesModal({
             }
           )
         ] })
+      ] }),
+      shouldShowDeleteAccount && /* @__PURE__ */ jsxs8("div", { className: "bg-white dark:bg-zinc-900 border border-red-200/80 dark:border-red-900/50 rounded-[16px] sm:rounded-[20px] corner-squircle p-4 sm:px-6 sm:py-5 shadow-[0_1px_2px_rgba(0,0,0,0.02)] flex flex-col sm:flex-row sm:items-center justify-between gap-4", children: [
+        /* @__PURE__ */ jsxs8("div", { className: "flex flex-col min-w-0", children: [
+          /* @__PURE__ */ jsx11("h4", { className: "text-sm font-semibold text-red-700 dark:text-red-400", children: isRTL ? "\u062D\u0630\u0641 \u0627\u0644\u062D\u0633\u0627\u0628" : "Delete Account" }),
+          /* @__PURE__ */ jsx11("p", { className: "text-xs text-zinc-600 dark:text-zinc-400 mt-0.5", children: isRTL ? "\u062D\u0630\u0641 \u062D\u0633\u0627\u0628\u0643 \u0641\u064A Nitx \u0648\u062C\u0645\u064A\u0639 \u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u0645\u0631\u062A\u0628\u0637\u0629 \u0628\u0647 \u0646\u0647\u0627\u0626\u064A\u0627." : "Permanently remove your Nitx account and associated data." })
+        ] }),
+        /* @__PURE__ */ jsxs8(
+          "button",
+          {
+            type: "button",
+            onClick: openDeleteFlow,
+            className: "inline-flex items-center justify-center gap-2 min-h-[40px] px-4 py-2 rounded-[10px] corner-squircle border border-red-200 dark:border-red-900/70 bg-red-50 dark:bg-red-950/40 text-xs sm:text-sm font-medium text-red-700 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-950/70 transition-colors shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500",
+            children: [
+              /* @__PURE__ */ jsx11(Trash2, { className: "size-4 shrink-0" }),
+              /* @__PURE__ */ jsx11("span", { children: isRTL ? "\u062D\u0630\u0641 \u062D\u0633\u0627\u0628\u064A" : "Delete My Account" })
+            ]
+          }
+        )
       ] })
     ] });
   };
@@ -3939,6 +4076,527 @@ function AccountPreferencesModal({
       ] })
     ] });
   };
+  const renderMcpDetail = () => {
+    const mcpTabs = [
+      { key: "claude", label: "Claude" },
+      { key: "chatgpt", label: "ChatGPT" },
+      { key: "claude-code", label: "Claude Code" },
+      { key: "cursor", label: "Cursor" },
+      { key: "codex", label: "Codex" }
+    ];
+    const resolvedStarterPrompt = mcpStarterPrompt || `Use ${platformDisplayName} to create a new project and summarize my recent assets.`;
+    const claudeCodeCommand = `claude mcp add --transport http ${mcpServerName} ${mcpUrl}`;
+    const cursorConfigJson = JSON.stringify(
+      {
+        mcpServers: {
+          [mcpServerName]: {
+            type: "http",
+            url: mcpUrl
+          }
+        }
+      },
+      null,
+      2
+    );
+    const codexCommands = `codex mcp add ${mcpServerName} --url ${mcpUrl}
+codex mcp login ${mcpServerName}`;
+    const handleCopyMcp = async (key, value, successLabel) => {
+      try {
+        if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(value);
+        }
+        setCopiedMcpKey(key);
+        toast.success(
+          successLabel || (isRTL ? "\u062A\u0645 \u0627\u0644\u0646\u0633\u062E \u0625\u0644\u0649 \u0627\u0644\u062D\u0627\u0641\u0638\u0629" : "Copied to clipboard")
+        );
+        setTimeout(() => {
+          setCopiedMcpKey((prev) => prev === key ? null : prev);
+        }, 2e3);
+      } catch {
+        toast.error(isRTL ? "\u062A\u0639\u0630\u0631 \u0627\u0644\u0646\u0633\u062E \u0625\u0644\u0649 \u0627\u0644\u062D\u0627\u0641\u0638\u0629" : "Could not copy to clipboard");
+      }
+    };
+    const handleMcpTabKeyDown = (e, index) => {
+      const last = mcpTabs.length - 1;
+      let nextIndex = null;
+      if (e.key === "ArrowRight") {
+        nextIndex = isRTL ? index === 0 ? last : index - 1 : index === last ? 0 : index + 1;
+      } else if (e.key === "ArrowLeft") {
+        nextIndex = isRTL ? index === last ? 0 : index + 1 : index === 0 ? last : index - 1;
+      } else if (e.key === "Home") {
+        nextIndex = 0;
+      } else if (e.key === "End") {
+        nextIndex = last;
+      }
+      if (nextIndex !== null) {
+        e.preventDefault();
+        const nextTab = mcpTabs[nextIndex];
+        setActiveMcpTab(nextTab.key);
+        const btn = document.getElementById(`${mcpTabId}-tab-${nextTab.key}`);
+        btn?.focus();
+      }
+    };
+    const handleDisconnectApp = async (appId) => {
+      if (disconnectingAppId) return;
+      if (!onDisconnectMcpApp) {
+        setMcpError(
+          isRTL ? "\u0641\u0635\u0644 \u0627\u0644\u062A\u0637\u0628\u064A\u0642 \u063A\u064A\u0631 \u0645\u062A\u0627\u062D \u062D\u0627\u0644\u064A\u0627." : "Disconnecting this app is not available right now."
+        );
+        return;
+      }
+      setDisconnectingAppId(appId);
+      setMcpError(null);
+      try {
+        await onDisconnectMcpApp(appId);
+        toast.success(isRTL ? "\u062A\u0645 \u0641\u0635\u0644 \u0627\u0644\u062A\u0637\u0628\u064A\u0642 \u0628\u0646\u062C\u0627\u062D" : "App disconnected");
+      } catch (err) {
+        const msg = err instanceof Error && err.message ? err.message : isRTL ? "\u062A\u0639\u0630\u0631 \u0641\u0635\u0644 \u0627\u0644\u062A\u0637\u0628\u064A\u0642. \u064A\u0631\u062C\u0649 \u0627\u0644\u0645\u062D\u0627\u0648\u0644\u0629 \u0645\u0631\u0629 \u0623\u062E\u0631\u0649." : "Could not disconnect app. Please try again.";
+        setMcpError(msg);
+        toast.error(msg);
+      } finally {
+        setDisconnectingAppId(null);
+      }
+    };
+    const renderStepBadge = (num) => /* @__PURE__ */ jsx11("span", { className: "size-[22px] rounded-full bg-[#212121] dark:bg-zinc-100 text-white dark:text-zinc-900 text-[11.5px] font-medium flex items-center justify-center shrink-0 mt-0.5", children: num });
+    const renderCopyBox = (copyKey, text, multiline = false) => {
+      const isCopied = copiedMcpKey === copyKey;
+      return /* @__PURE__ */ jsxs8(
+        "div",
+        {
+          dir: "ltr",
+          className: "w-full rounded-[10px] corner-squircle bg-[#fafafa] dark:bg-zinc-950 border border-[#d9dae4] dark:border-zinc-800 px-3.5 py-3 flex items-start justify-between gap-3",
+          children: [
+            multiline ? /* @__PURE__ */ jsx11("pre", { className: "flex-1 min-w-0 font-mono text-[12px] sm:text-[12.5px] text-zinc-900 dark:text-zinc-100 whitespace-pre-wrap break-all leading-relaxed m-0", children: text }) : /* @__PURE__ */ jsx11("code", { className: "flex-1 min-w-0 font-mono text-[12.5px] sm:text-[13px] text-zinc-900 dark:text-zinc-100 break-all leading-normal", children: text }),
+            /* @__PURE__ */ jsx11(
+              "button",
+              {
+                type: "button",
+                onClick: () => handleCopyMcp(copyKey, text),
+                "aria-label": isRTL ? "\u0646\u0633\u062E" : "Copy",
+                className: "shrink-0 p-1 rounded-[6px] text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 hover:bg-zinc-200/60 dark:hover:bg-zinc-800 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600",
+                children: isCopied ? /* @__PURE__ */ jsx11(Check3, { className: "size-4 text-emerald-600 dark:text-emerald-400" }) : /* @__PURE__ */ jsx11(Copy, { className: "size-4" })
+              }
+            )
+          ]
+        }
+      );
+    };
+    const renderStarterPromptButton = (variant) => {
+      const isCopied = copiedMcpKey === `prompt-${activeMcpTab}`;
+      return /* @__PURE__ */ jsxs8(
+        "button",
+        {
+          type: "button",
+          onClick: () => handleCopyMcp(
+            `prompt-${activeMcpTab}`,
+            resolvedStarterPrompt,
+            isRTL ? "\u062A\u0645 \u0646\u0633\u062E \u0645\u0648\u062C\u0647 \u0627\u0644\u0628\u062F\u0627\u064A\u0629" : "Starter prompt copied"
+          ),
+          className: cn(
+            "w-full min-h-[40px] px-4 py-2.5 rounded-[10px] corner-squircle text-[13.5px] font-medium inline-flex items-center justify-center gap-2 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600",
+            variant === "green" ? "bg-[#71d083] hover:bg-[#5ec271] text-[#212121]" : "bg-[#212121] hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-zinc-200 text-white dark:text-zinc-900"
+          ),
+          children: [
+            isCopied ? /* @__PURE__ */ jsx11(Check3, { className: "size-4 shrink-0" }) : /* @__PURE__ */ jsx11(Copy, { className: "size-4 shrink-0" }),
+            /* @__PURE__ */ jsx11("span", { children: isCopied ? isRTL ? "\u062A\u0645 \u0627\u0644\u0646\u0633\u062E" : "Copied" : isRTL ? "\u0646\u0633\u062E \u0645\u0648\u062C\u0647 \u0627\u0644\u0628\u062F\u0627\u064A\u0629" : "Copy starter prompt" })
+          ]
+        }
+      );
+    };
+    return /* @__PURE__ */ jsxs8("div", { className: "flex flex-col gap-4", children: [
+      mcpError && renderErrorBanner(mcpError),
+      /* @__PURE__ */ jsxs8("div", { className: "w-full bg-white dark:bg-zinc-900 border border-[#d9dae4] dark:border-zinc-800/90 rounded-[14px] sm:rounded-[16px] corner-squircle shadow-[0_1px_2px_rgba(0,0,0,0.02)] overflow-hidden", children: [
+        /* @__PURE__ */ jsxs8("div", { className: "px-5 sm:px-6 pt-5 pb-4", children: [
+          /* @__PURE__ */ jsx11("h3", { className: "text-[15.5px] font-semibold text-[#212121] dark:text-zinc-100", children: isRTL ? "\u0627\u0644\u0627\u062A\u0635\u0627\u0644 \u0628\u0640 MCP" : "Connect to MCP" }),
+          /* @__PURE__ */ jsx11("p", { className: "text-[12.5px] text-zinc-600 dark:text-zinc-400 mt-1", children: isRTL ? `\u0627\u0633\u062A\u062E\u062F\u0645 ${platformDisplayName} \u0645\u0646 \u062A\u0637\u0628\u064A\u0642 \u0627\u0644\u0630\u0643\u0627\u0621 \u0627\u0644\u0627\u0635\u0637\u0646\u0627\u0639\u064A \u0627\u0644\u062E\u0627\u0635 \u0628\u0643` : `Use ${platformDisplayName} from your AI app` })
+        ] }),
+        /* @__PURE__ */ jsx11("div", { className: "h-px w-full bg-[#d9dae4] dark:bg-zinc-800" }),
+        /* @__PURE__ */ jsx11(
+          "div",
+          {
+            role: "tablist",
+            "aria-label": isRTL ? "\u0627\u062E\u062A\u0631 \u062A\u0637\u0628\u064A\u0642 \u0627\u0644\u0630\u0643\u0627\u0621 \u0627\u0644\u0627\u0635\u0637\u0646\u0627\u0639\u064A" : "Choose your AI app",
+            className: "px-4 py-3 flex items-center gap-1 flex-wrap",
+            children: mcpTabs.map((tab, idx) => {
+              const isSelected = activeMcpTab === tab.key;
+              return /* @__PURE__ */ jsx11(
+                "button",
+                {
+                  id: `${mcpTabId}-tab-${tab.key}`,
+                  role: "tab",
+                  type: "button",
+                  "aria-selected": isSelected,
+                  "aria-controls": `${mcpTabId}-panel`,
+                  tabIndex: isSelected ? 0 : -1,
+                  onClick: () => setActiveMcpTab(tab.key),
+                  onKeyDown: (e) => handleMcpTabKeyDown(e, idx),
+                  className: cn(
+                    "px-3 py-1.5 rounded-[8px] corner-squircle text-[13.5px] font-medium transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600",
+                    isSelected ? "bg-[#212121] dark:bg-white text-white dark:text-zinc-900" : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800/60"
+                  ),
+                  children: tab.label
+                },
+                tab.key
+              );
+            })
+          }
+        ),
+        /* @__PURE__ */ jsx11("div", { className: "h-px w-full bg-[#d9dae4] dark:bg-zinc-800" }),
+        /* @__PURE__ */ jsxs8(
+          "div",
+          {
+            id: `${mcpTabId}-panel`,
+            role: "tabpanel",
+            "aria-labelledby": `${mcpTabId}-tab-${activeMcpTab}`,
+            className: "p-5 sm:p-6 flex flex-col gap-6",
+            children: [
+              activeMcpTab === "claude" && /* @__PURE__ */ jsxs8(Fragment, { children: [
+                /* @__PURE__ */ jsxs8("div", { className: "flex items-start gap-3", children: [
+                  renderStepBadge(1),
+                  /* @__PURE__ */ jsxs8("div", { className: "flex-1 min-w-0 flex flex-col gap-2", children: [
+                    /* @__PURE__ */ jsx11("h4", { className: "text-[15px] sm:text-[15.5px] font-semibold text-zinc-900 dark:text-zinc-100", children: isRTL ? `\u0627\u0646\u0633\u062E \u0631\u0627\u0628\u0637 \u0645\u0648\u0635\u0644 ${platformDisplayName}` : `Copy the ${platformDisplayName} connector URL` }),
+                    /* @__PURE__ */ jsx11("p", { className: "text-[12.5px] text-zinc-600 dark:text-zinc-400", children: isRTL ? "\u0633\u062A\u0644\u0635\u0642 \u0647\u0630\u0627 \u0627\u0644\u0631\u0627\u0628\u0637 \u0641\u064A Claude \u0641\u064A \u0627\u0644\u062E\u0637\u0648\u0629 \u0627\u0644\u062A\u0627\u0644\u064A\u0629." : "You'll paste this URL into Claude in the next step." }),
+                    renderCopyBox("claude-url", mcpUrl)
+                  ] })
+                ] }),
+                /* @__PURE__ */ jsxs8("div", { className: "flex items-start gap-3", children: [
+                  renderStepBadge(2),
+                  /* @__PURE__ */ jsxs8("div", { className: "flex-1 min-w-0 flex flex-col gap-2", children: [
+                    /* @__PURE__ */ jsx11("h4", { className: "text-[15px] sm:text-[15.5px] font-semibold text-zinc-900 dark:text-zinc-100", children: isRTL ? `\u0623\u0636\u0641 ${platformDisplayName} \u0643\u0645\u0648\u0635\u0644 \u0645\u062E\u0635\u0635` : `Add ${platformDisplayName} as a custom connector` }),
+                    /* @__PURE__ */ jsx11("p", { className: "text-[12.5px] text-zinc-600 dark:text-zinc-400", children: isRTL ? `\u0641\u064A \u062A\u0637\u0628\u064A\u0642 Claude \u0623\u0648 claude.ai\u060C \u0627\u0641\u062A\u062D Customize \u062B\u0645 Connectors \u062B\u0645 + Add \u062B\u0645 Add custom connector. \u0633\u0645\u0647 ${platformDisplayName} \u0648\u0627\u0644\u0635\u0642 \u0627\u0644\u0631\u0627\u0628\u0637 \u0648\u0627\u0636\u063A\u0637 Add.` : `In the Claude desktop app or claude.ai, open Customize -> Connectors, then + Add -> Add custom connector. Name it ${platformDisplayName}, paste the URL and click Add.` }),
+                    /* @__PURE__ */ jsx11(
+                      "button",
+                      {
+                        type: "button",
+                        onClick: () => {
+                          handleCopyMcp(
+                            "claude-connector",
+                            mcpUrl,
+                            isRTL ? "\u062A\u0645 \u0646\u0633\u062E \u0627\u0644\u0631\u0627\u0628\u0637. \u0627\u0644\u0635\u0642\u0647 \u0641\u064A \u0625\u0639\u062F\u0627\u062F\u0627\u062A \u0645\u0648\u0635\u0644 Claude." : "Connector URL copied. Paste it in Claude's connector settings."
+                          );
+                        },
+                        className: "w-full min-h-[40px] px-4 py-2.5 rounded-[10px] corner-squircle bg-white dark:bg-zinc-900 border border-[#d9dae4] dark:border-zinc-700 text-[13.5px] font-medium text-zinc-900 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600",
+                        children: isRTL ? "\u0625\u0636\u0627\u0641\u0629 \u0645\u0648\u0635\u0644 \u0645\u062E\u0635\u0635" : "Add custom connector"
+                      }
+                    )
+                  ] })
+                ] }),
+                /* @__PURE__ */ jsxs8("div", { className: "flex items-start gap-3", children: [
+                  renderStepBadge(3),
+                  /* @__PURE__ */ jsxs8("div", { className: "flex-1 min-w-0 flex flex-col gap-2", children: [
+                    /* @__PURE__ */ jsx11("h4", { className: "text-[15px] sm:text-[15.5px] font-semibold text-zinc-900 dark:text-zinc-100", children: isRTL ? "\u0633\u062C\u0644 \u0627\u0644\u062F\u062E\u0648\u0644 \u0648\u0627\u0628\u062F\u0623 \u0627\u0644\u0625\u0646\u0634\u0627\u0621" : "Sign in and start creating" }),
+                    /* @__PURE__ */ jsx11("p", { className: "text-[12.5px] text-zinc-600 dark:text-zinc-400", children: isRTL ? `\u0627\u0636\u063A\u0637 Connect \u0639\u0644\u0649 ${platformDisplayName} \u0648\u0633\u062C\u0644 \u0627\u0644\u062F\u062E\u0648\u0644\u060C \u062B\u0645 \u0627\u0641\u062A\u062D Claude \u0645\u0639 \u062C\u0627\u0647\u0632\u064A\u0629 \u0627\u0644\u0645\u0648\u062C\u0647.` : `Click Connect on ${platformDisplayName} and sign in, then open Claude with the prompt ready.` }),
+                    /* @__PURE__ */ jsxs8(
+                      "button",
+                      {
+                        type: "button",
+                        onClick: () => {
+                          if (onMcpStartCreating) {
+                            onMcpStartCreating("claude");
+                          } else if (typeof window !== "undefined") {
+                            window.open(
+                              `https://claude.ai/new?q=${encodeURIComponent(resolvedStarterPrompt)}`,
+                              "_blank",
+                              "noopener,noreferrer"
+                            );
+                          }
+                        },
+                        className: "w-full sm:w-auto sm:min-w-[260px] max-w-[462px] min-h-[40px] px-5 py-2.5 rounded-[12px] corner-squircle bg-[#eb8f70] hover:bg-[#e07d5c] text-white text-[14px] font-medium inline-flex items-center justify-center gap-2 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb8f70] focus-visible:ring-offset-2",
+                        children: [
+                          /* @__PURE__ */ jsx11(Sparkles, { className: "size-4 shrink-0" }),
+                          /* @__PURE__ */ jsx11("span", { children: isRTL ? "\u0627\u0628\u062F\u0623 \u0627\u0644\u0625\u0646\u0634\u0627\u0621" : "Start creating" })
+                        ]
+                      }
+                    ),
+                    /* @__PURE__ */ jsx11("p", { className: "text-[12px] text-zinc-500 dark:text-zinc-400", children: isRTL ? "\u064A\u062A\u0637\u0644\u0628 \u0625\u0643\u0645\u0627\u0644 \u0627\u0644\u062E\u0637\u0648\u062A\u064A\u0646 1 \u0648 2 \u0623\u0648\u0644\u0627." : "Requires steps 1 and 2 completed first." })
+                  ] })
+                ] })
+              ] }),
+              activeMcpTab === "chatgpt" && /* @__PURE__ */ jsxs8(Fragment, { children: [
+                /* @__PURE__ */ jsxs8("div", { className: "flex items-start gap-3", children: [
+                  renderStepBadge(1),
+                  /* @__PURE__ */ jsxs8("div", { className: "flex-1 min-w-0 flex flex-col gap-2", children: [
+                    /* @__PURE__ */ jsx11("h4", { className: "text-[15px] sm:text-[15.5px] font-semibold text-zinc-900 dark:text-zinc-100", children: isRTL ? `\u0627\u0646\u0633\u062E \u0631\u0627\u0628\u0637 \u0645\u0648\u0635\u0644 ${platformDisplayName}` : `Copy the ${platformDisplayName} connector URL` }),
+                    /* @__PURE__ */ jsx11("p", { className: "text-[12.5px] text-zinc-600 dark:text-zinc-400", children: isRTL ? "\u0633\u062A\u0644\u0635\u0642 \u0647\u0630\u0627 \u0627\u0644\u0631\u0627\u0628\u0637 \u0641\u064A ChatGPT \u0641\u064A \u0627\u0644\u062E\u0637\u0648\u0629 \u0627\u0644\u062A\u0627\u0644\u064A\u0629." : "You'll paste this URL into ChatGPT in the next step." }),
+                    renderCopyBox("chatgpt-url", mcpUrl)
+                  ] })
+                ] }),
+                /* @__PURE__ */ jsxs8("div", { className: "flex items-start gap-3", children: [
+                  renderStepBadge(2),
+                  /* @__PURE__ */ jsxs8("div", { className: "flex-1 min-w-0 flex flex-col gap-2", children: [
+                    /* @__PURE__ */ jsx11("h4", { className: "text-[15px] sm:text-[15.5px] font-semibold text-zinc-900 dark:text-zinc-100", children: isRTL ? "\u0627\u0631\u0628\u0637 \u062D\u0633\u0627\u0628\u0643 \u0641\u064A Nitx" : "Connect your Nitx account" }),
+                    /* @__PURE__ */ jsx11("p", { className: "text-[12.5px] text-zinc-600 dark:text-zinc-400", children: isRTL ? `\u0627\u062A\u0628\u0639 \u0627\u0644\u062E\u0637\u0648\u0627\u062A \u0641\u064A ChatGPT \u0644\u062A\u0633\u062C\u064A\u0644 \u0627\u0644\u062F\u062E\u0648\u0644 \u0625\u0644\u0649 ${platformDisplayName} \u0648\u0627\u0644\u0627\u062A\u0635\u0627\u0644.` : `Follow the prompts in ChatGPT to sign in to ${platformDisplayName} and connect.` })
+                  ] })
+                ] }),
+                /* @__PURE__ */ jsxs8("div", { className: "flex items-start gap-3", children: [
+                  renderStepBadge(3),
+                  /* @__PURE__ */ jsxs8("div", { className: "flex-1 min-w-0 flex flex-col gap-2", children: [
+                    /* @__PURE__ */ jsx11("h4", { className: "text-[15px] sm:text-[15.5px] font-semibold text-zinc-900 dark:text-zinc-100", children: isRTL ? "\u0627\u0628\u062F\u0623 \u0627\u0644\u0625\u0646\u0634\u0627\u0621 \u0641\u064A ChatGPT" : "Start creating in ChatGPT" }),
+                    /* @__PURE__ */ jsx11("p", { className: "text-[12.5px] text-zinc-600 dark:text-zinc-400", children: isRTL ? `\u0628\u0639\u062F \u0627\u0644\u0627\u062A\u0635\u0627\u0644\u060C \u0627\u0637\u0644\u0628 \u0645\u0646 ChatGPT \u0627\u0644\u0625\u0646\u0634\u0627\u0621 \u0628\u0627\u0633\u062A\u062E\u062F\u0627\u0645 ${platformDisplayName}. \u062C\u0631\u0628 \u0647\u0630\u0627 \u0627\u0644\u0645\u0648\u062C\u0647 \u0645\u0639 \u0635\u0648\u0631\u0629 \u0645\u0646\u062A\u062C.` : `Once connected, ask ChatGPT to create with ${platformDisplayName}. Try this prompt with a product image.` }),
+                    renderStarterPromptButton("dark")
+                  ] })
+                ] })
+              ] }),
+              activeMcpTab === "claude-code" && /* @__PURE__ */ jsxs8(Fragment, { children: [
+                /* @__PURE__ */ jsxs8("div", { className: "flex items-start gap-3", children: [
+                  renderStepBadge(1),
+                  /* @__PURE__ */ jsxs8("div", { className: "flex-1 min-w-0 flex flex-col gap-2", children: [
+                    /* @__PURE__ */ jsx11("h4", { className: "text-[15px] sm:text-[15.5px] font-semibold text-zinc-900 dark:text-zinc-100", children: isRTL ? `\u0623\u0636\u0641 ${platformDisplayName}` : `Add ${platformDisplayName}` }),
+                    /* @__PURE__ */ jsx11("p", { className: "text-[12.5px] text-zinc-600 dark:text-zinc-400", children: isRTL ? `\u0634\u063A\u0644 \u0647\u0630\u0627 \u0627\u0644\u0623\u0645\u0631 \u0641\u064A \u0627\u0644\u0637\u0631\u0641\u064A\u0629 \u0644\u0625\u0636\u0627\u0641\u0629 \u062E\u0627\u062F\u0645 MCP \u0627\u0644\u062E\u0627\u0635 \u0628\u0640 ${platformDisplayName}.` : `Run this command in your terminal to add the ${platformDisplayName} MCP server.` }),
+                    renderCopyBox("claude-code-cmd", claudeCodeCommand, true)
+                  ] })
+                ] }),
+                /* @__PURE__ */ jsxs8("div", { className: "flex items-start gap-3", children: [
+                  renderStepBadge(2),
+                  /* @__PURE__ */ jsxs8("div", { className: "flex-1 min-w-0 flex flex-col gap-2", children: [
+                    /* @__PURE__ */ jsx11("h4", { className: "text-[15px] sm:text-[15.5px] font-semibold text-zinc-900 dark:text-zinc-100", children: isRTL ? "\u0627\u062A\u0635\u0644 \u0648\u0627\u0628\u062F\u0623 \u0627\u0644\u0625\u0646\u0634\u0627\u0621" : "Connect and start creating" }),
+                    /* @__PURE__ */ jsx11("p", { className: "text-[12.5px] text-zinc-600 dark:text-zinc-400", children: isRTL ? `\u0634\u063A\u0644 /mcp \u0641\u064A Claude Code \u0648\u0633\u062C\u0644 \u0627\u0644\u062F\u062E\u0648\u0644\u060C \u062B\u0645 \u0627\u0637\u0644\u0628 \u0645\u0646 Claude Code \u0627\u0644\u0625\u0646\u0634\u0627\u0621 \u0628\u0627\u0633\u062A\u062E\u062F\u0627\u0645 ${platformDisplayName}.` : `Run /mcp in Claude Code and sign in, then ask Claude Code to create with ${platformDisplayName}.` })
+                  ] })
+                ] })
+              ] }),
+              activeMcpTab === "cursor" && /* @__PURE__ */ jsxs8(Fragment, { children: [
+                /* @__PURE__ */ jsxs8("div", { className: "flex items-start gap-3", children: [
+                  renderStepBadge(1),
+                  /* @__PURE__ */ jsxs8("div", { className: "flex-1 min-w-0 flex flex-col gap-2", children: [
+                    /* @__PURE__ */ jsx11("h4", { className: "text-[15px] sm:text-[15.5px] font-semibold text-zinc-900 dark:text-zinc-100", children: isRTL ? `\u0623\u0636\u0641 ${platformDisplayName} \u0625\u0644\u0649 \u0625\u0639\u062F\u0627\u062F\u0627\u062A MCP` : `Add ${platformDisplayName} to your MCP config` }),
+                    /* @__PURE__ */ jsx11("p", { className: "text-[12.5px] text-zinc-600 dark:text-zinc-400", children: isRTL ? "\u0623\u0636\u0641 \u0647\u0630\u0627 \u0627\u0644\u0625\u0639\u062F\u0627\u062F \u0641\u064A ~/.cursor/mcp.json \u0623\u0648 \u0645\u0644\u0641 .cursor/mcp.json \u062F\u0627\u062E\u0644 \u0627\u0644\u0645\u0634\u0631\u0648\u0639." : "Drop this into ~/.cursor/mcp.json, or the project's .cursor/mcp.json." }),
+                    renderCopyBox("cursor-json", cursorConfigJson, true)
+                  ] })
+                ] }),
+                /* @__PURE__ */ jsxs8("div", { className: "flex items-start gap-3", children: [
+                  renderStepBadge(2),
+                  /* @__PURE__ */ jsxs8("div", { className: "flex-1 min-w-0 flex flex-col gap-2", children: [
+                    /* @__PURE__ */ jsx11("h4", { className: "text-[15px] sm:text-[15.5px] font-semibold text-zinc-900 dark:text-zinc-100", children: isRTL ? "\u0627\u0628\u062F\u0623 \u0627\u0644\u0625\u0646\u0634\u0627\u0621 \u0641\u064A Cursor" : "Start creating in Cursor" }),
+                    /* @__PURE__ */ jsx11("p", { className: "text-[12.5px] text-zinc-600 dark:text-zinc-400", children: isRTL ? `\u064A\u0633\u062C\u0644 Cursor \u0627\u0644\u062F\u062E\u0648\u0644 \u0639\u0628\u0631 \u0627\u0644\u0645\u062A\u0635\u0641\u062D \u0641\u064A \u0627\u0644\u0645\u0631\u0629 \u0627\u0644\u0623\u0648\u0644\u0649 \u0627\u0644\u062A\u064A \u064A\u0633\u062A\u062F\u0639\u064A \u0641\u064A\u0647\u0627 \u0623\u062F\u0627\u0629 ${platformDisplayName}.` : `Cursor signs in through the browser the first time it calls a ${platformDisplayName} tool.` }),
+                    renderStarterPromptButton("green"),
+                    /* @__PURE__ */ jsx11("p", { className: "text-[12px] text-zinc-500 dark:text-zinc-400", children: isRTL ? "\u0627\u0644\u0635\u0642\u0647 \u0641\u064A \u0645\u062D\u0627\u062F\u062B\u0629 Cursor." : "Paste into Cursor's chat." })
+                  ] })
+                ] })
+              ] }),
+              activeMcpTab === "codex" && /* @__PURE__ */ jsxs8(Fragment, { children: [
+                /* @__PURE__ */ jsxs8("div", { className: "flex items-start gap-3", children: [
+                  renderStepBadge(1),
+                  /* @__PURE__ */ jsxs8("div", { className: "flex-1 min-w-0 flex flex-col gap-2", children: [
+                    /* @__PURE__ */ jsx11("h4", { className: "text-[15px] sm:text-[15.5px] font-semibold text-zinc-900 dark:text-zinc-100", children: isRTL ? `\u0623\u0636\u0641 \u062E\u0627\u062F\u0645 ${platformDisplayName}` : `Add the ${platformDisplayName} server` }),
+                    /* @__PURE__ */ jsx11("p", { className: "text-[12.5px] text-zinc-600 dark:text-zinc-400", children: isRTL ? "\u0623\u0645\u0631\u0627\u0646: \u0623\u0636\u0641 \u0627\u0644\u062E\u0627\u062F\u0645\u060C \u062B\u0645 \u0633\u062C\u0644 \u0627\u0644\u062F\u062E\u0648\u0644 \u0639\u0628\u0631 \u0627\u0644\u0645\u062A\u0635\u0641\u062D." : "Two commands: add the server, then sign in through the browser." }),
+                    renderCopyBox("codex-cmds", codexCommands, true)
+                  ] })
+                ] }),
+                /* @__PURE__ */ jsxs8("div", { className: "flex items-start gap-3", children: [
+                  renderStepBadge(2),
+                  /* @__PURE__ */ jsxs8("div", { className: "flex-1 min-w-0 flex flex-col gap-2", children: [
+                    /* @__PURE__ */ jsx11("h4", { className: "text-[15px] sm:text-[15.5px] font-semibold text-zinc-900 dark:text-zinc-100", children: isRTL ? "\u0627\u0628\u062F\u0623 \u0627\u0644\u0625\u0646\u0634\u0627\u0621 \u0641\u064A Codex" : "Start creating in Codex" }),
+                    /* @__PURE__ */ jsx11("p", { className: "text-[12.5px] text-zinc-600 dark:text-zinc-400", children: isRTL ? `\u0648\u062C\u0647 Codex \u0625\u0644\u0649 ${platformDisplayName} \u062B\u0645 \u0627\u0637\u0644\u0628 \u0627\u0644\u0645\u0647\u0645\u0629.` : `Point Codex at ${platformDisplayName}, then at the job.` }),
+                    renderStarterPromptButton("dark"),
+                    /* @__PURE__ */ jsx11("p", { className: "text-[12px] text-zinc-500 dark:text-zinc-400", children: isRTL ? "\u0627\u0644\u0635\u0642\u0647 \u0641\u064A \u0645\u062D\u0627\u062F\u062B\u0629 Codex." : "Paste into Codex's chat." })
+                  ] })
+                ] })
+              ] }),
+              /* @__PURE__ */ jsx11("div", { children: /* @__PURE__ */ jsx11(
+                "a",
+                {
+                  href: mcpDocsUrl,
+                  target: "_blank",
+                  rel: "noopener noreferrer",
+                  className: "text-[12.5px] text-zinc-900 dark:text-zinc-200 underline underline-offset-4 hover:opacity-80 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded-[4px]",
+                  children: isRTL ? "\u062F\u0644\u064A\u0644 \u0627\u0644\u0625\u0639\u062F\u0627\u062F \u0627\u0644\u0643\u0627\u0645\u0644 \u0641\u064A \u0648\u062B\u0627\u0626\u0642 Nitx" : "Full setup guide in the Nitx docs"
+                }
+              ) })
+            ]
+          }
+        )
+      ] }),
+      /* @__PURE__ */ jsxs8("div", { className: "w-full bg-white dark:bg-zinc-900 border border-[#e6e7ec] dark:border-zinc-800/90 rounded-[14px] sm:rounded-[16px] corner-squircle px-5 py-4 shadow-[0_1px_2px_rgba(0,0,0,0.02)] flex flex-col gap-3", children: [
+        /* @__PURE__ */ jsxs8("div", { className: "flex flex-col gap-1", children: [
+          /* @__PURE__ */ jsx11("h4", { className: "text-[15px] sm:text-[16px] font-medium text-zinc-900 dark:text-zinc-100", children: isRTL ? "\u0627\u0644\u062A\u0637\u0628\u064A\u0642\u0627\u062A \u0627\u0644\u0645\u062A\u0635\u0644\u0629" : "Connected apps" }),
+          /* @__PURE__ */ jsx11("p", { className: "text-[12px] sm:text-[13px] text-zinc-500 dark:text-zinc-400", children: connectedMcpApps.length === 0 ? isRTL ? "\u0644\u0627 \u062A\u0648\u062C\u062F \u062A\u0637\u0628\u064A\u0642\u0627\u062A \u0630\u0643\u0627\u0621 \u0627\u0635\u0637\u0646\u0627\u0639\u064A \u0645\u062A\u0635\u0644\u0629 \u0628\u0639\u062F. \u0627\u062A\u0628\u0639 \u0627\u0644\u062E\u0637\u0648\u0627\u062A \u0623\u0639\u0644\u0627\u0647 \u0644\u0631\u0628\u0637 \u062A\u0637\u0628\u064A\u0642." : "No AI apps connected yet. Follow the steps above to connect one." : isRTL ? "\u0627\u0644\u062A\u0637\u0628\u064A\u0642\u0627\u062A \u0627\u0644\u062A\u064A \u064A\u0645\u0643\u0646\u0647\u0627 \u0627\u0644\u0648\u0635\u0648\u0644 \u0625\u0644\u0649 Nitx \u0646\u064A\u0627\u0628\u0629 \u0639\u0646\u0643" : "Apps that can access Nitx on your behalf" })
+        ] }),
+        connectedMcpApps.length > 0 && /* @__PURE__ */ jsx11("div", { className: "flex flex-col divide-y divide-zinc-200/80 dark:divide-zinc-800/80", children: connectedMcpApps.map((app) => {
+          const isConnected = app.status !== "disconnected";
+          const isDisconnecting = disconnectingAppId === app.id;
+          const metaParts = [app.scope, app.lastUsed].filter(Boolean);
+          return /* @__PURE__ */ jsxs8(
+            "div",
+            {
+              className: "py-3 first:pt-1 last:pb-1 flex flex-col sm:flex-row sm:items-center justify-between gap-3",
+              children: [
+                /* @__PURE__ */ jsxs8("div", { className: "flex items-center gap-3 min-w-0", children: [
+                  /* @__PURE__ */ jsx11("div", { className: "size-9 rounded-full bg-[#d97757] text-white flex items-center justify-center shrink-0", children: /* @__PURE__ */ jsx11(Sparkles, { className: "size-4" }) }),
+                  /* @__PURE__ */ jsxs8("div", { className: "flex flex-col min-w-0", children: [
+                    /* @__PURE__ */ jsxs8("div", { className: "flex items-center gap-2 flex-wrap", children: [
+                      /* @__PURE__ */ jsx11("span", { className: "text-sm font-medium text-zinc-900 dark:text-zinc-100 truncate", children: app.name }),
+                      /* @__PURE__ */ jsx11(
+                        "span",
+                        {
+                          className: cn(
+                            "px-2 py-0.5 rounded-full text-[10px] font-medium leading-none",
+                            isConnected ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400" : "bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400"
+                          ),
+                          children: isConnected ? isRTL ? "\u0645\u062A\u0635\u0644" : "Connected" : isRTL ? "\u063A\u064A\u0631 \u0645\u062A\u0635\u0644" : "Disconnected"
+                        }
+                      )
+                    ] }),
+                    metaParts.length > 0 && /* @__PURE__ */ jsx11("span", { className: "text-xs text-zinc-500 dark:text-zinc-400 truncate mt-0.5", children: metaParts.join(" \xB7 ") })
+                  ] })
+                ] }),
+                isConnected && /* @__PURE__ */ jsx11(
+                  "button",
+                  {
+                    type: "button",
+                    onClick: () => handleDisconnectApp(app.id),
+                    disabled: isDisconnecting,
+                    className: "min-h-[34px] px-3.5 py-1.5 rounded-[9px] corner-squircle border border-[#d9dae4] dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs font-medium text-zinc-900 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50 shrink-0 self-start sm:self-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600",
+                    children: isDisconnecting ? isRTL ? "\u062C\u0627\u0631\u064A \u0627\u0644\u0641\u0635\u0644..." : "Disconnecting..." : isRTL ? "\u0641\u0635\u0644" : "Disconnect"
+                  }
+                )
+              ]
+            },
+            app.id
+          );
+        }) })
+      ] })
+    ] });
+  };
+  const renderDeleteAccountDetail = () => {
+    const scrollFieldIntoView = (e) => {
+      e.currentTarget.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    };
+    return /* @__PURE__ */ jsxs8(
+      "form",
+      {
+        className: "flex flex-col gap-4",
+        onSubmit: (e) => {
+          e.preventDefault();
+          handleConfirmDeleteAccount();
+        },
+        children: [
+          deleteAccountError && renderErrorBanner(
+            deleteAccountError,
+            onDeleteAccount && canConfirmDelete ? handleConfirmDeleteAccount : void 0
+          ),
+          /* @__PURE__ */ jsxs8("div", { className: "w-full bg-white dark:bg-zinc-900 border border-red-200/90 dark:border-red-900/60 rounded-[16px] sm:rounded-[20px] corner-squircle p-4 sm:p-6 shadow-[0_1px_2px_rgba(0,0,0,0.02)] flex flex-col gap-4", children: [
+            /* @__PURE__ */ jsxs8("div", { className: "flex items-start gap-3", children: [
+              /* @__PURE__ */ jsx11("div", { className: "size-10 rounded-[12px] corner-squircle bg-red-50 dark:bg-red-950/60 text-red-600 dark:text-red-400 flex items-center justify-center shrink-0", children: /* @__PURE__ */ jsx11(AlertTriangle, { className: "size-5" }) }),
+              /* @__PURE__ */ jsxs8("div", { className: "flex flex-col min-w-0", children: [
+                /* @__PURE__ */ jsx11("h3", { className: "text-[15px] sm:text-base font-semibold text-zinc-900 dark:text-zinc-100", children: isRTL ? "\u062A\u0623\u0643\u064A\u062F \u062D\u0630\u0641 \u0627\u0644\u062D\u0633\u0627\u0628" : "Confirm account deletion" }),
+                /* @__PURE__ */ jsx11("p", { className: "text-xs sm:text-[13px] text-zinc-600 dark:text-zinc-400 mt-1", children: isRTL ? "\u064A\u0631\u062C\u0649 \u0645\u0631\u0627\u062C\u0639\u0629 \u0645\u0627 \u0633\u064A\u062D\u062F\u062B \u0642\u0628\u0644 \u0627\u0644\u0645\u062A\u0627\u0628\u0639\u0629. \u0644\u0627 \u064A\u0645\u0643\u0646 \u0627\u0644\u062A\u0631\u0627\u062C\u0639 \u0639\u0646 \u0647\u0630\u0627 \u0627\u0644\u0625\u062C\u0631\u0627\u0621." : "Please review what will happen before continuing. This action cannot be undone." })
+              ] })
+            ] }),
+            (userName || userEmail) && /* @__PURE__ */ jsxs8("div", { className: "rounded-[12px] corner-squircle bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-200/80 dark:border-zinc-800/80 px-3.5 py-2.5 flex flex-col gap-0.5", children: [
+              userName && /* @__PURE__ */ jsx11("span", { className: "text-xs sm:text-sm font-medium text-zinc-900 dark:text-zinc-100 truncate", children: userName }),
+              userEmail && /* @__PURE__ */ jsx11("span", { className: "text-xs text-zinc-500 dark:text-zinc-400 truncate", children: userEmail })
+            ] }),
+            /* @__PURE__ */ jsxs8("ul", { className: "flex flex-col gap-2 text-xs sm:text-[13px] text-zinc-700 dark:text-zinc-300 bg-red-50/60 dark:bg-red-950/25 border border-red-200/60 dark:border-red-900/40 rounded-[12px] corner-squircle p-3.5 list-disc ps-7", children: [
+              /* @__PURE__ */ jsx11("li", { children: isRTL ? "\u0633\u064A\u062A\u0645 \u0625\u0632\u0627\u0644\u0629 \u062D\u0633\u0627\u0628\u0643 \u0648\u0645\u0644\u0641\u0643 \u0627\u0644\u0634\u062E\u0635\u064A \u0648\u0625\u0644\u063A\u0627\u0621 \u0648\u0635\u0648\u0644\u0643 \u0625\u0644\u0649 \u0645\u0646\u062A\u062C\u0627\u062A Nitx." : "Your account, profile, and access across Nitx products will be removed." }),
+              /* @__PURE__ */ jsx11("li", { children: isRTL ? "\u0642\u062F \u062A\u062A\u0623\u062B\u0631 \u0627\u0644\u0645\u0633\u0627\u062D\u0627\u062A \u0648\u0627\u0644\u0627\u0634\u062A\u0631\u0627\u0643\u0627\u062A \u0648\u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u0645\u062D\u0641\u0648\u0638\u0629 \u0628\u0634\u0643\u0644 \u062F\u0627\u0626\u0645." : "Active spaces, memberships, and stored data may be permanently affected." }),
+              /* @__PURE__ */ jsx11("li", { children: isRTL ? "\u0633\u064A\u062A\u0645 \u062A\u0633\u062C\u064A\u0644 \u062E\u0631\u0648\u062C\u0643 \u0648\u0625\u0646\u0647\u0627\u0621 \u062C\u0644\u0633\u062A\u0643 \u0627\u0644\u062D\u0627\u0644\u064A\u0629 \u0641\u0648\u0631 \u0627\u0643\u062A\u0645\u0627\u0644 \u0627\u0644\u062D\u0630\u0641." : "Your current session will be signed out immediately once deletion completes." })
+            ] }),
+            needsDeleteCode && /* @__PURE__ */ jsxs8("div", { className: "flex flex-col gap-2 pt-1", children: [
+              /* @__PURE__ */ jsxs8("div", { className: "flex items-center justify-between gap-2 flex-wrap", children: [
+                /* @__PURE__ */ jsx11(
+                  "label",
+                  {
+                    htmlFor: `${deleteFieldId}-code`,
+                    className: "text-xs sm:text-sm font-medium text-zinc-900 dark:text-zinc-100",
+                    children: isRTL ? "\u0631\u0645\u0632 \u0627\u0644\u062A\u062D\u0642\u0642 \u0639\u0628\u0631 \u0627\u0644\u0628\u0631\u064A\u062F" : "Email verification code"
+                  }
+                ),
+                onRequestDeleteAccountCode && /* @__PURE__ */ jsx11(
+                  "button",
+                  {
+                    type: "button",
+                    onClick: handleRequestDeleteCode,
+                    disabled: isSendingDeleteCode || isDeletingAccount,
+                    className: "text-xs font-medium text-[#183EC2] dark:text-blue-400 hover:underline disabled:opacity-50 cursor-pointer rounded-[6px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600",
+                    children: isSendingDeleteCode ? isRTL ? "\u062C\u0627\u0631\u064A \u0627\u0644\u0625\u0631\u0633\u0627\u0644..." : "Sending..." : deleteCodeSent ? isRTL ? "\u0625\u0639\u0627\u062F\u0629 \u0625\u0631\u0633\u0627\u0644 \u0627\u0644\u0631\u0645\u0632" : "Resend code" : isRTL ? "\u0625\u0631\u0633\u0627\u0644 \u0631\u0645\u0632 \u0627\u0644\u062A\u062D\u0642\u0642" : "Send verification code"
+                  }
+                )
+              ] }),
+              /* @__PURE__ */ jsx11(
+                "input",
+                {
+                  id: `${deleteFieldId}-code`,
+                  type: "text",
+                  inputMode: "numeric",
+                  autoComplete: "one-time-code",
+                  maxLength: 12,
+                  value: deleteCodeInput,
+                  onChange: (e) => setDeleteCodeInput(e.target.value),
+                  onFocus: scrollFieldIntoView,
+                  disabled: isDeletingAccount,
+                  placeholder: isRTL ? "\u0623\u062F\u062E\u0644 \u0631\u0645\u0632 \u0627\u0644\u062A\u062D\u0642\u0642" : "Enter verification code",
+                  className: "min-h-[44px] px-3 text-base sm:text-sm rounded-[10px] corner-squircle border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
+                }
+              )
+            ] }),
+            /* @__PURE__ */ jsxs8("div", { className: "flex flex-col gap-1.5 pt-1", children: [
+              /* @__PURE__ */ jsx11(
+                "label",
+                {
+                  htmlFor: `${deleteFieldId}-phrase`,
+                  className: "text-xs sm:text-sm font-medium text-zinc-900 dark:text-zinc-100",
+                  children: isRTL ? '\u0627\u0643\u062A\u0628 "\u062D\u0630\u0641" \u0623\u0648 "DELETE" \u0644\u0644\u062A\u0623\u0643\u064A\u062F' : 'Type "DELETE" to confirm'
+                }
+              ),
+              /* @__PURE__ */ jsx11(
+                "input",
+                {
+                  id: `${deleteFieldId}-phrase`,
+                  type: "text",
+                  autoComplete: "off",
+                  autoCapitalize: "characters",
+                  spellCheck: false,
+                  value: deleteConfirmText,
+                  onChange: (e) => setDeleteConfirmText(e.target.value),
+                  onFocus: scrollFieldIntoView,
+                  disabled: isDeletingAccount,
+                  placeholder: isRTL ? "\u062D\u0630\u0641" : "DELETE",
+                  "aria-describedby": `${deleteFieldId}-hint`,
+                  className: "min-h-[44px] px-3 text-base sm:text-sm rounded-[10px] corner-squircle border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
+                }
+              ),
+              /* @__PURE__ */ jsx11(
+                "span",
+                {
+                  id: `${deleteFieldId}-hint`,
+                  className: "text-[11px] sm:text-xs text-zinc-500 dark:text-zinc-400",
+                  children: isRTL ? "\u0644\u0646 \u064A\u062A\u0645 \u062D\u0630\u0641 \u0627\u0644\u062D\u0633\u0627\u0628 \u0625\u0644\u0627 \u0628\u0639\u062F \u0643\u062A\u0627\u0628\u0629 \u0643\u0644\u0645\u0629 \u0627\u0644\u062A\u0623\u0643\u064A\u062F \u0648\u0627\u0644\u0636\u063A\u0637 \u0639\u0644\u0649 \u0632\u0631 \u0627\u0644\u062D\u0630\u0641." : "Your account will only be deleted after entering the confirmation word and submitting."
+                }
+              )
+            ] }),
+            /* @__PURE__ */ jsxs8("div", { className: "flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5 pt-2", children: [
+              /* @__PURE__ */ jsx11(
+                "button",
+                {
+                  type: "button",
+                  onClick: resetDeleteFlow,
+                  disabled: isDeletingAccount,
+                  className: "min-h-[44px] sm:min-h-[40px] px-4 rounded-[10px] corner-squircle border border-zinc-200 dark:border-zinc-800 text-sm font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600",
+                  children: isRTL ? "\u0625\u0644\u063A\u0627\u0621" : "Cancel"
+                }
+              ),
+              /* @__PURE__ */ jsx11(
+                "button",
+                {
+                  type: "submit",
+                  disabled: !canConfirmDelete,
+                  "aria-busy": isDeletingAccount,
+                  className: "min-h-[44px] sm:min-h-[40px] px-4 rounded-[10px] corner-squircle bg-red-600 text-white text-sm font-medium hover:bg-red-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2",
+                  children: isDeletingAccount ? /* @__PURE__ */ jsxs8(Fragment, { children: [
+                    /* @__PURE__ */ jsx11(Loader2, { className: "size-4 animate-spin shrink-0" }),
+                    /* @__PURE__ */ jsx11("span", { children: isRTL ? "\u062C\u0627\u0631\u064A \u062D\u0630\u0641 \u0627\u0644\u062D\u0633\u0627\u0628..." : "Deleting account..." })
+                  ] }) : /* @__PURE__ */ jsxs8(Fragment, { children: [
+                    /* @__PURE__ */ jsx11(Trash2, { className: "size-4 shrink-0" }),
+                    /* @__PURE__ */ jsx11("span", { children: isRTL ? "\u062D\u0630\u0641 \u062D\u0633\u0627\u0628\u064A" : "Delete My Account" })
+                  ] })
+                }
+              )
+            ] })
+          ] })
+        ]
+      }
+    );
+  };
   const renderMobileSectionList = () => {
     return /* @__PURE__ */ jsxs8("div", { className: "flex flex-col gap-3 w-full", children: [
       hasUser && /* @__PURE__ */ jsxs8(
@@ -3981,10 +4639,31 @@ function AccountPreferencesModal({
           ]
         },
         section.key
-      )) })
+      )) }),
+      shouldShowDeleteAccount && /* @__PURE__ */ jsx11("div", { className: "w-full bg-white dark:bg-zinc-900 border border-red-200/80 dark:border-red-900/50 rounded-[16px] corner-squircle shadow-[0_1px_2px_rgba(0,0,0,0.02)] overflow-hidden", children: /* @__PURE__ */ jsxs8(
+        "button",
+        {
+          type: "button",
+          onClick: openDeleteFlow,
+          className: "w-full p-4 flex items-center justify-between gap-3 hover:bg-red-50/70 dark:hover:bg-red-950/30 active:bg-red-100/70 dark:active:bg-red-950/50 transition-colors text-start cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-red-500",
+          children: [
+            /* @__PURE__ */ jsxs8("div", { className: "flex items-center gap-3 min-w-0", children: [
+              /* @__PURE__ */ jsx11("div", { className: "size-9 rounded-[10px] corner-squircle bg-red-50 dark:bg-red-950/60 text-red-600 dark:text-red-400 flex items-center justify-center shrink-0", children: /* @__PURE__ */ jsx11(Trash2, { className: "size-4 shrink-0" }) }),
+              /* @__PURE__ */ jsxs8("div", { className: "flex flex-col min-w-0", children: [
+                /* @__PURE__ */ jsx11("span", { className: "text-sm font-medium text-red-700 dark:text-red-400 truncate", children: isRTL ? "\u062D\u0630\u0641 \u062D\u0633\u0627\u0628\u064A" : "Delete My Account" }),
+                /* @__PURE__ */ jsx11("span", { className: "text-xs text-zinc-500 dark:text-zinc-400 truncate mt-0.5", children: isRTL ? "\u062D\u0630\u0641 \u062D\u0633\u0627\u0628\u0643 \u0648\u0628\u064A\u0627\u0646\u0627\u062A\u0643 \u0646\u0647\u0627\u0626\u064A\u0627" : "Permanently delete your account and data" })
+              ] })
+            ] }),
+            /* @__PURE__ */ jsx11(ChevronRight3, { className: cn("size-4 text-red-400 shrink-0", isRTL && "rotate-180") })
+          ]
+        }
+      ) })
     ] });
   };
   const renderActiveDetailView = () => {
+    if (isDeleteFlowOpen) {
+      return renderDeleteAccountDetail();
+    }
     switch (activeSection) {
       case "profile":
         return renderProfileDetail();
@@ -3992,6 +4671,8 @@ function AccountPreferencesModal({
         return renderPreferencesDetail();
       case "plan":
         return renderPlanDetail();
+      case "mcp":
+        return renderMcpDetail();
       default:
         return renderProfileDetail();
     }
@@ -4012,16 +4693,23 @@ function AccountPreferencesModal({
       bodyClassName: "p-4 sm:p-6 bg-[#FAFAFA] dark:bg-zinc-950 overflow-y-auto max-h-[calc(88dvh-5rem)] pb-[calc(env(safe-area-inset-bottom,0px)+1.5rem)]",
       children: isMobile ? (
         // Mobile View: Either the Section List, or the Selected Detail View with top back navigation
-        /* @__PURE__ */ jsx11("div", { className: "flex flex-col w-full", children: activeSection === null ? renderMobileSectionList() : /* @__PURE__ */ jsxs8("div", { className: "flex flex-col w-full", children: [
+        /* @__PURE__ */ jsx11("div", { className: "flex flex-col w-full", children: activeSection === null && !isDeleteFlowOpen ? renderMobileSectionList() : /* @__PURE__ */ jsxs8("div", { className: "flex flex-col w-full", children: [
           /* @__PURE__ */ jsxs8(
             "button",
             {
               type: "button",
-              onClick: () => setActiveSection(null),
-              className: "flex items-center gap-1.5 text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:text-black dark:hover:text-white mb-3 cursor-pointer self-start",
+              onClick: () => {
+                if (isDeleteFlowOpen) {
+                  resetDeleteFlow();
+                } else {
+                  setActiveSection(null);
+                }
+              },
+              disabled: isDeletingAccount,
+              className: "flex items-center gap-1.5 text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:text-black dark:hover:text-white mb-3 cursor-pointer self-start disabled:opacity-50",
               children: [
                 /* @__PURE__ */ jsx11(ChevronLeft2, { className: cn("size-4", isRTL && "rotate-180") }),
-                /* @__PURE__ */ jsx11("span", { children: isRTL ? "\u0627\u0644\u0631\u062C\u0648\u0639 \u0625\u0644\u0649 \u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0625\u0639\u062F\u0627\u062F\u0627\u062A" : "Back to settings list" })
+                /* @__PURE__ */ jsx11("span", { children: isDeleteFlowOpen && activeSection === "profile" ? isRTL ? "\u0627\u0644\u0631\u062C\u0648\u0639 \u0625\u0644\u0649 \u0627\u0644\u0645\u0644\u0641 \u0648\u0627\u0644\u062D\u0633\u0627\u0628" : "Back to Profile & Account" : isRTL ? "\u0627\u0644\u0631\u062C\u0648\u0639 \u0625\u0644\u0649 \u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0625\u0639\u062F\u0627\u062F\u0627\u062A" : "Back to settings list" })
               ]
             }
           ),
@@ -4036,7 +4724,10 @@ function AccountPreferencesModal({
               "button",
               {
                 type: "button",
-                onClick: () => setActiveSection(section.key),
+                onClick: () => {
+                  resetDeleteFlow();
+                  setActiveSection(section.key);
+                },
                 className: cn(
                   "flex items-center gap-3 w-full px-3 py-2.5 rounded-[12px] corner-squircle text-xs sm:text-sm font-medium transition-all text-start cursor-pointer",
                   isActive ? "bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 font-semibold" : "text-zinc-600 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800/50 hover:text-zinc-900 dark:hover:text-zinc-100"
@@ -4060,7 +4751,7 @@ function AccountPreferencesModal({
 }
 
 // src/components/user-account/account.tsx
-import { Fragment, jsx as jsx12, jsxs as jsxs9 } from "react/jsx-runtime";
+import { Fragment as Fragment2, jsx as jsx12, jsxs as jsxs9 } from "react/jsx-runtime";
 var assertAuthCallbackUrl = (value) => {
   if (typeof value !== "string" || value.trim().length === 0) {
     throw new Error(
@@ -4101,7 +4792,10 @@ var UserAccount = ({
   accountPreferencesProps,
   apiClient,
   apiUrl,
-  onUpdateUser
+  onUpdateUser,
+  onDeleteAccount,
+  onRequestDeleteAccountCode,
+  showDeleteAccount
 }) => {
   const { t } = useNitxUiTranslation();
   const [onOpen, setOnOpen] = useState4(false);
@@ -4306,7 +5000,7 @@ var UserAccount = ({
                 children: settingsHref ? /* @__PURE__ */ jsxs9(Link2, { href: settingsHref, children: [
                   /* @__PURE__ */ jsx12(Settings, { className: "w-4 h-4 stroke-[1.5]" }),
                   /* @__PURE__ */ jsx12("span", { children: t("userAccount.settings") || "Settings" })
-                ] }) : /* @__PURE__ */ jsxs9(Fragment, { children: [
+                ] }) : /* @__PURE__ */ jsxs9(Fragment2, { children: [
                   /* @__PURE__ */ jsx12(Settings, { className: "w-4 h-4 stroke-[1.5]" }),
                   /* @__PURE__ */ jsx12("span", { children: t("userAccount.settings") || "Settings" })
                 ] })
@@ -4339,6 +5033,9 @@ var UserAccount = ({
         apiClient: apiClient ?? accountPreferencesProps?.apiClient,
         apiUrl: apiUrl ?? accountPreferencesProps?.apiUrl,
         onUpdateUser: onUpdateUser ?? accountPreferencesProps?.onUpdateUser,
+        onDeleteAccount: onDeleteAccount ?? accountPreferencesProps?.onDeleteAccount,
+        onRequestDeleteAccountCode: onRequestDeleteAccountCode ?? accountPreferencesProps?.onRequestDeleteAccountCode,
+        showDeleteAccount: showDeleteAccount ?? accountPreferencesProps?.showDeleteAccount,
         user: activeAccount ? {
           name: activeAccount.name,
           firstName: activeAccount.firstName ?? void 0,
@@ -4733,12 +5430,12 @@ var CardFooter = React11.forwardRef(({ className, ...props }, ref) => /* @__PURE
 CardFooter.displayName = "CardFooter";
 
 // src/components/space-selector/components/SpaceCard.tsx
-import { MoreHorizontal, Pen, Trash2, Users2 } from "lucide-react";
+import { MoreHorizontal, Pen, Trash2 as Trash22, Users2 } from "lucide-react";
 
 // src/components/space-selector/ui/dropdown-menu.tsx
 import * as React12 from "react";
 import * as DropdownMenuPrimitive2 from "@radix-ui/react-dropdown-menu";
-import { Check as Check3, ChevronRight as ChevronRight4, Circle as Circle2 } from "lucide-react";
+import { Check as Check4, ChevronRight as ChevronRight4, Circle as Circle2 } from "lucide-react";
 import { jsx as jsx17, jsxs as jsxs11 } from "react/jsx-runtime";
 var DropdownMenu2 = DropdownMenuPrimitive2.Root;
 var DropdownMenuTrigger2 = DropdownMenuPrimitive2.Trigger;
@@ -4809,7 +5506,7 @@ var DropdownMenuCheckboxItem2 = React12.forwardRef(({ className, children, check
     checked,
     ...props,
     children: [
-      /* @__PURE__ */ jsx17("span", { className: "absolute left-2 flex h-3.5 w-3.5 items-center justify-center", children: /* @__PURE__ */ jsx17(DropdownMenuPrimitive2.ItemIndicator, { children: /* @__PURE__ */ jsx17(Check3, { className: "h-4 w-4" }) }) }),
+      /* @__PURE__ */ jsx17("span", { className: "absolute left-2 flex h-3.5 w-3.5 items-center justify-center", children: /* @__PURE__ */ jsx17(DropdownMenuPrimitive2.ItemIndicator, { children: /* @__PURE__ */ jsx17(Check4, { className: "h-4 w-4" }) }) }),
       children
     ]
   }
@@ -5129,7 +5826,7 @@ var SpaceCard = ({ id, name, members, className, imageUrl }) => {
                 disabled: isLoading,
                 className: "flex items-center text-red-500",
                 children: [
-                  /* @__PURE__ */ jsx19(Trash2, { className: "w-4 h-4 mr-1" }),
+                  /* @__PURE__ */ jsx19(Trash22, { className: "w-4 h-4 mr-1" }),
                   t("spaceCard.remove")
                 ]
               }
@@ -5836,9 +6533,9 @@ var Label5 = React19.forwardRef(({ className, ...props }, ref) => /* @__PURE__ *
 Label5.displayName = LabelPrimitive2.Root.displayName;
 
 // src/components/spaces/MembersManager.tsx
-import { Loader2, X as X3 } from "lucide-react";
+import { Loader2 as Loader22, X as X3 } from "lucide-react";
 
-// node_modules/uuid/dist/esm/stringify.js
+// node_modules/.pnpm/uuid@11.1.1/node_modules/uuid/dist/esm/stringify.js
 var byteToHex = [];
 for (let i = 0; i < 256; ++i) {
   byteToHex.push((i + 256).toString(16).slice(1));
@@ -5847,7 +6544,7 @@ function unsafeStringify(arr, offset = 0) {
   return (byteToHex[arr[offset + 0]] + byteToHex[arr[offset + 1]] + byteToHex[arr[offset + 2]] + byteToHex[arr[offset + 3]] + "-" + byteToHex[arr[offset + 4]] + byteToHex[arr[offset + 5]] + "-" + byteToHex[arr[offset + 6]] + byteToHex[arr[offset + 7]] + "-" + byteToHex[arr[offset + 8]] + byteToHex[arr[offset + 9]] + "-" + byteToHex[arr[offset + 10]] + byteToHex[arr[offset + 11]] + byteToHex[arr[offset + 12]] + byteToHex[arr[offset + 13]] + byteToHex[arr[offset + 14]] + byteToHex[arr[offset + 15]]).toLowerCase();
 }
 
-// node_modules/uuid/dist/esm/rng.js
+// node_modules/.pnpm/uuid@11.1.1/node_modules/uuid/dist/esm/rng.js
 import { randomFillSync } from "crypto";
 var rnds8Pool = new Uint8Array(256);
 var poolPtr = rnds8Pool.length;
@@ -5859,11 +6556,11 @@ function rng() {
   return rnds8Pool.slice(poolPtr, poolPtr += 16);
 }
 
-// node_modules/uuid/dist/esm/native.js
+// node_modules/.pnpm/uuid@11.1.1/node_modules/uuid/dist/esm/native.js
 import { randomUUID } from "crypto";
 var native_default = { randomUUID };
 
-// node_modules/uuid/dist/esm/v4.js
+// node_modules/.pnpm/uuid@11.1.1/node_modules/uuid/dist/esm/v4.js
 function v4(options, buf, offset) {
   if (native_default.randomUUID && !buf && !options) {
     return native_default.randomUUID();
@@ -5894,7 +6591,7 @@ import { toast as toast5 } from "sonner";
 
 // src/components/spaces/MemberRoleSelect.tsx
 import { HugeiconsIcon } from "@hugeicons/react";
-import { Check as Check4, ChevronDown as ChevronDown3 } from "lucide-react";
+import { Check as Check5, ChevronDown as ChevronDown3 } from "lucide-react";
 
 // src/components/spaces/member-role-config.ts
 import {
@@ -6038,7 +6735,7 @@ var MemberRoleSelect = ({
                   /* @__PURE__ */ jsx29("span", { className: "text-base font-medium text-neutral-900 dark:text-neutral-100", children: t(roleOption.labelKey) }),
                   /* @__PURE__ */ jsx29("span", { className: "text-sm leading-6 text-neutral-500 dark:text-neutral-400", children: t(roleOption.descriptionKey) })
                 ] }),
-                value === roleOption.value ? /* @__PURE__ */ jsx29("div", { className: "absolute end-4 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full bg-primary text-white dark:text-zinc-800", children: /* @__PURE__ */ jsx29(Check4, { className: "h-3.5 w-3.5" }) }) : null
+                value === roleOption.value ? /* @__PURE__ */ jsx29("div", { className: "absolute end-4 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full bg-primary text-white dark:text-zinc-800", children: /* @__PURE__ */ jsx29(Check5, { className: "h-3.5 w-3.5" }) }) : null
               ]
             },
             roleOption.value
@@ -6305,7 +7002,7 @@ var MembersManager = ({
                 disabled: isButtonDisabled,
                 className: "w-full h-12 bg-primary dark:text-zinc-800 hover:bg-primary dark:text-zinc-800/90 text-white font-semibold text-base rounded-xl transition-all shadow-sm shadow-primary/20 disabled:opacity-50  dark:hover:bg-primary dark:text-zinc-800/90 dark:text-zinc-800",
                 children: [
-                  isLoading ? /* @__PURE__ */ jsx30(Loader2, { className: "w-5 h-5 animate-spin mr-2" }) : null,
+                  isLoading ? /* @__PURE__ */ jsx30(Loader22, { className: "w-5 h-5 animate-spin mr-2" }) : null,
                   isLoading ? t("membersManager.sendingInvites") : t("membersManager.sendInvite")
                 ]
               }
@@ -6561,7 +7258,7 @@ var TablePersonCell = ({
 var TablePersonCell_default = TablePersonCell;
 
 // src/components/spaces/MembersAndNumbersParts/InvitationsTable.tsx
-import { Fragment as Fragment2, jsx as jsx36, jsxs as jsxs25 } from "react/jsx-runtime";
+import { Fragment as Fragment3, jsx as jsx36, jsxs as jsxs25 } from "react/jsx-runtime";
 var InvitationRowActions = ({
   invite,
   onResend,
@@ -6604,7 +7301,7 @@ var InvitationRowActions = ({
           ]
         }
       ),
-      canManage ? /* @__PURE__ */ jsxs25(Fragment2, { children: [
+      canManage ? /* @__PURE__ */ jsxs25(Fragment3, { children: [
         /* @__PURE__ */ jsxs25(
           DropdownMenuItem,
           {
@@ -6816,7 +7513,7 @@ var Input2 = React21.forwardRef(
 Input2.displayName = "Input";
 
 // src/components/spaces/MembersAndNumbersParts/MembersTable.tsx
-import { Fragment as Fragment3, jsx as jsx40, jsxs as jsxs28 } from "react/jsx-runtime";
+import { Fragment as Fragment4, jsx as jsx40, jsxs as jsxs28 } from "react/jsx-runtime";
 var MemberRowActions = ({
   member,
   onCopyEmail,
@@ -6895,7 +7592,7 @@ var MembersEmptyState = ({
       ] })
     ] }),
     /* @__PURE__ */ jsx40("h3", { className: "text-lg font-semibold mt-4", children: title }),
-    onInvite ? /* @__PURE__ */ jsxs28(Fragment3, { children: [
+    onInvite ? /* @__PURE__ */ jsxs28(Fragment4, { children: [
       /* @__PURE__ */ jsx40("p", { className: "text-sm text-neutral-500 text-center max-w-sm mt-2 dark:text-neutral-400", children: description }),
       /* @__PURE__ */ jsxs28(
         Button,
@@ -7053,7 +7750,7 @@ var StatsCards = ({ items }) => {
 var StatsCards_default = StatsCards;
 
 // src/components/spaces/MembersAndNumbersParts/MembersTabContent.tsx
-import { Fragment as Fragment4, jsx as jsx42, jsxs as jsxs30 } from "react/jsx-runtime";
+import { Fragment as Fragment5, jsx as jsx42, jsxs as jsxs30 } from "react/jsx-runtime";
 var MembersTabContent = ({
   title,
   stats,
@@ -7064,7 +7761,7 @@ var MembersTabContent = ({
   return /* @__PURE__ */ jsxs30("div", { className: "flex-1 h-full min-h-0 flex flex-col gap-6 p-4 sm:p-6 sm:pb-10 overflow-y-auto pb-20", children: [
     /* @__PURE__ */ jsx42("div", { className: "flex justify-between items-center", children: /* @__PURE__ */ jsx42("h2", { className: "text-xl font-semibold capitalize mt-4", children: title }) }),
     /* @__PURE__ */ jsx42(StatsCards_default, { items: stats }),
-    loading ? /* @__PURE__ */ jsx42(MembersLoadingState_default, {}) : /* @__PURE__ */ jsxs30(Fragment4, { children: [
+    loading ? /* @__PURE__ */ jsx42(MembersLoadingState_default, {}) : /* @__PURE__ */ jsxs30(Fragment5, { children: [
       pendingInvitesContent,
       membersContent
     ] })
@@ -7118,7 +7815,7 @@ var RemoveMemberDialog = ({
 var RemoveMemberDialog_default = RemoveMemberDialog;
 
 // src/components/spaces/MembersAndNumbersParts/SettingsTabContent.tsx
-import { Loader2 as Loader22 } from "lucide-react";
+import { Loader2 as Loader23 } from "lucide-react";
 import { jsx as jsx44, jsxs as jsxs32 } from "react/jsx-runtime";
 var SettingsTabContent = ({
   title,
@@ -7192,7 +7889,7 @@ var SettingsTabContent = ({
           onClick: onSave,
           disabled: isSaving || !spaceName.trim(),
           className: "bg-primary dark:text-zinc-800 h-11 hover:bg-primary  dark:hover:bg-primary dark:text-zinc-800/90 dark:text-zinc-800 text-white min-w-[120px]",
-          children: isSaving ? /* @__PURE__ */ jsx44(Loader22, { className: "w-4 h-4 animate-spin" }) : t("renameSpaceModal.saveChanges")
+          children: isSaving ? /* @__PURE__ */ jsx44(Loader23, { className: "w-4 h-4 animate-spin" }) : t("renameSpaceModal.saveChanges")
         }
       ) }) : null
     ] })
@@ -7201,7 +7898,7 @@ var SettingsTabContent = ({
 var SettingsTabContent_default = SettingsTabContent;
 
 // src/components/spaces/MembersAndNumbers.tsx
-import { Fragment as Fragment5, jsx as jsx45, jsxs as jsxs33 } from "react/jsx-runtime";
+import { Fragment as Fragment6, jsx as jsx45, jsxs as jsxs33 } from "react/jsx-runtime";
 var MembersAndNumbers = ({
   spaceId,
   spaceName,
@@ -7491,7 +8188,7 @@ var MembersAndNumbers = ({
       canManage
     }
   );
-  return /* @__PURE__ */ jsxs33(Fragment5, { children: [
+  return /* @__PURE__ */ jsxs33(Fragment6, { children: [
     /* @__PURE__ */ jsx45("div", { className: "h-full min-h-0 overflow-hidden", children: /* @__PURE__ */ jsx45(
       MembersAndNumbersLayout_default,
       {
@@ -7727,7 +8424,7 @@ var DialogDescription2 = React23.forwardRef(({ className, ...props }, ref) => /*
 DialogDescription2.displayName = DialogPrimitive2.Description.displayName;
 
 // src/components/space-selector/components/modals/DeleteConfirmationModal.tsx
-import { Loader2 as Loader23, Trash2 as Trash22 } from "lucide-react";
+import { Loader2 as Loader24, Trash2 as Trash23 } from "lucide-react";
 import React24 from "react";
 import { jsx as jsx48, jsxs as jsxs35 } from "react/jsx-runtime";
 var DeleteConfirmationModal = () => {
@@ -7756,7 +8453,7 @@ var DeleteConfirmationModal = () => {
       overlayClassName: "z-[10010]",
       className: "sm:max-w-[400px] border-none shadow-none p-6 flex flex-col items-center text-center gap-4 text-neutral-900 bg-neutral-50 z-[10010] dark:text-neutral-50 dark:bg-neutral-900",
       children: [
-        /* @__PURE__ */ jsx48("div", { className: "w-12 h-12 bg-red-50 text-red-500 rounded-lg flex items-center justify-center mb-1 dark:bg-red-500/10", children: /* @__PURE__ */ jsx48(Trash22, { className: "w-6 h-6" }) }),
+        /* @__PURE__ */ jsx48("div", { className: "w-12 h-12 bg-red-50 text-red-500 rounded-lg flex items-center justify-center mb-1 dark:bg-red-500/10", children: /* @__PURE__ */ jsx48(Trash23, { className: "w-6 h-6" }) }),
         /* @__PURE__ */ jsxs35("div", { className: "flex flex-col gap-1", children: [
           /* @__PURE__ */ jsx48("h3", { className: "text-lg font-semibold text-neutral-900 dark:text-neutral-50", children: title || t("deleteConfirmation") }),
           /* @__PURE__ */ jsx48("p", { className: "text-sm text-neutral-500 max-w-[300px] mx-auto leading-relaxed dark:text-neutral-400", children: description })
@@ -7768,7 +8465,7 @@ var DeleteConfirmationModal = () => {
               onClick: handleConfirm,
               className: "w-full bg-red-500 hover:bg-red-600 !text-white font-medium rounded-lg h-11",
               disabled: isLoading,
-              children: isLoading ? /* @__PURE__ */ jsx48(Loader23, { className: "w-4 h-4 animate-spin" }) : t("remove")
+              children: isLoading ? /* @__PURE__ */ jsx48(Loader24, { className: "w-4 h-4 animate-spin" }) : t("remove")
             }
           ),
           /* @__PURE__ */ jsx48(
@@ -7790,8 +8487,8 @@ var DeleteConfirmationModal_default = DeleteConfirmationModal;
 
 // src/components/space-selector/components/modals/RenameSpaceModal.tsx
 import { useEffect as useEffect11, useMemo as useMemo7, useState as useState12 } from "react";
-import { Check as Check5, Loader2 as Loader24, RefreshCw as RefreshCw2, TriangleAlert } from "lucide-react";
-import { Fragment as Fragment6, jsx as jsx49, jsxs as jsxs36 } from "react/jsx-runtime";
+import { Check as Check6, Loader2 as Loader25, RefreshCw as RefreshCw2, TriangleAlert } from "lucide-react";
+import { Fragment as Fragment7, jsx as jsx49, jsxs as jsxs36 } from "react/jsx-runtime";
 var RenameSpaceFormState = ({
   t,
   spaceName,
@@ -7868,7 +8565,7 @@ var RenameSpaceFormState = ({
           onClick: onSubmit,
           disabled: isSaving || !spaceName.trim(),
           className: "h-11 min-w-[140px] rounded-xl bg-primary dark:text-zinc-800 px-5 text-white hover:bg-primary dark:text-zinc-800/90  dark:hover:bg-primary dark:text-zinc-800/90 dark:text-zinc-800",
-          children: isSaving ? /* @__PURE__ */ jsx49(Loader24, { className: "h-4 w-4 animate-spin" }) : t("renameSpaceModal.saveChanges")
+          children: isSaving ? /* @__PURE__ */ jsx49(Loader25, { className: "h-4 w-4 animate-spin" }) : t("renameSpaceModal.saveChanges")
         }
       )
     ] })
@@ -7880,7 +8577,7 @@ var RenameSpaceSuccessState = ({
   onDone
 }) => {
   return /* @__PURE__ */ jsxs36("div", { className: "flex w-full flex-col items-center gap-4 p-6 text-center", children: [
-    /* @__PURE__ */ jsx49("div", { className: "flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400", children: /* @__PURE__ */ jsx49(Check5, { className: "h-7 w-7" }) }),
+    /* @__PURE__ */ jsx49("div", { className: "flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400", children: /* @__PURE__ */ jsx49(Check6, { className: "h-7 w-7" }) }),
     /* @__PURE__ */ jsxs36("div", { className: "flex flex-col gap-2", children: [
       /* @__PURE__ */ jsx49("h2", { className: "text-xl font-semibold text-neutral-900 dark:text-neutral-50", children: t("renameSpaceModal.successTitle") }),
       /* @__PURE__ */ jsx49("p", { className: "max-w-sm text-sm text-neutral-500 dark:text-neutral-400", children: t("renameSpaceModal.successDescription", { name: spaceName }) })
@@ -7932,7 +8629,7 @@ var RenameSpaceErrorState = ({
           onClick: onRetry,
           disabled: isSaving,
           className: "h-11 min-w-[140px] rounded-xl bg-primary dark:text-zinc-800 px-5 text-white hover:bg-primary dark:text-zinc-800/90  dark:hover:bg-primary dark:text-zinc-800/90 dark:text-zinc-800",
-          children: isSaving ? /* @__PURE__ */ jsx49(Loader24, { className: "h-4 w-4 animate-spin" }) : /* @__PURE__ */ jsxs36(Fragment6, { children: [
+          children: isSaving ? /* @__PURE__ */ jsx49(Loader25, { className: "h-4 w-4 animate-spin" }) : /* @__PURE__ */ jsxs36(Fragment7, { children: [
             /* @__PURE__ */ jsx49(RefreshCw2, { className: "mr-2 h-4 w-4" }),
             t("renameSpaceModal.retry")
           ] })
@@ -8122,7 +8819,7 @@ function Skeleton2({
 }
 
 // src/components/space-selector/components/SpaceSelectorContent.tsx
-import { Fragment as Fragment7, jsx as jsx51, jsxs as jsxs37 } from "react/jsx-runtime";
+import { Fragment as Fragment8, jsx as jsx51, jsxs as jsxs37 } from "react/jsx-runtime";
 var SpaceSelectorContent = () => {
   const { t } = useNitxUiTranslation();
   const {
@@ -8143,7 +8840,7 @@ var SpaceSelectorContent = () => {
     setActiveSpace(space);
   };
   const activeSpaceImage = getSpaceImageUrl(activeSpace);
-  return /* @__PURE__ */ jsx51(Fragment7, { children: /* @__PURE__ */ jsx51("div", { className: "relative w-full", children: /* @__PURE__ */ jsxs37(DropdownMenu2, { onOpenChange: setShowOptions, children: [
+  return /* @__PURE__ */ jsx51(Fragment8, { children: /* @__PURE__ */ jsx51("div", { className: "relative w-full", children: /* @__PURE__ */ jsxs37(DropdownMenu2, { onOpenChange: setShowOptions, children: [
     /* @__PURE__ */ jsx51(DropdownMenuTrigger2, { asChild: true, children: /* @__PURE__ */ jsx51(
       "div",
       {
@@ -8154,7 +8851,7 @@ var SpaceSelectorContent = () => {
           triggerClassName,
           className
         ),
-        children: isExpanded ? /* @__PURE__ */ jsxs37(Fragment7, { children: [
+        children: isExpanded ? /* @__PURE__ */ jsxs37(Fragment8, { children: [
           /* @__PURE__ */ jsxs37("div", { className: "flex items-center gap-2.5 min-w-0 flex-1", children: [
             /* @__PURE__ */ jsx51("div", { className: "flex items-center justify-center shrink-0", children: activeSpaceImage ? /* @__PURE__ */ jsx51(
               SpaceAvatar_default,
@@ -8391,7 +9088,7 @@ var createSpaceSelectorApi = (client) => {
 import React27, { useEffect as useEffect12, useRef as useRef2, useState as useState14 } from "react";
 import { format } from "date-fns";
 import {
-  Check as Check6,
+  Check as Check7,
   ChevronRight as ChevronRight5,
   Film,
   FolderOpen,
@@ -8487,7 +9184,7 @@ var ChannelSolidPlayIcon = ({
 );
 
 // src/components/content-browser/components/AddContentModal.tsx
-import { Fragment as Fragment8, jsx as jsx55, jsxs as jsxs41 } from "react/jsx-runtime";
+import { Fragment as Fragment9, jsx as jsx55, jsxs as jsxs41 } from "react/jsx-runtime";
 var ALL_TABS = ["Assets", "Links", "Apps", "Sequences", "Layout", "Channels", "Canvas"];
 var SkeletonCard = () => /* @__PURE__ */ jsxs41("div", { className: "relative flex items-center rounded-md border overflow-hidden shadow border-[#ECEFF1] animate-pulse", children: [
   /* @__PURE__ */ jsx55(Skeleton2, { className: "w-[110px] h-[86px] flex-shrink-0 rounded-none" }),
@@ -8508,7 +9205,7 @@ var SelectionIndicator = ({ selected }) => /* @__PURE__ */ jsx55(
       "w-5 h-5 rounded-full flex absolute end-4 items-center justify-center",
       selected ? "bg-primary" : "bg-white dark:bg-card border border-gray-300 dark:border-zinc-700"
     ),
-    children: selected && /* @__PURE__ */ jsx55(Check6, { className: "w-3 h-3 text-white" })
+    children: selected && /* @__PURE__ */ jsx55(Check7, { className: "w-3 h-3 text-white" })
   }
 );
 var SelectableCard = ({
@@ -8879,7 +9576,7 @@ var AddContentModal = ({
         className: "w-full object-cover inset-0 shrink-0"
       }
     ),
-    asset.type === "video" && /* @__PURE__ */ jsxs41(Fragment8, { children: [
+    asset.type === "video" && /* @__PURE__ */ jsxs41(Fragment9, { children: [
       /* @__PURE__ */ jsx55(
         "img",
         {
@@ -9033,7 +9730,7 @@ var AddContentModal = ({
         const hasContent = filteredAssets.length > 0 || filteredFolders.length > 0;
         return /* @__PURE__ */ jsxs41("div", { className: "space-y-4", children: [
           renderBreadcrumbs(),
-          hasContent ? /* @__PURE__ */ jsxs41(Fragment8, { children: [
+          hasContent ? /* @__PURE__ */ jsxs41(Fragment9, { children: [
             filteredFolders.length > 0 && /* @__PURE__ */ jsxs41("div", { children: [
               /* @__PURE__ */ jsx55("h3", { className: "text-sm font-medium text-gray-700 dark:text-zinc-300 mb-2", children: t("addContentModal.folders") }),
               /* @__PURE__ */ jsx55("div", { className: "grid grid-cols-1 md:grid-cols-3 lg:grid-cols-3 gap-4", children: filteredFolders.map((f, i) => /* @__PURE__ */ jsx55(
@@ -10527,7 +11224,7 @@ var AssetsTabbar_default = AssetsTabbar;
 import { useState as useState18 } from "react";
 import {
   AlignJustify,
-  Check as Check7,
+  Check as Check8,
   ChevronDown as ChevronDown5,
   LayoutGrid,
   Plus as Plus2,
@@ -10653,7 +11350,7 @@ var AssetsPath = ({ className }) => {
 var AssetsPath_default = AssetsPath;
 
 // src/components/assets/components/AssetsHeader.tsx
-import { Fragment as Fragment9, jsx as jsx63, jsxs as jsxs45 } from "react/jsx-runtime";
+import { Fragment as Fragment10, jsx as jsx63, jsxs as jsxs45 } from "react/jsx-runtime";
 var SORT_OPTIONS = [
   "last_added",
   "oldest",
@@ -10753,7 +11450,7 @@ var AssetsHeader = ({
             /* @__PURE__ */ jsx63("span", { children: t("assets.assetsHeader.createLink") })
           ]
         }
-      ) : /* @__PURE__ */ jsxs45(Fragment9, { children: [
+      ) : /* @__PURE__ */ jsxs45(Fragment10, { children: [
         showUpload && /* @__PURE__ */ jsxs45(
           Button,
           {
@@ -10837,7 +11534,7 @@ var AssetsHeader = ({
                 className: "flex items-center justify-between gap-3 rounded-[8px] px-2.5 py-1.5 text-xs cursor-pointer",
                 children: [
                   /* @__PURE__ */ jsx63("span", { children: t(SORT_LABEL_KEY[option]) }),
-                  option === sortBy && /* @__PURE__ */ jsx63(Check7, { className: "size-3.5 text-[#0000FF]", "aria-hidden": true })
+                  option === sortBy && /* @__PURE__ */ jsx63(Check8, { className: "size-3.5 text-[#0000FF]", "aria-hidden": true })
                 ]
               },
               option
@@ -10939,14 +11636,14 @@ var AssetsHeader_default = AssetsHeader;
 // src/components/assets/components/AssetCard.tsx
 import { useState as useState20, useRef as useRef5, useEffect as useEffect18, useCallback as useCallback5 } from "react";
 import {
-  Check as Check8,
+  Check as Check9,
   Download,
   EllipsisVertical,
   FileText as FileText2,
   Globe as Globe3,
   Image as ImageIcon,
   Play as Play2,
-  Trash2 as Trash23
+  Trash2 as Trash24
 } from "lucide-react";
 
 // src/components/assets/components/AssetThumbnail.tsx
@@ -11010,7 +11707,7 @@ var AssetThumbnail = ({
 var AssetThumbnail_default = AssetThumbnail;
 
 // src/components/assets/components/AssetCard.tsx
-import { Fragment as Fragment10, jsx as jsx65, jsxs as jsxs46 } from "react/jsx-runtime";
+import { Fragment as Fragment11, jsx as jsx65, jsxs as jsxs46 } from "react/jsx-runtime";
 var GRID_TILE_CLASS = "aspect-[8/7] w-full rounded-[14px]";
 var RenameIcon = /* @__PURE__ */ jsxs46(
   "svg",
@@ -11240,7 +11937,7 @@ var AssetCard = ({
       onClick: (e) => e.stopPropagation(),
       onCloseAutoFocus: (event) => event.preventDefault(),
       children: [
-        data.type !== "link" && /* @__PURE__ */ jsxs46(Fragment10, { children: [
+        data.type !== "link" && /* @__PURE__ */ jsxs46(Fragment11, { children: [
           /* @__PURE__ */ jsxs46(
             DropdownMenuItem,
             {
@@ -11308,7 +12005,7 @@ var AssetCard = ({
             },
             className: "flex gap-3 rounded-[8px] px-2.5 py-1.5 text-red-600 focus:text-red-700 focus:bg-red-50 dark:focus:bg-red-950/40 cursor-pointer text-xs",
             children: [
-              /* @__PURE__ */ jsx65(Trash23, { className: "size-4 text-red-600" }),
+              /* @__PURE__ */ jsx65(Trash24, { className: "size-4 text-red-600" }),
               /* @__PURE__ */ jsx65("span", { children: t("assets.assetCard.delete") })
             ]
           }
@@ -11365,7 +12062,7 @@ var AssetCard = ({
                   selected ? "border-[#0000FF] bg-[#0000FF] text-white" : "border-zinc-300 bg-white text-transparent dark:border-zinc-600 dark:bg-zinc-900"
                 ),
                 "aria-hidden": true,
-                children: selected && /* @__PURE__ */ jsx65(Check8, { className: "size-3 stroke-[3]" })
+                children: selected && /* @__PURE__ */ jsx65(Check9, { className: "size-3 stroke-[3]" })
               }
             ),
             /* @__PURE__ */ jsx65("div", { className: "relative size-6 shrink-0 rounded-[6px] overflow-hidden bg-zinc-100 dark:bg-zinc-800", children: renderMedia("list") }),
@@ -11448,7 +12145,7 @@ var AssetCard = ({
               selected ? "text-zinc-900" : "border border-zinc-300 text-transparent opacity-0 group-hover:opacity-100 [@media(hover:none)]:opacity-100"
             ),
             "aria-hidden": true,
-            children: selected && /* @__PURE__ */ jsx65(Check8, { className: "size-3 stroke-[3]" })
+            children: selected && /* @__PURE__ */ jsx65(Check9, { className: "size-3 stroke-[3]" })
           }
         ),
         /* @__PURE__ */ jsxs46(
@@ -11557,14 +12254,14 @@ var AssetCard_default = AssetCard;
 // src/components/assets/components/FolderCard.tsx
 import React35, { useState as useState21, useRef as useRef6, useEffect as useEffect19, useCallback as useCallback6 } from "react";
 import {
-  Check as Check9,
+  Check as Check10,
   Download as Download2,
   EllipsisVertical as EllipsisVertical2,
   FilePenLine,
   Folder as FolderIcon2,
-  Trash2 as Trash24
+  Trash2 as Trash25
 } from "lucide-react";
-import { Fragment as Fragment11, jsx as jsx66, jsxs as jsxs47 } from "react/jsx-runtime";
+import { Fragment as Fragment12, jsx as jsx66, jsxs as jsxs47 } from "react/jsx-runtime";
 var MoveIcon2 = /* @__PURE__ */ jsxs47(
   "svg",
   {
@@ -11681,7 +12378,7 @@ var FolderCard = React35.forwardRef(
             selected ? "border-[#0000FF] bg-[#0000FF] text-white" : "border-zinc-300 bg-white text-transparent dark:border-zinc-600 dark:bg-zinc-900"
           ),
           "aria-hidden": true,
-          children: selected && /* @__PURE__ */ jsx66(Check9, { className: "size-3 stroke-[3]" })
+          children: selected && /* @__PURE__ */ jsx66(Check10, { className: "size-3 stroke-[3]" })
         }
       ),
       /* @__PURE__ */ jsx66(
@@ -11799,7 +12496,7 @@ var FolderCard = React35.forwardRef(
                           onDelete?.();
                         },
                         children: [
-                          /* @__PURE__ */ jsx66(Trash24, { className: "size-4" }),
+                          /* @__PURE__ */ jsx66(Trash25, { className: "size-4" }),
                           " ",
                           t("assets.folderCard.delete")
                         ]
@@ -11835,7 +12532,7 @@ var FolderCard = React35.forwardRef(
         onDragEnter,
         onDragLeave,
         onDrop,
-        children: isList ? /* @__PURE__ */ jsxs47(Fragment11, { children: [
+        children: isList ? /* @__PURE__ */ jsxs47(Fragment12, { children: [
           nameCell,
           /* @__PURE__ */ jsx66(
             "span",
@@ -11858,7 +12555,7 @@ var FolderCard = React35.forwardRef(
             }
           ),
           actionsCell
-        ] }) : /* @__PURE__ */ jsxs47(Fragment11, { children: [
+        ] }) : /* @__PURE__ */ jsxs47(Fragment12, { children: [
           /* @__PURE__ */ jsx66("div", { className: "flex-1 min-w-0", children: nameCell }),
           actionsCell
         ] })
@@ -11881,7 +12578,7 @@ import {
   Download as Download3,
   ExternalLink as ExternalLink2,
   FileWarning,
-  Loader2 as Loader25,
+  Loader2 as Loader26,
   Lock,
   RefreshCw as RefreshCw3,
   ZoomIn,
@@ -12082,7 +12779,7 @@ var DocumentPreview = ({
     );
   }
   const loading = /* @__PURE__ */ jsxs48("div", { className: "flex flex-col items-center gap-3 text-white/80", children: [
-    /* @__PURE__ */ jsx67(Loader25, { className: "size-8 animate-spin", "aria-hidden": true }),
+    /* @__PURE__ */ jsx67(Loader26, { className: "size-8 animate-spin", "aria-hidden": true }),
     /* @__PURE__ */ jsx67("p", { className: "text-sm", children: t("assets.assetsPreview.documentLoading") })
   ] });
   if (!pdf) {
@@ -12488,12 +13185,12 @@ var EmptyList2 = ({ title, description, image, className }) => {
 var EmptyList_default2 = EmptyList2;
 
 // src/components/assets/components/LazyLoadingSkeleton.tsx
-import { Fragment as Fragment12, jsx as jsx70 } from "react/jsx-runtime";
+import { Fragment as Fragment13, jsx as jsx70 } from "react/jsx-runtime";
 var LazyLoadingSkeleton = ({
   viewType,
   count = 6
 }) => {
-  return /* @__PURE__ */ jsx70(Fragment12, { children: [...Array(count)].map((_, i) => /* @__PURE__ */ jsx70(
+  return /* @__PURE__ */ jsx70(Fragment13, { children: [...Array(count)].map((_, i) => /* @__PURE__ */ jsx70(
     AssetCardSkeleton,
     {
       viewType
@@ -12535,7 +13232,7 @@ var ConfirmDeleteDialog_default = ConfirmDeleteDialog;
 // src/components/assets/components/modals/MoveModal.tsx
 import { useEffect as useEffect20, useState as useState22 } from "react";
 import { ChevronRight as ChevronRight9 } from "lucide-react";
-import { Fragment as Fragment13, jsx as jsx72, jsxs as jsxs52 } from "react/jsx-runtime";
+import { Fragment as Fragment14, jsx as jsx72, jsxs as jsxs52 } from "react/jsx-runtime";
 var MoveModal = ({
   isOpen,
   onClose,
@@ -12599,7 +13296,7 @@ var MoveModal = ({
   ) : currentFolders;
   return /* @__PURE__ */ jsx72(Dialog, { open: isOpen, onOpenChange: onClose, children: /* @__PURE__ */ jsxs52(DialogContent, { className: "sm:max-w-md", children: [
     /* @__PURE__ */ jsx72(DialogHeader, { children: /* @__PURE__ */ jsx72(DialogTitle, { children: t("assets.folderModal.title") }) }),
-    /* @__PURE__ */ jsx72("div", { className: "flex items-center gap-1 text-sm mb-2 overflow-x-auto pb-2", children: modalPath.length > 3 ? /* @__PURE__ */ jsxs52(Fragment13, { children: [
+    /* @__PURE__ */ jsx72("div", { className: "flex items-center gap-1 text-sm mb-2 overflow-x-auto pb-2", children: modalPath.length > 3 ? /* @__PURE__ */ jsxs52(Fragment14, { children: [
       /* @__PURE__ */ jsx72(
         "button",
         {
@@ -12833,7 +13530,7 @@ import { useQueryClient as useQueryClient3 } from "@tanstack/react-query";
 // src/components/ui/checkbox.tsx
 import * as React41 from "react";
 import * as CheckboxPrimitive from "@radix-ui/react-checkbox";
-import { Check as Check10 } from "lucide-react";
+import { Check as Check11 } from "lucide-react";
 import { jsx as jsx75 } from "react/jsx-runtime";
 var Checkbox = React41.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx75(
   CheckboxPrimitive.Root,
@@ -12848,7 +13545,7 @@ var Checkbox = React41.forwardRef(({ className, ...props }, ref) => /* @__PURE__
       CheckboxPrimitive.Indicator,
       {
         className: cn("flex items-center justify-center text-current"),
-        children: /* @__PURE__ */ jsx75(Check10, { className: "h-4 w-4" })
+        children: /* @__PURE__ */ jsx75(Check11, { className: "h-4 w-4" })
       }
     )
   }
@@ -13063,7 +13760,7 @@ var NewLinkModal_default = NewLinkModal;
 import {
   CheckCheck,
   FolderSymlink,
-  Trash2 as Trash25,
+  Trash2 as Trash26,
   X as X6
 } from "lucide-react";
 
@@ -13100,7 +13797,7 @@ var FloatingBar = React43.forwardRef(
 FloatingBar.displayName = "FloatingBar";
 
 // src/components/assets/components/SelectionBar.tsx
-import { Fragment as Fragment14, jsx as jsx78, jsxs as jsxs55 } from "react/jsx-runtime";
+import { Fragment as Fragment15, jsx as jsx78, jsxs as jsxs55 } from "react/jsx-runtime";
 var SelectionBar = ({
   count,
   allSelected,
@@ -13118,7 +13815,7 @@ var SelectionBar = ({
       role: "region",
       "aria-label": t("assets.selectionBar.region"),
       className,
-      children: /* @__PURE__ */ jsxs55(Fragment14, { children: [
+      children: /* @__PURE__ */ jsxs55(Fragment15, { children: [
         /* @__PURE__ */ jsx78(
           Button,
           {
@@ -13172,7 +13869,7 @@ var SelectionBar = ({
             onClick: onDelete,
             className: "shrink-0 gap-2 rounded-[8px] px-2 text-sm font-normal text-rose-600 hover:bg-rose-50 hover:text-rose-700 sm:px-3 dark:text-rose-400 dark:hover:bg-rose-950/40 dark:hover:text-rose-300",
             children: [
-              /* @__PURE__ */ jsx78(Trash25, { className: "size-4 shrink-0" }),
+              /* @__PURE__ */ jsx78(Trash26, { className: "size-4 shrink-0" }),
               /* @__PURE__ */ jsx78("span", { className: "hidden sm:inline", children: t("assets.assetList.delete") })
             ]
           }
@@ -14225,7 +14922,7 @@ function SidebarBrandToggle({
 
 // src/components/sidebar/sidebar-nav-item.tsx
 import * as Tooltip2 from "@radix-ui/react-tooltip";
-import { Fragment as Fragment15, jsx as jsx83, jsxs as jsxs59 } from "react/jsx-runtime";
+import { Fragment as Fragment16, jsx as jsx83, jsxs as jsxs59 } from "react/jsx-runtime";
 var DefaultLink = ({ href, children, ...rest }) => /* @__PURE__ */ jsx83("a", { href, ...rest, children });
 var RAIL_HOVER = "bg-neutral-100 dark:bg-zinc-800";
 function Badge({ children }) {
@@ -14247,7 +14944,7 @@ function SidebarNavItem({
     active && !filled && "bg-primary text-white shadow-sm hover:bg-primary/90 dark:bg-white dark:text-black dark:hover:bg-neutral-100",
     item.disabled && "cursor-not-allowed opacity-70 hover:bg-transparent"
   );
-  const content = /* @__PURE__ */ jsxs59(Fragment15, { children: [
+  const content = /* @__PURE__ */ jsxs59(Fragment16, { children: [
     /* @__PURE__ */ jsx83(
       "span",
       {
@@ -15419,7 +16116,7 @@ import * as React51 from "react";
 // src/components/search/search-dialog.tsx
 import * as React50 from "react";
 import * as DialogPrimitive3 from "@radix-ui/react-dialog";
-import { Loader2 as Loader26, Search as Search2, X as X8 } from "lucide-react";
+import { Loader2 as Loader27, Search as Search2, X as X8 } from "lucide-react";
 
 // src/components/ui/kbd.tsx
 import { jsx as jsx91 } from "react/jsx-runtime";
@@ -15572,7 +16269,7 @@ function useSearchEngine(sources, query) {
 }
 
 // src/components/search/search-dialog.tsx
-import { Fragment as Fragment16, jsx as jsx93, jsxs as jsxs67 } from "react/jsx-runtime";
+import { Fragment as Fragment17, jsx as jsx93, jsxs as jsxs67 } from "react/jsx-runtime";
 function SearchDialog({
   open,
   onOpenChange,
@@ -15657,7 +16354,7 @@ function SearchPanel({
   const hasFailed = trimmed !== "" && failed;
   const isEmpty = trimmed !== "" && hits.length === 0 && !loading && !failed;
   const announcement = !trimmed ? "" : hits.length > 0 ? t("globalSearch.resultCount", { count: hits.length }) : isLoading ? t("globalSearch.loading") : hasFailed ? t("globalSearch.loadError") : t("globalSearch.noResults", { query: trimmed });
-  return /* @__PURE__ */ jsxs67(Fragment16, { children: [
+  return /* @__PURE__ */ jsxs67(Fragment17, { children: [
     /* @__PURE__ */ jsxs67("div", { className: "flex shrink-0 items-center gap-3.5 border-b border-border ps-5 pe-3 md:px-7", children: [
       /* @__PURE__ */ jsx93(Search2, { "aria-hidden": true, className: "size-6 shrink-0 text-muted-foreground" }),
       /* @__PURE__ */ jsx93(
@@ -15731,7 +16428,7 @@ function SearchPanel({
       )) }),
       isLoading && /* @__PURE__ */ jsxs67("div", { className: "flex items-center gap-2.5 px-3 py-3", children: [
         /* @__PURE__ */ jsx93(
-          Loader26,
+          Loader27,
           {
             "aria-hidden": true,
             className: "size-4 animate-spin text-muted-foreground"
