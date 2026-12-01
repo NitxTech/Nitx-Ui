@@ -590,7 +590,8 @@
       "previous": "Previous",
       "next": "Next",
       "pageCount": "{{current}} / {{total}} pages"
-    }
+    },
+    "settingsOwnerOnly": "Only the space owner can change the name and image."
   },
   "membersManager": {
     "title": "Add Members",

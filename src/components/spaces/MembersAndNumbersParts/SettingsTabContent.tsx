@@ -16,6 +16,8 @@ interface SettingsTabContentProps {
   onSpaceNameChange: (value: string) => void;
   onImageChange?: (file: File | null, previewUrl: string | null) => void;
   onSave: () => void;
+  /** False for roles that can't rename the space: read-only, no Save. */
+  canEdit?: boolean;
 }
 
 const SettingsTabContent = ({
@@ -27,6 +29,7 @@ const SettingsTabContent = ({
   onSpaceNameChange,
   onImageChange,
   onSave,
+  canEdit = true,
 }: SettingsTabContentProps) => {
   const { t } = useNitxUiTranslation();
 
@@ -36,7 +39,7 @@ const SettingsTabContent = ({
 
       <div className="flex flex-1 flex-col gap-4">
         <div className="flex flex-col sm:flex-row items-start gap-3 sm:gap-4">
-          {enableImageUpload ? (
+          {enableImageUpload && canEdit ? (
             <SpaceAvatarUpload
               spaceName={spaceName}
               currentImageUrl={currentImageUrl}
@@ -65,24 +68,36 @@ const SettingsTabContent = ({
               placeholder={t("renameSpaceModal.spaceNamePlaceholder")}
               value={spaceName}
               onChange={(event) => onSpaceNameChange(event.target.value)}
+              readOnly={!canEdit}
+              aria-describedby={canEdit ? undefined : "space-settings-owner-only"}
               className="bg-neutral-50 dark:bg-card dark:text-neutral-50"
             />
+            {canEdit ? null : (
+              <p
+                id="space-settings-owner-only"
+                className="text-sm text-neutral-500 dark:text-neutral-400"
+              >
+                {t("membersAndNumbers.settingsOwnerOnly")}
+              </p>
+            )}
           </div>
         </div>
 
-        <div className="pt-4">
-          <Button
-            onClick={onSave}
-            disabled={isSaving || !spaceName.trim()}
-            className="bg-primary dark:text-zinc-800 h-11 hover:bg-primary  dark:hover:bg-primary dark:text-zinc-800/90 dark:text-zinc-800 text-white min-w-[120px]"
-          >
-            {isSaving ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
-            ) : (
-              t("renameSpaceModal.saveChanges")
-            )}
-          </Button>
-        </div>
+        {canEdit ? (
+          <div className="pt-4">
+            <Button
+              onClick={onSave}
+              disabled={isSaving || !spaceName.trim()}
+              className="bg-primary dark:text-zinc-800 h-11 hover:bg-primary  dark:hover:bg-primary dark:text-zinc-800/90 dark:text-zinc-800 text-white min-w-[120px]"
+            >
+              {isSaving ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                t("renameSpaceModal.saveChanges")
+              )}
+            </Button>
+          </div>
+        ) : null}
       </div>
     </div>
   );

@@ -590,7 +590,8 @@
       "previous": "السابق",
       "next": "التالي",
       "pageCount": "{{current}} / {{total}} صفحات"
-    }
+    },
+    "settingsOwnerOnly": "يمكن لمالك المساحة فقط تغيير الاسم والصورة."
   },
   "membersManager": {
     "title": "إضافة أعضاء",

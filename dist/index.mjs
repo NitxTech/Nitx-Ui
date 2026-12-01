@@ -597,7 +597,8 @@ var nitxuilib_default = {
       previous: "\u0627\u0644\u0633\u0627\u0628\u0642",
       next: "\u0627\u0644\u062A\u0627\u0644\u064A",
       pageCount: "{{current}} / {{total}} \u0635\u0641\u062D\u0627\u062A"
-    }
+    },
+    settingsOwnerOnly: "\u064A\u0645\u0643\u0646 \u0644\u0645\u0627\u0644\u0643 \u0627\u0644\u0645\u0633\u0627\u062D\u0629 \u0641\u0642\u0637 \u062A\u063A\u064A\u064A\u0631 \u0627\u0644\u0627\u0633\u0645 \u0648\u0627\u0644\u0635\u0648\u0631\u0629."
   },
   membersManager: {
     title: "\u0625\u0636\u0627\u0641\u0629 \u0623\u0639\u0636\u0627\u0621",
@@ -1639,7 +1640,8 @@ var nitxuilib_default2 = {
       previous: "Previous",
       next: "Next",
       pageCount: "{{current}} / {{total}} pages"
-    }
+    },
+    settingsOwnerOnly: "Only the space owner can change the name and image."
   },
   membersManager: {
     title: "Add Members",
@@ -5942,6 +5944,16 @@ var DEFAULT_MEMBER_ROLE_OPTIONS = [
 ];
 var getMemberRoleDefinition = (role) => MEMBER_ROLE_DEFINITIONS[role];
 var getMemberRoleDefinitions = (roles = DEFAULT_MEMBER_ROLE_OPTIONS) => roles.map((role) => getMemberRoleDefinition(role));
+var MEMBER_ROLES = ["owner", "manager", "editor", "viewer"];
+function toMemberRole(value) {
+  if (typeof value !== "string") return void 0;
+  const role = value.trim().toLowerCase();
+  return MEMBER_ROLES.includes(role) ? role : void 0;
+}
+function canManageSpace(role) {
+  const memberRole = toMemberRole(role);
+  return memberRole === void 0 || memberRole === "owner";
+}
 
 // src/components/spaces/MemberRoleSelect.tsx
 import { jsx as jsx29, jsxs as jsxs19 } from "react/jsx-runtime";
@@ -6549,13 +6561,14 @@ var TablePersonCell = ({
 var TablePersonCell_default = TablePersonCell;
 
 // src/components/spaces/MembersAndNumbersParts/InvitationsTable.tsx
-import { jsx as jsx36, jsxs as jsxs25 } from "react/jsx-runtime";
+import { Fragment as Fragment2, jsx as jsx36, jsxs as jsxs25 } from "react/jsx-runtime";
 var InvitationRowActions = ({
   invite,
   onResend,
   onCopyEmail,
   onCopyInviteLink,
-  onRevoke
+  onRevoke,
+  canManage
 }) => {
   const { t } = useNitxUiTranslation();
   return /* @__PURE__ */ jsx36("div", { className: "absolute right-2 top-2 sm:static flex justify-end", children: /* @__PURE__ */ jsxs25(DropdownMenu, { modal: false, children: [
@@ -6569,7 +6582,7 @@ var InvitationRowActions = ({
       }
     ) }),
     /* @__PURE__ */ jsxs25(DropdownMenuContent, { align: "end", className: "w-[200px] p-2 z-[10005]", children: [
-      /* @__PURE__ */ jsxs25(
+      canManage ? /* @__PURE__ */ jsxs25(
         DropdownMenuItem,
         {
           className: "gap-2 cursor-pointer py-2.5",
@@ -6579,7 +6592,7 @@ var InvitationRowActions = ({
             /* @__PURE__ */ jsx36("span", { children: t("membersAndNumbers.table.actions.resendInvitation") })
           ]
         }
-      ),
+      ) : null,
       /* @__PURE__ */ jsxs25(
         DropdownMenuItem,
         {
@@ -6591,28 +6604,30 @@ var InvitationRowActions = ({
           ]
         }
       ),
-      /* @__PURE__ */ jsxs25(
-        DropdownMenuItem,
-        {
-          className: "gap-2 cursor-pointer py-2.5",
-          onClick: () => onCopyInviteLink(invite),
-          children: [
-            /* @__PURE__ */ jsx36("div", { className: "w-4 h-4 flex items-center justify-center", children: /* @__PURE__ */ jsx36(HugeiconsIcon3, { icon: Link01Icon }) }),
-            /* @__PURE__ */ jsx36("span", { children: t("membersAndNumbers.table.actions.copyInviteLink") })
-          ]
-        }
-      ),
-      /* @__PURE__ */ jsxs25(
-        DropdownMenuItem,
-        {
-          className: "gap-2 cursor-pointer py-2.5 text-red-600 focus:text-red-600 focus:bg-red-50",
-          onClick: () => onRevoke(invite),
-          children: [
-            /* @__PURE__ */ jsx36("div", { className: "w-4 h-4 flex items-center justify-center", children: /* @__PURE__ */ jsx36(HugeiconsIcon3, { icon: Cancel01Icon }) }),
-            /* @__PURE__ */ jsx36("span", { children: t("membersAndNumbers.table.actions.cancelInvitation") })
-          ]
-        }
-      )
+      canManage ? /* @__PURE__ */ jsxs25(Fragment2, { children: [
+        /* @__PURE__ */ jsxs25(
+          DropdownMenuItem,
+          {
+            className: "gap-2 cursor-pointer py-2.5",
+            onClick: () => onCopyInviteLink(invite),
+            children: [
+              /* @__PURE__ */ jsx36("div", { className: "w-4 h-4 flex items-center justify-center", children: /* @__PURE__ */ jsx36(HugeiconsIcon3, { icon: Link01Icon }) }),
+              /* @__PURE__ */ jsx36("span", { children: t("membersAndNumbers.table.actions.copyInviteLink") })
+            ]
+          }
+        ),
+        /* @__PURE__ */ jsxs25(
+          DropdownMenuItem,
+          {
+            className: "gap-2 cursor-pointer py-2.5 text-red-600 focus:text-red-600 focus:bg-red-50",
+            onClick: () => onRevoke(invite),
+            children: [
+              /* @__PURE__ */ jsx36("div", { className: "w-4 h-4 flex items-center justify-center", children: /* @__PURE__ */ jsx36(HugeiconsIcon3, { icon: Cancel01Icon }) }),
+              /* @__PURE__ */ jsx36("span", { children: t("membersAndNumbers.table.actions.cancelInvitation") })
+            ]
+          }
+        )
+      ] }) : null
     ] })
   ] }) });
 };
@@ -6627,7 +6642,8 @@ var InvitationsTable = ({
   onResend,
   onCopyEmail,
   onCopyInviteLink,
-  onRevoke
+  onRevoke,
+  canManage = true
 }) => {
   const { t } = useNitxUiTranslation();
   const columns = getSharedTableColumns(t);
@@ -6653,7 +6669,8 @@ var InvitationsTable = ({
           onResend,
           onCopyEmail,
           onCopyInviteLink,
-          onRevoke
+          onRevoke,
+          canManage
         }
       )
     ] }, invite.id)) }),
@@ -6799,11 +6816,12 @@ var Input2 = React21.forwardRef(
 Input2.displayName = "Input";
 
 // src/components/spaces/MembersAndNumbersParts/MembersTable.tsx
-import { jsx as jsx40, jsxs as jsxs28 } from "react/jsx-runtime";
+import { Fragment as Fragment3, jsx as jsx40, jsxs as jsxs28 } from "react/jsx-runtime";
 var MemberRowActions = ({
   member,
   onCopyEmail,
-  onRemove
+  onRemove,
+  canRemove
 }) => {
   const { t } = useNitxUiTranslation();
   return /* @__PURE__ */ jsx40("div", { className: "absolute right-2 top-2 sm:static flex justify-end", children: /* @__PURE__ */ jsxs28(DropdownMenu, { modal: false, children: [
@@ -6828,7 +6846,7 @@ var MemberRowActions = ({
           ]
         }
       ),
-      /* @__PURE__ */ jsxs28(
+      canRemove ? /* @__PURE__ */ jsxs28(
         DropdownMenuItem,
         {
           className: "gap-2 cursor-pointer py-2.5 text-red-600 dark:text-red-500 focus:text-red-600 focus:bg-red-50",
@@ -6857,7 +6875,7 @@ var MemberRowActions = ({
             /* @__PURE__ */ jsx40("span", { children: t("membersAndNumbers.table.actions.removeFromSpace") })
           ]
         }
-      )
+      ) : null
     ] })
   ] }) });
 };
@@ -6877,18 +6895,20 @@ var MembersEmptyState = ({
       ] })
     ] }),
     /* @__PURE__ */ jsx40("h3", { className: "text-lg font-semibold mt-4", children: title }),
-    /* @__PURE__ */ jsx40("p", { className: "text-sm text-neutral-500 text-center max-w-sm mt-2 dark:text-neutral-400", children: description }),
-    /* @__PURE__ */ jsxs28(
-      Button,
-      {
-        className: "mt-6 bg-primary dark:text-zinc-800 hover:bg-primary dark:text-zinc-800/90 dark:hover:bg-white dark:text-zinc-800 text-white rounded-md px-8 !h-12",
-        onClick: onInvite,
-        children: [
-          /* @__PURE__ */ jsx40(UserPlus2, { className: "w-4 h-4 mr-2" }),
-          inviteLabel
-        ]
-      }
-    )
+    onInvite ? /* @__PURE__ */ jsxs28(Fragment3, { children: [
+      /* @__PURE__ */ jsx40("p", { className: "text-sm text-neutral-500 text-center max-w-sm mt-2 dark:text-neutral-400", children: description }),
+      /* @__PURE__ */ jsxs28(
+        Button,
+        {
+          className: "mt-6 bg-primary dark:text-zinc-800 hover:bg-primary dark:text-zinc-800/90 dark:hover:bg-white dark:text-zinc-800 text-white rounded-md px-8 !h-12",
+          onClick: onInvite,
+          children: [
+            /* @__PURE__ */ jsx40(UserPlus2, { className: "w-4 h-4 mr-2" }),
+            inviteLabel
+          ]
+        }
+      )
+    ] }) : null
   ] });
 };
 var MembersTable = ({
@@ -6909,7 +6929,8 @@ var MembersTable = ({
   onOpenInviteModal,
   onRoleChange,
   onCopyEmail,
-  onRemove
+  onRemove,
+  canManage = true
 }) => {
   const { t } = useNitxUiTranslation();
   const columns = getSharedTableColumns(t);
@@ -6921,7 +6942,7 @@ var MembersTable = ({
         title: emptyTitle,
         description: emptyDescription,
         inviteLabel,
-        onInvite: onOpenInviteModal
+        onInvite: canManage ? onOpenInviteModal : void 0
       }
     );
   }
@@ -6943,7 +6964,7 @@ var MembersTable = ({
           }
         )
       ] }),
-      /* @__PURE__ */ jsxs28(
+      canManage ? /* @__PURE__ */ jsxs28(
         Button,
         {
           className: "bg-primary dark:text-zinc-800 hover:bg-primary dark:text-zinc-800/90  dark:hover:bg-primary dark:text-zinc-800/90 dark:text-zinc-800 text-white px-4 rounded-sm !h-12",
@@ -6953,7 +6974,7 @@ var MembersTable = ({
             inviteLabel
           ]
         }
-      )
+      ) : null
     ] }),
     /* @__PURE__ */ jsx40(
       DataTableShell_default,
@@ -6971,7 +6992,7 @@ var MembersTable = ({
               avatarSrc: member.image || member.imageURL
             }
           ),
-          /* @__PURE__ */ jsx40("div", { className: "ml-14 sm:ml-0", children: /* @__PURE__ */ jsx40(
+          /* @__PURE__ */ jsx40("div", { className: "ml-14 sm:ml-0", children: canManage ? /* @__PURE__ */ jsx40(
             MemberRoleSelect_default,
             {
               value: member.role,
@@ -6983,13 +7004,14 @@ var MembersTable = ({
               triggerClassName: "w-auto max-w-full",
               contentClassName: "z-[10005]"
             }
-          ) }),
+          ) : /* @__PURE__ */ jsx40("div", { className: TABLE_ROLE_CELL_CLASS, children: t(`roles.${member.role}`) }) }),
           /* @__PURE__ */ jsx40(
             MemberRowActions,
             {
               member,
               onCopyEmail,
-              onRemove
+              onRemove,
+              canRemove: canManage
             }
           )
         ] }, member.id))
@@ -7031,7 +7053,7 @@ var StatsCards = ({ items }) => {
 var StatsCards_default = StatsCards;
 
 // src/components/spaces/MembersAndNumbersParts/MembersTabContent.tsx
-import { Fragment as Fragment2, jsx as jsx42, jsxs as jsxs30 } from "react/jsx-runtime";
+import { Fragment as Fragment4, jsx as jsx42, jsxs as jsxs30 } from "react/jsx-runtime";
 var MembersTabContent = ({
   title,
   stats,
@@ -7042,7 +7064,7 @@ var MembersTabContent = ({
   return /* @__PURE__ */ jsxs30("div", { className: "flex-1 h-full min-h-0 flex flex-col gap-6 p-4 sm:p-6 sm:pb-10 overflow-y-auto pb-20", children: [
     /* @__PURE__ */ jsx42("div", { className: "flex justify-between items-center", children: /* @__PURE__ */ jsx42("h2", { className: "text-xl font-semibold capitalize mt-4", children: title }) }),
     /* @__PURE__ */ jsx42(StatsCards_default, { items: stats }),
-    loading ? /* @__PURE__ */ jsx42(MembersLoadingState_default, {}) : /* @__PURE__ */ jsxs30(Fragment2, { children: [
+    loading ? /* @__PURE__ */ jsx42(MembersLoadingState_default, {}) : /* @__PURE__ */ jsxs30(Fragment4, { children: [
       pendingInvitesContent,
       membersContent
     ] })
@@ -7106,14 +7128,15 @@ var SettingsTabContent = ({
   isSaving,
   onSpaceNameChange,
   onImageChange,
-  onSave
+  onSave,
+  canEdit = true
 }) => {
   const { t } = useNitxUiTranslation();
   return /* @__PURE__ */ jsxs32("div", { className: "flex-1 h-full min-h-0 flex flex-col gap-6 p-4 sm:p-8 overflow-y-auto pb-20", children: [
     /* @__PURE__ */ jsx44("h2", { className: "text-xl font-semibold capitalize mt-4", children: title }),
     /* @__PURE__ */ jsxs32("div", { className: "flex flex-1 flex-col gap-4", children: [
       /* @__PURE__ */ jsxs32("div", { className: "flex flex-col sm:flex-row items-start gap-3 sm:gap-4", children: [
-        enableImageUpload ? /* @__PURE__ */ jsx44(
+        enableImageUpload && canEdit ? /* @__PURE__ */ jsx44(
           SpaceAvatarUpload_default,
           {
             spaceName,
@@ -7148,12 +7171,22 @@ var SettingsTabContent = ({
               placeholder: t("renameSpaceModal.spaceNamePlaceholder"),
               value: spaceName,
               onChange: (event) => onSpaceNameChange(event.target.value),
+              readOnly: !canEdit,
+              "aria-describedby": canEdit ? void 0 : "space-settings-owner-only",
               className: "bg-neutral-50 dark:bg-card dark:text-neutral-50"
+            }
+          ),
+          canEdit ? null : /* @__PURE__ */ jsx44(
+            "p",
+            {
+              id: "space-settings-owner-only",
+              className: "text-sm text-neutral-500 dark:text-neutral-400",
+              children: t("membersAndNumbers.settingsOwnerOnly")
             }
           )
         ] })
       ] }),
-      /* @__PURE__ */ jsx44("div", { className: "pt-4", children: /* @__PURE__ */ jsx44(
+      canEdit ? /* @__PURE__ */ jsx44("div", { className: "pt-4", children: /* @__PURE__ */ jsx44(
         Button,
         {
           onClick: onSave,
@@ -7161,14 +7194,14 @@ var SettingsTabContent = ({
           className: "bg-primary dark:text-zinc-800 h-11 hover:bg-primary  dark:hover:bg-primary dark:text-zinc-800/90 dark:text-zinc-800 text-white min-w-[120px]",
           children: isSaving ? /* @__PURE__ */ jsx44(Loader22, { className: "w-4 h-4 animate-spin" }) : t("renameSpaceModal.saveChanges")
         }
-      ) })
+      ) }) : null
     ] })
   ] });
 };
 var SettingsTabContent_default = SettingsTabContent;
 
 // src/components/spaces/MembersAndNumbers.tsx
-import { Fragment as Fragment3, jsx as jsx45, jsxs as jsxs33 } from "react/jsx-runtime";
+import { Fragment as Fragment5, jsx as jsx45, jsxs as jsxs33 } from "react/jsx-runtime";
 var MembersAndNumbers = ({
   spaceId,
   spaceName,
@@ -7178,9 +7211,11 @@ var MembersAndNumbers = ({
   isOpen = true,
   onRefreshSpaces,
   onSpaceNameChange,
-  onSpaceImageChange
+  onSpaceImageChange,
+  currentUserRole
 }) => {
   const { t } = useNitxUiTranslation();
+  const canManage = canManageSpace(currentUserRole);
   const [activeTab, setActiveTab] = useState11("members");
   const [licenseCount, setLicenseCount] = useState11(0);
   const [screensCount, setScreensCount] = useState11(0);
@@ -7425,7 +7460,8 @@ var MembersAndNumbers = ({
       onResend: handleResendInvitation,
       onCopyEmail: handleCopyEmail,
       onCopyInviteLink: handleCopyInviteLink,
-      onRevoke: setInvitationToCancel
+      onRevoke: setInvitationToCancel,
+      canManage
     }
   ) : null;
   const membersContent = /* @__PURE__ */ jsx45(
@@ -7451,10 +7487,11 @@ var MembersAndNumbers = ({
       onOpenInviteModal: () => setShowInviteModal(true),
       onRoleChange: handleRolesUpdate,
       onCopyEmail: handleCopyEmail,
-      onRemove: setMemberToRemove
+      onRemove: setMemberToRemove,
+      canManage
     }
   );
-  return /* @__PURE__ */ jsxs33(Fragment3, { children: [
+  return /* @__PURE__ */ jsxs33(Fragment5, { children: [
     /* @__PURE__ */ jsx45("div", { className: "h-full min-h-0 overflow-hidden", children: /* @__PURE__ */ jsx45(
       MembersAndNumbersLayout_default,
       {
@@ -7483,7 +7520,8 @@ var MembersAndNumbers = ({
             isSaving: savingSettings,
             onSpaceNameChange: setSettingsSpaceName,
             onImageChange: handleImageChange,
-            onSave: handleUpdateSpace
+            onSave: handleUpdateSpace,
+            canEdit: canManage
           }
         )
       }
@@ -7566,6 +7604,7 @@ var MembersAndNumbersModal = () => {
           spaceImage,
           enableImageUpload,
           api,
+          currentUserRole: targetSpace?.role,
           isOpen: modal === "membersAndNumbers",
           onRefreshSpaces: refreshSpaces,
           onSpaceNameChange: (nextSpaceName) => {
@@ -7752,7 +7791,7 @@ var DeleteConfirmationModal_default = DeleteConfirmationModal;
 // src/components/space-selector/components/modals/RenameSpaceModal.tsx
 import { useEffect as useEffect11, useMemo as useMemo7, useState as useState12 } from "react";
 import { Check as Check5, Loader2 as Loader24, RefreshCw as RefreshCw2, TriangleAlert } from "lucide-react";
-import { Fragment as Fragment4, jsx as jsx49, jsxs as jsxs36 } from "react/jsx-runtime";
+import { Fragment as Fragment6, jsx as jsx49, jsxs as jsxs36 } from "react/jsx-runtime";
 var RenameSpaceFormState = ({
   t,
   spaceName,
@@ -7893,7 +7932,7 @@ var RenameSpaceErrorState = ({
           onClick: onRetry,
           disabled: isSaving,
           className: "h-11 min-w-[140px] rounded-xl bg-primary dark:text-zinc-800 px-5 text-white hover:bg-primary dark:text-zinc-800/90  dark:hover:bg-primary dark:text-zinc-800/90 dark:text-zinc-800",
-          children: isSaving ? /* @__PURE__ */ jsx49(Loader24, { className: "h-4 w-4 animate-spin" }) : /* @__PURE__ */ jsxs36(Fragment4, { children: [
+          children: isSaving ? /* @__PURE__ */ jsx49(Loader24, { className: "h-4 w-4 animate-spin" }) : /* @__PURE__ */ jsxs36(Fragment6, { children: [
             /* @__PURE__ */ jsx49(RefreshCw2, { className: "mr-2 h-4 w-4" }),
             t("renameSpaceModal.retry")
           ] })
@@ -8083,7 +8122,7 @@ function Skeleton2({
 }
 
 // src/components/space-selector/components/SpaceSelectorContent.tsx
-import { Fragment as Fragment5, jsx as jsx51, jsxs as jsxs37 } from "react/jsx-runtime";
+import { Fragment as Fragment7, jsx as jsx51, jsxs as jsxs37 } from "react/jsx-runtime";
 var SpaceSelectorContent = () => {
   const { t } = useNitxUiTranslation();
   const {
@@ -8104,7 +8143,7 @@ var SpaceSelectorContent = () => {
     setActiveSpace(space);
   };
   const activeSpaceImage = getSpaceImageUrl(activeSpace);
-  return /* @__PURE__ */ jsx51(Fragment5, { children: /* @__PURE__ */ jsx51("div", { className: "relative w-full", children: /* @__PURE__ */ jsxs37(DropdownMenu2, { onOpenChange: setShowOptions, children: [
+  return /* @__PURE__ */ jsx51(Fragment7, { children: /* @__PURE__ */ jsx51("div", { className: "relative w-full", children: /* @__PURE__ */ jsxs37(DropdownMenu2, { onOpenChange: setShowOptions, children: [
     /* @__PURE__ */ jsx51(DropdownMenuTrigger2, { asChild: true, children: /* @__PURE__ */ jsx51(
       "div",
       {
@@ -8115,7 +8154,7 @@ var SpaceSelectorContent = () => {
           triggerClassName,
           className
         ),
-        children: isExpanded ? /* @__PURE__ */ jsxs37(Fragment5, { children: [
+        children: isExpanded ? /* @__PURE__ */ jsxs37(Fragment7, { children: [
           /* @__PURE__ */ jsxs37("div", { className: "flex items-center gap-2.5 min-w-0 flex-1", children: [
             /* @__PURE__ */ jsx51("div", { className: "flex items-center justify-center shrink-0", children: activeSpaceImage ? /* @__PURE__ */ jsx51(
               SpaceAvatar_default,
@@ -8448,7 +8487,7 @@ var ChannelSolidPlayIcon = ({
 );
 
 // src/components/content-browser/components/AddContentModal.tsx
-import { Fragment as Fragment6, jsx as jsx55, jsxs as jsxs41 } from "react/jsx-runtime";
+import { Fragment as Fragment8, jsx as jsx55, jsxs as jsxs41 } from "react/jsx-runtime";
 var ALL_TABS = ["Assets", "Links", "Apps", "Sequences", "Layout", "Channels", "Canvas"];
 var SkeletonCard = () => /* @__PURE__ */ jsxs41("div", { className: "relative flex items-center rounded-md border overflow-hidden shadow border-[#ECEFF1] animate-pulse", children: [
   /* @__PURE__ */ jsx55(Skeleton2, { className: "w-[110px] h-[86px] flex-shrink-0 rounded-none" }),
@@ -8840,7 +8879,7 @@ var AddContentModal = ({
         className: "w-full object-cover inset-0 shrink-0"
       }
     ),
-    asset.type === "video" && /* @__PURE__ */ jsxs41(Fragment6, { children: [
+    asset.type === "video" && /* @__PURE__ */ jsxs41(Fragment8, { children: [
       /* @__PURE__ */ jsx55(
         "img",
         {
@@ -8994,7 +9033,7 @@ var AddContentModal = ({
         const hasContent = filteredAssets.length > 0 || filteredFolders.length > 0;
         return /* @__PURE__ */ jsxs41("div", { className: "space-y-4", children: [
           renderBreadcrumbs(),
-          hasContent ? /* @__PURE__ */ jsxs41(Fragment6, { children: [
+          hasContent ? /* @__PURE__ */ jsxs41(Fragment8, { children: [
             filteredFolders.length > 0 && /* @__PURE__ */ jsxs41("div", { children: [
               /* @__PURE__ */ jsx55("h3", { className: "text-sm font-medium text-gray-700 dark:text-zinc-300 mb-2", children: t("addContentModal.folders") }),
               /* @__PURE__ */ jsx55("div", { className: "grid grid-cols-1 md:grid-cols-3 lg:grid-cols-3 gap-4", children: filteredFolders.map((f, i) => /* @__PURE__ */ jsx55(
@@ -10614,7 +10653,7 @@ var AssetsPath = ({ className }) => {
 var AssetsPath_default = AssetsPath;
 
 // src/components/assets/components/AssetsHeader.tsx
-import { Fragment as Fragment7, jsx as jsx63, jsxs as jsxs45 } from "react/jsx-runtime";
+import { Fragment as Fragment9, jsx as jsx63, jsxs as jsxs45 } from "react/jsx-runtime";
 var SORT_OPTIONS = [
   "last_added",
   "oldest",
@@ -10714,7 +10753,7 @@ var AssetsHeader = ({
             /* @__PURE__ */ jsx63("span", { children: t("assets.assetsHeader.createLink") })
           ]
         }
-      ) : /* @__PURE__ */ jsxs45(Fragment7, { children: [
+      ) : /* @__PURE__ */ jsxs45(Fragment9, { children: [
         showUpload && /* @__PURE__ */ jsxs45(
           Button,
           {
@@ -10971,7 +11010,7 @@ var AssetThumbnail = ({
 var AssetThumbnail_default = AssetThumbnail;
 
 // src/components/assets/components/AssetCard.tsx
-import { Fragment as Fragment8, jsx as jsx65, jsxs as jsxs46 } from "react/jsx-runtime";
+import { Fragment as Fragment10, jsx as jsx65, jsxs as jsxs46 } from "react/jsx-runtime";
 var GRID_TILE_CLASS = "aspect-[8/7] w-full rounded-[14px]";
 var RenameIcon = /* @__PURE__ */ jsxs46(
   "svg",
@@ -11201,7 +11240,7 @@ var AssetCard = ({
       onClick: (e) => e.stopPropagation(),
       onCloseAutoFocus: (event) => event.preventDefault(),
       children: [
-        data.type !== "link" && /* @__PURE__ */ jsxs46(Fragment8, { children: [
+        data.type !== "link" && /* @__PURE__ */ jsxs46(Fragment10, { children: [
           /* @__PURE__ */ jsxs46(
             DropdownMenuItem,
             {
@@ -11525,7 +11564,7 @@ import {
   Folder as FolderIcon2,
   Trash2 as Trash24
 } from "lucide-react";
-import { Fragment as Fragment9, jsx as jsx66, jsxs as jsxs47 } from "react/jsx-runtime";
+import { Fragment as Fragment11, jsx as jsx66, jsxs as jsxs47 } from "react/jsx-runtime";
 var MoveIcon2 = /* @__PURE__ */ jsxs47(
   "svg",
   {
@@ -11796,7 +11835,7 @@ var FolderCard = React35.forwardRef(
         onDragEnter,
         onDragLeave,
         onDrop,
-        children: isList ? /* @__PURE__ */ jsxs47(Fragment9, { children: [
+        children: isList ? /* @__PURE__ */ jsxs47(Fragment11, { children: [
           nameCell,
           /* @__PURE__ */ jsx66(
             "span",
@@ -11819,7 +11858,7 @@ var FolderCard = React35.forwardRef(
             }
           ),
           actionsCell
-        ] }) : /* @__PURE__ */ jsxs47(Fragment9, { children: [
+        ] }) : /* @__PURE__ */ jsxs47(Fragment11, { children: [
           /* @__PURE__ */ jsx66("div", { className: "flex-1 min-w-0", children: nameCell }),
           actionsCell
         ] })
@@ -12449,12 +12488,12 @@ var EmptyList2 = ({ title, description, image, className }) => {
 var EmptyList_default2 = EmptyList2;
 
 // src/components/assets/components/LazyLoadingSkeleton.tsx
-import { Fragment as Fragment10, jsx as jsx70 } from "react/jsx-runtime";
+import { Fragment as Fragment12, jsx as jsx70 } from "react/jsx-runtime";
 var LazyLoadingSkeleton = ({
   viewType,
   count = 6
 }) => {
-  return /* @__PURE__ */ jsx70(Fragment10, { children: [...Array(count)].map((_, i) => /* @__PURE__ */ jsx70(
+  return /* @__PURE__ */ jsx70(Fragment12, { children: [...Array(count)].map((_, i) => /* @__PURE__ */ jsx70(
     AssetCardSkeleton,
     {
       viewType
@@ -12496,7 +12535,7 @@ var ConfirmDeleteDialog_default = ConfirmDeleteDialog;
 // src/components/assets/components/modals/MoveModal.tsx
 import { useEffect as useEffect20, useState as useState22 } from "react";
 import { ChevronRight as ChevronRight9 } from "lucide-react";
-import { Fragment as Fragment11, jsx as jsx72, jsxs as jsxs52 } from "react/jsx-runtime";
+import { Fragment as Fragment13, jsx as jsx72, jsxs as jsxs52 } from "react/jsx-runtime";
 var MoveModal = ({
   isOpen,
   onClose,
@@ -12560,7 +12599,7 @@ var MoveModal = ({
   ) : currentFolders;
   return /* @__PURE__ */ jsx72(Dialog, { open: isOpen, onOpenChange: onClose, children: /* @__PURE__ */ jsxs52(DialogContent, { className: "sm:max-w-md", children: [
     /* @__PURE__ */ jsx72(DialogHeader, { children: /* @__PURE__ */ jsx72(DialogTitle, { children: t("assets.folderModal.title") }) }),
-    /* @__PURE__ */ jsx72("div", { className: "flex items-center gap-1 text-sm mb-2 overflow-x-auto pb-2", children: modalPath.length > 3 ? /* @__PURE__ */ jsxs52(Fragment11, { children: [
+    /* @__PURE__ */ jsx72("div", { className: "flex items-center gap-1 text-sm mb-2 overflow-x-auto pb-2", children: modalPath.length > 3 ? /* @__PURE__ */ jsxs52(Fragment13, { children: [
       /* @__PURE__ */ jsx72(
         "button",
         {
@@ -13061,7 +13100,7 @@ var FloatingBar = React43.forwardRef(
 FloatingBar.displayName = "FloatingBar";
 
 // src/components/assets/components/SelectionBar.tsx
-import { Fragment as Fragment12, jsx as jsx78, jsxs as jsxs55 } from "react/jsx-runtime";
+import { Fragment as Fragment14, jsx as jsx78, jsxs as jsxs55 } from "react/jsx-runtime";
 var SelectionBar = ({
   count,
   allSelected,
@@ -13079,7 +13118,7 @@ var SelectionBar = ({
       role: "region",
       "aria-label": t("assets.selectionBar.region"),
       className,
-      children: /* @__PURE__ */ jsxs55(Fragment12, { children: [
+      children: /* @__PURE__ */ jsxs55(Fragment14, { children: [
         /* @__PURE__ */ jsx78(
           Button,
           {
@@ -14186,7 +14225,7 @@ function SidebarBrandToggle({
 
 // src/components/sidebar/sidebar-nav-item.tsx
 import * as Tooltip2 from "@radix-ui/react-tooltip";
-import { Fragment as Fragment13, jsx as jsx83, jsxs as jsxs59 } from "react/jsx-runtime";
+import { Fragment as Fragment15, jsx as jsx83, jsxs as jsxs59 } from "react/jsx-runtime";
 var DefaultLink = ({ href, children, ...rest }) => /* @__PURE__ */ jsx83("a", { href, ...rest, children });
 var RAIL_HOVER = "bg-neutral-100 dark:bg-zinc-800";
 function Badge({ children }) {
@@ -14208,7 +14247,7 @@ function SidebarNavItem({
     active && !filled && "bg-primary text-white shadow-sm hover:bg-primary/90 dark:bg-white dark:text-black dark:hover:bg-neutral-100",
     item.disabled && "cursor-not-allowed opacity-70 hover:bg-transparent"
   );
-  const content = /* @__PURE__ */ jsxs59(Fragment13, { children: [
+  const content = /* @__PURE__ */ jsxs59(Fragment15, { children: [
     /* @__PURE__ */ jsx83(
       "span",
       {
@@ -15533,7 +15572,7 @@ function useSearchEngine(sources, query) {
 }
 
 // src/components/search/search-dialog.tsx
-import { Fragment as Fragment14, jsx as jsx93, jsxs as jsxs67 } from "react/jsx-runtime";
+import { Fragment as Fragment16, jsx as jsx93, jsxs as jsxs67 } from "react/jsx-runtime";
 function SearchDialog({
   open,
   onOpenChange,
@@ -15618,7 +15657,7 @@ function SearchPanel({
   const hasFailed = trimmed !== "" && failed;
   const isEmpty = trimmed !== "" && hits.length === 0 && !loading && !failed;
   const announcement = !trimmed ? "" : hits.length > 0 ? t("globalSearch.resultCount", { count: hits.length }) : isLoading ? t("globalSearch.loading") : hasFailed ? t("globalSearch.loadError") : t("globalSearch.noResults", { query: trimmed });
-  return /* @__PURE__ */ jsxs67(Fragment14, { children: [
+  return /* @__PURE__ */ jsxs67(Fragment16, { children: [
     /* @__PURE__ */ jsxs67("div", { className: "flex shrink-0 items-center gap-3.5 border-b border-border ps-5 pe-3 md:px-7", children: [
       /* @__PURE__ */ jsx93(Search2, { "aria-hidden": true, className: "size-6 shrink-0 text-muted-foreground" }),
       /* @__PURE__ */ jsx93(
@@ -15987,6 +16026,7 @@ export {
   buildAddAccountHref,
   buttonVariants,
   callUpdateBasicInfo,
+  canManageSpace,
   cn,
   cookieDomain,
   createAssetUploader,
@@ -16023,6 +16063,7 @@ export {
   splitDisplayName,
   testDomCosmeticFiltering,
   themeToDisplayMode,
+  toMemberRole,
   useAdBlocker,
   useAssetsConfig,
   useAssetsQuery,
