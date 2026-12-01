@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
     Tick02Icon,
@@ -14,12 +14,19 @@ import { toast } from "sonner";
 import { useOptionalSpaceSelector } from "../space-selector/context";
 import { useNitxUiTranslation } from "../../i18n/nitxuilib";
 import MemberRoleSelect from "./MemberRoleSelect";
+import { getServerErrorMessage, isPermissionDenied } from "../../lib/api-errors";
 
 export interface MembersManagerProps {
     /** The space to invite members into */
     spaceId: string;
-    /** API implementation provided by the library consumer */
-    api?: Pick<SpaceSelectorApi, "inviteMembers">;
+    /**
+     * API implementation provided by the library consumer. When it can fetch
+     * members, the form flags emails that already belong to the space.
+     */
+    api?: Pick<SpaceSelectorApi, "inviteMembers"> &
+        Partial<Pick<SpaceSelectorApi, "fetchMembers">>;
+    /** Emails already in the space, if the caller has them loaded */
+    existingMemberEmails?: string[];
     /** Pre-fill a specific email address */
     initialEmail?: string;
     /** Pre-select a specific role */
@@ -43,13 +50,13 @@ const MembersManager = ({
     api: apiProp,
     initialEmail,
     initialRole,
+    existingMemberEmails,
     onSuccess,
     onCancel,
 }: MembersManagerProps) => {
     const { t } = useNitxUiTranslation();
     const spaceSelector = useOptionalSpaceSelector();
     const api = apiProp ?? spaceSelector?.api;
-    if (!spaceId || !api?.inviteMembers) return null;
 
     const [email, setEmail] = useState("");
     const [pendingEmails, setPendingEmails] = useState<
@@ -60,6 +67,40 @@ const MembersManager = ({
     );
     const [isLoading, setIsLoading] = useState(false);
     const [isSuccess, setIsSuccess] = useState(false);
+    const [emailError, setEmailError] = useState<string | null>(null);
+    const [fetchedMemberEmails, setFetchedMemberEmails] = useState<string[]>([]);
+
+    // People already in the space can't be invited again; their role is
+    // changed from the Members list instead.
+    const fetchMembers = api?.fetchMembers;
+    useEffect(() => {
+        if (existingMemberEmails || !spaceId || !fetchMembers) return;
+        let cancelled = false;
+        fetchMembers(spaceId)
+            .then((members) => {
+                if (!cancelled) {
+                    setFetchedMemberEmails((members ?? []).map((member) => member.email));
+                }
+            })
+            .catch(() => {
+                // The server still checks on submit; nothing to show here.
+            });
+        return () => {
+            cancelled = true;
+        };
+    }, [existingMemberEmails, fetchMembers, spaceId]);
+
+    const memberEmails = useMemo(
+        () =>
+            new Set(
+                (existingMemberEmails ?? fetchedMemberEmails).map((memberEmail) =>
+                    memberEmail.trim().toLowerCase(),
+                ),
+            ),
+        [existingMemberEmails, fetchedMemberEmails],
+    );
+    const isExistingMember = (candidate: string) =>
+        memberEmails.has(candidate.trim().toLowerCase());
 
     // Sync pre-fill values whenever they change from the outside
     useEffect(() => {
@@ -72,11 +113,18 @@ const MembersManager = ({
         }
     }, [initialEmail, initialRole]);
 
+    if (!spaceId || !api?.inviteMembers) return null;
+
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     const addEmailToList = (emailToAdd: string) => {
         const cleanEmail = emailToAdd.trim().replace(/,$/, "");
+        if (cleanEmail && emailRegex.test(cleanEmail) && isExistingMember(cleanEmail)) {
+            setEmailError(t("membersManager.alreadyMember", { email: cleanEmail }));
+            return false;
+        }
         if (cleanEmail && emailRegex.test(cleanEmail)) {
+            setEmailError(null);
             setPendingEmails((prev) => {
                 if (prev.some((p) => p.email === cleanEmail)) return prev;
                 return [...prev, { id: uuidv4(), email: cleanEmail }];
@@ -123,6 +171,14 @@ const MembersManager = ({
             emailsToSubmit.push(currentEmailValue);
         }
 
+        // Members may have loaded after an email was added.
+        const alreadyMember = emailsToSubmit.find(isExistingMember);
+        if (alreadyMember) {
+            setEmailError(t("membersManager.alreadyMember", { email: alreadyMember }));
+            setPendingEmails((prev) => prev.filter((item) => !isExistingMember(item.email)));
+            return;
+        }
+
         if (emailsToSubmit.length === 0) return;
 
         setIsLoading(true);
@@ -130,9 +186,13 @@ const MembersManager = ({
             await api.inviteMembers(spaceId, emailsToSubmit, pendingRole);
             setIsSuccess(true);
             onSuccess?.();
-        } catch (e: any) {
-            console.error("INVITATION_ERROR:", e);
-            toast.error(t("manageMembersModal.wrong"));
+        } catch (error: unknown) {
+            console.error("INVITATION_ERROR:", error);
+            toast.error(
+                isPermissionDenied(error)
+                    ? t("permissionErrors.action")
+                    : getServerErrorMessage(error) ?? t("manageMembersModal.wrong"),
+            );
         } finally {
             setIsLoading(false);
         }
@@ -143,6 +203,7 @@ const MembersManager = ({
         setEmail("");
         setPendingRole(initialRole ?? "viewer");
         setIsSuccess(false);
+        setEmailError(null);
     };
 
     if (isSuccess) {
@@ -213,7 +274,10 @@ const MembersManager = ({
 
                     <input
                         value={email}
-                        onChange={(e) => setEmail(e.target.value)}
+                        onChange={(e) => {
+                            setEmail(e.target.value);
+                            setEmailError(null);
+                        }}
                         onKeyDown={handleEmailKeyDown}
                         onBlur={handleEmailBlur}
                         placeholder={
@@ -221,9 +285,20 @@ const MembersManager = ({
                                 ? t("membersManager.emailPlaceholder")
                                 : ""
                         }
+                        aria-invalid={emailError ? true : undefined}
+                        aria-describedby={emailError ? "members-manager-email-error" : undefined}
                         className="flex-1 border-0 focus:ring-0 outline-none text-sm min-w-[150px] bg-transparent placeholder:text-neutral-400 h-8 dark:text-neutral-50 dark:placeholder:text-neutral-500"
                     />
                 </div>
+                {emailError ? (
+                    <p
+                        id="members-manager-email-error"
+                        role="alert"
+                        className="-mt-4 text-sm text-red-600 dark:text-red-400"
+                    >
+                        {emailError}
+                    </p>
+                ) : null}
 
                 {/* Role Selection */}
                 <div className="flex flex-col gap-2">

@@ -627,7 +627,8 @@ var nitxuilib_default = {
         description: "\u0645\u0644\u0643\u064A\u0629 \u0643\u0627\u0645\u0644\u0629 \u0644\u0644\u0645\u0633\u0627\u062D\u0629\u060C \u0628\u0645\u0627 \u0641\u064A \u0630\u0644\u0643 \u0627\u0644\u0641\u0648\u062A\u0631\u0629 \u0648\u0627\u0644\u0625\u0639\u062F\u0627\u062F\u0627\u062A \u0648\u0635\u0644\u0627\u062D\u064A\u0627\u062A \u0627\u0644\u0623\u0639\u0636\u0627\u0621.",
         shortDescription: "\u0645\u0644\u0643\u064A\u0629 \u0643\u0627\u0645\u0644\u0629"
       }
-    }
+    },
+    alreadyMember: "{{email}} \u0639\u0636\u0648 \u0641\u064A \u0647\u0630\u0647 \u0627\u0644\u0645\u0633\u0627\u062D\u0629 \u0628\u0627\u0644\u0641\u0639\u0644. \u0644\u062A\u063A\u064A\u064A\u0631 \u062F\u0648\u0631\u0647\u060C \u0627\u0633\u062A\u062E\u062F\u0645 \u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0623\u062F\u0648\u0627\u0631 \u0641\u064A \u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0623\u0639\u0636\u0627\u0621."
   },
   renameSpaceModal: {
     title: "\u0625\u0639\u0627\u062F\u0629 \u062A\u0633\u0645\u064A\u0629 \u0627\u0644\u0645\u0633\u0627\u062D\u0629",
@@ -1035,6 +1036,10 @@ var nitxuilib_default = {
     hintNavigate: "\u062A\u0646\u0642\u0651\u0644",
     hintOpen: "\u0641\u062A\u062D",
     hintClose: "\u0625\u063A\u0644\u0627\u0642"
+  },
+  permissionErrors: {
+    action: "\u0644\u064A\u0633 \u0644\u062F\u064A\u0643 \u0635\u0644\u0627\u062D\u064A\u0629 \u0644\u0644\u0642\u064A\u0627\u0645 \u0628\u0647\u0630\u0627 \u0627\u0644\u0625\u062C\u0631\u0627\u0621 \u0641\u064A \u0647\u0630\u0647 \u0627\u0644\u0645\u0633\u0627\u062D\u0629.",
+    upload: "\u0644\u064A\u0633 \u0644\u062F\u064A\u0643 \u0635\u0644\u0627\u062D\u064A\u0629 \u0644\u0631\u0641\u0639 \u0627\u0644\u0645\u0644\u0641\u0627\u062A \u0641\u064A \u0647\u0630\u0647 \u0627\u0644\u0645\u0633\u0627\u062D\u0629."
   }
 };
 
@@ -1661,7 +1666,8 @@ var nitxuilib_default2 = {
         description: "Full ownership of the space, including billing, settings, and member permissions.",
         shortDescription: "Full ownership"
       }
-    }
+    },
+    alreadyMember: "{{email}} is already a member of this space. To change their role, use the role menu in the Members list."
   },
   renameSpaceModal: {
     title: "Rename Space",
@@ -2067,6 +2073,10 @@ var nitxuilib_default2 = {
     hintNavigate: "Navigate",
     hintOpen: "Open",
     hintClose: "Close"
+  },
+  permissionErrors: {
+    action: "You don't have permission to do this in this space.",
+    upload: "You don't have permission to upload files in this space."
   }
 };
 
@@ -5783,7 +5793,7 @@ var NewSpaceModal = () => {
 var NewSpaceModal_default = NewSpaceModal;
 
 // src/components/space-selector/components/modals/MembersAndNumbersModal.tsx
-import { useMemo as useMemo5 } from "react";
+import { useMemo as useMemo6 } from "react";
 
 // src/components/spaces/MembersAndNumbers.tsx
 import { useEffect as useEffect10, useState as useState11 } from "react";
@@ -5792,7 +5802,7 @@ import { Key01Icon, Tv01Icon } from "@hugeicons/core-free-icons";
 import { toast as toast6 } from "sonner";
 
 // src/components/spaces/MembersManager.tsx
-import { useEffect as useEffect9, useState as useState10 } from "react";
+import { useEffect as useEffect9, useMemo as useMemo5, useState as useState10 } from "react";
 import { HugeiconsIcon as HugeiconsIcon2 } from "@hugeicons/react";
 import {
   Tick02Icon,
@@ -5820,7 +5830,7 @@ Label5.displayName = LabelPrimitive2.Root.displayName;
 // src/components/spaces/MembersManager.tsx
 import { Loader2, X as X3 } from "lucide-react";
 
-// node_modules/uuid/dist/esm/stringify.js
+// ../../Nitx-Ui/node_modules/uuid/dist/esm/stringify.js
 var byteToHex = [];
 for (let i = 0; i < 256; ++i) {
   byteToHex.push((i + 256).toString(16).slice(1));
@@ -5829,7 +5839,7 @@ function unsafeStringify(arr, offset = 0) {
   return (byteToHex[arr[offset + 0]] + byteToHex[arr[offset + 1]] + byteToHex[arr[offset + 2]] + byteToHex[arr[offset + 3]] + "-" + byteToHex[arr[offset + 4]] + byteToHex[arr[offset + 5]] + "-" + byteToHex[arr[offset + 6]] + byteToHex[arr[offset + 7]] + "-" + byteToHex[arr[offset + 8]] + byteToHex[arr[offset + 9]] + "-" + byteToHex[arr[offset + 10]] + byteToHex[arr[offset + 11]] + byteToHex[arr[offset + 12]] + byteToHex[arr[offset + 13]] + byteToHex[arr[offset + 14]] + byteToHex[arr[offset + 15]]).toLowerCase();
 }
 
-// node_modules/uuid/dist/esm/rng.js
+// ../../Nitx-Ui/node_modules/uuid/dist/esm/rng.js
 import { randomFillSync } from "crypto";
 var rnds8Pool = new Uint8Array(256);
 var poolPtr = rnds8Pool.length;
@@ -5841,11 +5851,11 @@ function rng() {
   return rnds8Pool.slice(poolPtr, poolPtr += 16);
 }
 
-// node_modules/uuid/dist/esm/native.js
+// ../../Nitx-Ui/node_modules/uuid/dist/esm/native.js
 import { randomUUID } from "crypto";
 var native_default = { randomUUID };
 
-// node_modules/uuid/dist/esm/v4.js
+// ../../Nitx-Ui/node_modules/uuid/dist/esm/v4.js
 function v4(options, buf, offset) {
   if (native_default.randomUUID && !buf && !options) {
     return native_default.randomUUID();
@@ -6022,6 +6032,42 @@ var MemberRoleSelect = ({
 };
 var MemberRoleSelect_default = MemberRoleSelect;
 
+// src/lib/api-errors.ts
+var asErrorLike = (error) => error && typeof error === "object" ? error : null;
+var asStatus = (value) => typeof value === "number" && Number.isInteger(value) && value >= 100 && value <= 599 ? value : void 0;
+function getErrorStatus(error) {
+  const err = asErrorLike(error);
+  if (!err) return void 0;
+  const fromFields = asStatus(err.response?.status) ?? asStatus(typeof err.originalResponse?.getStatus === "function" ? err.originalResponse.getStatus() : void 0) ?? asStatus(err.status) ?? asStatus(err.statusCode);
+  if (fromFields !== void 0) return fromFields;
+  for (const text of [err.details, err.message]) {
+    if (typeof text !== "string") continue;
+    const match = text.match(/response code: (\d{3})\b/);
+    if (match) return Number(match[1]);
+  }
+  return void 0;
+}
+function isPermissionDenied(error) {
+  return getErrorStatus(error) === 403;
+}
+function getServerErrorMessage(error) {
+  const status = getErrorStatus(error);
+  if (status !== 400 && status !== 409 && status !== 422) return void 0;
+  const data = asErrorLike(error)?.response?.data;
+  if (!data || typeof data !== "object") return void 0;
+  const { errors, message } = data;
+  if (errors && typeof errors === "object") {
+    for (const value of Object.values(errors)) {
+      const first = Array.isArray(value) ? value[0] : value;
+      if (typeof first === "string" && first.trim()) return first;
+    }
+  }
+  return typeof message === "string" && message.trim() ? message : void 0;
+}
+function describeActionError(error, fallback, permissionMessage) {
+  return isPermissionDenied(error) ? permissionMessage : fallback;
+}
+
 // src/components/spaces/MembersManager.tsx
 import { jsx as jsx30, jsxs as jsxs20 } from "react/jsx-runtime";
 var MembersManager = ({
@@ -6029,13 +6075,13 @@ var MembersManager = ({
   api: apiProp,
   initialEmail,
   initialRole,
+  existingMemberEmails,
   onSuccess,
   onCancel
 }) => {
   const { t } = useNitxUiTranslation();
   const spaceSelector = useOptionalSpaceSelector();
   const api = apiProp ?? spaceSelector?.api;
-  if (!spaceId || !api?.inviteMembers) return null;
   const [email, setEmail] = useState10("");
   const [pendingEmails, setPendingEmails] = useState10([]);
   const [pendingRole, setPendingRole] = useState10(
@@ -6043,6 +6089,31 @@ var MembersManager = ({
   );
   const [isLoading, setIsLoading] = useState10(false);
   const [isSuccess, setIsSuccess] = useState10(false);
+  const [emailError, setEmailError] = useState10(null);
+  const [fetchedMemberEmails, setFetchedMemberEmails] = useState10([]);
+  const fetchMembers = api?.fetchMembers;
+  useEffect9(() => {
+    if (existingMemberEmails || !spaceId || !fetchMembers) return;
+    let cancelled = false;
+    fetchMembers(spaceId).then((members) => {
+      if (!cancelled) {
+        setFetchedMemberEmails((members ?? []).map((member) => member.email));
+      }
+    }).catch(() => {
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [existingMemberEmails, fetchMembers, spaceId]);
+  const memberEmails = useMemo5(
+    () => new Set(
+      (existingMemberEmails ?? fetchedMemberEmails).map(
+        (memberEmail) => memberEmail.trim().toLowerCase()
+      )
+    ),
+    [existingMemberEmails, fetchedMemberEmails]
+  );
+  const isExistingMember = (candidate) => memberEmails.has(candidate.trim().toLowerCase());
   useEffect9(() => {
     if (initialEmail) {
       setEmail(initialEmail);
@@ -6052,10 +6123,16 @@ var MembersManager = ({
       setPendingRole(initialRole);
     }
   }, [initialEmail, initialRole]);
+  if (!spaceId || !api?.inviteMembers) return null;
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   const addEmailToList = (emailToAdd) => {
     const cleanEmail = emailToAdd.trim().replace(/,$/, "");
+    if (cleanEmail && emailRegex.test(cleanEmail) && isExistingMember(cleanEmail)) {
+      setEmailError(t("membersManager.alreadyMember", { email: cleanEmail }));
+      return false;
+    }
     if (cleanEmail && emailRegex.test(cleanEmail)) {
+      setEmailError(null);
       setPendingEmails((prev) => {
         if (prev.some((p) => p.email === cleanEmail)) return prev;
         return [...prev, { id: v4_default(), email: cleanEmail }];
@@ -6087,15 +6164,23 @@ var MembersManager = ({
     if (currentEmailValue && emailRegex.test(currentEmailValue) && !emailsToSubmit.includes(currentEmailValue)) {
       emailsToSubmit.push(currentEmailValue);
     }
+    const alreadyMember = emailsToSubmit.find(isExistingMember);
+    if (alreadyMember) {
+      setEmailError(t("membersManager.alreadyMember", { email: alreadyMember }));
+      setPendingEmails((prev) => prev.filter((item) => !isExistingMember(item.email)));
+      return;
+    }
     if (emailsToSubmit.length === 0) return;
     setIsLoading(true);
     try {
       await api.inviteMembers(spaceId, emailsToSubmit, pendingRole);
       setIsSuccess(true);
       onSuccess?.();
-    } catch (e2) {
-      console.error("INVITATION_ERROR:", e2);
-      toast5.error(t("manageMembersModal.wrong"));
+    } catch (error) {
+      console.error("INVITATION_ERROR:", error);
+      toast5.error(
+        isPermissionDenied(error) ? t("permissionErrors.action") : getServerErrorMessage(error) ?? t("manageMembersModal.wrong")
+      );
     } finally {
       setIsLoading(false);
     }
@@ -6105,6 +6190,7 @@ var MembersManager = ({
     setEmail("");
     setPendingRole(initialRole ?? "viewer");
     setIsSuccess(false);
+    setEmailError(null);
   };
   if (isSuccess) {
     return /* @__PURE__ */ jsxs20("div", { className: "flex flex-col items-center justify-center py-6 gap-4 text-center", children: [
@@ -6160,14 +6246,28 @@ var MembersManager = ({
               "input",
               {
                 value: email,
-                onChange: (e) => setEmail(e.target.value),
+                onChange: (e) => {
+                  setEmail(e.target.value);
+                  setEmailError(null);
+                },
                 onKeyDown: handleEmailKeyDown,
                 onBlur: handleEmailBlur,
                 placeholder: pendingEmails.length === 0 ? t("membersManager.emailPlaceholder") : "",
+                "aria-invalid": emailError ? true : void 0,
+                "aria-describedby": emailError ? "members-manager-email-error" : void 0,
                 className: "flex-1 border-0 focus:ring-0 outline-none text-sm min-w-[150px] bg-transparent placeholder:text-neutral-400 h-8 dark:text-neutral-50 dark:placeholder:text-neutral-500"
               }
             )
           ] }),
+          emailError ? /* @__PURE__ */ jsx30(
+            "p",
+            {
+              id: "members-manager-email-error",
+              role: "alert",
+              className: "-mt-4 text-sm text-red-600 dark:text-red-400",
+              children: emailError
+            }
+          ) : null,
           /* @__PURE__ */ jsxs20("div", { className: "flex flex-col gap-2", children: [
             /* @__PURE__ */ jsx30(Label5, { className: "text-sm font-medium text-neutral-600 dark:text-neutral-300", children: t("membersManager.selectRole") }),
             /* @__PURE__ */ jsx30(
@@ -7185,7 +7285,7 @@ var MembersAndNumbers = ({
       }
       toast6.success(t("membersAndNumbers.toasts.spaceNameUpdated"));
     } catch (error) {
-      const renameErrorMessage = error?.response?.data?.errors?.name?.[0] ?? error?.response?.data?.message ?? t("membersAndNumbers.toasts.failedToUpdateSpaceName");
+      const renameErrorMessage = isPermissionDenied(error) ? t("permissionErrors.action") : error?.response?.data?.errors?.name?.[0] ?? error?.response?.data?.message ?? t("membersAndNumbers.toasts.failedToUpdateSpaceName");
       toast6.error(renameErrorMessage);
     } finally {
       setSavingSettings(false);
@@ -7203,7 +7303,9 @@ var MembersAndNumbers = ({
       await api.updateMemberRole(spaceId, memberId, newRole, member.email);
       toast6.success(t("manageMembersModal.role_success"));
     } catch (error) {
-      toast6.error(t("manageMembersModal.error"));
+      toast6.error(
+        describeActionError(error, t("manageMembersModal.error"), t("permissionErrors.action"))
+      );
       fetchData();
     }
   };
@@ -7217,7 +7319,13 @@ var MembersAndNumbers = ({
       toast6.success(t("membersAndNumbers.toasts.invitationCancelled"));
       setInvitationToCancel(null);
     } catch (error) {
-      toast6.error(t("membersAndNumbers.toasts.failedToCancelInvitation"));
+      toast6.error(
+        describeActionError(
+          error,
+          t("membersAndNumbers.toasts.failedToCancelInvitation"),
+          t("permissionErrors.action")
+        )
+      );
       fetchData();
     }
   };
@@ -7233,7 +7341,9 @@ var MembersAndNumbers = ({
       toast6.success(t("manageMembersModal.removed"));
       setMemberToRemove(null);
     } catch (error) {
-      toast6.error(t("manageMembersModal.error_remove"));
+      toast6.error(
+        describeActionError(error, t("manageMembersModal.error_remove"), t("permissionErrors.action"))
+      );
       fetchData();
     }
   };
@@ -7242,7 +7352,13 @@ var MembersAndNumbers = ({
       await api.resendInvitation(spaceId, id);
       toast6.success(t("membersAndNumbers.toasts.invitationResent"));
     } catch (error) {
-      toast6.error(t("membersAndNumbers.toasts.failedToResendInvitation"));
+      toast6.error(
+        describeActionError(
+          error,
+          t("membersAndNumbers.toasts.failedToResendInvitation"),
+          t("permissionErrors.action")
+        )
+      );
     }
   };
   const handleCopyInviteLink = async (invite) => {
@@ -7256,7 +7372,13 @@ var MembersAndNumbers = ({
       toast6.success(t("membersAndNumbers.toasts.inviteLinkCopied"));
     } catch (error) {
       console.error(error);
-      toast6.error(t("membersAndNumbers.toasts.failedToGetInviteLink"));
+      toast6.error(
+        describeActionError(
+          error,
+          t("membersAndNumbers.toasts.failedToGetInviteLink"),
+          t("permissionErrors.action")
+        )
+      );
     }
   };
   const stats = [
@@ -7414,7 +7536,7 @@ var MembersAndNumbersModal = () => {
     enableImageUpload
   } = useSpaceSelector();
   const spaceId = props?.manageSpaceMembers?.spaceId;
-  const targetSpace = useMemo5(() => {
+  const targetSpace = useMemo6(() => {
     if (!spaceId) return void 0;
     return spaces.find(
       (s) => s.space_uuid === spaceId || s.proxyId === spaceId || s.uuid === spaceId
@@ -7622,7 +7744,7 @@ var DeleteConfirmationModal = () => {
 var DeleteConfirmationModal_default = DeleteConfirmationModal;
 
 // src/components/space-selector/components/modals/RenameSpaceModal.tsx
-import { useEffect as useEffect11, useMemo as useMemo6, useState as useState12 } from "react";
+import { useEffect as useEffect11, useMemo as useMemo7, useState as useState12 } from "react";
 import { Check as Check5, Loader2 as Loader24, RefreshCw as RefreshCw2, TriangleAlert } from "lucide-react";
 import { Fragment as Fragment4, jsx as jsx49, jsxs as jsxs36 } from "react/jsx-runtime";
 var RenameSpaceFormState = ({
@@ -7789,13 +7911,13 @@ var RenameSpaceModal = () => {
   } = useSpaceSelector();
   const renameProps = modalProps?.renameSpaceModalProps;
   const isOpen = activeModal === "renameSpace" && !!renameProps?.spaceId;
-  const targetSpace = useMemo6(() => {
+  const targetSpace = useMemo7(() => {
     if (!renameProps?.spaceId) return void 0;
     return spaces.find(
       (s) => s.space_uuid === renameProps.spaceId || s.proxyId === renameProps.spaceId || s.uuid === renameProps.spaceId
     );
   }, [spaces, renameProps?.spaceId]);
-  const initialImageUrl = useMemo6(
+  const initialImageUrl = useMemo7(
     () => getSpaceImageUrl(targetSpace),
     [targetSpace]
   );
@@ -7839,7 +7961,7 @@ var RenameSpaceModal = () => {
       }
     };
   }, [currentImageUrl]);
-  const logoName = useMemo6(() => draftName.trim() || initialName || "Space", [
+  const logoName = useMemo7(() => draftName.trim() || initialName || "Space", [
     draftName,
     initialName
   ]);
@@ -9070,6 +9192,10 @@ function createUppy(uploadEndpoint, accessToken, spaceUuid, currentFolderUuid, c
     onCloseModal();
     setTimeout(() => toast7.dismiss("upload-processing"), 2e3);
   }).on("error", (error) => {
+    if (isPermissionDenied(error)) {
+      toast7.error(translations.noUploadPermission, { id: "upload-permission-denied" });
+      return;
+    }
     toast7.error(translations.uploadFailed, {
       description: error?.message || translations.pleaseTryAgain
     });
@@ -9117,7 +9243,8 @@ var UploadModal = ({
           processingUploads: t("uploadModal.processingUploads"),
           filesWillAppear: t("uploadModal.filesWillAppear"),
           uploadFailed: t("uploadModal.uploadFailed"),
-          pleaseTryAgain: t("uploadModal.pleaseTryAgain")
+          pleaseTryAgain: t("uploadModal.pleaseTryAgain"),
+          noUploadPermission: t("permissionErrors.upload")
         }
       )
     );
@@ -9482,6 +9609,12 @@ function createAssetUploader({
     onClose();
     window.setTimeout(() => toast8.dismiss("upload-processing"), 2e3);
   }).on("error", (error) => {
+    if (isPermissionDenied(error)) {
+      toast8.error(messages.noUploadPermission ?? messages.uploadFailed, {
+        id: "upload-permission-denied"
+      });
+      return;
+    }
     toast8.error(messages.uploadFailed, {
       description: error.message || messages.pleaseTryAgain
     });
@@ -9739,7 +9872,7 @@ function useMoveFolderMutation(folderId) {
 }
 
 // src/components/assets/hooks/use-lazy-loading.ts
-import { useState as useState16, useEffect as useEffect16, useRef as useRef2, useCallback as useCallback4, useMemo as useMemo9 } from "react";
+import { useState as useState16, useEffect as useEffect16, useRef as useRef2, useCallback as useCallback4, useMemo as useMemo10 } from "react";
 function useLazyLoading(items, options = {}) {
   const {
     itemsPerBatch = 12,
@@ -9750,7 +9883,7 @@ function useLazyLoading(items, options = {}) {
   const [visibleCount, setVisibleCount] = useState16(itemsPerBatch);
   const [loadingMore, setLoadingMore] = useState16(false);
   const observerRef = useRef2(null);
-  const visibleItems = useMemo9(() => {
+  const visibleItems = useMemo10(() => {
     return items.slice(0, visibleCount);
   }, [items, visibleCount]);
   const hasMore = visibleCount < items.length;
@@ -12559,7 +12692,8 @@ function AssetsUploadModal({
         processingUploads: t("assets.uploadModal.processingUploads"),
         filesWillAppear: t("assets.uploadModal.filesWillAppear"),
         uploadFailed: t("assets.uploadModal.uploadFailed"),
-        pleaseTryAgain: t("assets.uploadModal.pleaseTryAgain")
+        pleaseTryAgain: t("assets.uploadModal.pleaseTryAgain"),
+        noUploadPermission: t("permissionErrors.upload")
       },
       onUploadComplete: () => {
         queryClient.invalidateQueries({ queryKey: assetKeys.all(spaceUuid) });

@@ -304,8 +304,13 @@ declare const SpaceBrowser: (props: SpaceBrowserProps) => React__default.JSX.Ele
 interface MembersManagerProps {
     /** The space to invite members into */
     spaceId: string;
-    /** API implementation provided by the library consumer */
-    api?: Pick<SpaceSelectorApi, "inviteMembers">;
+    /**
+     * API implementation provided by the library consumer. When it can fetch
+     * members, the form flags emails that already belong to the space.
+     */
+    api?: Pick<SpaceSelectorApi, "inviteMembers"> & Partial<Pick<SpaceSelectorApi, "fetchMembers">>;
+    /** Emails already in the space, if the caller has them loaded */
+    existingMemberEmails?: string[];
     /** Pre-fill a specific email address */
     initialEmail?: string;
     /** Pre-select a specific role */
@@ -322,7 +327,7 @@ interface MembersManagerProps {
  * It does NOT depend on the SpaceSelectorContext and can be embedded
  * anywhere — inside a modal, a sidebar panel, a settings page, etc.
  */
-declare const MembersManager: ({ spaceId, api: apiProp, initialEmail, initialRole, onSuccess, onCancel, }: MembersManagerProps) => React__default.JSX.Element | null;
+declare const MembersManager: ({ spaceId, api: apiProp, initialEmail, initialRole, existingMemberEmails, onSuccess, onCancel, }: MembersManagerProps) => React__default.JSX.Element | null;
 
 interface SpaceSelectorProps {
     spaces: ProxySpace[];
@@ -901,6 +906,11 @@ interface UploadMessages {
     pleaseTryAgain: string;
     processingUploads: string;
     uploadFailed: string;
+    /**
+     * Shown instead of uploadFailed when the server refuses the upload (403).
+     * Optional so existing callers keep working; they get uploadFailed.
+     */
+    noUploadPermission?: string;
 }
 interface CreateAssetUploaderOptions {
     accessToken: string;
