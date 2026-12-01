@@ -599,6 +599,14 @@ interface AddContentModalProps {
     onUploadClick?: () => void;
     /** Restrict asset selection to a single item. */
     singleSelect?: boolean;
+    /**
+     * Optional next step shown under the empty state, for example a link to the
+     * consumer's Assets page. Not shown when a list fails to load.
+     */
+    emptyAction?: {
+        label: string;
+        onClick: () => void;
+    };
 }
 interface UploadModalProps {
     open: boolean;
@@ -613,7 +621,7 @@ interface UploadModalProps {
     onUploadComplete?: () => void;
 }
 
-declare const AddContentModal: ({ open, onClose, onSelect, api, spaceUuid, allowedTabs, onUploadClick, singleSelect, }: AddContentModalProps) => React__default.JSX.Element;
+declare const AddContentModal: ({ open, onClose, onSelect, api, spaceUuid, allowedTabs, onUploadClick, singleSelect, emptyAction, }: AddContentModalProps) => React__default.JSX.Element;
 
 declare const UploadModal: ({ open, onClose, uploadEndpoint, accessToken, spaceUuid, currentFolderUuid, companionUrl, onUploadComplete, }: UploadModalProps) => React$1.JSX.Element;
 

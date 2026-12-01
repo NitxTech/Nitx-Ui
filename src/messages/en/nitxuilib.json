@@ -702,7 +702,10 @@
     "draft": "Draft",
     "add": "Add",
     "addItem": "Add Item",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "noItems": "No items found",
+    "loadFailed": "Couldn't load this content.",
+    "retry": "Try again"
   },
   "uploadModal": {
     "title": "Upload Files",
