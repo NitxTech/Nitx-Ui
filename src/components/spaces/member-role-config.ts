@@ -69,3 +69,23 @@ export const getMemberRoleDefinition = (role: MemberRole) =>
 export const getMemberRoleDefinitions = (
   roles: readonly MemberRole[] = DEFAULT_MEMBER_ROLE_OPTIONS,
 ) => roles.map((role) => getMemberRoleDefinition(role));
+
+const MEMBER_ROLES: readonly MemberRole[] = ["owner", "manager", "editor", "viewer"];
+
+/** The member role a value names ("Owner", " owner "...), or undefined when it isn't one. */
+export function toMemberRole(value: unknown): MemberRole | undefined {
+  if (typeof value !== "string") return undefined;
+  const role = value.trim().toLowerCase();
+  return (MEMBER_ROLES as readonly string[]).includes(role) ? (role as MemberRole) : undefined;
+}
+
+/**
+ * Whether a member can manage the space: invite, change roles, remove members,
+ * handle invitations and rename it. Only the Owner can today, matching what the
+ * server allows. An unknown role keeps every control (the previous behaviour),
+ * since the server still refuses what isn't allowed.
+ */
+export function canManageSpace(role: unknown): boolean {
+  const memberRole = toMemberRole(role);
+  return memberRole === undefined || memberRole === "owner";
+}

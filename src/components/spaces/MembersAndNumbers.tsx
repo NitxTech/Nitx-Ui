@@ -25,6 +25,7 @@ import {
   type StatCardProps,
 } from "./MembersAndNumbersParts";
 import { useNitxUiTranslation } from "../../i18n/nitxuilib";
+import { canManageSpace } from "./member-role-config";
 
 export interface MembersAndNumbersProps {
   spaceId: string;
@@ -36,6 +37,13 @@ export interface MembersAndNumbersProps {
   onRefreshSpaces?: () => void | Promise<void>;
   onSpaceNameChange?: (spaceName: string) => void;
   onSpaceImageChange?: (imageUrl?: string) => void;
+  /**
+   * The signed-in user's role in this space ("owner", "manager", ...). Roles
+   * that can't manage the space see the members read-only: no invite, role
+   * menu, Remove, invitation actions or rename. Leave it out to show every
+   * control, as before.
+   */
+  currentUserRole?: string | null;
 }
 
 const MembersAndNumbers = ({
@@ -48,8 +56,10 @@ const MembersAndNumbers = ({
   onRefreshSpaces,
   onSpaceNameChange,
   onSpaceImageChange,
+  currentUserRole,
 }: MembersAndNumbersProps) => {
   const { t } = useNitxUiTranslation();
+  const canManage = canManageSpace(currentUserRole);
 
   const [activeTab, setActiveTab] = useState<MembersAndNumbersTab>("members");
   const [licenseCount, setLicenseCount] = useState(0);
@@ -318,6 +328,7 @@ const MembersAndNumbers = ({
         onCopyEmail={handleCopyEmail}
         onCopyInviteLink={handleCopyInviteLink}
         onRevoke={setInvitationToCancel}
+        canManage={canManage}
       />
     ) : null;
 
@@ -344,6 +355,7 @@ const MembersAndNumbers = ({
       onRoleChange={handleRolesUpdate}
       onCopyEmail={handleCopyEmail}
       onRemove={setMemberToRemove}
+      canManage={canManage}
     />
   );
 
@@ -375,6 +387,7 @@ const MembersAndNumbers = ({
               onSpaceNameChange={setSettingsSpaceName}
               onImageChange={handleImageChange}
               onSave={handleUpdateSpace}
+              canEdit={canManage}
             />
           }
         />

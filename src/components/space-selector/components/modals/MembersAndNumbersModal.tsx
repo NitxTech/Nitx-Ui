@@ -50,6 +50,7 @@ const MembersAndNumbersModal = () => {
         spaceImage={spaceImage}
         enableImageUpload={enableImageUpload}
         api={api}
+        currentUserRole={targetSpace?.role}
         isOpen={modal === "membersAndNumbers"}
         onRefreshSpaces={refreshSpaces}
         onSpaceNameChange={(nextSpaceName) => {
