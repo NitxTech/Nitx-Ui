@@ -75,6 +75,9 @@ export interface UserAccountProps {
   apiClient?: any;
   apiUrl?: string;
   onUpdateUser?: AccountPreferencesModalProps["onUpdateUser"];
+  onDeleteAccount?: AccountPreferencesModalProps["onDeleteAccount"];
+  onRequestDeleteAccountCode?: AccountPreferencesModalProps["onRequestDeleteAccountCode"];
+  showDeleteAccount?: AccountPreferencesModalProps["showDeleteAccount"];
 }
 
 /**
@@ -132,6 +135,9 @@ export const UserAccount = ({
   apiClient,
   apiUrl,
   onUpdateUser,
+  onDeleteAccount,
+  onRequestDeleteAccountCode,
+  showDeleteAccount,
 }: UserAccountProps) => {
   const { t } = useNitxUiTranslation();
   const [onOpen, setOnOpen] = useState(false);
@@ -391,6 +397,14 @@ export const UserAccount = ({
         apiClient={apiClient ?? accountPreferencesProps?.apiClient}
         apiUrl={apiUrl ?? accountPreferencesProps?.apiUrl}
         onUpdateUser={onUpdateUser ?? accountPreferencesProps?.onUpdateUser}
+        onDeleteAccount={onDeleteAccount ?? accountPreferencesProps?.onDeleteAccount}
+        onRequestDeleteAccountCode={
+          onRequestDeleteAccountCode ??
+          accountPreferencesProps?.onRequestDeleteAccountCode
+        }
+        showDeleteAccount={
+          showDeleteAccount ?? accountPreferencesProps?.showDeleteAccount
+        }
         user={
           activeAccount
             ? {

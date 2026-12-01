@@ -51,3 +51,58 @@ export const Collapsed: Story = {
     authCallbackUrl: "https://signage.nitx.io",
   },
 };
+
+export const SettingsDrawerOpen: Story = {
+  args: {
+    accounts: mockAccounts,
+    isExpanded: true,
+    auth_user: "0",
+    authCallbackUrl: "https://signage.nitx.io",
+    preferencesOpen: true,
+    onDeleteAccount: async () => {
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+    },
+  },
+};
+
+export const SettingsDrawerWithVerificationCode: Story = {
+  args: {
+    accounts: mockAccounts,
+    isExpanded: true,
+    auth_user: "0",
+    authCallbackUrl: "https://signage.nitx.io",
+    preferencesOpen: true,
+    onRequestDeleteAccountCode: async () => {
+      await new Promise((resolve) => setTimeout(resolve, 600));
+    },
+    onDeleteAccount: async () => {
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+    },
+  },
+};
+
+export const SettingsWithConnectedMcp: Story = {
+  args: {
+    accounts: mockAccounts,
+    isExpanded: true,
+    auth_user: "0",
+    authCallbackUrl: "https://signage.nitx.io",
+    platform: "studio",
+    preferencesOpen: true,
+    accountPreferencesProps: {
+      connectedMcpApps: [
+        {
+          id: "claude-1",
+          name: "Claude",
+          appType: "claude",
+          scope: "Read only",
+          lastUsed: "Last used 2 hours ago",
+          status: "connected",
+        },
+      ],
+      onDisconnectMcpApp: async () => {
+        await new Promise((resolve) => setTimeout(resolve, 600));
+      },
+    },
+  },
+};
