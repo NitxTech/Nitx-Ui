@@ -118,18 +118,26 @@ const AssetsPreview: React.FC<AssetsPreviewProps> = ({
       }}
     >
       <div className="relative w-full h-full max-w-none flex flex-col">
-        {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 text-white flex-shrink-0">
-          <div className="flex items-center gap-4">
-            <h2 className="text-lg font-medium truncate max-w-md">
+        {/* Header. The overlay covers the whole screen, so in the Nitx mobile
+            app, where the page is drawn behind the phone's status bar, the
+            row starts below it: --safe-top is that bar's height there and
+            0px (or unset) everywhere else. */}
+        <div className="flex items-center justify-between gap-3 px-6 pb-4 pt-[calc(1rem+var(--safe-top,0px))] text-white flex-shrink-0">
+          {/* This side gives way: a long name is cut with an ellipsis and the
+              buttons keep their place. */}
+          <div className="flex min-w-0 flex-1 items-center gap-4">
+            <h2
+              className="min-w-0 truncate text-lg font-medium max-w-md"
+              title={previewAsset.name}
+            >
               {previewAsset.name}
             </h2>
-            <span className="text-sm text-muted-foreground">
+            <span className="shrink-0 whitespace-nowrap text-sm text-muted-foreground">
               {previewIndex + 1} {t("assets.assetsPreview.of")}{" "}
               {filteredAssets.length}
             </span>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             {onDownload && (
               <Button
                 variant="ghost"

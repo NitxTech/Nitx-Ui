@@ -12074,10 +12074,17 @@ var AssetsPreview = ({
         zIndex: 99999
       },
       children: /* @__PURE__ */ jsxs49("div", { className: "relative w-full h-full max-w-none flex flex-col", children: [
-        /* @__PURE__ */ jsxs49("div", { className: "flex items-center justify-between px-6 py-4 text-white flex-shrink-0", children: [
-          /* @__PURE__ */ jsxs49("div", { className: "flex items-center gap-4", children: [
-            /* @__PURE__ */ jsx68("h2", { className: "text-lg font-medium truncate max-w-md", children: previewAsset.name }),
-            /* @__PURE__ */ jsxs49("span", { className: "text-sm text-muted-foreground", children: [
+        /* @__PURE__ */ jsxs49("div", { className: "flex items-center justify-between gap-3 px-6 pb-4 pt-[calc(1rem+var(--safe-top,0px))] text-white flex-shrink-0", children: [
+          /* @__PURE__ */ jsxs49("div", { className: "flex min-w-0 flex-1 items-center gap-4", children: [
+            /* @__PURE__ */ jsx68(
+              "h2",
+              {
+                className: "min-w-0 truncate text-lg font-medium max-w-md",
+                title: previewAsset.name,
+                children: previewAsset.name
+              }
+            ),
+            /* @__PURE__ */ jsxs49("span", { className: "shrink-0 whitespace-nowrap text-sm text-muted-foreground", children: [
               previewIndex + 1,
               " ",
               t("assets.assetsPreview.of"),
@@ -12085,7 +12092,7 @@ var AssetsPreview = ({
               filteredAssets.length
             ] })
           ] }),
-          /* @__PURE__ */ jsxs49("div", { className: "flex items-center gap-2", children: [
+          /* @__PURE__ */ jsxs49("div", { className: "flex shrink-0 items-center gap-2", children: [
             onDownload && /* @__PURE__ */ jsx68(
               Button,
               {
