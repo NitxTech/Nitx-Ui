@@ -621,7 +621,8 @@
         "description": "Full ownership of the space, including billing, settings, and member permissions.",
         "shortDescription": "Full ownership"
       }
-    }
+    },
+    "alreadyMember": "{{email}} is already a member of this space. To change their role, use the role menu in the Members list."
   },
   "renameSpaceModal": {
     "title": "Rename Space",
@@ -702,7 +703,10 @@
     "draft": "Draft",
     "add": "Add",
     "addItem": "Add Item",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "noItems": "No items found",
+    "loadFailed": "Couldn't load this content.",
+    "retry": "Try again"
   },
   "uploadModal": {
     "title": "Upload Files",
@@ -1027,5 +1031,9 @@
     "hintNavigate": "Navigate",
     "hintOpen": "Open",
     "hintClose": "Close"
+  },
+  "permissionErrors": {
+    "action": "You don't have permission to do this in this space.",
+    "upload": "You don't have permission to upload files in this space."
   }
 }

@@ -105,6 +105,14 @@ export interface AddContentModalProps {
   onUploadClick?: () => void;
   /** Restrict asset selection to a single item. */
   singleSelect?: boolean;
+  /**
+   * Optional next step shown under the empty state, for example a link to the
+   * consumer's Assets page. Not shown when a list fails to load.
+   */
+  emptyAction?: {
+    label: string;
+    onClick: () => void;
+  };
 }
 
 export interface UploadModalProps {

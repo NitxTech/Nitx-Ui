@@ -11,6 +11,7 @@ import { toast } from "sonner";
 import { useNitxUiTranslation } from "../../../i18n/nitxuilib";
 import { DrawerDialog } from "../../space-selector/ui/drawer-dialog";
 import { UploadModalProps } from "../types";
+import { isPermissionDenied } from "../../../lib/api-errors";
 
 function createUppy(
   uploadEndpoint: string,
@@ -26,6 +27,7 @@ function createUppy(
     filesWillAppear: string;
     uploadFailed: string;
     pleaseTryAgain: string;
+    noUploadPermission: string;
   },
 ) {
   return new Uppy({
@@ -76,6 +78,11 @@ function createUppy(
       setTimeout(() => toast.dismiss("upload-processing"), 2000);
     })
     .on("error", (error) => {
+      if (isPermissionDenied(error)) {
+        // One toast however many files were refused.
+        toast.error(translations.noUploadPermission, { id: "upload-permission-denied" });
+        return;
+      }
       toast.error(translations.uploadFailed, {
         description: error?.message || translations.pleaseTryAgain,
       });
@@ -124,6 +131,7 @@ const UploadModal = ({
           filesWillAppear: t("uploadModal.filesWillAppear"),
           uploadFailed: t("uploadModal.uploadFailed"),
           pleaseTryAgain: t("uploadModal.pleaseTryAgain"),
+          noUploadPermission: t("permissionErrors.upload"),
         },
       ),
     );

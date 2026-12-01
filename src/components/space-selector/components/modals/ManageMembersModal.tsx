@@ -8,7 +8,8 @@ interface ManageMembersModalProps {
   isOpen?: boolean;
   onClose?: () => void;
   spaceId?: string;
-  api?: Pick<SpaceSelectorApi, "inviteMembers">;
+  api?: Pick<SpaceSelectorApi, "inviteMembers"> &
+    Partial<Pick<SpaceSelectorApi, "fetchMembers">>;
   initialEmail?: string;
   initialRole?: MemberRole;
   onSuccess?: () => void;
