@@ -3,6 +3,7 @@ import Dropbox from "@uppy/dropbox";
 import GoogleDrive from "@uppy/google-drive";
 import Tus from "@uppy/tus";
 import { toast } from "sonner";
+import { isPermissionDenied } from "../../../lib/api-errors";
 
 const DEFAULT_MAX_UPLOAD_SIZE_BYTES = 1024 * 1024 * 1024;
 
@@ -30,6 +31,11 @@ interface UploadMessages {
   pleaseTryAgain: string;
   processingUploads: string;
   uploadFailed: string;
+  /**
+   * Shown instead of uploadFailed when the server refuses the upload (403).
+   * Optional so existing callers keep working; they get uploadFailed.
+   */
+  noUploadPermission?: string;
 }
 
 interface CreateAssetUploaderOptions {
@@ -103,6 +109,13 @@ export function createAssetUploader({
       window.setTimeout(() => toast.dismiss("upload-processing"), 2000);
     })
     .on("error", (error) => {
+      if (isPermissionDenied(error)) {
+        // One toast however many files were refused.
+        toast.error(messages.noUploadPermission ?? messages.uploadFailed, {
+          id: "upload-permission-denied",
+        });
+        return;
+      }
       toast.error(messages.uploadFailed, {
         description: error.message || messages.pleaseTryAgain,
       });
