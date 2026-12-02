@@ -2498,7 +2498,7 @@ var ProductSwitcher = ({
                   src: `${profileImage}`
                 }
               ),
-              /* @__PURE__ */ jsx5(AvatarFallback, { className: "rounded-none bg-primary dark:text-zinc-800 text-white ", children: `${(profileName || t("productSwitcher.userFallback")).split(" ").slice(0, 2).map((n) => n?.[0]?.toUpperCase() || "").join("")}` })
+              /* @__PURE__ */ jsx5(AvatarFallback, { className: "rounded-none bg-primary text-white ", children: `${(profileName || t("productSwitcher.userFallback")).split(" ").slice(0, 2).map((n) => n?.[0]?.toUpperCase() || "").join("")}` })
             ] }),
             /* @__PURE__ */ jsx5("span", { className: "flex-1 text-start font-medium", children: profile.name }),
             /* @__PURE__ */ jsx5(ChevronRight2, { className: "size-4 rtl:rotate-180" })
@@ -4869,7 +4869,7 @@ var UserAccount = ({
                 ),
                 children: [
                   /* @__PURE__ */ jsx12(AvatarImage, { src: resolveAvatarUrl(activeAccount?.imageUrl, avatarBaseUrl) }),
-                  /* @__PURE__ */ jsx12(AvatarFallback, { className: "rounded-none bg-primary dark:text-zinc-800 text-white ", children: `${activeAccount.name.split(" ").slice(0, 2).map((n) => n?.[0]?.toUpperCase() || "").join("")}` })
+                  /* @__PURE__ */ jsx12(AvatarFallback, { className: "rounded-none bg-primary text-white ", children: `${activeAccount.name.split(" ").slice(0, 2).map((n) => n?.[0]?.toUpperCase() || "").join("")}` })
                 ]
               }
             ),
@@ -4916,7 +4916,7 @@ var UserAccount = ({
                           src: resolveAvatarUrl(account.imageUrl, avatarBaseUrl)
                         }
                       ),
-                      /* @__PURE__ */ jsx12(AvatarFallback, { className: "rounded-none bg-primary dark:text-zinc-800 text-white text-xs", children: `${account.name.split(" ").slice(0, 2).map((n) => n?.[0]?.toUpperCase() || "").join("")}` })
+                      /* @__PURE__ */ jsx12(AvatarFallback, { className: "rounded-none bg-primary text-white text-xs", children: `${account.name.split(" ").slice(0, 2).map((n) => n?.[0]?.toUpperCase() || "").join("")}` })
                     ] }),
                     /* @__PURE__ */ jsxs9("div", { className: "w-full flex flex-col gap-0.5 min-w-0", children: [
                       /* @__PURE__ */ jsx12("span", { className: "text-sm font-medium truncate", children: account.name }),
@@ -4953,7 +4953,7 @@ var UserAccount = ({
                               src: resolveAvatarUrl(account.imageUrl, avatarBaseUrl)
                             }
                           ),
-                          /* @__PURE__ */ jsx12(AvatarFallback, { className: "rounded-none bg-primary dark:text-zinc-800 text-white text-xs", children: `${account.name.split(" ").slice(0, 2).map((n) => n?.[0]?.toUpperCase() || "").join("")}` })
+                          /* @__PURE__ */ jsx12(AvatarFallback, { className: "rounded-none bg-primary text-white text-xs", children: `${account.name.split(" ").slice(0, 2).map((n) => n?.[0]?.toUpperCase() || "").join("")}` })
                         ] }),
                         /* @__PURE__ */ jsxs9("div", { className: "w-full flex flex-col gap-0.5 min-w-0", children: [
                           /* @__PURE__ */ jsx12("span", { className: "text-sm font-medium truncate", children: account.name }),
@@ -5952,7 +5952,7 @@ function renderSearchBar(searchStyle, isLoading, error, onSearch, onNewSpace, t)
         disabled: isLoading || error != null
       }
     ),
-    /* @__PURE__ */ jsxs16(Button, { onClick: onNewSpace, size: "lg", disabled: isLoading, className: "bg-primary dark:text-zinc-800 text-white  dark:hover:bg-primary dark:text-zinc-800/90 dark:text-zinc-800", children: [
+    /* @__PURE__ */ jsxs16(Button, { onClick: onNewSpace, size: "lg", disabled: isLoading, className: "bg-primary text-white dark:hover:bg-primary/90", children: [
       /* @__PURE__ */ jsx22(SquarePlusIcon, { className: "stroke-[1.8] mr-2" }),
       t("browseSpacesModal.newSpace")
     ] })
@@ -6097,7 +6097,7 @@ var buttonVariants2 = cva2(
   {
     variants: {
       variant: {
-        default: "bg-primary dark:text-zinc-800 text-primary-foreground hover:bg-primary dark:text-zinc-800/90",
+        default: "bg-primary text-primary-foreground hover:bg-primary/90",
         destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90",
         outline: "border border-input bg-background hover:bg-accent hover:text-accent-foreground",
         secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
@@ -6485,7 +6485,7 @@ var NewSpaceModal = () => {
                     type: "submit",
                     disabled: !name || isLoading,
                     size: "smlg",
-                    className: "min-w-24 h-11 text-white bg-primary dark:text-zinc-800  dark:hover:bg-primary dark:text-zinc-800/90 dark:text-zinc-800",
+                    className: "min-w-24 h-11 text-white bg-primary dark:hover:bg-primary/90",
                     children: isLoading ? t("newSpaceModal.creating") : t("newSpaceModal.create")
                   }
                 )
@@ -6750,7 +6750,7 @@ var MemberRoleSelect = ({
                   /* @__PURE__ */ jsx29("span", { className: "text-base font-medium text-neutral-900 dark:text-neutral-100", children: t(roleOption.labelKey) }),
                   /* @__PURE__ */ jsx29("span", { className: "text-sm leading-6 text-neutral-500 dark:text-neutral-400", children: t(roleOption.descriptionKey) })
                 ] }),
-                value === roleOption.value ? /* @__PURE__ */ jsx29("div", { className: "absolute end-4 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full bg-primary text-white dark:text-zinc-800", children: /* @__PURE__ */ jsx29(Check5, { className: "h-3.5 w-3.5" }) }) : null
+                value === roleOption.value ? /* @__PURE__ */ jsx29("div", { className: "absolute end-4 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full bg-primary text-white", children: /* @__PURE__ */ jsx29(Check5, { className: "h-3.5 w-3.5" }) }) : null
               ]
             },
             roleOption.value
@@ -6924,14 +6924,14 @@ var MembersManager = ({
   };
   if (isSuccess) {
     return /* @__PURE__ */ jsxs20("div", { className: "flex flex-col items-center justify-center py-6 gap-4 text-center", children: [
-      /* @__PURE__ */ jsx30("div", { className: "w-12 h-12 bg-primary dark:text-zinc-800 rounded-full flex items-center justify-center text-white mb-2 shadow-sm animate-in zoom-in-50 duration-300", children: /* @__PURE__ */ jsx30(HugeiconsIcon2, { icon: Tick02Icon, className: "w-6 h-6" }) }),
+      /* @__PURE__ */ jsx30("div", { className: "w-12 h-12 bg-primary rounded-full flex items-center justify-center text-white mb-2 shadow-sm animate-in zoom-in-50 duration-300", children: /* @__PURE__ */ jsx30(HugeiconsIcon2, { icon: Tick02Icon, className: "w-6 h-6" }) }),
       /* @__PURE__ */ jsx30("h2", { className: "text-xl font-bold text-neutral-900 dark:text-neutral-50", children: t("membersManager.successTitle") }),
       /* @__PURE__ */ jsx30("p", { className: "text-sm text-neutral-500 max-w-[250px] dark:text-neutral-400", children: t("membersManager.successDescription") }),
       /* @__PURE__ */ jsx30(
         Button,
         {
           variant: "default",
-          className: "bg-primary dark:text-zinc-800 hover:bg-primary dark:text-zinc-800/90 text-white min-w-[200px] mt-6 rounded-lg h-11  dark:hover:bg-primary dark:text-zinc-800/90 dark:text-zinc-800",
+          className: "bg-primary hover:bg-primary/90 text-white min-w-[200px] mt-6 rounded-lg h-11 dark:hover:bg-primary/90",
           onClick: handleReset,
           children: t("membersManager.done")
         }
@@ -6956,7 +6956,7 @@ var MembersManager = ({
             pendingEmails.map((item) => /* @__PURE__ */ jsxs20(
               "div",
               {
-                className: "bg-primary dark:text-zinc-800 text-white text-sm pl-3 pr-1 py-1 rounded-full flex items-center gap-1 animate-in fade-in zoom-in-95 duration-200  dark:hover:bg-primary dark:text-zinc-800/90 dark:text-zinc-800",
+                className: "bg-primary text-white text-sm pl-3 pr-1 py-1 rounded-full flex items-center gap-1 animate-in fade-in zoom-in-95 duration-200 dark:hover:bg-primary/90",
                 children: [
                   /* @__PURE__ */ jsx30("span", { children: item.email }),
                   /* @__PURE__ */ jsx30(
@@ -7015,7 +7015,7 @@ var MembersManager = ({
               {
                 type: "submit",
                 disabled: isButtonDisabled,
-                className: "w-full h-12 bg-primary dark:text-zinc-800 hover:bg-primary dark:text-zinc-800/90 text-white font-semibold text-base rounded-xl transition-all shadow-sm shadow-primary/20 disabled:opacity-50  dark:hover:bg-primary dark:text-zinc-800/90 dark:text-zinc-800",
+                className: "w-full h-12 bg-primary hover:bg-primary/90 text-white font-semibold text-base rounded-xl transition-all shadow-sm shadow-primary/20 disabled:opacity-50 dark:hover:bg-primary/90",
                 children: [
                   isLoading ? /* @__PURE__ */ jsx30(Loader22, { className: "w-5 h-5 animate-spin mr-2" }) : null,
                   isLoading ? t("membersManager.sendingInvites") : t("membersManager.sendInvite")
@@ -7427,7 +7427,7 @@ var MembersAndNumbersLayout = ({
             onClick: () => onTabChange("members"),
             className: cn(
               "flex items-center gap-3 px-4 py-3 rounded-md text-sm font-medium transition-colors whitespace-nowrap flex-1 sm:w-full justify-center sm:justify-start",
-              activeTab === "members" ? "bg-primary dark:text-zinc-800 text-white  dark:hover:bg-primary dark:text-zinc-800/90 dark:text-zinc-800" : "text-neutral-600 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800"
+              activeTab === "members" ? "bg-primary text-white dark:hover:bg-primary/90" : "text-neutral-600 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800"
             ),
             children: [
               /* @__PURE__ */ jsx37("div", { className: "w-5 h-5 flex items-center justify-center", children: /* @__PURE__ */ jsx37(UserPlus, { className: "w-4 h-4" }) }),
@@ -7441,7 +7441,7 @@ var MembersAndNumbersLayout = ({
             onClick: () => onTabChange("settings"),
             className: cn(
               "flex items-center gap-3 px-4 py-3 rounded-md text-sm font-medium transition-colors whitespace-nowrap flex-1 sm:w-full justify-center sm:justify-start",
-              activeTab === "settings" ? "bg-primary dark:text-zinc-800 text-white shadow-sm  dark:hover:bg-primary dark:text-zinc-800/90 dark:text-zinc-800" : "text-neutral-600 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800"
+              activeTab === "settings" ? "bg-primary text-white shadow-sm dark:hover:bg-primary/90" : "text-neutral-600 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800"
             ),
             children: [
               /* @__PURE__ */ jsx37("div", { className: "w-5 h-5 flex items-center justify-center", children: /* @__PURE__ */ jsx37(HugeiconsIcon4, { icon: Settings01Icon }) }),
@@ -7599,8 +7599,8 @@ var MembersEmptyState = ({
 }) => {
   return /* @__PURE__ */ jsxs28("div", { className: "flex flex-col items-center justify-center py-10 min-h-[300px]", children: [
     /* @__PURE__ */ jsxs28("div", { className: "flex flex-col items-center gap-2 mb-4 opacity-50", children: [
-      /* @__PURE__ */ jsx40("div", { className: "w-16 h-8 bg-primary dark:text-zinc-800/10 rounded-md mb-[-10px] z-0 mx-auto" }),
-      /* @__PURE__ */ jsx40("div", { className: "w-20 h-10 bg-primary dark:text-zinc-800/10 rounded-md mb-[-15px] z-10 mx-auto border-2 border-white dark:border-neutral-800" }),
+      /* @__PURE__ */ jsx40("div", { className: "w-16 h-8 bg-primary/10 rounded-md mb-[-10px] z-0 mx-auto" }),
+      /* @__PURE__ */ jsx40("div", { className: "w-20 h-10 bg-primary/10 rounded-md mb-[-15px] z-10 mx-auto border-2 border-white dark:border-neutral-800" }),
       /* @__PURE__ */ jsxs28("div", { className: "w-24 h-12 bg-neutral-50 border border-neutral-200 shadow-sm rounded-md z-20 flex items-center gap-2 px-2 dark:bg-neutral-900 dark:border-neutral-700", children: [
         /* @__PURE__ */ jsx40("div", { className: "w-6 h-6 bg-neutral-200 rounded-full dark:bg-neutral-700" }),
         /* @__PURE__ */ jsx40("div", { className: "h-2 w-10 bg-neutral-200 rounded-full dark:bg-neutral-700" })
@@ -7612,7 +7612,7 @@ var MembersEmptyState = ({
       /* @__PURE__ */ jsxs28(
         Button,
         {
-          className: "mt-6 bg-primary dark:text-zinc-800 hover:bg-primary dark:text-zinc-800/90 dark:hover:bg-white dark:text-zinc-800 text-white rounded-md px-8 !h-12",
+          className: "mt-6 bg-primary hover:bg-primary/90 dark:hover:bg-primary/90 text-white rounded-md px-8 !h-12",
           onClick: onInvite,
           children: [
             /* @__PURE__ */ jsx40(UserPlus2, { className: "w-4 h-4 mr-2" }),
@@ -7679,7 +7679,7 @@ var MembersTable = ({
       canManage ? /* @__PURE__ */ jsxs28(
         Button,
         {
-          className: "bg-primary dark:text-zinc-800 hover:bg-primary dark:text-zinc-800/90  dark:hover:bg-primary dark:text-zinc-800/90 dark:text-zinc-800 text-white px-4 rounded-sm !h-12",
+          className: "bg-primary hover:bg-primary/90 dark:hover:bg-primary/90 text-white px-4 rounded-sm !h-12",
           onClick: onOpenInviteModal,
           children: [
             /* @__PURE__ */ jsx40(UserPlus2, { className: "w-4 h-4 mr-2" }),
@@ -7903,7 +7903,7 @@ var SettingsTabContent = ({
         {
           onClick: onSave,
           disabled: isSaving || !spaceName.trim(),
-          className: "bg-primary dark:text-zinc-800 h-11 hover:bg-primary  dark:hover:bg-primary dark:text-zinc-800/90 dark:text-zinc-800 text-white min-w-[120px]",
+          className: "bg-primary h-11 hover:bg-primary dark:hover:bg-primary/90 text-white min-w-[120px]",
           children: isSaving ? /* @__PURE__ */ jsx44(Loader23, { className: "w-4 h-4 animate-spin" }) : t("renameSpaceModal.saveChanges")
         }
       ) }) : null
@@ -8605,7 +8605,7 @@ var RenameSpaceFormState = ({
           type: "button",
           onClick: onSubmit,
           disabled: isSaving || !spaceName.trim(),
-          className: "h-11 min-w-[140px] rounded-xl bg-primary dark:text-zinc-800 px-5 text-white hover:bg-primary dark:text-zinc-800/90  dark:hover:bg-primary dark:text-zinc-800/90 dark:text-zinc-800",
+          className: "h-11 min-w-[140px] rounded-xl bg-primary px-5 text-white hover:bg-primary/90 dark:hover:bg-primary/90",
           children: isSaving ? /* @__PURE__ */ jsx49(Loader25, { className: "h-4 w-4 animate-spin" }) : t("renameSpaceModal.saveChanges")
         }
       )
@@ -8628,7 +8628,7 @@ var RenameSpaceSuccessState = ({
       {
         type: "button",
         onClick: onDone,
-        className: "mt-3 h-11 min-w-[140px] rounded-xl bg-primary dark:text-zinc-800 px-5 text-white hover:bg-primary dark:text-zinc-800/90  dark:hover:bg-primary dark:text-zinc-800/90 dark:text-zinc-800",
+        className: "mt-3 h-11 min-w-[140px] rounded-xl bg-primary px-5 text-white hover:bg-primary/90 dark:hover:bg-primary/90",
         children: t("renameSpaceModal.done")
       }
     )
@@ -8669,7 +8669,7 @@ var RenameSpaceErrorState = ({
           type: "button",
           onClick: onRetry,
           disabled: isSaving,
-          className: "h-11 min-w-[140px] rounded-xl bg-primary dark:text-zinc-800 px-5 text-white hover:bg-primary dark:text-zinc-800/90  dark:hover:bg-primary dark:text-zinc-800/90 dark:text-zinc-800",
+          className: "h-11 min-w-[140px] rounded-xl bg-primary px-5 text-white hover:bg-primary/90 dark:hover:bg-primary/90",
           children: isSaving ? /* @__PURE__ */ jsx49(Loader25, { className: "h-4 w-4 animate-spin" }) : /* @__PURE__ */ jsxs36(Fragment7, { children: [
             /* @__PURE__ */ jsx49(RefreshCw2, { className: "mr-2 h-4 w-4" }),
             t("renameSpaceModal.retry")
@@ -9236,7 +9236,6 @@ var SkeletonCard = () => /* @__PURE__ */ jsxs41("div", { className: "relative fl
 ] });
 var SkeletonGrid = ({ count = 6 }) => /* @__PURE__ */ jsx55("div", { className: "grid grid-cols-1 md:grid-cols-3 lg:grid-cols-3 gap-4 py-2", children: Array.from({ length: count }).map((_, i) => /* @__PURE__ */ jsx55(SkeletonCard, {}, i)) });
 var FOCUS_RING = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background";
-var PRIMARY_BUTTON_DARK_TEXT = "dark:text-primary-foreground";
 var CARD_BASE = "relative w-full cursor-pointer flex items-center rounded-md border overflow-hidden shadow text-start transition-colors";
 var SelectionIndicator = ({ selected }) => /* @__PURE__ */ jsx55(
   "span",
@@ -9914,7 +9913,7 @@ var AddContentModal = ({
             type: "button",
             size: "lg",
             onClick: onUploadClick,
-            className: cn2("shrink-0", PRIMARY_BUTTON_DARK_TEXT),
+            className: "shrink-0",
             children: [
               /* @__PURE__ */ jsx55("span", { className: "w-5 h-5 me-2 flex items-center justify-center border-[1px] border-gray-200 dark:border-zinc-700 rounded-[4px]", children: /* @__PURE__ */ jsx55(Plus, { className: "stroke-[1.8]" }) }),
               t("addContentModal.upload")
@@ -9968,7 +9967,7 @@ var AddContentModal = ({
               type: "button",
               disabled: !hasSelection,
               onClick: handleAddContent,
-              className: cn2("disabled:cursor-not-allowed", PRIMARY_BUTTON_DARK_TEXT),
+              className: "disabled:cursor-not-allowed",
               children: `${t("addContentModal.add")}${selectedAssets.length > 1 ? ` (${selectedAssets.length})` : ""}`
             }
           )
@@ -13578,7 +13577,7 @@ var Checkbox = React41.forwardRef(({ className, ...props }, ref) => /* @__PURE__
   {
     ref,
     className: cn(
-      "peer h-4 w-4 shrink-0 rounded-sm border border-primary ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-primary dark:text-zinc-800 data-[state=checked]:text-primary-foreground data-[state=checked]:border-primary",
+      "peer h-4 w-4 shrink-0 rounded-sm border border-primary ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground data-[state=checked]:border-primary",
       className
     ),
     ...props,

@@ -235,7 +235,7 @@ export const UserAccount = ({
                 )}
               >
                 <AvatarImage src={resolveAvatarUrl(activeAccount?.imageUrl, avatarBaseUrl)} />
-                <AvatarFallback className="rounded-none bg-primary dark:text-zinc-800 text-white ">{`${activeAccount.name
+                <AvatarFallback className="rounded-none bg-primary text-white ">{`${activeAccount.name
                   .split(" ")
                   .slice(0, 2)
                   .map((n) => n?.[0]?.toUpperCase() || "")
@@ -286,7 +286,7 @@ export const UserAccount = ({
                     className="rounded-[8px] size-8 overflow-clip"
                     src={resolveAvatarUrl(account.imageUrl, avatarBaseUrl)}
                   />
-                  <AvatarFallback className="rounded-none bg-primary dark:text-zinc-800 text-white text-xs">
+                  <AvatarFallback className="rounded-none bg-primary text-white text-xs">
                     {`${account.name
                       .split(" ")
                       .slice(0, 2)
@@ -323,7 +323,7 @@ export const UserAccount = ({
                       className="rounded-[8px] size-8 overflow-clip"
                       src={resolveAvatarUrl(account.imageUrl, avatarBaseUrl)}
                     />
-                    <AvatarFallback className="rounded-none bg-primary dark:text-zinc-800 text-white text-xs">
+                    <AvatarFallback className="rounded-none bg-primary text-white text-xs">
                       {`${account.name
                         .split(" ")
                         .slice(0, 2)

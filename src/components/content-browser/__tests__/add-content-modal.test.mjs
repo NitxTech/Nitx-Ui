@@ -53,9 +53,12 @@ test("AddContentModal emptyAction is optional", () => {
 });
 
 test("AddContentModal Upload and Add keep readable text in dark mode", () => {
+  // The space-selector Button's default variant now uses text-primary-foreground,
+  // so the local dark-mode override is gone.
   const source = readSource(MODAL);
-  assert.match(source, /const PRIMARY_BUTTON_DARK_TEXT = "dark:text-primary-foreground";/);
-  assert.equal((source.match(/PRIMARY_BUTTON_DARK_TEXT\)/g) || []).length, 2);
+  assert.doesNotMatch(source, /PRIMARY_BUTTON_DARK_TEXT/);
+  const button = readSource("src/components/space-selector/ui/button.tsx");
+  assert.match(button, /default: "bg-primary text-primary-foreground hover:bg-primary\/90"/);
 });
 
 test("AddContentModal copy exists in English and Arabic with no em or en dashes", () => {

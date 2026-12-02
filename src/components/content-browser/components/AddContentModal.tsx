@@ -72,12 +72,6 @@ type Resource = "assets" | "layouts" | "sequences" | "channels" | "apps" | "canv
 const FOCUS_RING =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background";
 
-/**
- * The default Button variant draws dark:text-zinc-800 on bg-primary (#0000FF),
- * about 1.7:1 in dark mode. White text on that blue is about 8.6:1.
- */
-const PRIMARY_BUTTON_DARK_TEXT = "dark:text-primary-foreground";
-
 const CARD_BASE =
   "relative w-full cursor-pointer flex items-center rounded-md border overflow-hidden shadow text-start transition-colors";
 
@@ -969,7 +963,7 @@ const AddContentModal = ({
                 type="button"
                 size="lg"
                 onClick={onUploadClick}
-                className={cn("shrink-0", PRIMARY_BUTTON_DARK_TEXT)}
+                className="shrink-0"
               >
                 <span className="w-5 h-5 me-2 flex items-center justify-center border-[1px] border-gray-200 dark:border-zinc-700 rounded-[4px]">
                   <Plus className="stroke-[1.8]" />
@@ -1034,7 +1028,7 @@ const AddContentModal = ({
                 type="button"
                 disabled={!hasSelection}
                 onClick={handleAddContent}
-                className={cn("disabled:cursor-not-allowed", PRIMARY_BUTTON_DARK_TEXT)}
+                className="disabled:cursor-not-allowed"
               >
                 {`${t("addContentModal.add")}${
                   selectedAssets.length > 1 ? ` (${selectedAssets.length})` : ""

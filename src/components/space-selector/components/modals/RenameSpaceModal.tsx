@@ -101,7 +101,7 @@ const RenameSpaceFormState = ({
           type="button"
           onClick={onSubmit}
           disabled={isSaving || !spaceName.trim()}
-          className="h-11 min-w-[140px] rounded-xl bg-primary dark:text-zinc-800 px-5 text-white hover:bg-primary dark:text-zinc-800/90  dark:hover:bg-primary dark:text-zinc-800/90 dark:text-zinc-800"
+          className="h-11 min-w-[140px] rounded-xl bg-primary px-5 text-white hover:bg-primary/90 dark:hover:bg-primary/90"
         >
           {isSaving ? (
             <Loader2 className="h-4 w-4 animate-spin" />
@@ -143,7 +143,7 @@ const RenameSpaceSuccessState = ({
       <Button
         type="button"
         onClick={onDone}
-        className="mt-3 h-11 min-w-[140px] rounded-xl bg-primary dark:text-zinc-800 px-5 text-white hover:bg-primary dark:text-zinc-800/90  dark:hover:bg-primary dark:text-zinc-800/90 dark:text-zinc-800"
+        className="mt-3 h-11 min-w-[140px] rounded-xl bg-primary px-5 text-white hover:bg-primary/90 dark:hover:bg-primary/90"
       >
         {t("renameSpaceModal.done")}
       </Button>
@@ -205,7 +205,7 @@ const RenameSpaceErrorState = ({
           type="button"
           onClick={onRetry}
           disabled={isSaving}
-          className="h-11 min-w-[140px] rounded-xl bg-primary dark:text-zinc-800 px-5 text-white hover:bg-primary dark:text-zinc-800/90  dark:hover:bg-primary dark:text-zinc-800/90 dark:text-zinc-800"
+          className="h-11 min-w-[140px] rounded-xl bg-primary px-5 text-white hover:bg-primary/90 dark:hover:bg-primary/90"
         >
           {isSaving ? (
             <Loader2 className="h-4 w-4 animate-spin" />
