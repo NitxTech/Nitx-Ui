@@ -19,6 +19,13 @@ interface SpaceSelectorProps {
   onSpaceSelect: (space: ProxySpace) => void;
   api?: SpaceSelectorApi;
   authUser?: string | number;
+  /**
+   * The signed-in user's id (the same id the spaces list gives as `owner_id`).
+   * With it, Members & Numbers shows the management controls only to the
+   * space's owner; without it, every control shows and the server refuses
+   * what isn't allowed.
+   */
+  currentUserId?: string;
   isExpanded?: boolean;
   className?: string;
   triggerClassName?: string;

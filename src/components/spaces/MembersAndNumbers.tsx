@@ -27,6 +27,7 @@ import {
 import { useNitxUiTranslation } from "../../i18n/nitxuilib";
 import { describeActionError, isPermissionDenied } from "../../lib/api-errors";
 import { canManageSpace } from "./member-role-config";
+import { loadMembersAndInvitations } from "./load-members";
 
 export interface MembersAndNumbersProps {
   spaceId: string;
@@ -42,7 +43,9 @@ export interface MembersAndNumbersProps {
    * The signed-in user's role in this space ("owner", "manager", ...). Roles
    * that can't manage the space see the members read-only: no invite, role
    * menu, Remove, invitation actions or rename. Leave it out to show every
-   * control, as before.
+   * control, as before; pass null when the user is known but their role isn't,
+   * to keep the space read-only. resolveSpaceRole works it out from the
+   * space's owner_id.
    */
   currentUserRole?: string | null;
 }
@@ -111,13 +114,11 @@ const MembersAndNumbers = ({
 
     setLoading(true);
     try {
-      const [membersData, invitationsData] = await Promise.all([
-        api.fetchMembers(spaceId),
-        api.fetchInvitations(spaceId),
-      ]);
+      const { members: membersData, invitations: invitationsData } =
+        await loadMembersAndInvitations(api, spaceId, { canManage });
 
-      setMembers(membersData || []);
-      setInvitations(invitationsData || []);
+      setMembers(membersData);
+      setInvitations(invitationsData);
 
       if (api.fetchStats) {
         const stats = await api.fetchStats();
@@ -135,7 +136,7 @@ const MembersAndNumbers = ({
     if (isOpen && spaceId) {
       fetchData();
     }
-  }, [api, isOpen, spaceId]);
+  }, [api, isOpen, spaceId, canManage]);
 
   if (!isOpen || !spaceId || !api) return null;
 

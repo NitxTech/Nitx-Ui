@@ -252,6 +252,8 @@ interface ProxySpace {
     proxyId: string;
     name: string;
     role?: string;
+    /** The id of the user who owns the space. Create space gives its creator the role "manager", so this, not role, says who owns it. */
+    owner_id?: string;
     total_members?: number;
     totalMembers?: number;
     members_count?: number;
@@ -279,6 +281,13 @@ interface SpaceSelectorProps$1 {
      * Current authenticated user ID (for routing/validation)
      */
     authUser?: string | number;
+    /**
+     * The signed-in user's id (the same id the spaces list gives as `owner_id`).
+     * With it, Members & Numbers shows the management controls only to the
+     * space's owner; without it, every control shows and the server refuses
+     * what isn't allowed.
+     */
+    currentUserId?: string;
     /**
      * Callback when a space is selected
      */
@@ -375,6 +384,13 @@ interface SpaceSelectorProps {
     onSpaceSelect: (space: ProxySpace) => void;
     api?: SpaceSelectorApi;
     authUser?: string | number;
+    /**
+     * The signed-in user's id (the same id the spaces list gives as `owner_id`).
+     * With it, Members & Numbers shows the management controls only to the
+     * space's owner; without it, every control shows and the server refuses
+     * what isn't allowed.
+     */
+    currentUserId?: string;
     isExpanded?: boolean;
     className?: string;
     triggerClassName?: string;
@@ -406,6 +422,7 @@ interface SpaceSelectorContextType {
     setModalProps: Dispatch<SetStateAction<any>>;
     api?: SpaceSelectorApi;
     authUser?: string | number;
+    currentUserId?: string;
     recentMap?: Record<string, number>;
     enableImageUpload?: boolean;
     isLoading?: boolean;
@@ -421,6 +438,7 @@ interface SpaceSelectorProviderProps {
     onSpaceSelect: (space: ProxySpace) => void;
     onRefreshSpaces?: () => void | Promise<void>;
     authUser?: string | number;
+    currentUserId?: string;
     api?: SpaceSelectorApi;
     isExpanded?: boolean;
     className?: string;
@@ -430,7 +448,7 @@ interface SpaceSelectorProviderProps {
     error?: string | null;
     onFail?: () => void;
 }
-declare const SpaceSelectorProvider: ({ children, activeSpace, spaces, onSpaceSelect, onRefreshSpaces, authUser, api, isExpanded, className, triggerClassName, enableImageUpload, isLoading, error, onFail, }: SpaceSelectorProviderProps) => React__default.JSX.Element;
+declare const SpaceSelectorProvider: ({ children, activeSpace, spaces, onSpaceSelect, onRefreshSpaces, authUser, currentUserId, api, isExpanded, className, triggerClassName, enableImageUpload, isLoading, error, onFail, }: SpaceSelectorProviderProps) => React__default.JSX.Element;
 
 declare const createSpaceSelectorApi: (client: any) => SpaceSelectorApi;
 
@@ -514,7 +532,9 @@ interface MembersAndNumbersProps {
      * The signed-in user's role in this space ("owner", "manager", ...). Roles
      * that can't manage the space see the members read-only: no invite, role
      * menu, Remove, invitation actions or rename. Leave it out to show every
-     * control, as before.
+     * control, as before; pass null when the user is known but their role isn't,
+     * to keep the space read-only. resolveSpaceRole works it out from the
+     * space's owner_id.
      */
     currentUserRole?: string | null;
 }
@@ -525,10 +545,31 @@ declare function toMemberRole(value: unknown): MemberRole | undefined;
 /**
  * Whether a member can manage the space: invite, change roles, remove members,
  * handle invitations and rename it. Only the Owner can today, matching what the
- * server allows. An unknown role keeps every control (the previous behaviour),
- * since the server still refuses what isn't allowed.
+ * server allows.
+ *
+ * - `undefined`: the caller doesn't know the role, so every control shows and
+ *   the server refuses what isn't allowed (the behaviour before roles).
+ * - `null`: the caller knows who is signed in but couldn't work out their role,
+ *   so the space stays read-only.
  */
 declare function canManageSpace(role: unknown): boolean;
+/**
+ * The signed-in user's role in a space, for MembersAndNumbers' currentUserRole.
+ *
+ * Ownership is the space's owner: the user whose id is the space's `owner_id`.
+ * The role on the space doesn't say it, because Create space gives its creator
+ * the role "manager".
+ *
+ * - No `userId`: undefined, so every control shows as before.
+ * - `ownerId` matches `userId`: "owner".
+ * - Otherwise the space's role, never "owner", or null when it isn't one, so
+ *   the space stays read-only.
+ */
+declare function resolveSpaceRole({ role, ownerId, userId, }: {
+    role?: unknown;
+    ownerId?: unknown;
+    userId?: unknown;
+}): MemberRole | null | undefined;
 
 interface ErrorStateProps {
     /** Short description text shown below the icon */
@@ -1972,4 +2013,4 @@ declare function cx(...args: ClassValue[]): string;
 declare const setSharedApiClient: (client: any) => void;
 declare const getSharedApiClient: () => any;
 
-export { ALLOWED_ASSET_UPLOAD_FILE_TYPES, AccountPreferencesModal, type AccountPreferencesModalProps, AdBlockerBadgeIcon, type AdBlockerDetectionReason, type AdBlockerDetectionResult, type AdBlockerDetectorOptions, AdBlockerInstructions, type AdBlockerInstructionsProps, AdBlockerNotice, type AdBlockerNoticeProps, AdBlockerPage, type AdBlockerPageProps, type AdBlockerProbeOutcome, type AdBlockerState, type AdBlockerStorageType, AddContentModal, type AddContentModalProps, type App, type AppInstance, type Asset, type AssetApp, type AssetCanvas, type AssetDocument, type AssetImage, type AssetImagesMap, type AssetLink, type AssetType, type AssetVideo, type AssetsApi, AssetsBrowser, type AssetsBrowserProps, type AssetsConfig, type AssetsDocumentPreviewConfig, type AssetsFeatureFlags, type AssetsNavigation, AssetsPath, AssetsProvider, type AssetsProviderProps, type AssetsSortBy, type AssetsTab, AssetsTabbar, type AssetsUploadConfig, AssetsUploadModal, type AssetsUploadModalProps, type AssetsViewType, Avatar, AvatarFallback, AvatarImage, Button, type ButtonProps, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, type Channel, Checkbox, type Asset$1 as ContentAsset, type ContentBrowserApi, type Folder$1 as ContentFolder, type ContentItem, CustomTabbar, type CustomTabbarProps, DEFAULT_ASSET_IMAGES, DEFAULT_AVATAR_BASE_URL, type DeleteAccountPayload, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, Drawer, DrawerClose, DrawerContent, DrawerDescription, DrawerDialog, type DrawerDialogProps, type DrawerDialogSize, DrawerFooter, DrawerHeader, DrawerOverlay, DrawerPortal, DrawerTitle, DrawerTrigger, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, ErrorState, type ErrorStateProps, FloatingBar, type FloatingBarProps, type Folder, GlobalSearchProvider, type GlobalSearchProviderProps, Input, type Invitation, Label, type Layout, type LinkDetail, LinkEditor, type LinkEditorProps, type LinkEditorTitleInfo, type LinkInput, type McpAppTabKey, type McpConnectedApp, type Member, type MemberRole, MembersAndNumbers, type MembersAndNumbersProps, MembersManager, type MembersManagerProps, DrawerDialog as Modal, DrawerDialog as ModalShell, NitxLogoWatermark, type NitxLogoWatermarkProps, type Path, ProductSwitcher, type ProxySpace, RAIL_CONTROL, RAIL_HOVER, SPACE_RECENT_EVENT_NAME, SPACE_RECENT_STORAGE_PREFIX, type SearchGroup, type SearchHit, SearchIconTrigger, SearchResultIcon, SearchResultRow, SearchResultText, type SearchResults, type SearchShortcut, type SearchSource, type SearchSourceState, SearchTrigger, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue, type Sequence, SequenceDuration, type SequenceDurationProps, type SettingsSectionKey, type SettingsSectionStatus, SidebarBrandToggle, type SidebarBrandToggleProps, SidebarCreditsCard, type SidebarCreditsCardProps, type SidebarDirection, type SidebarLinkComponent, type SidebarLinkProps, SidebarNav, type SidebarNavGroup, SidebarNavItem, type SidebarNavItem$1 as SidebarNavItemModel, type SidebarNavItemProps, type SidebarNavProps, SidebarShell, type SidebarShellProps, SidebarToggle, type SidebarToggleProps, Skeleton, SpaceAvatar, type SpaceAvatarProps, SpaceAvatarUpload, type SpaceAvatarUploadProps, SpaceBrowser, type SpaceBrowserProps, type SpaceFeature, SpaceSelector, type SpaceSelectorApi, type SpaceSelectorProps$1 as SpaceSelectorProps, SpaceSelectorProvider, Switch, TabBar, type TabBarItem, type TabBarProps, type TabId, type TabItem, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, type UpdateBasicInfoPayload, UploadModal, type UploadModalProps, type UseAdBlockerOptions, UserAccount, type UserAccountProps, assertAuthCallbackUrl, assetCardIconButtonClass, assetKeys, buildAddAccountHref, buttonVariants, callUpdateBasicInfo, canManageSpace, cn, cookieDomain, createAssetUploader, createAssetsApi, createContentBrowserApi, createSpaceSelectorApi, cx, detectAdBlocker, dialogOverlayClassName, displayModeToTheme, getRecentSpacesMap, getRecentSpacesStorageKey, getSharedApiClient, getSpaceIdentifier, getSpaceImageUrl, getSpaceInitials, getSpaceTimestamp, isApplePlatform, isBrowserOffline, isSameSpace, isSearchShortcut, matchRank, modalOverlayClassName, normalizeSearchText, rankMatches, readLanguageCookie, readThemeCookie, recordSpaceUsage, removeSpaceRecent, resolveAvatarUrl, searchShortcut, setSharedApiClient, sortSpacesByLastUsed, splitDisplayName, testDomCosmeticFiltering, themeToDisplayMode, toMemberRole, useAdBlocker, useAssetsConfig, useAssetsQuery, useAssetsStore, useBulkDeleteFoldersMutation, useCreateFolderMutation, useDeleteAssetMutation, useDeleteFolderMutation, useGlobalSearch, useLazyLoading, useMoveAssetMutation, useMoveFolderMutation, useOptionalAssetsConfig, useOptionalSpaceSelector, useRenameAssetMutation, useRenameFolderMutation, useSearchEngine, useSpaceSelector, writeLanguageCookie, writeThemeCookie };
+export { ALLOWED_ASSET_UPLOAD_FILE_TYPES, AccountPreferencesModal, type AccountPreferencesModalProps, AdBlockerBadgeIcon, type AdBlockerDetectionReason, type AdBlockerDetectionResult, type AdBlockerDetectorOptions, AdBlockerInstructions, type AdBlockerInstructionsProps, AdBlockerNotice, type AdBlockerNoticeProps, AdBlockerPage, type AdBlockerPageProps, type AdBlockerProbeOutcome, type AdBlockerState, type AdBlockerStorageType, AddContentModal, type AddContentModalProps, type App, type AppInstance, type Asset, type AssetApp, type AssetCanvas, type AssetDocument, type AssetImage, type AssetImagesMap, type AssetLink, type AssetType, type AssetVideo, type AssetsApi, AssetsBrowser, type AssetsBrowserProps, type AssetsConfig, type AssetsDocumentPreviewConfig, type AssetsFeatureFlags, type AssetsNavigation, AssetsPath, AssetsProvider, type AssetsProviderProps, type AssetsSortBy, type AssetsTab, AssetsTabbar, type AssetsUploadConfig, AssetsUploadModal, type AssetsUploadModalProps, type AssetsViewType, Avatar, AvatarFallback, AvatarImage, Button, type ButtonProps, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, type Channel, Checkbox, type Asset$1 as ContentAsset, type ContentBrowserApi, type Folder$1 as ContentFolder, type ContentItem, CustomTabbar, type CustomTabbarProps, DEFAULT_ASSET_IMAGES, DEFAULT_AVATAR_BASE_URL, type DeleteAccountPayload, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, Drawer, DrawerClose, DrawerContent, DrawerDescription, DrawerDialog, type DrawerDialogProps, type DrawerDialogSize, DrawerFooter, DrawerHeader, DrawerOverlay, DrawerPortal, DrawerTitle, DrawerTrigger, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, ErrorState, type ErrorStateProps, FloatingBar, type FloatingBarProps, type Folder, GlobalSearchProvider, type GlobalSearchProviderProps, Input, type Invitation, Label, type Layout, type LinkDetail, LinkEditor, type LinkEditorProps, type LinkEditorTitleInfo, type LinkInput, type McpAppTabKey, type McpConnectedApp, type Member, type MemberRole, MembersAndNumbers, type MembersAndNumbersProps, MembersManager, type MembersManagerProps, DrawerDialog as Modal, DrawerDialog as ModalShell, NitxLogoWatermark, type NitxLogoWatermarkProps, type Path, ProductSwitcher, type ProxySpace, RAIL_CONTROL, RAIL_HOVER, SPACE_RECENT_EVENT_NAME, SPACE_RECENT_STORAGE_PREFIX, type SearchGroup, type SearchHit, SearchIconTrigger, SearchResultIcon, SearchResultRow, SearchResultText, type SearchResults, type SearchShortcut, type SearchSource, type SearchSourceState, SearchTrigger, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue, type Sequence, SequenceDuration, type SequenceDurationProps, type SettingsSectionKey, type SettingsSectionStatus, SidebarBrandToggle, type SidebarBrandToggleProps, SidebarCreditsCard, type SidebarCreditsCardProps, type SidebarDirection, type SidebarLinkComponent, type SidebarLinkProps, SidebarNav, type SidebarNavGroup, SidebarNavItem, type SidebarNavItem$1 as SidebarNavItemModel, type SidebarNavItemProps, type SidebarNavProps, SidebarShell, type SidebarShellProps, SidebarToggle, type SidebarToggleProps, Skeleton, SpaceAvatar, type SpaceAvatarProps, SpaceAvatarUpload, type SpaceAvatarUploadProps, SpaceBrowser, type SpaceBrowserProps, type SpaceFeature, SpaceSelector, type SpaceSelectorApi, type SpaceSelectorProps$1 as SpaceSelectorProps, SpaceSelectorProvider, Switch, TabBar, type TabBarItem, type TabBarProps, type TabId, type TabItem, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, type UpdateBasicInfoPayload, UploadModal, type UploadModalProps, type UseAdBlockerOptions, UserAccount, type UserAccountProps, assertAuthCallbackUrl, assetCardIconButtonClass, assetKeys, buildAddAccountHref, buttonVariants, callUpdateBasicInfo, canManageSpace, cn, cookieDomain, createAssetUploader, createAssetsApi, createContentBrowserApi, createSpaceSelectorApi, cx, detectAdBlocker, dialogOverlayClassName, displayModeToTheme, getRecentSpacesMap, getRecentSpacesStorageKey, getSharedApiClient, getSpaceIdentifier, getSpaceImageUrl, getSpaceInitials, getSpaceTimestamp, isApplePlatform, isBrowserOffline, isSameSpace, isSearchShortcut, matchRank, modalOverlayClassName, normalizeSearchText, rankMatches, readLanguageCookie, readThemeCookie, recordSpaceUsage, removeSpaceRecent, resolveAvatarUrl, resolveSpaceRole, searchShortcut, setSharedApiClient, sortSpacesByLastUsed, splitDisplayName, testDomCosmeticFiltering, themeToDisplayMode, toMemberRole, useAdBlocker, useAssetsConfig, useAssetsQuery, useAssetsStore, useBulkDeleteFoldersMutation, useCreateFolderMutation, useDeleteAssetMutation, useDeleteFolderMutation, useGlobalSearch, useLazyLoading, useMoveAssetMutation, useMoveFolderMutation, useOptionalAssetsConfig, useOptionalSpaceSelector, useRenameAssetMutation, useRenameFolderMutation, useSearchEngine, useSpaceSelector, writeLanguageCookie, writeThemeCookie };

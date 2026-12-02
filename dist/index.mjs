@@ -5229,6 +5229,7 @@ var SpaceSelectorProvider = ({
   onSpaceSelect,
   onRefreshSpaces,
   authUser,
+  currentUserId,
   api,
   isExpanded = true,
   className,
@@ -5303,6 +5304,7 @@ var SpaceSelectorProvider = ({
         setModalProps,
         api,
         authUser,
+        currentUserId,
         recentMap,
         enableImageUpload,
         isLoading,
@@ -6648,8 +6650,21 @@ function toMemberRole(value) {
   return MEMBER_ROLES.includes(role) ? role : void 0;
 }
 function canManageSpace(role) {
+  if (role === void 0) return true;
+  return toMemberRole(role) === "owner";
+}
+var sameId = (a, b) => typeof a === "string" && typeof b === "string" && a.trim() !== "" && a.trim().toLowerCase() === b.trim().toLowerCase();
+function resolveSpaceRole({
+  role,
+  ownerId,
+  userId
+}) {
+  if (typeof userId !== "string" || userId.trim() === "") return void 0;
+  if (sameId(ownerId, userId)) return "owner";
   const memberRole = toMemberRole(role);
-  return memberRole === void 0 || memberRole === "owner";
+  if (!memberRole) return null;
+  if (memberRole === "owner") return typeof ownerId === "string" && ownerId.trim() ? null : "owner";
+  return memberRole;
 }
 
 // src/components/spaces/MemberRoleSelect.tsx
@@ -7646,7 +7661,7 @@ var MembersTable = ({
   return /* @__PURE__ */ jsxs28("div", { className: "flex flex-col gap-4 mt-2", children: [
     /* @__PURE__ */ jsx40("div", { className: "flex items-center justify-between", children: /* @__PURE__ */ jsxs28("div", { className: "flex flex-col", children: [
       /* @__PURE__ */ jsx40("h3", { className: "text-base font-semibold", children: t("membersAndNumbers.membersCount", { count: memberCount }) }),
-      /* @__PURE__ */ jsx40("p", { className: "text-sm text-neutral-500 dark:text-neutral-400", children: sectionDescription })
+      canManage ? /* @__PURE__ */ jsx40("p", { className: "text-sm text-neutral-500 dark:text-neutral-400", children: sectionDescription }) : null
     ] }) }),
     /* @__PURE__ */ jsxs28("div", { className: "flex flex-col sm:flex-row items-stretch sm:items-center gap-2 mb-2", children: [
       /* @__PURE__ */ jsxs28("div", { className: "relative flex-1", children: [
@@ -7897,6 +7912,19 @@ var SettingsTabContent = ({
 };
 var SettingsTabContent_default = SettingsTabContent;
 
+// src/components/spaces/load-members.ts
+async function loadMembersAndInvitations(api, spaceId, { canManage }) {
+  const invitationsRequest = canManage ? api.fetchInvitations(spaceId).catch((error) => {
+    console.error("Failed to fetch invitations", error);
+    return [];
+  }) : Promise.resolve([]);
+  const [members, invitations] = await Promise.all([
+    api.fetchMembers(spaceId),
+    invitationsRequest
+  ]);
+  return { members: members || [], invitations: invitations || [] };
+}
+
 // src/components/spaces/MembersAndNumbers.tsx
 import { Fragment as Fragment6, jsx as jsx45, jsxs as jsxs33 } from "react/jsx-runtime";
 var MembersAndNumbers = ({
@@ -7957,12 +7985,9 @@ var MembersAndNumbers = ({
     if (!spaceId || !api) return;
     setLoading(true);
     try {
-      const [membersData, invitationsData] = await Promise.all([
-        api.fetchMembers(spaceId),
-        api.fetchInvitations(spaceId)
-      ]);
-      setMembers(membersData || []);
-      setInvitations(invitationsData || []);
+      const { members: membersData, invitations: invitationsData } = await loadMembersAndInvitations(api, spaceId, { canManage });
+      setMembers(membersData);
+      setInvitations(invitationsData);
       if (api.fetchStats) {
         const stats2 = await api.fetchStats();
         setScreensCount(stats2.screens);
@@ -7978,7 +8003,7 @@ var MembersAndNumbers = ({
     if (isOpen && spaceId) {
       fetchData();
     }
-  }, [api, isOpen, spaceId]);
+  }, [api, isOpen, spaceId, canManage]);
   if (!isOpen || !spaceId || !api) return null;
   const filteredMembers = members.filter(
     (member) => member.name.toLowerCase().includes(searchQuery.toLowerCase()) || member.email.toLowerCase().includes(searchQuery.toLowerCase())
@@ -8274,7 +8299,8 @@ var MembersAndNumbersModal = () => {
     spaces,
     activeSpace,
     setActiveSpace,
-    enableImageUpload
+    enableImageUpload,
+    currentUserId
   } = useSpaceSelector();
   const spaceId = props?.manageSpaceMembers?.spaceId;
   const targetSpace = useMemo6(() => {
@@ -8301,6 +8327,11 @@ var MembersAndNumbersModal = () => {
           spaceImage,
           enableImageUpload,
           api,
+          currentUserRole: resolveSpaceRole({
+            role: targetSpace?.role,
+            ownerId: targetSpace?.owner_id,
+            userId: currentUserId
+          }),
           isOpen: modal === "membersAndNumbers",
           onRefreshSpaces: refreshSpaces,
           onSpaceNameChange: (nextSpaceName) => {
@@ -16753,6 +16784,7 @@ export {
   recordSpaceUsage,
   removeSpaceRecent,
   resolveAvatarUrl,
+  resolveSpaceRole,
   searchShortcut,
   setSharedApiClient,
   sortSpacesByLastUsed,

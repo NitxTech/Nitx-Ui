@@ -43,6 +43,7 @@ interface SpaceSelectorContextType {
 
   // Utils
   authUser?: string | number;
+  currentUserId?: string;
   recentMap?: Record<string, number>;
   enableImageUpload?: boolean;
 
@@ -76,6 +77,7 @@ interface SpaceSelectorProviderProps {
   onSpaceSelect: (space: ProxySpace) => void;
   onRefreshSpaces?: () => void | Promise<void>;
   authUser?: string | number;
+  currentUserId?: string;
   api?: SpaceSelectorApi;
   isExpanded?: boolean;
   className?: string;
@@ -93,6 +95,7 @@ export const SpaceSelectorProvider = ({
   onSpaceSelect,
   onRefreshSpaces,
   authUser,
+  currentUserId,
   api,
   isExpanded = true,
   className,
@@ -174,6 +177,7 @@ export const SpaceSelectorProvider = ({
         setModalProps,
         api,
         authUser,
+        currentUserId,
         recentMap,
         enableImageUpload,
         isLoading,

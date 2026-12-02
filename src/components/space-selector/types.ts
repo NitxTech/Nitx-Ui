@@ -29,6 +29,8 @@ export interface ProxySpace {
   proxyId: string;    // The visible ID (often same as UUID or slug)
   name: string;
   role?: string;
+  /** The id of the user who owns the space. Create space gives its creator the role "manager", so this, not role, says who owns it. */
+  owner_id?: string;
   total_members?: number;
   totalMembers?: number;
   members_count?: number;
@@ -59,7 +61,15 @@ export interface SpaceSelectorProps {
    * Current authenticated user ID (for routing/validation)
    */
   authUser?: string | number;
-  
+
+  /**
+   * The signed-in user's id (the same id the spaces list gives as `owner_id`).
+   * With it, Members & Numbers shows the management controls only to the
+   * space's owner; without it, every control shows and the server refuses
+   * what isn't allowed.
+   */
+  currentUserId?: string;
+
   /**
    * Callback when a space is selected
    */
