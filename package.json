@@ -1,6 +1,6 @@
 {
   "name": "nitxui",
-  "version": "2.3.23",
+  "version": "2.3.25",
   "type": "module",
   "private": false,
   "description": "The official UI component library for Nitx projects.",
