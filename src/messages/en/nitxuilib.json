@@ -591,7 +591,8 @@
       "next": "Next",
       "pageCount": "{{current}} / {{total}} pages"
     },
-    "settingsOwnerOnly": "Only the space owner can change the name and image."
+    "settingsOwnerOnly": "Only the space owner can change the name and image.",
+    "loadMembersFailed": "We couldn't load the members of this space."
   },
   "membersManager": {
     "title": "Add Members",
