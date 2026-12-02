@@ -50,7 +50,10 @@ const MembersAndNumbersModal = () => {
         spaceImage={spaceImage}
         enableImageUpload={enableImageUpload}
         api={api}
-        currentUserRole={targetSpace?.role}
+        // No currentUserRole here yet: the space's role isn't who owns it. A space made
+        // with Create space gives its creator the role "manager" (ownership is the
+        // space's owner_id), so passing the role hid the controls from those owners.
+        // Every control shows, and the server refuses non-owners with a clear message.
         isOpen={modal === "membersAndNumbers"}
         onRefreshSpaces={refreshSpaces}
         onSpaceNameChange={(nextSpaceName) => {

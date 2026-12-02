@@ -36,10 +36,11 @@ test("MembersAndNumbers takes the user's role and passes the permission down", (
   assert.equal((source.match(/canManage=\{canManage\}/g) ?? []).length, 2);
   assert.match(source, /canEdit=\{canManage\}/);
 
-  // The space selector passes the role it already has for the space.
-  assert.match(
+  // The space selector must not pass the space's role: a creator's role is "manager",
+  // so it would hide the controls from owners. It comes back with the owner_id fix.
+  assert.doesNotMatch(
     readSource("src/components/space-selector/components/modals/MembersAndNumbersModal.tsx"),
-    /currentUserRole=\{targetSpace\?\.role\}/,
+    /currentUserRole=/,
   );
 });
 

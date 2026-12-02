@@ -8301,7 +8301,6 @@ var MembersAndNumbersModal = () => {
           spaceImage,
           enableImageUpload,
           api,
-          currentUserRole: targetSpace?.role,
           isOpen: modal === "membersAndNumbers",
           onRefreshSpaces: refreshSpaces,
           onSpaceNameChange: (nextSpaceName) => {
