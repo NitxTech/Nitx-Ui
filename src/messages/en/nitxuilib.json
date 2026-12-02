@@ -773,7 +773,8 @@
       "moveTo": "Move to",
       "delete": "Delete",
       "createSequence": "Create Sequence",
-      "comingSoon": "Coming soon"
+      "comingSoon": "Coming soon",
+      "loading": "Loading folders and files"
     },
     "selectionBar": {
       "region": "Selected assets",
