@@ -16,6 +16,7 @@ import { useSpaceSelector } from "../context";
 import { useNitxUiTranslation } from "../../../i18n/nitxuilib";
 import { removeSpaceRecent } from "../lib/space-recent";
 import SpaceAvatar, { getSpaceImageUrl } from "./SpaceAvatar";
+import { canManageSpace, resolveSpaceRole } from "../../spaces/member-role-config";
 
 interface SpaceCardProps {
   id: string;
@@ -59,10 +60,21 @@ const SpaceCard = ({ id, name, members, className, imageUrl }: SpaceCardProps) =
     spaces,
     refreshSpaces,
     authUser,
+    currentUserId,
   } = useSpaceSelector();
 
   const targetSpace = spaces?.find(
     (s) => s.space_uuid === id || s.proxyId === id || s.uuid === id
+  );
+
+  // Only the space's owner can rename or delete it. Without currentUserId every
+  // item shows, and the server refuses what isn't allowed.
+  const canManage = canManageSpace(
+    resolveSpaceRole({
+      role: targetSpace?.role,
+      ownerId: targetSpace?.owner_id,
+      userId: currentUserId,
+    }),
   );
 
   const effectiveImageUrl =
@@ -124,23 +136,25 @@ const SpaceCard = ({ id, name, members, className, imageUrl }: SpaceCardProps) =
           </button>
         </DropdownMenuTrigger>
         <DropdownMenuContent>
-          <DropdownMenuItem
-            onClick={(e) => {
-              e.stopPropagation();
-              setModal("renameSpace");
-              setProps({
-                renameSpaceModalProps: {
-                  spaceId: id,
-                  initialName: name,
-                },
-                initialTab: "settings",
-              });
-            }}
-            className="flex items-center"
-          >
-            <Pen className="w-4 h-4 mr-1" />
-            {t("spaceCard.rename")}
-          </DropdownMenuItem>
+          {canManage ? (
+            <DropdownMenuItem
+              onClick={(e) => {
+                e.stopPropagation();
+                setModal("renameSpace");
+                setProps({
+                  renameSpaceModalProps: {
+                    spaceId: id,
+                    initialName: name,
+                  },
+                  initialTab: "settings",
+                });
+              }}
+              className="flex items-center"
+            >
+              <Pen className="w-4 h-4 mr-1" />
+              {t("spaceCard.rename")}
+            </DropdownMenuItem>
+          ) : null}
           <DropdownMenuItem
             onClick={(e) => {
               e.stopPropagation();
@@ -157,26 +171,30 @@ const SpaceCard = ({ id, name, members, className, imageUrl }: SpaceCardProps) =
             <Users2 className="w-4 h-4 mr-1" />
             {t("spaceCard.manageMembers")}
           </DropdownMenuItem>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem
-            onClick={(e) => {
-              e.stopPropagation();
-              // Enable Delete Modal
-              setModal("deleteConfirmation");
-              setProps({
-                deleteModalInfo: {
-                  title: t("spaceCard.deleteSpaceConfirmation", { name }),
-                  description: t("spaceCard.actionCannotBeUndone"),
-                  onDelete: handleDeleteSpace,
-                },
-              });
-            }}
-            disabled={isLoading}
-            className="flex items-center text-red-500"
-          >
-            <Trash2 className="w-4 h-4 mr-1" />
-            {t("spaceCard.remove")}
-          </DropdownMenuItem>
+          {canManage ? (
+            <>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                onClick={(e) => {
+                  e.stopPropagation();
+                  // Enable Delete Modal
+                  setModal("deleteConfirmation");
+                  setProps({
+                    deleteModalInfo: {
+                      title: t("spaceCard.deleteSpaceConfirmation", { name }),
+                      description: t("spaceCard.actionCannotBeUndone"),
+                      onDelete: handleDeleteSpace,
+                    },
+                  });
+                }}
+                disabled={isLoading}
+                className="flex items-center text-red-500"
+              >
+                <Trash2 className="w-4 h-4 mr-1" />
+                {t("spaceCard.remove")}
+              </DropdownMenuItem>
+            </>
+          ) : null}
         </DropdownMenuContent>
       </DropdownMenu>
     </Card>

@@ -5681,8 +5681,80 @@ var SpaceAvatar = ({
 };
 var SpaceAvatar_default = SpaceAvatar;
 
+// src/components/spaces/member-role-config.ts
+import {
+  EyeIcon,
+  PencilEdit01Icon,
+  Shield01Icon,
+  User02Icon
+} from "@hugeicons/core-free-icons";
+var MEMBER_ROLE_DEFINITIONS = {
+  viewer: {
+    value: "viewer",
+    labelKey: "roles.viewer",
+    descriptionKey: "membersManager.roles.viewer.description",
+    shortDescriptionKey: "membersManager.roles.viewer.shortDescription",
+    triggerIcon: User02Icon,
+    menuIcon: EyeIcon
+  },
+  editor: {
+    value: "editor",
+    labelKey: "roles.editor",
+    descriptionKey: "membersManager.roles.editor.description",
+    shortDescriptionKey: "membersManager.roles.editor.shortDescription",
+    triggerIcon: PencilEdit01Icon,
+    menuIcon: PencilEdit01Icon
+  },
+  manager: {
+    value: "manager",
+    labelKey: "roles.manager",
+    descriptionKey: "membersManager.roles.manager.description",
+    shortDescriptionKey: "membersManager.roles.manager.shortDescription",
+    triggerIcon: Shield01Icon,
+    menuIcon: Shield01Icon
+  },
+  owner: {
+    value: "owner",
+    labelKey: "roles.owner",
+    descriptionKey: "membersManager.roles.owner.description",
+    shortDescriptionKey: "membersManager.roles.owner.shortDescription",
+    triggerIcon: Shield01Icon,
+    menuIcon: Shield01Icon
+  }
+};
+var DEFAULT_MEMBER_ROLE_OPTIONS = [
+  "viewer",
+  "editor",
+  "manager"
+];
+var getMemberRoleDefinition = (role) => MEMBER_ROLE_DEFINITIONS[role];
+var getMemberRoleDefinitions = (roles = DEFAULT_MEMBER_ROLE_OPTIONS) => roles.map((role) => getMemberRoleDefinition(role));
+var MEMBER_ROLES = ["owner", "manager", "editor", "viewer"];
+function toMemberRole(value) {
+  if (typeof value !== "string") return void 0;
+  const role = value.trim().toLowerCase();
+  return MEMBER_ROLES.includes(role) ? role : void 0;
+}
+function canManageSpace(role) {
+  if (role === void 0) return true;
+  return toMemberRole(role) === "owner";
+}
+var sameId = (a, b) => typeof a === "string" && typeof b === "string" && a.trim() !== "" && a.trim().toLowerCase() === b.trim().toLowerCase();
+function resolveSpaceRole({
+  role,
+  ownerId,
+  userId
+}) {
+  if (typeof userId !== "string" || userId.trim() === "") return void 0;
+  if (sameId(ownerId, userId)) return "owner";
+  const memberRole = toMemberRole(role);
+  if (!memberRole) return null;
+  if (memberRole === "owner") return typeof ownerId === "string" && ownerId.trim() ? null : "owner";
+  return memberRole;
+}
+
 // src/components/space-selector/components/SpaceCard.tsx
-import { jsx as jsx19, jsxs as jsxs13 } from "react/jsx-runtime";
+import { Fragment as Fragment3, jsx as jsx19, jsxs as jsxs13 } from "react/jsx-runtime";
 var SpaceCardSkeleton = () => {
   return /* @__PURE__ */ jsxs13(Card, { className: "shadow-none bg-neutral-50 border-[.5px] border-neutral-200 p-3 w-full lg:w-auto min-w-72 flex gap-4 dark:bg-neutral-900 dark:border-neutral-800", children: [
     /* @__PURE__ */ jsxs13("div", { className: "w-full flex-1 flex gap-4 items-center", children: [
@@ -5704,10 +5776,18 @@ var SpaceCard = ({ id, name, members, className, imageUrl }) => {
     api,
     spaces,
     refreshSpaces,
-    authUser
+    authUser,
+    currentUserId
   } = useSpaceSelector();
   const targetSpace = spaces?.find(
     (s) => s.space_uuid === id || s.proxyId === id || s.uuid === id
+  );
+  const canManage = canManageSpace(
+    resolveSpaceRole({
+      role: targetSpace?.role,
+      ownerId: targetSpace?.owner_id,
+      userId: currentUserId
+    })
   );
   const effectiveImageUrl = imageUrl !== void 0 ? imageUrl : getSpaceImageUrl(targetSpace);
   const handleDeleteSpace = async () => {
@@ -5773,7 +5853,7 @@ var SpaceCard = ({ id, name, members, className, imageUrl }) => {
             }
           ) }),
           /* @__PURE__ */ jsxs13(DropdownMenuContent2, { children: [
-            /* @__PURE__ */ jsxs13(
+            canManage ? /* @__PURE__ */ jsxs13(
               DropdownMenuItem2,
               {
                 onClick: (e) => {
@@ -5793,7 +5873,7 @@ var SpaceCard = ({ id, name, members, className, imageUrl }) => {
                   t("spaceCard.rename")
                 ]
               }
-            ),
+            ) : null,
             /* @__PURE__ */ jsxs13(
               DropdownMenuItem2,
               {
@@ -5814,29 +5894,31 @@ var SpaceCard = ({ id, name, members, className, imageUrl }) => {
                 ]
               }
             ),
-            /* @__PURE__ */ jsx19(DropdownMenuSeparator2, {}),
-            /* @__PURE__ */ jsxs13(
-              DropdownMenuItem2,
-              {
-                onClick: (e) => {
-                  e.stopPropagation();
-                  setModal("deleteConfirmation");
-                  setProps({
-                    deleteModalInfo: {
-                      title: t("spaceCard.deleteSpaceConfirmation", { name }),
-                      description: t("spaceCard.actionCannotBeUndone"),
-                      onDelete: handleDeleteSpace
-                    }
-                  });
-                },
-                disabled: isLoading,
-                className: "flex items-center text-red-500",
-                children: [
-                  /* @__PURE__ */ jsx19(Trash22, { className: "w-4 h-4 mr-1" }),
-                  t("spaceCard.remove")
-                ]
-              }
-            )
+            canManage ? /* @__PURE__ */ jsxs13(Fragment3, { children: [
+              /* @__PURE__ */ jsx19(DropdownMenuSeparator2, {}),
+              /* @__PURE__ */ jsxs13(
+                DropdownMenuItem2,
+                {
+                  onClick: (e) => {
+                    e.stopPropagation();
+                    setModal("deleteConfirmation");
+                    setProps({
+                      deleteModalInfo: {
+                        title: t("spaceCard.deleteSpaceConfirmation", { name }),
+                        description: t("spaceCard.actionCannotBeUndone"),
+                        onDelete: handleDeleteSpace
+                      }
+                    });
+                  },
+                  disabled: isLoading,
+                  className: "flex items-center text-red-500",
+                  children: [
+                    /* @__PURE__ */ jsx19(Trash22, { className: "w-4 h-4 mr-1" }),
+                    t("spaceCard.remove")
+                  ]
+                }
+              )
+            ] }) : null
           ] })
         ] })
       ]
@@ -6598,80 +6680,6 @@ import { toast as toast5 } from "sonner";
 // src/components/spaces/MemberRoleSelect.tsx
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Check as Check5, ChevronDown as ChevronDown3 } from "lucide-react";
-
-// src/components/spaces/member-role-config.ts
-import {
-  EyeIcon,
-  PencilEdit01Icon,
-  Shield01Icon,
-  User02Icon
-} from "@hugeicons/core-free-icons";
-var MEMBER_ROLE_DEFINITIONS = {
-  viewer: {
-    value: "viewer",
-    labelKey: "roles.viewer",
-    descriptionKey: "membersManager.roles.viewer.description",
-    shortDescriptionKey: "membersManager.roles.viewer.shortDescription",
-    triggerIcon: User02Icon,
-    menuIcon: EyeIcon
-  },
-  editor: {
-    value: "editor",
-    labelKey: "roles.editor",
-    descriptionKey: "membersManager.roles.editor.description",
-    shortDescriptionKey: "membersManager.roles.editor.shortDescription",
-    triggerIcon: PencilEdit01Icon,
-    menuIcon: PencilEdit01Icon
-  },
-  manager: {
-    value: "manager",
-    labelKey: "roles.manager",
-    descriptionKey: "membersManager.roles.manager.description",
-    shortDescriptionKey: "membersManager.roles.manager.shortDescription",
-    triggerIcon: Shield01Icon,
-    menuIcon: Shield01Icon
-  },
-  owner: {
-    value: "owner",
-    labelKey: "roles.owner",
-    descriptionKey: "membersManager.roles.owner.description",
-    shortDescriptionKey: "membersManager.roles.owner.shortDescription",
-    triggerIcon: Shield01Icon,
-    menuIcon: Shield01Icon
-  }
-};
-var DEFAULT_MEMBER_ROLE_OPTIONS = [
-  "viewer",
-  "editor",
-  "manager"
-];
-var getMemberRoleDefinition = (role) => MEMBER_ROLE_DEFINITIONS[role];
-var getMemberRoleDefinitions = (roles = DEFAULT_MEMBER_ROLE_OPTIONS) => roles.map((role) => getMemberRoleDefinition(role));
-var MEMBER_ROLES = ["owner", "manager", "editor", "viewer"];
-function toMemberRole(value) {
-  if (typeof value !== "string") return void 0;
-  const role = value.trim().toLowerCase();
-  return MEMBER_ROLES.includes(role) ? role : void 0;
-}
-function canManageSpace(role) {
-  if (role === void 0) return true;
-  return toMemberRole(role) === "owner";
-}
-var sameId = (a, b) => typeof a === "string" && typeof b === "string" && a.trim() !== "" && a.trim().toLowerCase() === b.trim().toLowerCase();
-function resolveSpaceRole({
-  role,
-  ownerId,
-  userId
-}) {
-  if (typeof userId !== "string" || userId.trim() === "") return void 0;
-  if (sameId(ownerId, userId)) return "owner";
-  const memberRole = toMemberRole(role);
-  if (!memberRole) return null;
-  if (memberRole === "owner") return typeof ownerId === "string" && ownerId.trim() ? null : "owner";
-  return memberRole;
-}
-
-// src/components/spaces/MemberRoleSelect.tsx
 import { jsx as jsx29, jsxs as jsxs19 } from "react/jsx-runtime";
 var MemberRoleSelect = ({
   value,
@@ -7277,7 +7285,7 @@ var TablePersonCell = ({
 var TablePersonCell_default = TablePersonCell;
 
 // src/components/spaces/MembersAndNumbersParts/InvitationsTable.tsx
-import { Fragment as Fragment3, jsx as jsx36, jsxs as jsxs25 } from "react/jsx-runtime";
+import { Fragment as Fragment4, jsx as jsx36, jsxs as jsxs25 } from "react/jsx-runtime";
 var InvitationRowActions = ({
   invite,
   onResend,
@@ -7320,7 +7328,7 @@ var InvitationRowActions = ({
           ]
         }
       ),
-      canManage ? /* @__PURE__ */ jsxs25(Fragment3, { children: [
+      canManage ? /* @__PURE__ */ jsxs25(Fragment4, { children: [
         /* @__PURE__ */ jsxs25(
           DropdownMenuItem,
           {
@@ -7532,7 +7540,7 @@ var Input2 = React21.forwardRef(
 Input2.displayName = "Input";
 
 // src/components/spaces/MembersAndNumbersParts/MembersTable.tsx
-import { Fragment as Fragment4, jsx as jsx40, jsxs as jsxs28 } from "react/jsx-runtime";
+import { Fragment as Fragment5, jsx as jsx40, jsxs as jsxs28 } from "react/jsx-runtime";
 var MemberRowActions = ({
   member,
   onCopyEmail,
@@ -7611,7 +7619,7 @@ var MembersEmptyState = ({
       ] })
     ] }),
     /* @__PURE__ */ jsx40("h3", { className: "text-lg font-semibold mt-4", children: title }),
-    onInvite ? /* @__PURE__ */ jsxs28(Fragment4, { children: [
+    onInvite ? /* @__PURE__ */ jsxs28(Fragment5, { children: [
       /* @__PURE__ */ jsx40("p", { className: "text-sm text-neutral-500 text-center max-w-sm mt-2 dark:text-neutral-400", children: description }),
       /* @__PURE__ */ jsxs28(
         Button,
@@ -7769,7 +7777,7 @@ var StatsCards = ({ items }) => {
 var StatsCards_default = StatsCards;
 
 // src/components/spaces/MembersAndNumbersParts/MembersTabContent.tsx
-import { Fragment as Fragment5, jsx as jsx42, jsxs as jsxs30 } from "react/jsx-runtime";
+import { Fragment as Fragment6, jsx as jsx42, jsxs as jsxs30 } from "react/jsx-runtime";
 var MembersTabContent = ({
   title,
   stats,
@@ -7780,7 +7788,7 @@ var MembersTabContent = ({
   return /* @__PURE__ */ jsxs30("div", { className: "flex-1 h-full min-h-0 flex flex-col gap-6 p-4 sm:p-6 sm:pb-10 overflow-y-auto pb-20", children: [
     /* @__PURE__ */ jsx42("div", { className: "flex justify-between items-center", children: /* @__PURE__ */ jsx42("h2", { className: "text-xl font-semibold capitalize mt-4", children: title }) }),
     /* @__PURE__ */ jsx42(StatsCards_default, { items: stats }),
-    loading ? /* @__PURE__ */ jsx42(MembersLoadingState_default, {}) : /* @__PURE__ */ jsxs30(Fragment5, { children: [
+    loading ? /* @__PURE__ */ jsx42(MembersLoadingState_default, {}) : /* @__PURE__ */ jsxs30(Fragment6, { children: [
       pendingInvitesContent,
       membersContent
     ] })
@@ -7937,7 +7945,7 @@ function createLatestLoad() {
 }
 
 // src/components/spaces/MembersAndNumbers.tsx
-import { Fragment as Fragment6, jsx as jsx45, jsxs as jsxs33 } from "react/jsx-runtime";
+import { Fragment as Fragment7, jsx as jsx45, jsxs as jsxs33 } from "react/jsx-runtime";
 var MembersAndNumbers = ({
   spaceId,
   spaceName,
@@ -8239,7 +8247,7 @@ var MembersAndNumbers = ({
       canManage
     }
   );
-  return /* @__PURE__ */ jsxs33(Fragment6, { children: [
+  return /* @__PURE__ */ jsxs33(Fragment7, { children: [
     /* @__PURE__ */ jsx45("div", { className: "h-full min-h-0 overflow-hidden", children: /* @__PURE__ */ jsx45(
       MembersAndNumbersLayout_default,
       {
@@ -8544,7 +8552,7 @@ var DeleteConfirmationModal_default = DeleteConfirmationModal;
 // src/components/space-selector/components/modals/RenameSpaceModal.tsx
 import { useEffect as useEffect11, useMemo as useMemo7, useState as useState12 } from "react";
 import { Check as Check6, Loader2 as Loader25, RefreshCw as RefreshCw2, TriangleAlert } from "lucide-react";
-import { Fragment as Fragment7, jsx as jsx49, jsxs as jsxs36 } from "react/jsx-runtime";
+import { Fragment as Fragment8, jsx as jsx49, jsxs as jsxs36 } from "react/jsx-runtime";
 var RenameSpaceFormState = ({
   t,
   spaceName,
@@ -8685,7 +8693,7 @@ var RenameSpaceErrorState = ({
           onClick: onRetry,
           disabled: isSaving,
           className: "h-11 min-w-[140px] rounded-xl bg-primary dark:text-zinc-800 px-5 text-white hover:bg-primary dark:text-zinc-800/90  dark:hover:bg-primary dark:text-zinc-800/90 dark:text-zinc-800",
-          children: isSaving ? /* @__PURE__ */ jsx49(Loader25, { className: "h-4 w-4 animate-spin" }) : /* @__PURE__ */ jsxs36(Fragment7, { children: [
+          children: isSaving ? /* @__PURE__ */ jsx49(Loader25, { className: "h-4 w-4 animate-spin" }) : /* @__PURE__ */ jsxs36(Fragment8, { children: [
             /* @__PURE__ */ jsx49(RefreshCw2, { className: "mr-2 h-4 w-4" }),
             t("renameSpaceModal.retry")
           ] })
@@ -8875,7 +8883,7 @@ function Skeleton2({
 }
 
 // src/components/space-selector/components/SpaceSelectorContent.tsx
-import { Fragment as Fragment8, jsx as jsx51, jsxs as jsxs37 } from "react/jsx-runtime";
+import { Fragment as Fragment9, jsx as jsx51, jsxs as jsxs37 } from "react/jsx-runtime";
 var SpaceSelectorContent = () => {
   const { t } = useNitxUiTranslation();
   const {
@@ -8896,7 +8904,7 @@ var SpaceSelectorContent = () => {
     setActiveSpace(space);
   };
   const activeSpaceImage = getSpaceImageUrl(activeSpace);
-  return /* @__PURE__ */ jsx51(Fragment8, { children: /* @__PURE__ */ jsx51("div", { className: "relative w-full", children: /* @__PURE__ */ jsxs37(DropdownMenu2, { onOpenChange: setShowOptions, children: [
+  return /* @__PURE__ */ jsx51(Fragment9, { children: /* @__PURE__ */ jsx51("div", { className: "relative w-full", children: /* @__PURE__ */ jsxs37(DropdownMenu2, { onOpenChange: setShowOptions, children: [
     /* @__PURE__ */ jsx51(DropdownMenuTrigger2, { asChild: true, children: /* @__PURE__ */ jsx51(
       "div",
       {
@@ -8907,7 +8915,7 @@ var SpaceSelectorContent = () => {
           triggerClassName,
           className
         ),
-        children: isExpanded ? /* @__PURE__ */ jsxs37(Fragment8, { children: [
+        children: isExpanded ? /* @__PURE__ */ jsxs37(Fragment9, { children: [
           /* @__PURE__ */ jsxs37("div", { className: "flex items-center gap-2.5 min-w-0 flex-1", children: [
             /* @__PURE__ */ jsx51("div", { className: "flex items-center justify-center shrink-0", children: activeSpaceImage ? /* @__PURE__ */ jsx51(
               SpaceAvatar_default,
@@ -9240,7 +9248,7 @@ var ChannelSolidPlayIcon = ({
 );
 
 // src/components/content-browser/components/AddContentModal.tsx
-import { Fragment as Fragment9, jsx as jsx55, jsxs as jsxs41 } from "react/jsx-runtime";
+import { Fragment as Fragment10, jsx as jsx55, jsxs as jsxs41 } from "react/jsx-runtime";
 var ALL_TABS = ["Assets", "Links", "Apps", "Sequences", "Layout", "Channels", "Canvas"];
 var SkeletonCard = () => /* @__PURE__ */ jsxs41("div", { className: "relative flex items-center rounded-md border overflow-hidden shadow border-[#ECEFF1] animate-pulse", children: [
   /* @__PURE__ */ jsx55(Skeleton2, { className: "w-[110px] h-[86px] flex-shrink-0 rounded-none" }),
@@ -9632,7 +9640,7 @@ var AddContentModal = ({
         className: "w-full object-cover inset-0 shrink-0"
       }
     ),
-    asset.type === "video" && /* @__PURE__ */ jsxs41(Fragment9, { children: [
+    asset.type === "video" && /* @__PURE__ */ jsxs41(Fragment10, { children: [
       /* @__PURE__ */ jsx55(
         "img",
         {
@@ -9786,7 +9794,7 @@ var AddContentModal = ({
         const hasContent = filteredAssets.length > 0 || filteredFolders.length > 0;
         return /* @__PURE__ */ jsxs41("div", { className: "space-y-4", children: [
           renderBreadcrumbs(),
-          hasContent ? /* @__PURE__ */ jsxs41(Fragment9, { children: [
+          hasContent ? /* @__PURE__ */ jsxs41(Fragment10, { children: [
             filteredFolders.length > 0 && /* @__PURE__ */ jsxs41("div", { children: [
               /* @__PURE__ */ jsx55("h3", { className: "text-sm font-medium text-gray-700 dark:text-zinc-300 mb-2", children: t("addContentModal.folders") }),
               /* @__PURE__ */ jsx55("div", { className: "grid grid-cols-1 md:grid-cols-3 lg:grid-cols-3 gap-4", children: filteredFolders.map((f, i) => /* @__PURE__ */ jsx55(
@@ -11406,7 +11414,7 @@ var AssetsPath = ({ className }) => {
 var AssetsPath_default = AssetsPath;
 
 // src/components/assets/components/AssetsHeader.tsx
-import { Fragment as Fragment10, jsx as jsx63, jsxs as jsxs45 } from "react/jsx-runtime";
+import { Fragment as Fragment11, jsx as jsx63, jsxs as jsxs45 } from "react/jsx-runtime";
 var SORT_OPTIONS = [
   "last_added",
   "oldest",
@@ -11506,7 +11514,7 @@ var AssetsHeader = ({
             /* @__PURE__ */ jsx63("span", { children: t("assets.assetsHeader.createLink") })
           ]
         }
-      ) : /* @__PURE__ */ jsxs45(Fragment10, { children: [
+      ) : /* @__PURE__ */ jsxs45(Fragment11, { children: [
         showUpload && /* @__PURE__ */ jsxs45(
           Button,
           {
@@ -12375,7 +12383,7 @@ var AssetThumbnail = ({
 var AssetThumbnail_default = AssetThumbnail;
 
 // src/components/assets/components/AssetCard.tsx
-import { Fragment as Fragment11, jsx as jsx66, jsxs as jsxs47 } from "react/jsx-runtime";
+import { Fragment as Fragment12, jsx as jsx66, jsxs as jsxs47 } from "react/jsx-runtime";
 var GRID_TILE_CLASS = "aspect-[8/7] w-full rounded-[14px]";
 var RenameIcon = /* @__PURE__ */ jsxs47(
   "svg",
@@ -12605,7 +12613,7 @@ var AssetCard = ({
       onClick: (e) => e.stopPropagation(),
       onCloseAutoFocus: (event) => event.preventDefault(),
       children: [
-        data.type !== "link" && /* @__PURE__ */ jsxs47(Fragment11, { children: [
+        data.type !== "link" && /* @__PURE__ */ jsxs47(Fragment12, { children: [
           /* @__PURE__ */ jsxs47(
             DropdownMenuItem,
             {
@@ -13542,12 +13550,12 @@ var EmptyList2 = ({ title, description, image, className }) => {
 var EmptyList_default2 = EmptyList2;
 
 // src/components/assets/components/LazyLoadingSkeleton.tsx
-import { Fragment as Fragment12, jsx as jsx70 } from "react/jsx-runtime";
+import { Fragment as Fragment13, jsx as jsx70 } from "react/jsx-runtime";
 var LazyLoadingSkeleton = ({
   viewType,
   count = 6
 }) => {
-  return /* @__PURE__ */ jsx70(Fragment12, { children: [...Array(count)].map((_, i) => /* @__PURE__ */ jsx70(
+  return /* @__PURE__ */ jsx70(Fragment13, { children: [...Array(count)].map((_, i) => /* @__PURE__ */ jsx70(
     AssetCardSkeleton,
     {
       viewType,
@@ -13590,7 +13598,7 @@ var ConfirmDeleteDialog_default = ConfirmDeleteDialog;
 // src/components/assets/components/modals/MoveModal.tsx
 import { useEffect as useEffect20, useState as useState22 } from "react";
 import { ChevronRight as ChevronRight9 } from "lucide-react";
-import { Fragment as Fragment13, jsx as jsx72, jsxs as jsxs52 } from "react/jsx-runtime";
+import { Fragment as Fragment14, jsx as jsx72, jsxs as jsxs52 } from "react/jsx-runtime";
 var MoveModal = ({
   isOpen,
   onClose,
@@ -13654,7 +13662,7 @@ var MoveModal = ({
   ) : currentFolders;
   return /* @__PURE__ */ jsx72(Dialog, { open: isOpen, onOpenChange: onClose, children: /* @__PURE__ */ jsxs52(DialogContent, { className: "sm:max-w-md", children: [
     /* @__PURE__ */ jsx72(DialogHeader, { children: /* @__PURE__ */ jsx72(DialogTitle, { children: t("assets.folderModal.title") }) }),
-    /* @__PURE__ */ jsx72("div", { className: "flex items-center gap-1 text-sm mb-2 overflow-x-auto pb-2", children: modalPath.length > 3 ? /* @__PURE__ */ jsxs52(Fragment13, { children: [
+    /* @__PURE__ */ jsx72("div", { className: "flex items-center gap-1 text-sm mb-2 overflow-x-auto pb-2", children: modalPath.length > 3 ? /* @__PURE__ */ jsxs52(Fragment14, { children: [
       /* @__PURE__ */ jsx72(
         "button",
         {
@@ -14155,7 +14163,7 @@ var FloatingBar = React43.forwardRef(
 FloatingBar.displayName = "FloatingBar";
 
 // src/components/assets/components/SelectionBar.tsx
-import { Fragment as Fragment14, jsx as jsx78, jsxs as jsxs55 } from "react/jsx-runtime";
+import { Fragment as Fragment15, jsx as jsx78, jsxs as jsxs55 } from "react/jsx-runtime";
 var SelectionBar = ({
   count,
   allSelected,
@@ -14173,7 +14181,7 @@ var SelectionBar = ({
       role: "region",
       "aria-label": t("assets.selectionBar.region"),
       className,
-      children: /* @__PURE__ */ jsxs55(Fragment14, { children: [
+      children: /* @__PURE__ */ jsxs55(Fragment15, { children: [
         /* @__PURE__ */ jsx78(
           Button,
           {
@@ -15291,7 +15299,7 @@ function SidebarBrandToggle({
 
 // src/components/sidebar/sidebar-nav-item.tsx
 import * as Tooltip2 from "@radix-ui/react-tooltip";
-import { Fragment as Fragment15, jsx as jsx83, jsxs as jsxs59 } from "react/jsx-runtime";
+import { Fragment as Fragment16, jsx as jsx83, jsxs as jsxs59 } from "react/jsx-runtime";
 var DefaultLink = ({ href, children, ...rest }) => /* @__PURE__ */ jsx83("a", { href, ...rest, children });
 var RAIL_HOVER = "bg-neutral-100 dark:bg-zinc-800";
 function Badge({ children }) {
@@ -15313,7 +15321,7 @@ function SidebarNavItem({
     active && !filled && "bg-primary text-white shadow-sm hover:bg-primary/90 dark:bg-white dark:text-black dark:hover:bg-neutral-100",
     item.disabled && "cursor-not-allowed opacity-70 hover:bg-transparent"
   );
-  const content = /* @__PURE__ */ jsxs59(Fragment15, { children: [
+  const content = /* @__PURE__ */ jsxs59(Fragment16, { children: [
     /* @__PURE__ */ jsx83(
       "span",
       {
@@ -16638,7 +16646,7 @@ function useSearchEngine(sources, query) {
 }
 
 // src/components/search/search-dialog.tsx
-import { Fragment as Fragment16, jsx as jsx93, jsxs as jsxs67 } from "react/jsx-runtime";
+import { Fragment as Fragment17, jsx as jsx93, jsxs as jsxs67 } from "react/jsx-runtime";
 function SearchDialog({
   open,
   onOpenChange,
@@ -16723,7 +16731,7 @@ function SearchPanel({
   const hasFailed = trimmed !== "" && failed;
   const isEmpty = trimmed !== "" && hits.length === 0 && !loading && !failed;
   const announcement = !trimmed ? "" : hits.length > 0 ? t("globalSearch.resultCount", { count: hits.length }) : isLoading ? t("globalSearch.loading") : hasFailed ? t("globalSearch.loadError") : t("globalSearch.noResults", { query: trimmed });
-  return /* @__PURE__ */ jsxs67(Fragment16, { children: [
+  return /* @__PURE__ */ jsxs67(Fragment17, { children: [
     /* @__PURE__ */ jsxs67("div", { className: "flex shrink-0 items-center gap-3.5 border-b border-border ps-5 pe-3 md:px-7", children: [
       /* @__PURE__ */ jsx93(Search2, { "aria-hidden": true, className: "size-6 shrink-0 text-muted-foreground" }),
       /* @__PURE__ */ jsx93(
