@@ -775,7 +775,8 @@
       "moveTo": "نقل إلى",
       "delete": "حذف",
       "createSequence": "إنشاء تسلسل",
-      "comingSoon": "قريباً"
+      "comingSoon": "قريباً",
+      "loading": "جارٍ تحميل المجلدات والملفات"
     },
     "selectionBar": {
       "region": "الأصول المحددة",

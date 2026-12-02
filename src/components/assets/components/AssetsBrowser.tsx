@@ -34,7 +34,7 @@ import type { Asset, Folder } from "../types";
 import AssetsTabbar from "./AssetsTabbar";
 import AssetsHeader from "./AssetsHeader";
 import AssetCard, { AssetCardSkeleton } from "./AssetCard";
-import FolderCard from "./FolderCard";
+import FolderCard, { FolderCardSkeleton } from "./FolderCard";
 import AssetsPreview from "./AssetsPreview";
 import EmptyList from "./EmptyList";
 import LazyLoadingSkeleton from "./LazyLoadingSkeleton";
@@ -46,6 +46,20 @@ import CreateFolderModal from "./modals/CreateFolderModal";
 import AssetsUploadModal from "./modals/UploadModal";
 import NewLinkModal from "./modals/NewLinkModal";
 import SelectionBar from "./SelectionBar";
+
+/**
+ * One loading row of folder cards: the grid shows 2, 3, 4, 5 then 6 columns
+ * (sm, md, lg, xl), so each placeholder past the second appears with its
+ * column.
+ */
+const FOLDER_SKELETON_VISIBILITY = [
+  "",
+  "",
+  "hidden sm:block",
+  "hidden md:block",
+  "hidden lg:block",
+  "hidden xl:block",
+];
 
 export interface AssetsBrowserProps {
   className?: string;
@@ -697,6 +711,8 @@ const AssetsBrowser = ({
 
   const isEmpty =
     !isFetching && !filteredAssets.length && !filteredDirectories.length;
+  const initialLoading =
+    isFetching && !filteredAssets.length && !filteredDirectories.length;
 
   const isList = viewType === "list" || viewType === "grid-list";
 
@@ -787,6 +803,24 @@ const AssetsBrowser = ({
           >
             {listHeader}
 
+            {/* First load: one row of folder cards, then asset tiles, all in
+                the placeholder grey with the folder card's line of light. The
+                row holds as many folders as the grid has columns. */}
+            {initialLoading && (
+              <p role="status" className="sr-only">
+                {t("assets.assetList.loading")}
+              </p>
+            )}
+            {initialLoading && !isList && (
+              <div className={gridClass}>
+                {FOLDER_SKELETON_VISIBILITY.map((visibility, i) => (
+                  <div key={`folder-skeleton-${i}`} className={visibility}>
+                    <FolderCardSkeleton index={i} />
+                  </div>
+                ))}
+              </div>
+            )}
+
             {filteredDirectories.length > 0 && (
               <div className={gridClass}>
               {filteredDirectories.map((folder, i) => (
@@ -874,11 +908,9 @@ const AssetsBrowser = ({
                 <div ref={observerRef} className="h-4 w-full col-span-full" />
               )}
 
-              {isFetching &&
-                !filteredAssets.length &&
-                !filteredDirectories.length &&
-                [...Array(18)].map((_, i) => (
-                  <AssetCardSkeleton viewType={viewType} key={i} />
+              {initialLoading &&
+                [...Array(isList ? 18 : 12)].map((_, i) => (
+                  <AssetCardSkeleton viewType={viewType} index={i} key={i} />
                 ))}
             </div>
           </div>
