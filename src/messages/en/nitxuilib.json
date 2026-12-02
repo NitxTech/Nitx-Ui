@@ -660,8 +660,14 @@
   },
   "userAccount": {
     "addAnotherAccount": "Add another account",
+    "addAnotherAccountRow": "Add another Account",
     "settings": "Settings",
-    "signOut": "Sign Out"
+    "signOut": "Sign Out",
+    "title": "Account",
+    "close": "Close",
+    "showAccounts": "Show accounts",
+    "hideAccounts": "Hide accounts",
+    "nitxApps": "Nitx Apps"
   },
   "searchInput": {
     "placeholder": "Search..."
