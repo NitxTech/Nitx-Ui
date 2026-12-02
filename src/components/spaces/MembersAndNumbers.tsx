@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Key01Icon, Tv01Icon } from "@hugeicons/core-free-icons";
 import { toast } from "sonner";
@@ -27,7 +27,7 @@ import {
 import { useNitxUiTranslation } from "../../i18n/nitxuilib";
 import { describeActionError, isPermissionDenied } from "../../lib/api-errors";
 import { canManageSpace } from "./member-role-config";
-import { loadMembersAndInvitations } from "./load-members";
+import { createLatestLoad, loadMembersAndInvitations } from "./load-members";
 
 export interface MembersAndNumbersProps {
   spaceId: string;
@@ -109,26 +109,32 @@ const MembersAndNumbers = ({
     };
   }, [settingsSpaceImage]);
 
+  const latestLoad = useRef(createLatestLoad()).current;
+
   const fetchData = async () => {
     if (!spaceId || !api) return;
 
+    const load = latestLoad.start();
     setLoading(true);
     try {
       const { members: membersData, invitations: invitationsData } =
         await loadMembersAndInvitations(api, spaceId, { canManage });
+      // A newer load (for example once the user's role is known) wins.
+      if (!latestLoad.isLatest(load)) return;
 
       setMembers(membersData);
       setInvitations(invitationsData);
 
       if (api.fetchStats) {
         const stats = await api.fetchStats();
+        if (!latestLoad.isLatest(load)) return;
         setScreensCount(stats.screens);
         setLicenseCount(stats.licenses);
       }
     } catch (error) {
-      console.error("Failed to fetch data", error);
+      if (latestLoad.isLatest(load)) console.error("Failed to fetch data", error);
     } finally {
-      setLoading(false);
+      if (latestLoad.isLatest(load)) setLoading(false);
     }
   };
 

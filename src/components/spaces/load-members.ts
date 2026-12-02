@@ -31,3 +31,16 @@ export async function loadMembersAndInvitations(
 
   return { members: members || [], invitations: invitations || [] };
 }
+
+/**
+ * Hands out a number per load and says whether a load is still the latest, so
+ * a slower, older load can't overwrite a newer one. MembersAndNumbers reloads
+ * when the user's role becomes known, and a read-only load has no invitations.
+ */
+export function createLatestLoad() {
+  let latest = 0;
+  return {
+    start: () => ++latest,
+    isLatest: (load: number) => load === latest,
+  };
+}

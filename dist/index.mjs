@@ -6503,7 +6503,7 @@ var NewSpaceModal_default = NewSpaceModal;
 import { useMemo as useMemo6 } from "react";
 
 // src/components/spaces/MembersAndNumbers.tsx
-import { useEffect as useEffect10, useState as useState11 } from "react";
+import { useEffect as useEffect10, useRef as useRef2, useState as useState11 } from "react";
 import { HugeiconsIcon as HugeiconsIcon6 } from "@hugeicons/react";
 import { Key01Icon, Tv01Icon } from "@hugeicons/core-free-icons";
 import { toast as toast6 } from "sonner";
@@ -7924,6 +7924,13 @@ async function loadMembersAndInvitations(api, spaceId, { canManage }) {
   ]);
   return { members: members || [], invitations: invitations || [] };
 }
+function createLatestLoad() {
+  let latest = 0;
+  return {
+    start: () => ++latest,
+    isLatest: (load) => load === latest
+  };
+}
 
 // src/components/spaces/MembersAndNumbers.tsx
 import { Fragment as Fragment6, jsx as jsx45, jsxs as jsxs33 } from "react/jsx-runtime";
@@ -7981,22 +7988,26 @@ var MembersAndNumbers = ({
       }
     };
   }, [settingsSpaceImage]);
+  const latestLoad = useRef2(createLatestLoad()).current;
   const fetchData = async () => {
     if (!spaceId || !api) return;
+    const load = latestLoad.start();
     setLoading(true);
     try {
       const { members: membersData, invitations: invitationsData } = await loadMembersAndInvitations(api, spaceId, { canManage });
+      if (!latestLoad.isLatest(load)) return;
       setMembers(membersData);
       setInvitations(invitationsData);
       if (api.fetchStats) {
         const stats2 = await api.fetchStats();
+        if (!latestLoad.isLatest(load)) return;
         setScreensCount(stats2.screens);
         setLicenseCount(stats2.licenses);
       }
     } catch (error) {
-      console.error("Failed to fetch data", error);
+      if (latestLoad.isLatest(load)) console.error("Failed to fetch data", error);
     } finally {
-      setLoading(false);
+      if (latestLoad.isLatest(load)) setLoading(false);
     }
   };
   useEffect10(() => {
@@ -9115,7 +9126,7 @@ var createSpaceSelectorApi = (client) => {
 };
 
 // src/components/content-browser/components/AddContentModal.tsx
-import React27, { useEffect as useEffect12, useRef as useRef2, useState as useState14 } from "react";
+import React27, { useEffect as useEffect12, useRef as useRef3, useState as useState14 } from "react";
 import { format } from "date-fns";
 import {
   Check as Check7,
@@ -9315,8 +9326,8 @@ var AddContentModal = ({
     canvas: 0
   });
   const retry = (resource) => setReloadKeys((prev) => ({ ...prev, [resource]: prev[resource] + 1 }));
-  const currentCrumbRef = useRef2(null);
-  const focusCurrentCrumb = useRef2(false);
+  const currentCrumbRef = useRef3(null);
+  const focusCurrentCrumb = useRef3(false);
   const [selectedAssets, setSelectedAssets] = useState14([]);
   const [selectedLayout, setSelectedLayout] = useState14(null);
   const [selectedSequences, setSelectedSequences] = useState14([]);
@@ -10700,7 +10711,7 @@ function useMoveFolderMutation(folderId) {
 }
 
 // src/components/assets/hooks/use-lazy-loading.ts
-import { useState as useState16, useEffect as useEffect16, useRef as useRef3, useCallback as useCallback4, useMemo as useMemo10 } from "react";
+import { useState as useState16, useEffect as useEffect16, useRef as useRef4, useCallback as useCallback4, useMemo as useMemo10 } from "react";
 function useLazyLoading(items, options = {}) {
   const {
     itemsPerBatch = 12,
@@ -10710,7 +10721,7 @@ function useLazyLoading(items, options = {}) {
   } = options;
   const [visibleCount, setVisibleCount] = useState16(itemsPerBatch);
   const [loadingMore, setLoadingMore] = useState16(false);
-  const observerRef = useRef3(null);
+  const observerRef = useRef4(null);
   const visibleItems = useMemo10(() => {
     return items.slice(0, visibleCount);
   }, [items, visibleCount]);
@@ -11664,7 +11675,7 @@ var AssetsHeader = ({
 var AssetsHeader_default = AssetsHeader;
 
 // src/components/assets/components/AssetCard.tsx
-import { useState as useState20, useRef as useRef5, useEffect as useEffect18, useCallback as useCallback5 } from "react";
+import { useState as useState20, useRef as useRef6, useEffect as useEffect18, useCallback as useCallback5 } from "react";
 import {
   Check as Check9,
   Download,
@@ -11831,8 +11842,8 @@ var AssetCard = ({
   const isMenuOpen = openMenuId === data.uuid;
   const isListLike = viewType === "list" || viewType === "grid-list";
   const [newTitle, setNewTitle] = useState20(data.name);
-  const inputRef = useRef5(null);
-  const isCancelledRef = useRef5(false);
+  const inputRef = useRef6(null);
+  const isCancelledRef = useRef6(false);
   useEffect18(() => {
     if (!isRenaming) return;
     setNewTitle(data.name);
@@ -12282,7 +12293,7 @@ var AssetCardSkeleton = ({
 var AssetCard_default = AssetCard;
 
 // src/components/assets/components/FolderCard.tsx
-import React35, { useState as useState21, useRef as useRef6, useEffect as useEffect19, useCallback as useCallback6 } from "react";
+import React35, { useState as useState21, useRef as useRef7, useEffect as useEffect19, useCallback as useCallback6 } from "react";
 import {
   Check as Check10,
   Download as Download2,
@@ -12350,8 +12361,8 @@ var FolderCard = React35.forwardRef(
     const isList = viewType !== "grid";
     const isRenaming = renamingItemId === data.id;
     const [newTitle, setNewTitle] = useState21(data.name);
-    const inputRef = useRef6(null);
-    const isCancelledRef = useRef6(false);
+    const inputRef = useRef7(null);
+    const isCancelledRef = useRef7(false);
     useEffect19(() => {
       setNewTitle(data.name);
     }, [data.name]);
@@ -15357,7 +15368,7 @@ async function detectAdBlocker(options = {}) {
 }
 
 // src/components/ad-blocker/use-ad-blocker.ts
-import { useCallback as useCallback7, useEffect as useEffect24, useRef as useRef7, useState as useState27 } from "react";
+import { useCallback as useCallback7, useEffect as useEffect24, useRef as useRef8, useState as useState27 } from "react";
 var DEFAULT_STORAGE_KEY = "nitx_adblocker_dismissed";
 var DEFAULT_CONFIRM_DELAY_MS = 1500;
 var DEFAULT_RECHECK_INTERVAL_MS = 15e3;
@@ -15429,11 +15440,11 @@ function useAdBlocker(options = {}) {
   const [isDismissed, setIsDismissed] = useState27(() => {
     return getStorageItem(storageType, storageKey) === "true";
   });
-  const onDetectedRef = useRef7(onDetected);
+  const onDetectedRef = useRef8(onDetected);
   onDetectedRef.current = onDetected;
-  const onRecheckRef = useRef7(onRecheck);
+  const onRecheckRef = useRef8(onRecheck);
   onRecheckRef.current = onRecheck;
-  const mountedRef = useRef7(true);
+  const mountedRef = useRef8(true);
   useEffect24(() => {
     mountedRef.current = true;
     return () => {

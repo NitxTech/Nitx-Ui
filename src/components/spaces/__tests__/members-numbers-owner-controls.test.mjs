@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { canManageSpace, resolveSpaceRole, toMemberRole } from "../member-role-config.ts";
-import { loadMembersAndInvitations } from "../load-members.ts";
+import { createLatestLoad, loadMembersAndInvitations } from "../load-members.ts";
 
 const rootDir = process.cwd();
 const readSource = (relativePath) =>
@@ -119,6 +119,33 @@ test("refused invitations still leave the member list", async () => {
   }
 });
 
+test("an older, slower load can't overwrite a newer one", async () => {
+  // A read-only load starts while the role loads, then the owner's load starts
+  // and finishes first; the older one finishes last with no invitations.
+  const latestLoad = createLatestLoad();
+  const shown = {};
+  const deferred = () => {
+    let resolve;
+    const promise = new Promise((r) => (resolve = r));
+    return { promise, resolve };
+  };
+  const slowReadOnly = deferred();
+  const run = async (result) => {
+    const load = latestLoad.start();
+    const data = await result;
+    if (latestLoad.isLatest(load)) Object.assign(shown, data);
+  };
+
+  const first = run(slowReadOnly.promise);
+  await run(Promise.resolve({ members: MEMBERS, invitations: INVITES }));
+  slowReadOnly.resolve({ members: MEMBERS, invitations: [] });
+  await first;
+
+  assert.deepEqual(shown, { members: MEMBERS, invitations: INVITES });
+  assert.equal(latestLoad.isLatest(1), false);
+  assert.equal(latestLoad.isLatest(2), true);
+});
+
 test("a failed member list still fails", async () => {
   const api = fakeApi({ membersError: new Error("down") });
   await assert.rejects(loadMembersAndInvitations(api, "s1", { canManage: true }), /down/);
@@ -134,6 +161,9 @@ test("MembersAndNumbers takes the user's role and passes the permission down", (
   // Members and invitations load through loadMembersAndInvitations, so a non-owner
   // still gets the member list.
   assert.match(source, /loadMembersAndInvitations\(api, spaceId, \{ canManage \}\)/);
+  // Only the latest load updates the screen.
+  assert.match(source, /const load = latestLoad\.start\(\);/);
+  assert.match(source, /if \(!latestLoad\.isLatest\(load\)\) return;\s*setMembers\(membersData\);/);
 
   // The space selector works the role out from owner_id and the signed-in user,
   // not from the space's role alone.
