@@ -206,9 +206,12 @@ const MembersTable = ({
           <h3 className="text-base font-semibold">
             {t("membersAndNumbers.membersCount", { count: memberCount })}
           </h3>
-          <p className="text-sm text-neutral-500 dark:text-neutral-400">
-            {sectionDescription}
-          </p>
+          {/* "Invite teammates..." only makes sense to someone who can invite. */}
+          {canManage ? (
+            <p className="text-sm text-neutral-500 dark:text-neutral-400">
+              {sectionDescription}
+            </p>
+          ) : null}
         </div>
       </div>
 

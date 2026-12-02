@@ -629,7 +629,7 @@ var nitxuilib_default = {
         shortDescription: "\u0645\u0644\u0643\u064A\u0629 \u0643\u0627\u0645\u0644\u0629"
       }
     },
-    alreadyMember: "{{email}} \u0639\u0636\u0648 \u0641\u064A \u0647\u0630\u0647 \u0627\u0644\u0645\u0633\u0627\u062D\u0629 \u0628\u0627\u0644\u0641\u0639\u0644. \u0644\u062A\u063A\u064A\u064A\u0631 \u062F\u0648\u0631\u0647\u060C \u0627\u0633\u062A\u062E\u062F\u0645 \u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0623\u062F\u0648\u0627\u0631 \u0641\u064A \u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0623\u0639\u0636\u0627\u0621."
+    alreadyMember: "{{email}} \u0639\u0636\u0648 \u0641\u064A \u0647\u0630\u0647 \u0627\u0644\u0645\u0633\u0627\u062D\u0629 \u0628\u0627\u0644\u0641\u0639\u0644. \u0644\u062A\u063A\u064A\u064A\u0631 \u0627\u0644\u062F\u0648\u0631\u060C \u0627\u0633\u062A\u062E\u062F\u0645 \u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0623\u062F\u0648\u0627\u0631 \u0641\u064A \u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0623\u0639\u0636\u0627\u0621."
   },
   renameSpaceModal: {
     title: "\u0625\u0639\u0627\u062F\u0629 \u062A\u0633\u0645\u064A\u0629 \u0627\u0644\u0645\u0633\u0627\u062D\u0629",
@@ -5231,6 +5231,7 @@ var SpaceSelectorProvider = ({
   onSpaceSelect,
   onRefreshSpaces,
   authUser,
+  currentUserId,
   api,
   isExpanded = true,
   className,
@@ -5305,6 +5306,7 @@ var SpaceSelectorProvider = ({
         setModalProps,
         api,
         authUser,
+        currentUserId,
         recentMap,
         enableImageUpload,
         isLoading,
@@ -6503,7 +6505,7 @@ var NewSpaceModal_default = NewSpaceModal;
 import { useMemo as useMemo6 } from "react";
 
 // src/components/spaces/MembersAndNumbers.tsx
-import { useEffect as useEffect10, useState as useState11 } from "react";
+import { useEffect as useEffect10, useRef as useRef2, useState as useState11 } from "react";
 import { HugeiconsIcon as HugeiconsIcon6 } from "@hugeicons/react";
 import { Key01Icon, Tv01Icon } from "@hugeicons/core-free-icons";
 import { toast as toast6 } from "sonner";
@@ -6650,8 +6652,21 @@ function toMemberRole(value) {
   return MEMBER_ROLES.includes(role) ? role : void 0;
 }
 function canManageSpace(role) {
+  if (role === void 0) return true;
+  return toMemberRole(role) === "owner";
+}
+var sameId = (a, b) => typeof a === "string" && typeof b === "string" && a.trim() !== "" && a.trim().toLowerCase() === b.trim().toLowerCase();
+function resolveSpaceRole({
+  role,
+  ownerId,
+  userId
+}) {
+  if (typeof userId !== "string" || userId.trim() === "") return void 0;
+  if (sameId(ownerId, userId)) return "owner";
   const memberRole = toMemberRole(role);
-  return memberRole === void 0 || memberRole === "owner";
+  if (!memberRole) return null;
+  if (memberRole === "owner") return typeof ownerId === "string" && ownerId.trim() ? null : "owner";
+  return memberRole;
 }
 
 // src/components/spaces/MemberRoleSelect.tsx
@@ -7648,7 +7663,7 @@ var MembersTable = ({
   return /* @__PURE__ */ jsxs28("div", { className: "flex flex-col gap-4 mt-2", children: [
     /* @__PURE__ */ jsx40("div", { className: "flex items-center justify-between", children: /* @__PURE__ */ jsxs28("div", { className: "flex flex-col", children: [
       /* @__PURE__ */ jsx40("h3", { className: "text-base font-semibold", children: t("membersAndNumbers.membersCount", { count: memberCount }) }),
-      /* @__PURE__ */ jsx40("p", { className: "text-sm text-neutral-500 dark:text-neutral-400", children: sectionDescription })
+      canManage ? /* @__PURE__ */ jsx40("p", { className: "text-sm text-neutral-500 dark:text-neutral-400", children: sectionDescription }) : null
     ] }) }),
     /* @__PURE__ */ jsxs28("div", { className: "flex flex-col sm:flex-row items-stretch sm:items-center gap-2 mb-2", children: [
       /* @__PURE__ */ jsxs28("div", { className: "relative flex-1", children: [
@@ -7899,6 +7914,26 @@ var SettingsTabContent = ({
 };
 var SettingsTabContent_default = SettingsTabContent;
 
+// src/components/spaces/load-members.ts
+async function loadMembersAndInvitations(api, spaceId, { canManage }) {
+  const invitationsRequest = canManage ? api.fetchInvitations(spaceId).catch((error) => {
+    console.error("Failed to fetch invitations", error);
+    return [];
+  }) : Promise.resolve([]);
+  const [members, invitations] = await Promise.all([
+    api.fetchMembers(spaceId),
+    invitationsRequest
+  ]);
+  return { members: members || [], invitations: invitations || [] };
+}
+function createLatestLoad() {
+  let latest = 0;
+  return {
+    start: () => ++latest,
+    isLatest: (load) => load === latest
+  };
+}
+
 // src/components/spaces/MembersAndNumbers.tsx
 import { Fragment as Fragment6, jsx as jsx45, jsxs as jsxs33 } from "react/jsx-runtime";
 var MembersAndNumbers = ({
@@ -7955,32 +7990,33 @@ var MembersAndNumbers = ({
       }
     };
   }, [settingsSpaceImage]);
+  const latestLoad = useRef2(createLatestLoad()).current;
   const fetchData = async () => {
     if (!spaceId || !api) return;
+    const load = latestLoad.start();
     setLoading(true);
     try {
-      const [membersData, invitationsData] = await Promise.all([
-        api.fetchMembers(spaceId),
-        api.fetchInvitations(spaceId)
-      ]);
-      setMembers(membersData || []);
-      setInvitations(invitationsData || []);
+      const { members: membersData, invitations: invitationsData } = await loadMembersAndInvitations(api, spaceId, { canManage });
+      if (!latestLoad.isLatest(load)) return;
+      setMembers(membersData);
+      setInvitations(invitationsData);
       if (api.fetchStats) {
         const stats2 = await api.fetchStats();
+        if (!latestLoad.isLatest(load)) return;
         setScreensCount(stats2.screens);
         setLicenseCount(stats2.licenses);
       }
     } catch (error) {
-      console.error("Failed to fetch data", error);
+      if (latestLoad.isLatest(load)) console.error("Failed to fetch data", error);
     } finally {
-      setLoading(false);
+      if (latestLoad.isLatest(load)) setLoading(false);
     }
   };
   useEffect10(() => {
     if (isOpen && spaceId) {
       fetchData();
     }
-  }, [api, isOpen, spaceId]);
+  }, [api, isOpen, spaceId, canManage]);
   if (!isOpen || !spaceId || !api) return null;
   const filteredMembers = members.filter(
     (member) => member.name.toLowerCase().includes(searchQuery.toLowerCase()) || member.email.toLowerCase().includes(searchQuery.toLowerCase())
@@ -8276,7 +8312,8 @@ var MembersAndNumbersModal = () => {
     spaces,
     activeSpace,
     setActiveSpace,
-    enableImageUpload
+    enableImageUpload,
+    currentUserId
   } = useSpaceSelector();
   const spaceId = props?.manageSpaceMembers?.spaceId;
   const targetSpace = useMemo6(() => {
@@ -8303,6 +8340,11 @@ var MembersAndNumbersModal = () => {
           spaceImage,
           enableImageUpload,
           api,
+          currentUserRole: resolveSpaceRole({
+            role: targetSpace?.role,
+            ownerId: targetSpace?.owner_id,
+            userId: currentUserId
+          }),
           isOpen: modal === "membersAndNumbers",
           onRefreshSpaces: refreshSpaces,
           onSpaceNameChange: (nextSpaceName) => {
@@ -9086,7 +9128,7 @@ var createSpaceSelectorApi = (client) => {
 };
 
 // src/components/content-browser/components/AddContentModal.tsx
-import React27, { useEffect as useEffect12, useRef as useRef2, useState as useState14 } from "react";
+import React27, { useEffect as useEffect12, useRef as useRef3, useState as useState14 } from "react";
 import { format } from "date-fns";
 import {
   Check as Check7,
@@ -9286,8 +9328,8 @@ var AddContentModal = ({
     canvas: 0
   });
   const retry = (resource) => setReloadKeys((prev) => ({ ...prev, [resource]: prev[resource] + 1 }));
-  const currentCrumbRef = useRef2(null);
-  const focusCurrentCrumb = useRef2(false);
+  const currentCrumbRef = useRef3(null);
+  const focusCurrentCrumb = useRef3(false);
   const [selectedAssets, setSelectedAssets] = useState14([]);
   const [selectedLayout, setSelectedLayout] = useState14(null);
   const [selectedSequences, setSelectedSequences] = useState14([]);
@@ -10671,7 +10713,7 @@ function useMoveFolderMutation(folderId) {
 }
 
 // src/components/assets/hooks/use-lazy-loading.ts
-import { useState as useState16, useEffect as useEffect16, useRef as useRef3, useCallback as useCallback4, useMemo as useMemo10 } from "react";
+import { useState as useState16, useEffect as useEffect16, useRef as useRef4, useCallback as useCallback4, useMemo as useMemo10 } from "react";
 function useLazyLoading(items, options = {}) {
   const {
     itemsPerBatch = 12,
@@ -10681,7 +10723,7 @@ function useLazyLoading(items, options = {}) {
   } = options;
   const [visibleCount, setVisibleCount] = useState16(itemsPerBatch);
   const [loadingMore, setLoadingMore] = useState16(false);
-  const observerRef = useRef3(null);
+  const observerRef = useRef4(null);
   const visibleItems = useMemo10(() => {
     return items.slice(0, visibleCount);
   }, [items, visibleCount]);
@@ -11635,7 +11677,7 @@ var AssetsHeader = ({
 var AssetsHeader_default = AssetsHeader;
 
 // src/components/assets/components/AssetCard.tsx
-import { useState as useState21, useRef as useRef6, useEffect as useEffect19, useCallback as useCallback6 } from "react";
+import { useState as useState21, useRef as useRef7, useEffect as useEffect19, useCallback as useCallback6 } from "react";
 import {
   Check as Check10,
   Download as Download2,
@@ -11754,7 +11796,7 @@ function useFolderCardStyles() {
 }
 
 // src/components/assets/components/FolderCard.tsx
-import React33, { useState as useState19, useRef as useRef5, useEffect as useEffect17, useCallback as useCallback5 } from "react";
+import React33, { useState as useState19, useRef as useRef6, useEffect as useEffect17, useCallback as useCallback5 } from "react";
 import {
   Check as Check9,
   Download,
@@ -11879,7 +11921,7 @@ var FolderCard = React33.forwardRef(
   }, ref) => {
     const { t } = useNitxUiTranslation();
     useFolderCardStyles();
-    const frontRef = useRef5(null);
+    const frontRef = useRef6(null);
     const renamingItemId = useAssetsStore((s) => s.renamingItemId);
     const setRenamingItemId = useAssetsStore((s) => s.setRenamingItemId);
     const openMenuId = useAssetsStore((s) => s.openMenuId);
@@ -11887,8 +11929,8 @@ var FolderCard = React33.forwardRef(
     const isList = viewType !== "grid";
     const isRenaming = renamingItemId === data.id;
     const [newTitle, setNewTitle] = useState19(data.name);
-    const inputRef = useRef5(null);
-    const isCancelledRef = useRef5(false);
+    const inputRef = useRef6(null);
+    const isCancelledRef = useRef6(false);
     useEffect17(() => {
       setNewTitle(data.name);
     }, [data.name]);
@@ -12414,8 +12456,8 @@ var AssetCard = ({
   const isMenuOpen = openMenuId === data.uuid;
   const isListLike = viewType === "list" || viewType === "grid-list";
   const [newTitle, setNewTitle] = useState21(data.name);
-  const inputRef = useRef6(null);
-  const isCancelledRef = useRef6(false);
+  const inputRef = useRef7(null);
+  const isCancelledRef = useRef7(false);
   useEffect19(() => {
     if (!isRenaming) return;
     setNewTitle(data.name);
@@ -15641,7 +15683,7 @@ async function detectAdBlocker(options = {}) {
 }
 
 // src/components/ad-blocker/use-ad-blocker.ts
-import { useCallback as useCallback7, useEffect as useEffect24, useRef as useRef7, useState as useState27 } from "react";
+import { useCallback as useCallback7, useEffect as useEffect24, useRef as useRef8, useState as useState27 } from "react";
 var DEFAULT_STORAGE_KEY = "nitx_adblocker_dismissed";
 var DEFAULT_CONFIRM_DELAY_MS = 1500;
 var DEFAULT_RECHECK_INTERVAL_MS = 15e3;
@@ -15713,11 +15755,11 @@ function useAdBlocker(options = {}) {
   const [isDismissed, setIsDismissed] = useState27(() => {
     return getStorageItem(storageType, storageKey) === "true";
   });
-  const onDetectedRef = useRef7(onDetected);
+  const onDetectedRef = useRef8(onDetected);
   onDetectedRef.current = onDetected;
-  const onRecheckRef = useRef7(onRecheck);
+  const onRecheckRef = useRef8(onRecheck);
   onRecheckRef.current = onRecheck;
-  const mountedRef = useRef7(true);
+  const mountedRef = useRef8(true);
   useEffect24(() => {
     mountedRef.current = true;
     return () => {
@@ -17068,6 +17110,7 @@ export {
   recordSpaceUsage,
   removeSpaceRecent,
   resolveAvatarUrl,
+  resolveSpaceRole,
   searchShortcut,
   setSharedApiClient,
   sortSpacesByLastUsed,

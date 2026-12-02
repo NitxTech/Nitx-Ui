@@ -82,10 +82,51 @@ export function toMemberRole(value: unknown): MemberRole | undefined {
 /**
  * Whether a member can manage the space: invite, change roles, remove members,
  * handle invitations and rename it. Only the Owner can today, matching what the
- * server allows. An unknown role keeps every control (the previous behaviour),
- * since the server still refuses what isn't allowed.
+ * server allows.
+ *
+ * - `undefined`: the caller doesn't know the role, so every control shows and
+ *   the server refuses what isn't allowed (the behaviour before roles).
+ * - `null`: the caller knows who is signed in but couldn't work out their role,
+ *   so the space stays read-only.
  */
 export function canManageSpace(role: unknown): boolean {
+  if (role === undefined) return true;
+  return toMemberRole(role) === "owner";
+}
+
+const sameId = (a: unknown, b: unknown): boolean =>
+  typeof a === "string" &&
+  typeof b === "string" &&
+  a.trim() !== "" &&
+  a.trim().toLowerCase() === b.trim().toLowerCase();
+
+/**
+ * The signed-in user's role in a space, for MembersAndNumbers' currentUserRole.
+ *
+ * Ownership is the space's owner: the user whose id is the space's `owner_id`.
+ * The role on the space doesn't say it, because Create space gives its creator
+ * the role "manager".
+ *
+ * - No `userId`: undefined, so every control shows as before.
+ * - `ownerId` matches `userId`: "owner".
+ * - Otherwise the space's role, never "owner", or null when it isn't one, so
+ *   the space stays read-only.
+ */
+export function resolveSpaceRole({
+  role,
+  ownerId,
+  userId,
+}: {
+  role?: unknown;
+  ownerId?: unknown;
+  userId?: unknown;
+}): MemberRole | null | undefined {
+  if (typeof userId !== "string" || userId.trim() === "") return undefined;
+  if (sameId(ownerId, userId)) return "owner";
+
   const memberRole = toMemberRole(role);
-  return memberRole === undefined || memberRole === "owner";
+  if (!memberRole) return null;
+  // A role of "owner" without a matching owner_id can't be trusted either way.
+  if (memberRole === "owner") return typeof ownerId === "string" && ownerId.trim() ? null : "owner";
+  return memberRole;
 }
