@@ -783,7 +783,8 @@ var nitxuilib_default = {
       moveTo: "\u0646\u0642\u0644 \u0625\u0644\u0649",
       delete: "\u062D\u0630\u0641",
       createSequence: "\u0625\u0646\u0634\u0627\u0621 \u062A\u0633\u0644\u0633\u0644",
-      comingSoon: "\u0642\u0631\u064A\u0628\u0627\u064B"
+      comingSoon: "\u0642\u0631\u064A\u0628\u0627\u064B",
+      loading: "\u062C\u0627\u0631\u064D \u062A\u062D\u0645\u064A\u0644 \u0627\u0644\u0645\u062C\u0644\u062F\u0627\u062A \u0648\u0627\u0644\u0645\u0644\u0641\u0627\u062A"
     },
     selectionBar: {
       region: "\u0627\u0644\u0623\u0635\u0648\u0644 \u0627\u0644\u0645\u062D\u062F\u062F\u0629",
@@ -1825,7 +1826,8 @@ var nitxuilib_default2 = {
       moveTo: "Move to",
       delete: "Delete",
       createSequence: "Create Sequence",
-      comingSoon: "Coming soon"
+      comingSoon: "Coming soon",
+      loading: "Loading folders and files"
     },
     selectionBar: {
       region: "Selected assets",
@@ -11688,22 +11690,634 @@ var AssetsHeader = ({
 var AssetsHeader_default = AssetsHeader;
 
 // src/components/assets/components/AssetCard.tsx
-import { useState as useState20, useRef as useRef6, useEffect as useEffect18, useCallback as useCallback5 } from "react";
+import { useState as useState21, useRef as useRef7, useEffect as useEffect19, useCallback as useCallback6 } from "react";
 import {
-  Check as Check9,
-  Download,
-  EllipsisVertical,
+  Check as Check10,
+  Download as Download2,
+  EllipsisVertical as EllipsisVertical2,
   FileText as FileText2,
   Globe as Globe3,
   Image as ImageIcon,
   Play as Play2,
-  Trash2 as Trash24
+  Trash2 as Trash25
 } from "lucide-react";
 
+// src/components/assets/lib/folder-card-styles.ts
+import { useInsertionEffect } from "react";
+var STYLE_ID = "nitxui-folder-card-styles";
+var TAB = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 132 34'%3E%3Cpath d='M0 34V12C0 5.3726 5.3726 0 12 0H94.4161C97.5875 0 100.63 1.2555 102.879 3.492L116.109 16.6519C118.358 18.8885 121.4 20.144 124.572 20.144H132V34Z'/%3E%3C/svg%3E")`;
+var MASK_LAYERS = `${TAB},
+    linear-gradient(#000, #000),
+    linear-gradient(#000, #000),
+    radial-gradient(circle at 0 100%, #000 calc(var(--corner) - 0.5px), transparent var(--corner))`;
+var MASK_SIZES = `8.25rem 2.125rem,
+    calc(100% - var(--corner) + 1px) 100%,
+    var(--corner) 100%,
+    var(--corner) var(--corner)`;
+var MASK_POSITIONS = `0 0,
+    0 var(--tab-drop),
+    100% calc(var(--tab-drop) + var(--corner) - 1px),
+    100% var(--tab-drop)`;
+var FOLDER_CARD_CSS = `
+.nitxui-folder-front {
+  --tab-drop: 1.259rem;
+  --corner: 0.75rem;
+  border-radius: var(--corner);
+  transform-origin: 50% 100%;
+  -webkit-mask-image: ${MASK_LAYERS};
+  mask-image: ${MASK_LAYERS};
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: ${MASK_SIZES};
+  mask-size: ${MASK_SIZES};
+  -webkit-mask-position: ${MASK_POSITIONS};
+  mask-position: ${MASK_POSITIONS};
+}
+.nitxui-folder-card {
+  --nitxui-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@supports (transition-timing-function: linear(0, 1)) {
+  .nitxui-folder-card {
+    --nitxui-spring: linear(0, 0.024, 0.088, 0.179, 0.287, 0.402, 0.519, 0.63, 0.732, 0.823, 0.901, 0.965, 1.015, 1.053, 1.08, 1.097, 1.105, 1.107, 1.103, 1.095, 1.085, 1.073, 1.061, 1.048, 1.037, 1.026, 1.017, 1.009, 1.002, 0.997, 0.993, 0.991, 0.989, 0.989, 0.989, 0.989, 0.99, 0.991, 0.993, 0.994, 0.995, 0.996, 0.997, 0.998, 1);
+  }
+}
+.nitxui-folder-file {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transform: translate(var(--dx), var(--dy)) rotate(var(--r)) scale(0.92);
+  opacity: 0;
+  transition:
+    transform 340ms cubic-bezier(0.55, 0, 0.8, 0.3) var(--leave),
+    opacity 120ms linear calc(var(--leave) + 220ms);
+}
+.nitxui-folder-sheen {
+  transform: translateX(-140%) skewX(-18deg);
+}
+.nitxui-folder-card:focus-visible .nitxui-folder-file,
+.nitxui-folder-card:has([data-state="open"]) .nitxui-folder-file {
+  transform: none;
+  opacity: 1;
+  transition:
+    transform 900ms var(--nitxui-spring) var(--enter),
+    opacity 140ms linear var(--enter);
+}
+.nitxui-folder-card:focus-visible .nitxui-folder-sheen {
+  transform: translateX(290%) skewX(-18deg);
+  transition: transform 1100ms cubic-bezier(0.3, 0, 0.2, 1) 120ms;
+}
+@media (hover: hover) {
+  .nitxui-folder-card:hover .nitxui-folder-file {
+    transform: none;
+    opacity: 1;
+    transition:
+      transform 900ms var(--nitxui-spring) var(--enter),
+      opacity 140ms linear var(--enter);
+  }
+  .nitxui-folder-card:hover .nitxui-folder-sheen {
+    transform: translateX(290%) skewX(-18deg);
+    transition: transform 1100ms cubic-bezier(0.3, 0, 0.2, 1) 120ms;
+  }
+}
+@keyframes nitxui-folder-sweep {
+  0% { transform: translateX(-140%) skewX(-18deg); }
+  70%, 100% { transform: translateX(290%) skewX(-18deg); }
+}
+.nitxui-skeleton-sheen {
+  transform: translateX(-140%) skewX(-18deg);
+  animation: nitxui-folder-sweep 1.8s cubic-bezier(0.3, 0, 0.2, 1) var(--nitxui-sweep-delay, 0ms) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nitxui-folder-card .nitxui-folder-file {
+    transform: none;
+    transition: opacity 150ms linear;
+  }
+  .nitxui-folder-card .nitxui-folder-sheen,
+  .nitxui-skeleton-sheen {
+    display: none;
+  }
+}
+`;
+function useFolderCardStyles() {
+  useInsertionEffect(() => {
+    if (typeof document === "undefined") return;
+    if (document.getElementById(STYLE_ID)) return;
+    const style = document.createElement("style");
+    style.id = STYLE_ID;
+    style.textContent = FOLDER_CARD_CSS;
+    document.head.appendChild(style);
+  }, []);
+}
+
+// src/components/assets/components/FolderCard.tsx
+import React33, { useState as useState19, useRef as useRef6, useEffect as useEffect17, useCallback as useCallback5 } from "react";
+import {
+  Check as Check9,
+  Download,
+  EllipsisVertical,
+  FilePenLine,
+  Folder as FolderIcon2,
+  Trash2 as Trash24
+} from "lucide-react";
+import { jsx as jsx64, jsxs as jsxs46 } from "react/jsx-runtime";
+var MoveIcon = /* @__PURE__ */ jsxs46(
+  "svg",
+  {
+    xmlns: "http://www.w3.org/2000/svg",
+    width: "18",
+    height: "19",
+    viewBox: "0 0 18 19",
+    fill: "none",
+    children: [
+      /* @__PURE__ */ jsx64(
+        "path",
+        {
+          d: "M1.5 9.0498V5.26212C1.5 4.60022 1.5 4.26927 1.55201 3.99359C1.78098 2.78004 2.73023 1.83078 3.94379 1.60182C4.21946 1.5498 4.55041 1.5498 5.21231 1.5498C5.50232 1.5498 5.64732 1.5498 5.78668 1.56284C6.38749 1.61902 6.95739 1.85508 7.42196 2.24019C7.52971 2.32952 7.63224 2.43205 7.83731 2.63712L8.25 3.04981C8.86183 3.66164 9.16775 3.96756 9.53409 4.17137C9.73533 4.28334 9.94879 4.37176 10.1703 4.43489C10.5734 4.5498 11.0061 4.5498 11.8713 4.5498H12.1516C14.1258 4.5498 15.113 4.5498 15.7546 5.1269C15.8136 5.17999 15.8698 5.23616 15.9229 5.29518C16.5 5.93682 16.5 6.92396 16.5 8.89823V10.5498C16.5 13.3782 16.5 14.7924 15.6213 15.6711C14.7426 16.5498 13.3284 16.5498 10.5 16.5498H7.5C4.67157 16.5498 3.25736 16.5498 2.37868 15.6711C1.88879 15.1812 1.67203 14.5249 1.57612 13.5498",
+          stroke: "currentColor",
+          strokeWidth: "1.1",
+          strokeLinecap: "round"
+        }
+      ),
+      /* @__PURE__ */ jsx64(
+        "path",
+        {
+          d: "M1.5 11.2998C6.33274 11.2998 4.91726 11.2998 9.75 11.2998M9.75 11.2998L6.65625 9.0498M9.75 11.2998L6.65625 13.5498",
+          stroke: "currentColor",
+          strokeWidth: "1.1",
+          strokeLinecap: "round",
+          strokeLinejoin: "round"
+        }
+      )
+    ]
+  }
+);
+var fileStyle = (dx, dy, turn, order) => ({
+  "--dx": `${dx}px`,
+  "--dy": `${dy}px`,
+  "--r": `${turn}deg`,
+  "--enter": `${order * 45}ms`,
+  "--leave": `${(3 - order) * 35}ms`
+});
+var FolderFiles = () => /* @__PURE__ */ jsxs46(
+  "svg",
+  {
+    viewBox: "0 0 246 110",
+    fill: "none",
+    "aria-hidden": true,
+    className: "pointer-events-none absolute start-1/2 top-0 h-auto w-full max-w-[15.375rem] -translate-x-1/2 overflow-visible rtl:translate-x-1/2",
+    children: [
+      /* @__PURE__ */ jsxs46("g", { className: "nitxui-folder-file", style: fileStyle(3.8, 67.8, 5.8, 0), children: [
+        /* @__PURE__ */ jsx64("path", { d: "M27.9493 42.5543C27.3916 37.0597 31.3937 32.1533 36.8883 31.5956L46.5179 30.6182C46.7288 30.5968 46.938 30.6146 47.1416 30.6732C49.9141 31.4685 70.9016 37.4888 80.2675 40.1755C80.9228 40.3634 81.3917 40.9296 81.4605 41.6076L85.7224 83.5968C86.2801 89.0916 82.2781 93.9978 76.7833 94.5555L43.6203 97.9215C38.1257 98.4792 33.2194 94.4772 32.6617 88.9824L27.9493 42.5543Z", fill: "#10B981" }),
+        /* @__PURE__ */ jsx64("path", { d: "M46.8408 30.6169C46.9423 30.6263 47.0427 30.6451 47.1421 30.6736C49.9146 31.4689 70.9021 37.4893 80.268 40.176C80.5865 40.2673 80.8611 40.4481 81.0671 40.6878L73.6824 47.5282C71.1013 49.9191 67.1065 49.8927 64.5573 47.468L46.8408 30.6169Z", fill: "#B4FFE6" }),
+        /* @__PURE__ */ jsx64("path", { d: "M48.0751 55.9975L61.0087 54.6847C62.3823 54.5453 63.6089 55.5459 63.7483 56.9195L64.8591 67.8633C64.9985 69.2369 63.998 70.4635 62.6243 70.603L49.6908 71.9157C48.3171 72.0551 47.0905 71.0546 46.9511 69.6809L45.8403 58.7372C45.7009 57.3635 46.7015 56.1369 48.0751 55.9975Z M46.1938 62.2193L64.1018 60.4016M46.6987 67.1937L64.6067 65.3761M52.0547 55.5936L53.6703 71.5118", stroke: "white", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round" })
+      ] }),
+      /* @__PURE__ */ jsxs46("g", { className: "nitxui-folder-file", style: fileStyle(0.6, 71.4, 0.8, 1), children: [
+        /* @__PURE__ */ jsx64("path", { d: "M73.968 37.8103C73.8913 32.288 78.3058 27.7491 83.8281 27.6724L93.5062 27.538C93.7183 27.535 93.925 27.571 94.1228 27.647C96.8154 28.681 117.198 36.5076 126.294 40.0004C126.931 40.2446 127.349 40.8495 127.358 41.531L127.944 83.7319C128.021 89.2543 123.606 93.7931 118.084 93.8698L84.7538 94.3326C79.2315 94.4093 74.6926 89.9949 74.6159 84.4724L73.968 37.8103Z", fill: "#EE4C2C" }),
+        /* @__PURE__ */ jsx64("path", { d: "M93.8281 27.5648C93.9284 27.5829 94.0268 27.6104 94.1233 27.6475C96.8159 28.6814 117.199 36.508 126.295 40.0008C126.604 40.1196 126.862 40.3236 127.046 40.5803L119.094 46.7511C116.314 48.9079 112.337 48.5335 110.009 45.8958L93.8281 27.5648Z", fill: "#F6A595" }),
+        /* @__PURE__ */ jsx64("path", { d: "M94.2644 52.0488L105.263 51.896C106.644 51.8769 107.779 52.9805 107.798 54.3611L107.978 67.3598C107.998 68.7404 106.894 69.8751 105.513 69.8943L94.5143 70.047C93.1338 70.0662 91.999 68.9626 91.9799 67.582L91.7994 54.5833C91.7802 53.2027 92.8838 52.068 94.2644 52.0488Z M95.834 57.0274L103.833 56.9163M95.8895 61.027L103.889 60.9159M95.9451 65.0266L100.945 64.9572", stroke: "white", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round" })
+      ] }),
+      /* @__PURE__ */ jsxs46("g", { className: "nitxui-folder-file", style: fileStyle(-3.8, 75.5, -5.2, 2), children: [
+        /* @__PURE__ */ jsx64("path", { d: "M120.485 36.8075C120.985 31.3075 125.85 27.2549 131.35 27.7558L140.99 28.6338C141.201 28.6531 141.403 28.7105 141.591 28.8068C144.161 30.1165 163.614 40.0308 172.295 44.4552C172.903 44.7647 173.255 45.41 173.193 46.0887L169.365 88.1196C168.864 93.6199 163.999 97.6723 158.499 97.1713L125.303 94.1477C119.803 93.6467 115.75 88.782 116.251 83.2818L120.485 36.8075Z", fill: "#FF8C00" }),
+        /* @__PURE__ */ jsx64("path", { d: "M141.307 28.694C141.404 28.7226 141.499 28.7602 141.592 28.8071C144.161 30.1168 163.615 40.0312 172.296 44.4556C172.591 44.6061 172.826 44.836 172.982 45.1105L164.428 50.4162C161.438 52.2707 157.522 51.4826 155.482 48.616L141.307 28.694Z", fill: "#FFC57F" }),
+        /* @__PURE__ */ jsx64("path", { d: "M153.321 63.4996C152.87 68.4497 148.492 72.097 143.542 71.6462C138.592 71.1953 134.945 66.817 135.396 61.8669C135.846 56.9168 140.225 53.2695 145.175 53.7204C150.125 54.1712 153.772 58.5496 153.321 63.4996Z", stroke: "white", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round" }),
+        /* @__PURE__ */ jsx64("path", { d: "M142.685 59.0163L142.05 65.9874L147.844 63.0008L142.685 59.0163Z", fill: "white", stroke: "white", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round" })
+      ] }),
+      /* @__PURE__ */ jsxs46("g", { className: "nitxui-folder-file", style: fileStyle(-7.7, 78.5, -10.2, 3), children: [
+        /* @__PURE__ */ jsx64("path", { d: "M166.627 40.4646C167.605 35.0291 172.805 31.4159 178.24 32.3943L187.766 34.1091C187.975 34.1466 188.171 34.2214 188.351 34.3338C190.796 35.8625 209.312 47.4346 217.574 52.5988C218.152 52.96 218.447 53.6335 218.326 54.3043L210.849 95.8416C209.871 101.277 204.671 104.89 199.236 103.912L166.43 98.0065C160.994 97.0281 157.381 91.8287 158.359 86.3931L166.627 40.4646Z", fill: "#2196F3" }),
+        /* @__PURE__ */ jsx64("path", { d: "M188.076 34.1967C188.171 34.2337 188.262 34.2795 188.35 34.3342C190.796 35.8629 209.311 47.435 217.574 52.5992C217.855 52.7748 218.069 53.0243 218.201 53.3114L209.217 57.8514C206.076 59.4382 202.244 58.3118 200.462 55.2783L188.076 34.1967Z", fill: "#90CAF9" }),
+        /* @__PURE__ */ jsx64("path", { d: "M183.608 59.4038L196.402 61.7069C197.761 61.9515 198.664 63.2514 198.42 64.6103L196.471 75.4363C196.226 76.7952 194.927 77.6984 193.568 77.4538L180.773 75.1508C179.414 74.9061 178.511 73.6063 178.756 72.2474L180.705 61.4214C180.949 60.0625 182.249 59.1592 183.608 59.4038Z M187.761 66.2479C187.585 67.2263 186.649 67.8767 185.671 67.7006C184.692 67.5245 184.042 66.5885 184.218 65.6102C184.394 64.6318 185.33 63.9814 186.309 64.1575C187.287 64.3336 187.937 65.2695 187.761 66.2479Z M196.825 73.4679L193.193 68.2419L182.249 75.4165", stroke: "white", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round" })
+      ] })
+    ]
+  }
+);
+var springEasing = () => typeof CSS !== "undefined" && CSS.supports("transition-timing-function", "linear(0, 1)") ? "linear(0, 0.06, 0.22, 0.45, 0.68, 0.86, 0.98, 1.04, 1.06, 1.05, 1.03, 1.01, 1, 0.99, 1)" : "cubic-bezier(0.34, 1.56, 0.64, 1)";
+var leanFront = (front) => {
+  if (!front || typeof front.animate !== "function") return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (front.getAnimations().some((a) => a.playState === "running")) return;
+  front.animate(
+    [
+      { transform: "perspective(43.75rem) rotateX(0deg)" },
+      {
+        transform: "perspective(43.75rem) rotateX(-7deg)",
+        offset: 0.26,
+        easing: springEasing()
+      },
+      { transform: "perspective(43.75rem) rotateX(0deg)" }
+    ],
+    { duration: 820, easing: "cubic-bezier(0.2, 0, 0, 1)" }
+  );
+};
+var KebabIcon = () => /* @__PURE__ */ jsxs46("svg", { width: "4", height: "14", viewBox: "0 0 4 14", fill: "none", "aria-hidden": true, children: [
+  /* @__PURE__ */ jsx64("path", { d: "M1.55556 3.11111C0.696446 3.11111 0 2.41466 0 1.55556C0 0.696446 0.696446 0 1.55556 0C2.41467 0 3.11111 0.696446 3.11111 1.55556C3.11111 2.41466 2.41467 3.11111 1.55556 3.11111Z", fill: "currentColor" }),
+  /* @__PURE__ */ jsx64("path", { d: "M1.55556 8.55556C0.696446 8.55556 0 7.85911 0 7C0 6.14089 0.696446 5.44444 1.55556 5.44444C2.41467 5.44444 3.11111 6.14089 3.11111 7C3.11111 7.85911 2.41467 8.55556 1.55556 8.55556Z", fill: "currentColor" }),
+  /* @__PURE__ */ jsx64("path", { d: "M1.55556 14C0.696446 14 0 13.3036 0 12.4444C0 11.5853 0.696446 10.8889 1.55556 10.8889C2.41467 10.8889 3.11111 11.5853 3.11111 12.4444C3.11111 13.3036 2.41467 14 1.55556 14Z", fill: "currentColor" })
+] });
+var folderGridClass = "relative h-[12.5rem] select-none overflow-hidden rounded-[0.958rem]";
+var FolderCard = React33.forwardRef(
+  ({
+    data,
+    viewType = "grid",
+    allowSelect = false,
+    selected = false,
+    onClick,
+    onMove,
+    onDragOver,
+    onDragEnter,
+    onDragLeave,
+    onDrop,
+    isDropTarget = false,
+    onDelete,
+    onRename,
+    onDownload,
+    onMouseEnter,
+    renderMenuItems
+  }, ref) => {
+    const { t } = useNitxUiTranslation();
+    useFolderCardStyles();
+    const frontRef = useRef6(null);
+    const renamingItemId = useAssetsStore((s) => s.renamingItemId);
+    const setRenamingItemId = useAssetsStore((s) => s.setRenamingItemId);
+    const openMenuId = useAssetsStore((s) => s.openMenuId);
+    const setOpenMenuId = useAssetsStore((s) => s.setOpenMenuId);
+    const isList = viewType !== "grid";
+    const isRenaming = renamingItemId === data.id;
+    const [newTitle, setNewTitle] = useState19(data.name);
+    const inputRef = useRef6(null);
+    const isCancelledRef = useRef6(false);
+    useEffect17(() => {
+      setNewTitle(data.name);
+    }, [data.name]);
+    useEffect17(() => {
+      if (!isRenaming) return;
+      setNewTitle(data.name);
+      const frame = requestAnimationFrame(() => {
+        if (inputRef.current) {
+          inputRef.current.focus();
+          inputRef.current.select();
+        }
+      });
+      return () => cancelAnimationFrame(frame);
+    }, [isRenaming, data.name]);
+    const handleRename = useCallback5(async () => {
+      const trimmed = newTitle.trim();
+      if (data.name !== trimmed && trimmed !== "") {
+        if (onRename) {
+          await onRename(trimmed);
+        }
+      } else {
+        setNewTitle(data.name);
+      }
+      setRenamingItemId(null);
+    }, [data.name, newTitle, onRename, setRenamingItemId]);
+    const handleKeyDown = useCallback5(
+      (e) => {
+        if (e.key === "Enter") {
+          isCancelledRef.current = false;
+          handleRename();
+          e.currentTarget.blur();
+        } else if (e.key === "Escape") {
+          isCancelledRef.current = true;
+          setRenamingItemId(null);
+          setNewTitle(data.name);
+          e.currentTarget.blur();
+        }
+      },
+      [handleRename, data.name, setRenamingItemId]
+    );
+    const handleBlur = useCallback5(() => {
+      if (!isCancelledRef.current) {
+        handleRename();
+      }
+      isCancelledRef.current = false;
+    }, [handleRename]);
+    const itemCount = `${data.assets_count || 0} ${data.assets_count === 1 ? t("assets.folderCard.item") : t("assets.folderCard.items")}`;
+    const nameCell = /* @__PURE__ */ jsxs46("div", { className: "flex items-center gap-2.5 min-w-0", children: [
+      allowSelect && /* @__PURE__ */ jsx64(
+        "span",
+        {
+          className: cn(
+            "size-4 shrink-0 rounded-[5px] border flex items-center justify-center",
+            selected ? "border-[#0000FF] bg-[#0000FF] text-white" : "border-zinc-300 bg-white text-transparent dark:border-zinc-600 dark:bg-zinc-900"
+          ),
+          "aria-hidden": true,
+          children: selected && /* @__PURE__ */ jsx64(Check9, { className: "size-3 stroke-[3]" })
+        }
+      ),
+      /* @__PURE__ */ jsx64(
+        FolderIcon2,
+        {
+          className: "size-5 shrink-0 fill-[#0000FF] text-[#0000FF] dark:fill-blue-400 dark:text-blue-400",
+          "aria-hidden": true
+        }
+      ),
+      isRenaming ? /* @__PURE__ */ jsx64(
+        Input2,
+        {
+          ref: inputRef,
+          value: newTitle,
+          onChange: (e) => setNewTitle(e.target.value),
+          onKeyDown: handleKeyDown,
+          onBlur: handleBlur,
+          onFocus: (e) => e.currentTarget.select(),
+          maxLength: 50,
+          className: "h-7 rounded-[8px] px-2 text-sm",
+          onClick: (e) => e.stopPropagation()
+        }
+      ) : /* @__PURE__ */ jsxs46(Tooltip, { children: [
+        /* @__PURE__ */ jsx64(TooltipTrigger, { asChild: true, children: /* @__PURE__ */ jsx64("span", { className: "text-sm font-medium text-zinc-900 dark:text-zinc-100 truncate text-start pointer-events-none", children: data.name }) }),
+        /* @__PURE__ */ jsxs46(TooltipContent, { side: "bottom", children: [
+          data.name,
+          " \xB7 ",
+          itemCount
+        ] })
+      ] })
+    ] });
+    const renderMenu = (trigger) => /* @__PURE__ */ jsxs46(
+      DropdownMenu,
+      {
+        open: openMenuId === data.id,
+        onOpenChange: (value) => setOpenMenuId(value ? data.id : null),
+        children: [
+          /* @__PURE__ */ jsxs46(Tooltip, { children: [
+            /* @__PURE__ */ jsx64(TooltipTrigger, { asChild: true, children: /* @__PURE__ */ jsx64(DropdownMenuTrigger, { disabled: allowSelect, asChild: true, children: trigger }) }),
+            /* @__PURE__ */ jsx64(TooltipContent, { children: /* @__PURE__ */ jsx64("p", { children: t("assets.folderCard.moreOptions") }) })
+          ] }),
+          /* @__PURE__ */ jsxs46(
+            DropdownMenuContent,
+            {
+              align: "end",
+              className: "rounded-[14px] corner-squircle min-w-[160px] p-1",
+              onClick: (e) => e.stopPropagation(),
+              onCloseAutoFocus: (event) => event.preventDefault(),
+              children: [
+                renderMenuItems?.(data),
+                /* @__PURE__ */ jsxs46(
+                  DropdownMenuItem,
+                  {
+                    className: "flex gap-3 rounded-[8px] px-2.5 py-1.5 text-xs cursor-pointer",
+                    onClick: (e) => {
+                      e.stopPropagation();
+                      setRenamingItemId(data.id);
+                    },
+                    children: [
+                      /* @__PURE__ */ jsx64(FilePenLine, { className: "size-4 stroke-[1.5]" }),
+                      t("assets.folderCard.rename")
+                    ]
+                  }
+                ),
+                onMove && /* @__PURE__ */ jsxs46(
+                  DropdownMenuItem,
+                  {
+                    className: "flex gap-3 rounded-[8px] px-2.5 py-1.5 text-xs cursor-pointer",
+                    onClick: (e) => {
+                      e.stopPropagation();
+                      onMove(data.id, "folder");
+                    },
+                    children: [
+                      MoveIcon,
+                      t("assets.folderCard.moveTo")
+                    ]
+                  }
+                ),
+                onDownload && /* @__PURE__ */ jsxs46(
+                  DropdownMenuItem,
+                  {
+                    className: "flex gap-3 rounded-[8px] px-2.5 py-1.5 text-xs cursor-pointer",
+                    onClick: (e) => {
+                      e.stopPropagation();
+                      onDownload(data);
+                    },
+                    children: [
+                      /* @__PURE__ */ jsx64(Download, { className: "size-4 stroke-[1.5]" }),
+                      t("assets.folderCard.download")
+                    ]
+                  }
+                ),
+                /* @__PURE__ */ jsx64(DropdownMenuSeparator, {}),
+                /* @__PURE__ */ jsxs46(
+                  DropdownMenuItem,
+                  {
+                    className: "flex gap-3 rounded-[8px] px-2.5 py-1.5 text-xs text-red-600 focus:text-red-700 focus:bg-red-50 dark:focus:bg-red-950/40 cursor-pointer",
+                    onClick: (e) => {
+                      e.stopPropagation();
+                      onDelete?.();
+                    },
+                    children: [
+                      /* @__PURE__ */ jsx64(Trash24, { className: "size-4" }),
+                      " ",
+                      t("assets.folderCard.delete")
+                    ]
+                  }
+                )
+              ]
+            }
+          )
+        ]
+      }
+    );
+    if (isList) {
+      return /* @__PURE__ */ jsx64(TooltipProvider, { children: /* @__PURE__ */ jsxs46(
+        "div",
+        {
+          ref,
+          className: cn(
+            "group relative isolate cursor-pointer transition-colors ps-3 pe-1.5",
+            assetListRowClass,
+            assetListColumnsClass,
+            selected ? "border-[#0000FF] bg-blue-50/60 dark:bg-blue-950/30" : "hover:border-zinc-300 dark:hover:border-zinc-700",
+            isDropTarget && "border-[#0000FF] border-dashed bg-blue-50/60 dark:bg-blue-950/30"
+          ),
+          onClick: (e) => {
+            if (!isRenaming && onClick) onClick(e, data);
+          },
+          onMouseEnter,
+          "data-asset-id": data.id,
+          onDragOver,
+          onDragEnter,
+          onDragLeave,
+          onDrop,
+          children: [
+            nameCell,
+            /* @__PURE__ */ jsx64(
+              "span",
+              {
+                className: cn(
+                  assetListCellMdClass,
+                  "text-xs text-zinc-600 dark:text-zinc-400 truncate"
+                ),
+                children: itemCount
+              }
+            ),
+            /* @__PURE__ */ jsx64(
+              "span",
+              {
+                className: cn(
+                  assetListCellMdClass,
+                  "text-xs text-zinc-600 dark:text-zinc-400 truncate"
+                ),
+                children: formatAddedDate(data.created_at)
+              }
+            ),
+            /* @__PURE__ */ jsx64(
+              "div",
+              {
+                className: "flex items-center justify-end shrink-0",
+                "data-nitxui-card-actions": "",
+                onClick: (e) => e.stopPropagation(),
+                children: renderMenu(
+                  /* @__PURE__ */ jsx64(
+                    "button",
+                    {
+                      type: "button",
+                      className: assetCardIconButtonClass,
+                      "aria-label": t("assets.folderCard.moreOptions"),
+                      onClick: (e) => e.stopPropagation(),
+                      children: /* @__PURE__ */ jsx64(EllipsisVertical, { className: "size-4", "aria-hidden": true })
+                    }
+                  )
+                )
+              }
+            )
+          ]
+        }
+      ) });
+    }
+    return /* @__PURE__ */ jsx64(TooltipProvider, { children: /* @__PURE__ */ jsxs46(
+      "div",
+      {
+        ref,
+        role: "button",
+        tabIndex: 0,
+        "aria-label": `${data.name}, ${itemCount}`,
+        "aria-pressed": allowSelect ? selected : void 0,
+        className: cn(
+          "nitxui-folder-card",
+          folderGridClass,
+          "cursor-pointer bg-[#DCDCE1]/30 outline-none dark:bg-zinc-900 lg:overflow-visible",
+          "focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
+          selected && "ring-2 ring-primary",
+          isDropTarget && "outline-dashed outline-2 outline-offset-2 outline-primary"
+        ),
+        onClick: (e) => {
+          if (!isRenaming && onClick) onClick(e, data);
+        },
+        onKeyDown: (e) => {
+          if (e.target !== e.currentTarget || isRenaming) return;
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            onClick?.(e, data);
+          }
+        },
+        onPointerEnter: (e) => {
+          if (e.pointerType === "mouse") leanFront(frontRef.current);
+        },
+        onMouseEnter,
+        "data-asset-id": data.id,
+        onDragOver,
+        onDragEnter,
+        onDragLeave,
+        onDrop,
+        children: [
+          /* @__PURE__ */ jsx64(FolderFiles, {}),
+          /* @__PURE__ */ jsx64(
+            "div",
+            {
+              ref: frontRef,
+              className: "nitxui-folder-front absolute inset-x-0 bottom-0 top-[4.0625rem] overflow-hidden bg-primary",
+              children: /* @__PURE__ */ jsx64(
+                "span",
+                {
+                  "aria-hidden": true,
+                  className: "nitxui-folder-sheen pointer-events-none absolute inset-y-0 left-0 w-2/5 bg-gradient-to-r from-white/0 via-white/20 to-white/0"
+                }
+              )
+            }
+          ),
+          allowSelect && /* @__PURE__ */ jsx64(
+            "span",
+            {
+              className: cn(
+                "absolute start-2 top-2 z-10 flex size-6 items-center justify-center rounded-md border",
+                selected ? "border-primary bg-primary text-primary-foreground" : "border-white/80 bg-black/30 text-transparent"
+              ),
+              "aria-hidden": true,
+              children: /* @__PURE__ */ jsx64(Check9, { className: "size-4", strokeWidth: 2.2 })
+            }
+          ),
+          isRenaming ? /* @__PURE__ */ jsx64(
+            Input2,
+            {
+              ref: inputRef,
+              value: newTitle,
+              onChange: (e) => setNewTitle(e.target.value),
+              onKeyDown: handleKeyDown,
+              onBlur: handleBlur,
+              onFocus: (e) => e.currentTarget.select(),
+              maxLength: 50,
+              className: "absolute bottom-2.5 start-3 end-9 z-10 h-8 w-auto rounded-[8px] border-primary-foreground/40 bg-primary-foreground/15 px-2 text-sm text-primary-foreground focus-visible:ring-primary-foreground/50",
+              onClick: (e) => e.stopPropagation()
+            }
+          ) : /* @__PURE__ */ jsxs46(Tooltip, { children: [
+            /* @__PURE__ */ jsx64(TooltipTrigger, { asChild: true, children: /* @__PURE__ */ jsx64("span", { className: "absolute bottom-[0.849rem] start-4 end-9 truncate text-sm font-medium leading-[1.3125rem] text-primary-foreground", children: data.name }) }),
+            /* @__PURE__ */ jsxs46(TooltipContent, { side: "bottom", children: [
+              data.name,
+              " \xB7 ",
+              itemCount
+            ] })
+          ] }),
+          !allowSelect && /* @__PURE__ */ jsx64(
+            "div",
+            {
+              "data-nitxui-card-actions": "",
+              onClick: (e) => e.stopPropagation(),
+              children: renderMenu(
+                /* @__PURE__ */ jsx64(
+                  "button",
+                  {
+                    type: "button",
+                    "aria-label": t("assets.folderCard.moreOptions"),
+                    onClick: (e) => e.stopPropagation(),
+                    className: "absolute end-1 top-[10rem] z-10 flex size-8 cursor-pointer items-center justify-center rounded-lg text-primary-foreground outline-none transition-colors hover:bg-primary-foreground/15 focus-visible:ring-2 focus-visible:ring-primary-foreground",
+                    children: /* @__PURE__ */ jsx64(KebabIcon, {})
+                  }
+                )
+              )
+            }
+          )
+        ]
+      }
+    ) });
+  }
+);
+FolderCard.displayName = "FolderCard";
+var SkeletonSheen = ({ index = 0 }) => /* @__PURE__ */ jsx64(
+  "span",
+  {
+    "aria-hidden": true,
+    className: "nitxui-skeleton-sheen pointer-events-none absolute inset-y-0 left-0 w-2/5 bg-gradient-to-r from-white/0 via-white/60 to-white/0 dark:via-white/10",
+    style: { "--nitxui-sweep-delay": `${index % 6 * 90}ms` }
+  }
+);
+var FolderCardSkeleton = ({ index = 0 }) => {
+  useFolderCardStyles();
+  return /* @__PURE__ */ jsx64(
+    "div",
+    {
+      "aria-hidden": true,
+      className: cn(folderGridClass, "bg-zinc-100 dark:bg-zinc-900/60"),
+      children: /* @__PURE__ */ jsxs46("div", { className: "nitxui-folder-front absolute inset-x-0 bottom-0 top-[4.0625rem] overflow-hidden bg-zinc-200/80 dark:bg-zinc-800", children: [
+        /* @__PURE__ */ jsx64(SkeletonSheen, { index }),
+        /* @__PURE__ */ jsx64("span", { className: "absolute bottom-[1.1rem] start-4 h-2.5 w-24 max-w-[50%] rounded-full bg-white/70 dark:bg-zinc-700" })
+      ] })
+    }
+  );
+};
+var FolderCard_default = FolderCard;
+
 // src/components/assets/components/AssetThumbnail.tsx
-import { useEffect as useEffect17, useState as useState19 } from "react";
+import { useEffect as useEffect18, useState as useState20 } from "react";
 import { FileText, Globe as Globe2, ImageOff, Play } from "lucide-react";
-import { jsx as jsx64 } from "react/jsx-runtime";
+import { jsx as jsx65 } from "react/jsx-runtime";
 var FALLBACK_ICON = {
   image: ImageOff,
   video: Play,
@@ -11718,13 +12332,13 @@ var AssetThumbnail = ({
   fallbackClassName,
   iconClassName
 }) => {
-  const [failed, setFailed] = useState19(false);
-  useEffect17(() => {
+  const [failed, setFailed] = useState20(false);
+  useEffect18(() => {
     setFailed(false);
   }, [src]);
   if (!src || failed) {
     const Icon2 = FALLBACK_ICON[kind];
-    return /* @__PURE__ */ jsx64(
+    return /* @__PURE__ */ jsx65(
       "div",
       {
         role: "img",
@@ -11735,7 +12349,7 @@ var AssetThumbnail = ({
           "dark:from-zinc-800 dark:to-zinc-900 dark:text-zinc-500",
           fallbackClassName
         ),
-        children: /* @__PURE__ */ jsx64(
+        children: /* @__PURE__ */ jsx65(
           Icon2,
           {
             className: cn("size-6 stroke-[1.5]", iconClassName),
@@ -11745,7 +12359,7 @@ var AssetThumbnail = ({
       }
     );
   }
-  return /* @__PURE__ */ jsx64(
+  return /* @__PURE__ */ jsx65(
     "img",
     {
       src,
@@ -11761,9 +12375,9 @@ var AssetThumbnail = ({
 var AssetThumbnail_default = AssetThumbnail;
 
 // src/components/assets/components/AssetCard.tsx
-import { Fragment as Fragment11, jsx as jsx65, jsxs as jsxs46 } from "react/jsx-runtime";
+import { Fragment as Fragment11, jsx as jsx66, jsxs as jsxs47 } from "react/jsx-runtime";
 var GRID_TILE_CLASS = "aspect-[8/7] w-full rounded-[14px]";
-var RenameIcon = /* @__PURE__ */ jsxs46(
+var RenameIcon = /* @__PURE__ */ jsxs47(
   "svg",
   {
     xmlns: "http://www.w3.org/2000/svg",
@@ -11772,7 +12386,7 @@ var RenameIcon = /* @__PURE__ */ jsxs46(
     viewBox: "0 0 16 17",
     fill: "none",
     children: [
-      /* @__PURE__ */ jsx65("g", { clipPath: "url(#clip_nitxui_rename)", children: /* @__PURE__ */ jsx65(
+      /* @__PURE__ */ jsx66("g", { clipPath: "url(#clip_nitxui_rename)", children: /* @__PURE__ */ jsx66(
         "path",
         {
           d: "M9.57354 2.76858L10.1915 2.15066C11.2153 1.12686 12.8752 1.12686 13.899 2.15066C14.9228 3.17447 14.9228 4.83438 13.899 5.85818L13.2811 6.4761M9.57354 2.76858C9.57354 2.76858 9.65078 4.08166 10.8094 5.24026C11.968 6.39886 13.2811 6.4761 13.2811 6.4761M9.57354 2.76858L3.89271 8.44941C3.50794 8.83419 3.31555 9.02657 3.15009 9.2387C2.95492 9.48893 2.78759 9.75968 2.65106 10.0462C2.53532 10.289 2.44928 10.5471 2.2772 11.0634L1.54803 13.2509M13.2811 6.4761L7.60023 12.1569C7.21546 12.5417 7.02307 12.7341 6.81094 12.8995C6.56071 13.0947 6.28996 13.2621 6.00348 13.3986C5.76063 13.5143 5.50251 13.6004 4.98628 13.7724L2.79878 14.5016M2.79878 14.5016L2.26406 14.6798C2.01002 14.7645 1.72993 14.6984 1.54058 14.5091C1.35123 14.3197 1.28511 14.0396 1.3698 13.7856L1.54803 13.2509M2.79878 14.5016L1.54803 13.2509",
@@ -11780,7 +12394,7 @@ var RenameIcon = /* @__PURE__ */ jsxs46(
           strokeWidth: "1.2"
         }
       ) }),
-      /* @__PURE__ */ jsx65("defs", { children: /* @__PURE__ */ jsx65("clipPath", { id: "clip_nitxui_rename", children: /* @__PURE__ */ jsx65(
+      /* @__PURE__ */ jsx66("defs", { children: /* @__PURE__ */ jsx66("clipPath", { id: "clip_nitxui_rename", children: /* @__PURE__ */ jsx66(
         "rect",
         {
           width: "16",
@@ -11792,7 +12406,7 @@ var RenameIcon = /* @__PURE__ */ jsxs46(
     ]
   }
 );
-var MoveIcon = /* @__PURE__ */ jsxs46(
+var MoveIcon2 = /* @__PURE__ */ jsxs47(
   "svg",
   {
     xmlns: "http://www.w3.org/2000/svg",
@@ -11801,7 +12415,7 @@ var MoveIcon = /* @__PURE__ */ jsxs46(
     viewBox: "0 0 18 19",
     fill: "none",
     children: [
-      /* @__PURE__ */ jsx65(
+      /* @__PURE__ */ jsx66(
         "path",
         {
           d: "M1.5 9.0498V5.26212C1.5 4.60022 1.5 4.26927 1.55201 3.99359C1.78098 2.78004 2.73023 1.83078 3.94379 1.60182C4.21946 1.5498 4.55041 1.5498 5.21231 1.5498C5.50232 1.5498 5.64732 1.5498 5.78668 1.56284C6.38749 1.61902 6.95739 1.85508 7.42196 2.24019C7.52971 2.32952 7.63224 2.43205 7.83731 2.63712L8.25 3.04981C8.86183 3.66164 9.16775 3.96756 9.53409 4.17137C9.73533 4.28334 9.94879 4.37176 10.1703 4.43489C10.5734 4.5498 11.0061 4.5498 11.8713 4.5498H12.1516C14.1258 4.5498 15.113 4.5498 15.7546 5.1269C15.8136 5.17999 15.8698 5.23616 15.9229 5.29518C16.5 5.93682 16.5 6.92396 16.5 8.89823V10.5498C16.5 13.3782 16.5 14.7924 15.6213 15.6711C14.7426 16.5498 13.3284 16.5498 10.5 16.5498H7.5C4.67157 16.5498 3.25736 16.5498 2.37868 15.6711C1.88879 15.1812 1.67203 14.5249 1.57612 13.5498",
@@ -11810,7 +12424,7 @@ var MoveIcon = /* @__PURE__ */ jsxs46(
           strokeLinecap: "round"
         }
       ),
-      /* @__PURE__ */ jsx65(
+      /* @__PURE__ */ jsx66(
         "path",
         {
           d: "M1.5 11.2998C6.33274 11.2998 4.91726 11.2998 9.75 11.2998M9.75 11.2998L6.65625 9.0498M9.75 11.2998L6.65625 13.5498",
@@ -11854,10 +12468,10 @@ var AssetCard = ({
   const isRenaming = renamingItemId === data.uuid;
   const isMenuOpen = openMenuId === data.uuid;
   const isListLike = viewType === "list" || viewType === "grid-list";
-  const [newTitle, setNewTitle] = useState20(data.name);
-  const inputRef = useRef6(null);
-  const isCancelledRef = useRef6(false);
-  useEffect18(() => {
+  const [newTitle, setNewTitle] = useState21(data.name);
+  const inputRef = useRef7(null);
+  const isCancelledRef = useRef7(false);
+  useEffect19(() => {
     if (!isRenaming) return;
     setNewTitle(data.name);
     const frame = requestAnimationFrame(() => {
@@ -11868,7 +12482,7 @@ var AssetCard = ({
     });
     return () => cancelAnimationFrame(frame);
   }, [isRenaming, data.name]);
-  const handleRename = useCallback5(async () => {
+  const handleRename = useCallback6(async () => {
     const trimmed = newTitle.trim();
     if (data.name !== trimmed && trimmed !== "") {
       if (onRename) {
@@ -11879,13 +12493,13 @@ var AssetCard = ({
     }
     setRenamingItemId(null);
   }, [data.name, newTitle, onRename, setRenamingItemId]);
-  const handleBlur = useCallback5(() => {
+  const handleBlur = useCallback6(() => {
     if (!isCancelledRef.current) {
       handleRename();
     }
     isCancelledRef.current = false;
   }, [handleRename]);
-  const handleKeyDown = useCallback5(
+  const handleKeyDown = useCallback6(
     (e) => {
       if (e.key === "Enter") {
         isCancelledRef.current = false;
@@ -11936,9 +12550,9 @@ var AssetCard = ({
     const iconClass = "size-3.5 text-white";
     switch (data.type) {
       case "image":
-        return /* @__PURE__ */ jsx65(ImageIcon, { className: iconClass, "aria-hidden": true });
+        return /* @__PURE__ */ jsx66(ImageIcon, { className: iconClass, "aria-hidden": true });
       case "video":
-        return /* @__PURE__ */ jsx65(
+        return /* @__PURE__ */ jsx66(
           Play2,
           {
             className: "size-3 fill-white text-white translate-x-px",
@@ -11946,16 +12560,16 @@ var AssetCard = ({
           }
         );
       case "link":
-        return /* @__PURE__ */ jsx65(Globe3, { className: iconClass, "aria-hidden": true });
+        return /* @__PURE__ */ jsx66(Globe3, { className: iconClass, "aria-hidden": true });
       case "document":
       default:
-        return /* @__PURE__ */ jsx65(FileText2, { className: iconClass, "aria-hidden": true });
+        return /* @__PURE__ */ jsx66(FileText2, { className: iconClass, "aria-hidden": true });
     }
   };
   const renderMedia = (variant) => {
     const inGrid = variant === "grid";
     if (thumbnail.processing) {
-      return /* @__PURE__ */ jsx65(
+      return /* @__PURE__ */ jsx66(
         "img",
         {
           src: images.clock,
@@ -11967,7 +12581,7 @@ var AssetCard = ({
         }
       );
     }
-    return /* @__PURE__ */ jsx65(
+    return /* @__PURE__ */ jsx66(
       AssetThumbnail_default,
       {
         src: thumbnail.src,
@@ -11983,7 +12597,7 @@ var AssetCard = ({
       }
     );
   };
-  const renderDropdownMenuItems = () => /* @__PURE__ */ jsxs46(
+  const renderDropdownMenuItems = () => /* @__PURE__ */ jsxs47(
     DropdownMenuContent,
     {
       align: "end",
@@ -11991,8 +12605,8 @@ var AssetCard = ({
       onClick: (e) => e.stopPropagation(),
       onCloseAutoFocus: (event) => event.preventDefault(),
       children: [
-        data.type !== "link" && /* @__PURE__ */ jsxs46(Fragment11, { children: [
-          /* @__PURE__ */ jsxs46(
+        data.type !== "link" && /* @__PURE__ */ jsxs47(Fragment11, { children: [
+          /* @__PURE__ */ jsxs47(
             DropdownMenuItem,
             {
               onClick: (e) => {
@@ -12002,11 +12616,11 @@ var AssetCard = ({
               className: "flex gap-3 rounded-[8px] px-2.5 py-1.5 cursor-pointer text-xs",
               children: [
                 RenameIcon,
-                /* @__PURE__ */ jsx65("span", { children: t("assets.assetCard.rename") })
+                /* @__PURE__ */ jsx66("span", { children: t("assets.assetCard.rename") })
               ]
             }
           ),
-          features.folders && /* @__PURE__ */ jsxs46(
+          features.folders && /* @__PURE__ */ jsxs47(
             DropdownMenuItem,
             {
               onClick: (e) => {
@@ -12015,12 +12629,12 @@ var AssetCard = ({
               },
               className: "flex gap-3 rounded-[8px] px-2.5 py-1.5 cursor-pointer text-xs",
               children: [
-                MoveIcon,
-                /* @__PURE__ */ jsx65("span", { children: t("assets.assetCard.moveTo") })
+                MoveIcon2,
+                /* @__PURE__ */ jsx66("span", { children: t("assets.assetCard.moveTo") })
               ]
             }
           ),
-          onDownload && /* @__PURE__ */ jsxs46(
+          onDownload && /* @__PURE__ */ jsxs47(
             DropdownMenuItem,
             {
               onClick: (e) => {
@@ -12029,13 +12643,13 @@ var AssetCard = ({
               },
               className: "flex gap-3 rounded-[8px] px-2.5 py-1.5 cursor-pointer text-xs",
               children: [
-                /* @__PURE__ */ jsx65(Download, { className: "size-4 stroke-[1.5]" }),
-                /* @__PURE__ */ jsx65("span", { children: t("assets.assetCard.download") })
+                /* @__PURE__ */ jsx66(Download2, { className: "size-4 stroke-[1.5]" }),
+                /* @__PURE__ */ jsx66("span", { children: t("assets.assetCard.download") })
               ]
             }
           )
         ] }),
-        data.type === "link" && features.links && navigation && /* @__PURE__ */ jsxs46(
+        data.type === "link" && features.links && navigation && /* @__PURE__ */ jsxs47(
           DropdownMenuItem,
           {
             onSelect: (e) => {
@@ -12045,12 +12659,12 @@ var AssetCard = ({
             className: "flex gap-3 rounded-[8px] px-2.5 py-1.5 cursor-pointer text-xs",
             children: [
               RenameIcon,
-              /* @__PURE__ */ jsx65("span", { children: t("assets.assetCard.edit") })
+              /* @__PURE__ */ jsx66("span", { children: t("assets.assetCard.edit") })
             ]
           }
         ),
-        /* @__PURE__ */ jsx65(DropdownMenuSeparator, { className: "my-1" }),
-        /* @__PURE__ */ jsxs46(
+        /* @__PURE__ */ jsx66(DropdownMenuSeparator, { className: "my-1" }),
+        /* @__PURE__ */ jsxs47(
           DropdownMenuItem,
           {
             onClick: (e) => {
@@ -12059,39 +12673,39 @@ var AssetCard = ({
             },
             className: "flex gap-3 rounded-[8px] px-2.5 py-1.5 text-red-600 focus:text-red-700 focus:bg-red-50 dark:focus:bg-red-950/40 cursor-pointer text-xs",
             children: [
-              /* @__PURE__ */ jsx65(Trash24, { className: "size-4 text-red-600" }),
-              /* @__PURE__ */ jsx65("span", { children: t("assets.assetCard.delete") })
+              /* @__PURE__ */ jsx66(Trash25, { className: "size-4 text-red-600" }),
+              /* @__PURE__ */ jsx66("span", { children: t("assets.assetCard.delete") })
             ]
           }
         )
       ]
     }
   );
-  const renderMenu = (buttonClass) => /* @__PURE__ */ jsxs46(
+  const renderMenu = (buttonClass) => /* @__PURE__ */ jsxs47(
     DropdownMenu,
     {
       open: isMenuOpen,
       onOpenChange: (value) => setOpenMenuId(value ? data.uuid : null),
       children: [
-        /* @__PURE__ */ jsxs46(Tooltip, { children: [
-          /* @__PURE__ */ jsx65(TooltipTrigger, { asChild: true, children: /* @__PURE__ */ jsx65(DropdownMenuTrigger, { disabled: allowSelect, asChild: true, children: /* @__PURE__ */ jsx65(
+        /* @__PURE__ */ jsxs47(Tooltip, { children: [
+          /* @__PURE__ */ jsx66(TooltipTrigger, { asChild: true, children: /* @__PURE__ */ jsx66(DropdownMenuTrigger, { disabled: allowSelect, asChild: true, children: /* @__PURE__ */ jsx66(
             "button",
             {
               type: "button",
               className: buttonClass,
               "aria-label": t("assets.assetCard.moreOptions"),
               onClick: (e) => e.stopPropagation(),
-              children: /* @__PURE__ */ jsx65(EllipsisVertical, { className: "size-4", "aria-hidden": true })
+              children: /* @__PURE__ */ jsx66(EllipsisVertical2, { className: "size-4", "aria-hidden": true })
             }
           ) }) }),
-          /* @__PURE__ */ jsx65(TooltipContent, { children: /* @__PURE__ */ jsx65("p", { children: t("assets.assetCard.moreOptions") }) })
+          /* @__PURE__ */ jsx66(TooltipContent, { children: /* @__PURE__ */ jsx66("p", { children: t("assets.assetCard.moreOptions") }) })
         ] }),
         renderDropdownMenuItems()
       ]
     }
   );
   if (isListLike) {
-    return /* @__PURE__ */ jsx65(TooltipProvider, { children: /* @__PURE__ */ jsxs46(
+    return /* @__PURE__ */ jsx66(TooltipProvider, { children: /* @__PURE__ */ jsxs47(
       "div",
       {
         className: cn(
@@ -12107,8 +12721,8 @@ var AssetCard = ({
         onDragStart,
         onDragEnd,
         children: [
-          /* @__PURE__ */ jsxs46("div", { className: "flex items-center gap-2.5 min-w-0", children: [
-            allowSelect && /* @__PURE__ */ jsx65(
+          /* @__PURE__ */ jsxs47("div", { className: "flex items-center gap-2.5 min-w-0", children: [
+            allowSelect && /* @__PURE__ */ jsx66(
               "span",
               {
                 className: cn(
@@ -12116,11 +12730,11 @@ var AssetCard = ({
                   selected ? "border-[#0000FF] bg-[#0000FF] text-white" : "border-zinc-300 bg-white text-transparent dark:border-zinc-600 dark:bg-zinc-900"
                 ),
                 "aria-hidden": true,
-                children: selected && /* @__PURE__ */ jsx65(Check9, { className: "size-3 stroke-[3]" })
+                children: selected && /* @__PURE__ */ jsx66(Check10, { className: "size-3 stroke-[3]" })
               }
             ),
-            /* @__PURE__ */ jsx65("div", { className: "relative size-6 shrink-0 rounded-[6px] overflow-hidden bg-zinc-100 dark:bg-zinc-800", children: renderMedia("list") }),
-            isRenaming ? /* @__PURE__ */ jsx65(
+            /* @__PURE__ */ jsx66("div", { className: "relative size-6 shrink-0 rounded-[6px] overflow-hidden bg-zinc-100 dark:bg-zinc-800", children: renderMedia("list") }),
+            isRenaming ? /* @__PURE__ */ jsx66(
               Input2,
               {
                 ref: inputRef,
@@ -12133,12 +12747,12 @@ var AssetCard = ({
                 maxLength: 50,
                 onClick: (e) => e.stopPropagation()
               }
-            ) : /* @__PURE__ */ jsxs46(Tooltip, { children: [
-              /* @__PURE__ */ jsx65(TooltipTrigger, { asChild: true, children: /* @__PURE__ */ jsx65("span", { className: "text-sm font-medium text-zinc-900 dark:text-zinc-100 truncate text-start pointer-events-none", children: data.name }) }),
-              /* @__PURE__ */ jsx65(TooltipContent, { side: "bottom", className: "max-w-lg", children: data.name })
+            ) : /* @__PURE__ */ jsxs47(Tooltip, { children: [
+              /* @__PURE__ */ jsx66(TooltipTrigger, { asChild: true, children: /* @__PURE__ */ jsx66("span", { className: "text-sm font-medium text-zinc-900 dark:text-zinc-100 truncate text-start pointer-events-none", children: data.name }) }),
+              /* @__PURE__ */ jsx66(TooltipContent, { side: "bottom", className: "max-w-lg", children: data.name })
             ] })
           ] }),
-          /* @__PURE__ */ jsx65(
+          /* @__PURE__ */ jsx66(
             "span",
             {
               className: cn(
@@ -12148,7 +12762,7 @@ var AssetCard = ({
               children: sizeLabel
             }
           ),
-          /* @__PURE__ */ jsx65(
+          /* @__PURE__ */ jsx66(
             "span",
             {
               className: cn(
@@ -12158,7 +12772,7 @@ var AssetCard = ({
               children: formatAddedDate(data.created_at)
             }
           ),
-          /* @__PURE__ */ jsxs46(
+          /* @__PURE__ */ jsxs47(
             "div",
             {
               className: "flex items-center justify-end gap-1 shrink-0",
@@ -12174,7 +12788,7 @@ var AssetCard = ({
       }
     ) });
   }
-  return /* @__PURE__ */ jsx65(TooltipProvider, { children: /* @__PURE__ */ jsxs46(
+  return /* @__PURE__ */ jsx66(TooltipProvider, { children: /* @__PURE__ */ jsxs47(
     "div",
     {
       className: cn(
@@ -12189,9 +12803,9 @@ var AssetCard = ({
       onDragStart,
       onDragEnd,
       children: [
-        /* @__PURE__ */ jsx65("div", { className: "absolute inset-0 overflow-hidden", children: renderMedia("grid") }),
-        showPlayBadge && /* @__PURE__ */ jsx65("div", { className: "absolute inset-0 z-10 flex items-center justify-center pointer-events-none", children: /* @__PURE__ */ jsx65("div", { className: "size-9 rounded-full bg-black/55 backdrop-blur-sm flex items-center justify-center text-white", children: /* @__PURE__ */ jsx65(Play2, { className: "size-4 fill-white text-white translate-x-px" }) }) }),
-        allowSelect && /* @__PURE__ */ jsx65(
+        /* @__PURE__ */ jsx66("div", { className: "absolute inset-0 overflow-hidden", children: renderMedia("grid") }),
+        showPlayBadge && /* @__PURE__ */ jsx66("div", { className: "absolute inset-0 z-10 flex items-center justify-center pointer-events-none", children: /* @__PURE__ */ jsx66("div", { className: "size-9 rounded-full bg-black/55 backdrop-blur-sm flex items-center justify-center text-white", children: /* @__PURE__ */ jsx66(Play2, { className: "size-4 fill-white text-white translate-x-px" }) }) }),
+        allowSelect && /* @__PURE__ */ jsx66(
           "span",
           {
             className: cn(
@@ -12199,10 +12813,10 @@ var AssetCard = ({
               selected ? "text-zinc-900" : "border border-zinc-300 text-transparent opacity-0 group-hover:opacity-100 [@media(hover:none)]:opacity-100"
             ),
             "aria-hidden": true,
-            children: selected && /* @__PURE__ */ jsx65(Check9, { className: "size-3 stroke-[3]" })
+            children: selected && /* @__PURE__ */ jsx66(Check10, { className: "size-3 stroke-[3]" })
           }
         ),
-        /* @__PURE__ */ jsxs46(
+        /* @__PURE__ */ jsxs47(
           "div",
           {
             className: cn(
@@ -12211,9 +12825,9 @@ var AssetCard = ({
               isMenuOpen || isRenaming ? "opacity-100" : "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100"
             ),
             children: [
-              /* @__PURE__ */ jsx65("div", { className: "absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-black/60 via-black/25 to-transparent" }),
-              /* @__PURE__ */ jsx65("div", { className: "absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/60 via-black/25 to-transparent" }),
-              /* @__PURE__ */ jsxs46(
+              /* @__PURE__ */ jsx66("div", { className: "absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-black/60 via-black/25 to-transparent" }),
+              /* @__PURE__ */ jsx66("div", { className: "absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/60 via-black/25 to-transparent" }),
+              /* @__PURE__ */ jsxs47(
                 "div",
                 {
                   className: cn(
@@ -12221,8 +12835,8 @@ var AssetCard = ({
                     allowSelect && "ps-7"
                   ),
                   children: [
-                    !allowSelect && /* @__PURE__ */ jsx65("span", { className: "size-7 shrink-0 rounded-full bg-black/45 backdrop-blur-md border border-white/10 flex items-center justify-center shadow-sm", children: renderTypeIcon() }),
-                    isRenaming ? /* @__PURE__ */ jsx65(
+                    !allowSelect && /* @__PURE__ */ jsx66("span", { className: "size-7 shrink-0 rounded-full bg-black/45 backdrop-blur-md border border-white/10 flex items-center justify-center shadow-sm", children: renderTypeIcon() }),
+                    isRenaming ? /* @__PURE__ */ jsx66(
                       Input2,
                       {
                         ref: inputRef,
@@ -12235,14 +12849,14 @@ var AssetCard = ({
                         maxLength: 50,
                         onClick: (e) => e.stopPropagation()
                       }
-                    ) : /* @__PURE__ */ jsxs46(Tooltip, { children: [
-                      /* @__PURE__ */ jsx65(TooltipTrigger, { asChild: true, children: /* @__PURE__ */ jsx65("span", { className: "text-xs sm:text-[13px] font-medium text-white truncate drop-shadow-sm min-w-0", children: data.name }) }),
-                      /* @__PURE__ */ jsx65(TooltipContent, { side: "bottom", className: "max-w-lg", children: data.name })
+                    ) : /* @__PURE__ */ jsxs47(Tooltip, { children: [
+                      /* @__PURE__ */ jsx66(TooltipTrigger, { asChild: true, children: /* @__PURE__ */ jsx66("span", { className: "text-xs sm:text-[13px] font-medium text-white truncate drop-shadow-sm min-w-0", children: data.name }) }),
+                      /* @__PURE__ */ jsx66(TooltipContent, { side: "bottom", className: "max-w-lg", children: data.name })
                     ] })
                   ]
                 }
               ),
-              /* @__PURE__ */ jsxs46(
+              /* @__PURE__ */ jsxs47(
                 "div",
                 {
                   className: cn(
@@ -12269,11 +12883,13 @@ var AssetCard = ({
   ) });
 };
 var AssetCardSkeleton = ({
-  viewType
+  viewType,
+  index = 0
 }) => {
+  useFolderCardStyles();
   const isListLike = viewType === "list" || viewType === "grid-list";
   if (isListLike) {
-    return /* @__PURE__ */ jsxs46(
+    return /* @__PURE__ */ jsxs47(
       "div",
       {
         className: cn(
@@ -12282,343 +12898,30 @@ var AssetCardSkeleton = ({
           "ps-2 pe-1.5 border-zinc-200/60 dark:border-zinc-800/60"
         ),
         children: [
-          /* @__PURE__ */ jsxs46("div", { className: "flex items-center gap-2.5 min-w-0", children: [
-            /* @__PURE__ */ jsx65(Skeleton, { className: "size-6 rounded-[6px] shrink-0" }),
-            /* @__PURE__ */ jsx65(Skeleton, { className: "h-3.5 w-40 max-w-[60%]" })
+          /* @__PURE__ */ jsxs47("div", { className: "flex items-center gap-2.5 min-w-0", children: [
+            /* @__PURE__ */ jsx66(Skeleton, { className: "size-6 rounded-[6px] shrink-0" }),
+            /* @__PURE__ */ jsx66(Skeleton, { className: "h-3.5 w-40 max-w-[60%]" })
           ] }),
-          /* @__PURE__ */ jsx65(Skeleton, { className: cn(assetListCellMdClass, "h-3 w-12") }),
-          /* @__PURE__ */ jsx65(Skeleton, { className: cn(assetListCellMdClass, "h-3 w-20") }),
-          /* @__PURE__ */ jsx65("div", { className: "flex justify-end", children: /* @__PURE__ */ jsx65(Skeleton, { className: "size-7 rounded-[8px]" }) })
+          /* @__PURE__ */ jsx66(Skeleton, { className: cn(assetListCellMdClass, "h-3 w-12") }),
+          /* @__PURE__ */ jsx66(Skeleton, { className: cn(assetListCellMdClass, "h-3 w-20") }),
+          /* @__PURE__ */ jsx66("div", { className: "flex justify-end", children: /* @__PURE__ */ jsx66(Skeleton, { className: "size-7 rounded-[8px]" }) })
         ]
       }
     );
   }
-  return /* @__PURE__ */ jsx65(
-    Skeleton,
+  return /* @__PURE__ */ jsx66(
+    "div",
     {
+      "aria-hidden": true,
       className: cn(
         GRID_TILE_CLASS,
-        "bg-zinc-100 dark:bg-zinc-900/60 border border-zinc-200/60 dark:border-zinc-800/60"
-      )
+        "relative overflow-hidden bg-zinc-100 dark:bg-zinc-900/60 border border-zinc-200/60 dark:border-zinc-800/60"
+      ),
+      children: /* @__PURE__ */ jsx66(SkeletonSheen, { index })
     }
   );
 };
 var AssetCard_default = AssetCard;
-
-// src/components/assets/components/FolderCard.tsx
-import React35, { useState as useState21, useRef as useRef7, useEffect as useEffect19, useCallback as useCallback6 } from "react";
-import {
-  Check as Check10,
-  Download as Download2,
-  EllipsisVertical as EllipsisVertical2,
-  FilePenLine,
-  Folder as FolderIcon2,
-  Trash2 as Trash25
-} from "lucide-react";
-import { Fragment as Fragment12, jsx as jsx66, jsxs as jsxs47 } from "react/jsx-runtime";
-var MoveIcon2 = /* @__PURE__ */ jsxs47(
-  "svg",
-  {
-    xmlns: "http://www.w3.org/2000/svg",
-    width: "18",
-    height: "19",
-    viewBox: "0 0 18 19",
-    fill: "none",
-    children: [
-      /* @__PURE__ */ jsx66(
-        "path",
-        {
-          d: "M1.5 9.0498V5.26212C1.5 4.60022 1.5 4.26927 1.55201 3.99359C1.78098 2.78004 2.73023 1.83078 3.94379 1.60182C4.21946 1.5498 4.55041 1.5498 5.21231 1.5498C5.50232 1.5498 5.64732 1.5498 5.78668 1.56284C6.38749 1.61902 6.95739 1.85508 7.42196 2.24019C7.52971 2.32952 7.63224 2.43205 7.83731 2.63712L8.25 3.04981C8.86183 3.66164 9.16775 3.96756 9.53409 4.17137C9.73533 4.28334 9.94879 4.37176 10.1703 4.43489C10.5734 4.5498 11.0061 4.5498 11.8713 4.5498H12.1516C14.1258 4.5498 15.113 4.5498 15.7546 5.1269C15.8136 5.17999 15.8698 5.23616 15.9229 5.29518C16.5 5.93682 16.5 6.92396 16.5 8.89823V10.5498C16.5 13.3782 16.5 14.7924 15.6213 15.6711C14.7426 16.5498 13.3284 16.5498 10.5 16.5498H7.5C4.67157 16.5498 3.25736 16.5498 2.37868 15.6711C1.88879 15.1812 1.67203 14.5249 1.57612 13.5498",
-          stroke: "currentColor",
-          strokeWidth: "1.1",
-          strokeLinecap: "round"
-        }
-      ),
-      /* @__PURE__ */ jsx66(
-        "path",
-        {
-          d: "M1.5 11.2998C6.33274 11.2998 4.91726 11.2998 9.75 11.2998M9.75 11.2998L6.65625 9.0498M9.75 11.2998L6.65625 13.5498",
-          stroke: "currentColor",
-          strokeWidth: "1.1",
-          strokeLinecap: "round",
-          strokeLinejoin: "round"
-        }
-      )
-    ]
-  }
-);
-var FolderCard = React35.forwardRef(
-  ({
-    data,
-    viewType = "grid",
-    allowSelect = false,
-    selected = false,
-    onClick,
-    onMove,
-    onDragOver,
-    onDragEnter,
-    onDragLeave,
-    onDrop,
-    isDropTarget = false,
-    onDelete,
-    onRename,
-    onDownload,
-    onMouseEnter,
-    renderMenuItems
-  }, ref) => {
-    const { t } = useNitxUiTranslation();
-    const renamingItemId = useAssetsStore((s) => s.renamingItemId);
-    const setRenamingItemId = useAssetsStore((s) => s.setRenamingItemId);
-    const openMenuId = useAssetsStore((s) => s.openMenuId);
-    const setOpenMenuId = useAssetsStore((s) => s.setOpenMenuId);
-    const isList = viewType !== "grid";
-    const isRenaming = renamingItemId === data.id;
-    const [newTitle, setNewTitle] = useState21(data.name);
-    const inputRef = useRef7(null);
-    const isCancelledRef = useRef7(false);
-    useEffect19(() => {
-      setNewTitle(data.name);
-    }, [data.name]);
-    useEffect19(() => {
-      if (!isRenaming) return;
-      setNewTitle(data.name);
-      const frame = requestAnimationFrame(() => {
-        if (inputRef.current) {
-          inputRef.current.focus();
-          inputRef.current.select();
-        }
-      });
-      return () => cancelAnimationFrame(frame);
-    }, [isRenaming, data.name]);
-    const handleRename = useCallback6(async () => {
-      const trimmed = newTitle.trim();
-      if (data.name !== trimmed && trimmed !== "") {
-        if (onRename) {
-          await onRename(trimmed);
-        }
-      } else {
-        setNewTitle(data.name);
-      }
-      setRenamingItemId(null);
-    }, [data.name, newTitle, onRename, setRenamingItemId]);
-    const handleKeyDown = useCallback6(
-      (e) => {
-        if (e.key === "Enter") {
-          isCancelledRef.current = false;
-          handleRename();
-          e.currentTarget.blur();
-        } else if (e.key === "Escape") {
-          isCancelledRef.current = true;
-          setRenamingItemId(null);
-          setNewTitle(data.name);
-          e.currentTarget.blur();
-        }
-      },
-      [handleRename, data.name, setRenamingItemId]
-    );
-    const handleBlur = useCallback6(() => {
-      if (!isCancelledRef.current) {
-        handleRename();
-      }
-      isCancelledRef.current = false;
-    }, [handleRename]);
-    const itemCount = `${data.assets_count || 0} ${data.assets_count === 1 ? t("assets.folderCard.item") : t("assets.folderCard.items")}`;
-    const nameCell = /* @__PURE__ */ jsxs47("div", { className: "flex items-center gap-2.5 min-w-0", children: [
-      allowSelect && /* @__PURE__ */ jsx66(
-        "span",
-        {
-          className: cn(
-            "size-4 shrink-0 rounded-[5px] border flex items-center justify-center",
-            selected ? "border-[#0000FF] bg-[#0000FF] text-white" : "border-zinc-300 bg-white text-transparent dark:border-zinc-600 dark:bg-zinc-900"
-          ),
-          "aria-hidden": true,
-          children: selected && /* @__PURE__ */ jsx66(Check10, { className: "size-3 stroke-[3]" })
-        }
-      ),
-      /* @__PURE__ */ jsx66(
-        FolderIcon2,
-        {
-          className: "size-5 shrink-0 fill-[#0000FF] text-[#0000FF] dark:fill-blue-400 dark:text-blue-400",
-          "aria-hidden": true
-        }
-      ),
-      isRenaming ? /* @__PURE__ */ jsx66(
-        Input2,
-        {
-          ref: inputRef,
-          value: newTitle,
-          onChange: (e) => setNewTitle(e.target.value),
-          onKeyDown: handleKeyDown,
-          onBlur: handleBlur,
-          onFocus: (e) => e.currentTarget.select(),
-          maxLength: 50,
-          className: "h-7 rounded-[8px] px-2 text-sm",
-          onClick: (e) => e.stopPropagation()
-        }
-      ) : /* @__PURE__ */ jsxs47(Tooltip, { children: [
-        /* @__PURE__ */ jsx66(TooltipTrigger, { asChild: true, children: /* @__PURE__ */ jsx66("span", { className: "text-sm font-medium text-zinc-900 dark:text-zinc-100 truncate text-start pointer-events-none", children: data.name }) }),
-        /* @__PURE__ */ jsxs47(TooltipContent, { side: "bottom", children: [
-          data.name,
-          " \xB7 ",
-          itemCount
-        ] })
-      ] })
-    ] });
-    const actionsCell = /* @__PURE__ */ jsx66(
-      "div",
-      {
-        className: "flex items-center justify-end shrink-0",
-        "data-nitxui-card-actions": "",
-        onClick: (e) => e.stopPropagation(),
-        children: /* @__PURE__ */ jsxs47(
-          DropdownMenu,
-          {
-            open: openMenuId === data.id,
-            onOpenChange: (value) => setOpenMenuId(value ? data.id : null),
-            children: [
-              /* @__PURE__ */ jsxs47(Tooltip, { children: [
-                /* @__PURE__ */ jsx66(TooltipTrigger, { asChild: true, children: /* @__PURE__ */ jsx66(DropdownMenuTrigger, { disabled: allowSelect, asChild: true, children: /* @__PURE__ */ jsx66(
-                  "button",
-                  {
-                    type: "button",
-                    className: assetCardIconButtonClass,
-                    "aria-label": t("assets.folderCard.moreOptions"),
-                    onClick: (e) => e.stopPropagation(),
-                    children: /* @__PURE__ */ jsx66(EllipsisVertical2, { className: "size-4", "aria-hidden": true })
-                  }
-                ) }) }),
-                /* @__PURE__ */ jsx66(TooltipContent, { children: /* @__PURE__ */ jsx66("p", { children: t("assets.folderCard.moreOptions") }) })
-              ] }),
-              /* @__PURE__ */ jsxs47(
-                DropdownMenuContent,
-                {
-                  align: "end",
-                  className: "rounded-[14px] corner-squircle min-w-[160px] p-1",
-                  onClick: (e) => e.stopPropagation(),
-                  onCloseAutoFocus: (event) => event.preventDefault(),
-                  children: [
-                    renderMenuItems?.(data),
-                    /* @__PURE__ */ jsxs47(
-                      DropdownMenuItem,
-                      {
-                        className: "flex gap-3 rounded-[8px] px-2.5 py-1.5 text-xs cursor-pointer",
-                        onClick: (e) => {
-                          e.stopPropagation();
-                          setRenamingItemId(data.id);
-                        },
-                        children: [
-                          /* @__PURE__ */ jsx66(FilePenLine, { className: "size-4 stroke-[1.5]" }),
-                          t("assets.folderCard.rename")
-                        ]
-                      }
-                    ),
-                    onMove && /* @__PURE__ */ jsxs47(
-                      DropdownMenuItem,
-                      {
-                        className: "flex gap-3 rounded-[8px] px-2.5 py-1.5 text-xs cursor-pointer",
-                        onClick: (e) => {
-                          e.stopPropagation();
-                          onMove(data.id, "folder");
-                        },
-                        children: [
-                          MoveIcon2,
-                          t("assets.folderCard.moveTo")
-                        ]
-                      }
-                    ),
-                    onDownload && /* @__PURE__ */ jsxs47(
-                      DropdownMenuItem,
-                      {
-                        className: "flex gap-3 rounded-[8px] px-2.5 py-1.5 text-xs cursor-pointer",
-                        onClick: (e) => {
-                          e.stopPropagation();
-                          onDownload(data);
-                        },
-                        children: [
-                          /* @__PURE__ */ jsx66(Download2, { className: "size-4 stroke-[1.5]" }),
-                          t("assets.folderCard.download")
-                        ]
-                      }
-                    ),
-                    /* @__PURE__ */ jsx66(DropdownMenuSeparator, {}),
-                    /* @__PURE__ */ jsxs47(
-                      DropdownMenuItem,
-                      {
-                        className: "flex gap-3 rounded-[8px] px-2.5 py-1.5 text-xs text-red-600 focus:text-red-700 focus:bg-red-50 dark:focus:bg-red-950/40 cursor-pointer",
-                        onClick: (e) => {
-                          e.stopPropagation();
-                          onDelete?.();
-                        },
-                        children: [
-                          /* @__PURE__ */ jsx66(Trash25, { className: "size-4" }),
-                          " ",
-                          t("assets.folderCard.delete")
-                        ]
-                      }
-                    )
-                  ]
-                }
-              )
-            ]
-          }
-        )
-      }
-    );
-    return /* @__PURE__ */ jsx66(TooltipProvider, { children: /* @__PURE__ */ jsx66(
-      "div",
-      {
-        ref,
-        className: cn(
-          "group relative isolate cursor-pointer transition-colors ps-3 pe-1.5",
-          assetListRowClass,
-          // The grid card stands a touch taller than a list row, and the
-          // squircle radius grows with it (14px on 44px, like the tiles).
-          isList ? assetListColumnsClass : "h-11 rounded-[14px] flex items-center gap-2",
-          selected ? "border-[#0000FF] bg-blue-50/60 dark:bg-blue-950/30" : "hover:border-zinc-300 dark:hover:border-zinc-700",
-          isDropTarget && "border-[#0000FF] border-dashed bg-blue-50/60 dark:bg-blue-950/30"
-        ),
-        onClick: (e) => {
-          if (!isRenaming && onClick) onClick(e, data);
-        },
-        onMouseEnter,
-        "data-asset-id": data.id,
-        onDragOver,
-        onDragEnter,
-        onDragLeave,
-        onDrop,
-        children: isList ? /* @__PURE__ */ jsxs47(Fragment12, { children: [
-          nameCell,
-          /* @__PURE__ */ jsx66(
-            "span",
-            {
-              className: cn(
-                assetListCellMdClass,
-                "text-xs text-zinc-600 dark:text-zinc-400 truncate"
-              ),
-              children: itemCount
-            }
-          ),
-          /* @__PURE__ */ jsx66(
-            "span",
-            {
-              className: cn(
-                assetListCellMdClass,
-                "text-xs text-zinc-600 dark:text-zinc-400 truncate"
-              ),
-              children: formatAddedDate(data.created_at)
-            }
-          ),
-          actionsCell
-        ] }) : /* @__PURE__ */ jsxs47(Fragment12, { children: [
-          /* @__PURE__ */ jsx66("div", { className: "flex-1 min-w-0", children: nameCell }),
-          actionsCell
-        ] })
-      }
-    ) });
-  }
-);
-FolderCard.displayName = "FolderCard";
-var FolderCard_default = FolderCard;
 
 // src/components/assets/components/AssetsPreview.tsx
 import { createPortal } from "react-dom";
@@ -13239,15 +13542,16 @@ var EmptyList2 = ({ title, description, image, className }) => {
 var EmptyList_default2 = EmptyList2;
 
 // src/components/assets/components/LazyLoadingSkeleton.tsx
-import { Fragment as Fragment13, jsx as jsx70 } from "react/jsx-runtime";
+import { Fragment as Fragment12, jsx as jsx70 } from "react/jsx-runtime";
 var LazyLoadingSkeleton = ({
   viewType,
   count = 6
 }) => {
-  return /* @__PURE__ */ jsx70(Fragment13, { children: [...Array(count)].map((_, i) => /* @__PURE__ */ jsx70(
+  return /* @__PURE__ */ jsx70(Fragment12, { children: [...Array(count)].map((_, i) => /* @__PURE__ */ jsx70(
     AssetCardSkeleton,
     {
-      viewType
+      viewType,
+      index: i
     },
     `lazy-skeleton-${i}`
   )) });
@@ -13286,7 +13590,7 @@ var ConfirmDeleteDialog_default = ConfirmDeleteDialog;
 // src/components/assets/components/modals/MoveModal.tsx
 import { useEffect as useEffect20, useState as useState22 } from "react";
 import { ChevronRight as ChevronRight9 } from "lucide-react";
-import { Fragment as Fragment14, jsx as jsx72, jsxs as jsxs52 } from "react/jsx-runtime";
+import { Fragment as Fragment13, jsx as jsx72, jsxs as jsxs52 } from "react/jsx-runtime";
 var MoveModal = ({
   isOpen,
   onClose,
@@ -13350,7 +13654,7 @@ var MoveModal = ({
   ) : currentFolders;
   return /* @__PURE__ */ jsx72(Dialog, { open: isOpen, onOpenChange: onClose, children: /* @__PURE__ */ jsxs52(DialogContent, { className: "sm:max-w-md", children: [
     /* @__PURE__ */ jsx72(DialogHeader, { children: /* @__PURE__ */ jsx72(DialogTitle, { children: t("assets.folderModal.title") }) }),
-    /* @__PURE__ */ jsx72("div", { className: "flex items-center gap-1 text-sm mb-2 overflow-x-auto pb-2", children: modalPath.length > 3 ? /* @__PURE__ */ jsxs52(Fragment14, { children: [
+    /* @__PURE__ */ jsx72("div", { className: "flex items-center gap-1 text-sm mb-2 overflow-x-auto pb-2", children: modalPath.length > 3 ? /* @__PURE__ */ jsxs52(Fragment13, { children: [
       /* @__PURE__ */ jsx72(
         "button",
         {
@@ -13851,7 +14155,7 @@ var FloatingBar = React43.forwardRef(
 FloatingBar.displayName = "FloatingBar";
 
 // src/components/assets/components/SelectionBar.tsx
-import { Fragment as Fragment15, jsx as jsx78, jsxs as jsxs55 } from "react/jsx-runtime";
+import { Fragment as Fragment14, jsx as jsx78, jsxs as jsxs55 } from "react/jsx-runtime";
 var SelectionBar = ({
   count,
   allSelected,
@@ -13869,7 +14173,7 @@ var SelectionBar = ({
       role: "region",
       "aria-label": t("assets.selectionBar.region"),
       className,
-      children: /* @__PURE__ */ jsxs55(Fragment15, { children: [
+      children: /* @__PURE__ */ jsxs55(Fragment14, { children: [
         /* @__PURE__ */ jsx78(
           Button,
           {
@@ -13936,6 +14240,14 @@ var SelectionBar_default = SelectionBar;
 
 // src/components/assets/components/AssetsBrowser.tsx
 import { jsx as jsx79, jsxs as jsxs56 } from "react/jsx-runtime";
+var FOLDER_SKELETON_VISIBILITY = [
+  "",
+  "",
+  "hidden sm:block",
+  "hidden md:block",
+  "hidden lg:block",
+  "hidden xl:block"
+];
 var getExtensionFromMimeType = (mimeType) => {
   const mimeToExt = {
     "image/jpeg": ".jpg",
@@ -14452,6 +14764,7 @@ var AssetsBrowser = ({
     else if (activeTab === "link") emptyImage = emptyStateImages?.link;
   }
   const isEmpty = !isFetching && !filteredAssets.length && !filteredDirectories.length;
+  const initialLoading = isFetching && !filteredAssets.length && !filteredDirectories.length;
   const isList = viewType === "list" || viewType === "grid-list";
   const gridClass = isList ? "grid grid-cols-1 gap-1.5" : "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3";
   const listHeader = isList && /* @__PURE__ */ jsxs56(
@@ -14514,6 +14827,8 @@ var AssetsBrowser = ({
             ),
             children: [
               listHeader,
+              initialLoading && /* @__PURE__ */ jsx79("p", { role: "status", className: "sr-only", children: t("assets.assetList.loading") }),
+              initialLoading && !isList && /* @__PURE__ */ jsx79("div", { className: gridClass, children: FOLDER_SKELETON_VISIBILITY.map((visibility, i) => /* @__PURE__ */ jsx79("div", { className: visibility, children: /* @__PURE__ */ jsx79(FolderCardSkeleton, { index: i }) }, `folder-skeleton-${i}`)) }),
               filteredDirectories.length > 0 && /* @__PURE__ */ jsx79("div", { className: gridClass, children: filteredDirectories.map((folder, i) => /* @__PURE__ */ jsx79(
                 "div",
                 {
@@ -14575,7 +14890,7 @@ var AssetsBrowser = ({
                 )),
                 loadingMore && /* @__PURE__ */ jsx79(LazyLoadingSkeleton_default, { viewType, count: 6 }),
                 hasMore && !loadingMore && /* @__PURE__ */ jsx79("div", { ref: observerRef, className: "h-4 w-full col-span-full" }),
-                isFetching && !filteredAssets.length && !filteredDirectories.length && [...Array(18)].map((_, i) => /* @__PURE__ */ jsx79(AssetCardSkeleton, { viewType }, i))
+                initialLoading && [...Array(isList ? 18 : 12)].map((_, i) => /* @__PURE__ */ jsx79(AssetCardSkeleton, { viewType, index: i }, i))
               ] })
             ]
           }
@@ -14976,7 +15291,7 @@ function SidebarBrandToggle({
 
 // src/components/sidebar/sidebar-nav-item.tsx
 import * as Tooltip2 from "@radix-ui/react-tooltip";
-import { Fragment as Fragment16, jsx as jsx83, jsxs as jsxs59 } from "react/jsx-runtime";
+import { Fragment as Fragment15, jsx as jsx83, jsxs as jsxs59 } from "react/jsx-runtime";
 var DefaultLink = ({ href, children, ...rest }) => /* @__PURE__ */ jsx83("a", { href, ...rest, children });
 var RAIL_HOVER = "bg-neutral-100 dark:bg-zinc-800";
 function Badge({ children }) {
@@ -14998,7 +15313,7 @@ function SidebarNavItem({
     active && !filled && "bg-primary text-white shadow-sm hover:bg-primary/90 dark:bg-white dark:text-black dark:hover:bg-neutral-100",
     item.disabled && "cursor-not-allowed opacity-70 hover:bg-transparent"
   );
-  const content = /* @__PURE__ */ jsxs59(Fragment16, { children: [
+  const content = /* @__PURE__ */ jsxs59(Fragment15, { children: [
     /* @__PURE__ */ jsx83(
       "span",
       {
@@ -16323,7 +16638,7 @@ function useSearchEngine(sources, query) {
 }
 
 // src/components/search/search-dialog.tsx
-import { Fragment as Fragment17, jsx as jsx93, jsxs as jsxs67 } from "react/jsx-runtime";
+import { Fragment as Fragment16, jsx as jsx93, jsxs as jsxs67 } from "react/jsx-runtime";
 function SearchDialog({
   open,
   onOpenChange,
@@ -16408,7 +16723,7 @@ function SearchPanel({
   const hasFailed = trimmed !== "" && failed;
   const isEmpty = trimmed !== "" && hits.length === 0 && !loading && !failed;
   const announcement = !trimmed ? "" : hits.length > 0 ? t("globalSearch.resultCount", { count: hits.length }) : isLoading ? t("globalSearch.loading") : hasFailed ? t("globalSearch.loadError") : t("globalSearch.noResults", { query: trimmed });
-  return /* @__PURE__ */ jsxs67(Fragment17, { children: [
+  return /* @__PURE__ */ jsxs67(Fragment16, { children: [
     /* @__PURE__ */ jsxs67("div", { className: "flex shrink-0 items-center gap-3.5 border-b border-border ps-5 pe-3 md:px-7", children: [
       /* @__PURE__ */ jsx93(Search2, { "aria-hidden": true, className: "size-6 shrink-0 text-muted-foreground" }),
       /* @__PURE__ */ jsx93(
