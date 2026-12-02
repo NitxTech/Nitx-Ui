@@ -19,6 +19,7 @@ export const LazyLoadingSkeleton: React.FC<LazyLoadingSkeletonProps> = ({
         <AssetCardSkeleton
           key={`lazy-skeleton-${i}`}
           viewType={viewType}
+          index={i}
         />
       ))}
     </>

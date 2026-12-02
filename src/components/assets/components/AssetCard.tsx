@@ -30,6 +30,8 @@ import { Skeleton } from "../../ui/skeleton";
 import { cn } from "../../../lib/utils";
 import { useNitxUiTranslation } from "../../../i18n/nitxuilib";
 import { useAssetsConfig } from "../context";
+import { useFolderCardStyles } from "../lib/folder-card-styles";
+import { SkeletonSheen } from "./FolderCard";
 import { useAssetsStore, type AssetsViewType } from "../hooks/use-assets-store";
 import {
   assetCardIconButtonClass,
@@ -633,9 +635,13 @@ const AssetCard: React.FC<AssetCardProps> = ({
 
 export const AssetCardSkeleton = ({
   viewType,
+  index = 0,
 }: {
   viewType: AssetsViewType;
+  /** Staggers the light from card to card. */
+  index?: number;
 }) => {
+  useFolderCardStyles();
   const isListLike = viewType === "list" || viewType === "grid-list";
 
   if (isListLike) {
@@ -660,13 +666,17 @@ export const AssetCardSkeleton = ({
     );
   }
 
+  // The folder card's line of light, sweeping over a plain tile.
   return (
-    <Skeleton
+    <div
+      aria-hidden
       className={cn(
         GRID_TILE_CLASS,
-        "bg-zinc-100 dark:bg-zinc-900/60 border border-zinc-200/60 dark:border-zinc-800/60"
+        "relative overflow-hidden bg-zinc-100 dark:bg-zinc-900/60 border border-zinc-200/60 dark:border-zinc-800/60"
       )}
-    />
+    >
+      <SkeletonSheen index={index} />
+    </div>
   );
 };
 
