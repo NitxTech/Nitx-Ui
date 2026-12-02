@@ -660,8 +660,14 @@
   },
   "userAccount": {
     "addAnotherAccount": "إضافة حساب آخر",
+    "addAnotherAccountRow": "إضافة حساب آخر",
     "settings": "الإعدادات",
-    "signOut": "تسجيل الخروج"
+    "signOut": "تسجيل الخروج",
+    "title": "الحساب",
+    "close": "إغلاق",
+    "showAccounts": "إظهار الحسابات",
+    "hideAccounts": "إخفاء الحسابات",
+    "nitxApps": "تطبيقات نتكس"
   },
   "searchInput": {
     "placeholder": "بحث..."

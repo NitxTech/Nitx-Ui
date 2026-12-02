@@ -3,7 +3,7 @@
 import { cn } from "../../lib/utils";
 import { useRouter } from "next/navigation";
 import { BadgeCheck, ChevronDown, LogOut, PlusSquare, Settings } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import {
   DropdownMenu,
@@ -19,6 +19,7 @@ import {
   AccountPreferencesModalProps,
 } from "./account-preferences-modal";
 import { resolveAvatarUrl } from "./avatar-url";
+import { AccountSheet } from "./account-sheet";
 
 export interface UserAccountProps {
   accounts: {
@@ -143,6 +144,9 @@ export const UserAccount = ({
   const [onOpen, setOnOpen] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
+  // Below md the menu is a full page (account-sheet.tsx), not a dropdown.
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const sheetTrigger = useRef<HTMLButtonElement>(null);
   const [internalPreferencesOpen, setInternalPreferencesOpen] = useState(false);
 
   const isPreferencesModalOpen =
@@ -204,6 +208,95 @@ export const UserAccount = ({
   if (!activeAccount) return null;
 
   const shouldShowCompact = !isExpanded || isMobile;
+
+  const accountHref = (account: (typeof accounts)[number]) =>
+    `${window.location.origin}/${accounts.indexOf(account)}/`;
+  const toSheetAccount = (account: (typeof accounts)[number]) => ({
+    id: account.id,
+    name: account.name,
+    email: account.email,
+    imageUrl: resolveAvatarUrl(account.imageUrl, avatarBaseUrl),
+    href: accountHref(account),
+  });
+
+  const preferencesModal = (
+    <AccountPreferencesModal
+      open={isPreferencesModalOpen}
+      onOpenChange={handlePreferencesOpenChange}
+      authUser={auth_user}
+      showPlan={showPlan ?? accountPreferencesProps?.showPlan}
+      platform={platform ?? accountPreferencesProps?.platform}
+      apiClient={apiClient ?? accountPreferencesProps?.apiClient}
+      apiUrl={apiUrl ?? accountPreferencesProps?.apiUrl}
+      onUpdateUser={onUpdateUser ?? accountPreferencesProps?.onUpdateUser}
+      onDeleteAccount={onDeleteAccount ?? accountPreferencesProps?.onDeleteAccount}
+      onRequestDeleteAccountCode={
+        onRequestDeleteAccountCode ??
+        accountPreferencesProps?.onRequestDeleteAccountCode
+      }
+      showDeleteAccount={
+        showDeleteAccount ?? accountPreferencesProps?.showDeleteAccount
+      }
+      user={
+        activeAccount
+          ? {
+              name: activeAccount.name,
+              firstName: activeAccount.firstName ?? undefined,
+              lastName: activeAccount.lastName ?? undefined,
+              email: activeAccount.email,
+              imageUrl: resolveAvatarUrl(activeAccount.imageUrl, avatarBaseUrl),
+            }
+          : undefined
+      }
+      {...accountPreferencesProps}
+    />
+  );
+
+  if (isMobile) {
+    return (
+      <div className="relative w-full">
+        <button
+          ref={sheetTrigger}
+          type="button"
+          aria-haspopup="dialog"
+          aria-expanded={sheetOpen}
+          aria-label={t("userAccount.title")}
+          onClick={() => setSheetOpen(true)}
+          className="mx-auto block rounded-[10px] outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        >
+          <Avatar className="rounded-[10px] size-10 overflow-clip cursor-pointer">
+            <AvatarImage src={resolveAvatarUrl(activeAccount?.imageUrl, avatarBaseUrl)} />
+            <AvatarFallback className="rounded-none bg-primary dark:text-zinc-900 text-white ">{`${activeAccount.name
+              .split(" ")
+              .slice(0, 2)
+              .map((n) => n?.[0]?.toUpperCase() || "")
+              .join("")}`}</AvatarFallback>
+          </Avatar>
+        </button>
+
+        <AccountSheet
+          open={sheetOpen}
+          onOpenChange={setSheetOpen}
+          current={toSheetAccount(activeAccount)}
+          others={sortedAccounts.filter((account) => account !== activeAccount).map(toSheetAccount)}
+          addAccountHref={addAccountHref}
+          authUser={auth_user}
+          returnFocusRef={sheetTrigger}
+          settingsHref={settingsHref}
+          onSettingsClick={(event) => {
+            setSheetOpen(false);
+            handleSettingsClick(event);
+          }}
+          onSignOut={() => {
+            setSheetOpen(false);
+            void handleSignOut();
+          }}
+        />
+
+        {preferencesModal}
+      </div>
+    );
+  }
 
   return (
     <div className="relative w-full">
@@ -307,9 +400,7 @@ export const UserAccount = ({
                 asChild
               >
                 <a
-                  href={`${window.location.origin}/${accounts.indexOf(
-                    account
-                  )}/`}
+                  href={accountHref(account)}
                   target="_blank"
                   rel="noopener noreferrer"
                   style={{
@@ -388,36 +479,7 @@ export const UserAccount = ({
         </DropdownMenuContent>
       </DropdownMenu>
 
-      <AccountPreferencesModal
-        open={isPreferencesModalOpen}
-        onOpenChange={handlePreferencesOpenChange}
-        authUser={auth_user}
-        showPlan={showPlan ?? accountPreferencesProps?.showPlan}
-        platform={platform ?? accountPreferencesProps?.platform}
-        apiClient={apiClient ?? accountPreferencesProps?.apiClient}
-        apiUrl={apiUrl ?? accountPreferencesProps?.apiUrl}
-        onUpdateUser={onUpdateUser ?? accountPreferencesProps?.onUpdateUser}
-        onDeleteAccount={onDeleteAccount ?? accountPreferencesProps?.onDeleteAccount}
-        onRequestDeleteAccountCode={
-          onRequestDeleteAccountCode ??
-          accountPreferencesProps?.onRequestDeleteAccountCode
-        }
-        showDeleteAccount={
-          showDeleteAccount ?? accountPreferencesProps?.showDeleteAccount
-        }
-        user={
-          activeAccount
-            ? {
-                name: activeAccount.name,
-                firstName: activeAccount.firstName ?? undefined,
-                lastName: activeAccount.lastName ?? undefined,
-                email: activeAccount.email,
-                imageUrl: resolveAvatarUrl(activeAccount.imageUrl, avatarBaseUrl),
-              }
-            : undefined
-        }
-        {...accountPreferencesProps}
-      />
+      {preferencesModal}
     </div>
   );
 };
