@@ -55,7 +55,7 @@ const MemberItem = ({ member, onChange, onRemove }: MemberItemProps) => {
     <div className="w-full flex gap-2 items-center">
       <Avatar className="rounded-full">
         <AvatarImage src={(member as any).image || member.imageURL} />
-        <AvatarFallback className="capitalize bg-primary dark:text-zinc-800 text-white">
+        <AvatarFallback className="capitalize bg-primary text-white">
           {isLoading ? (
             <Loader2 className="size-4 animate-spin" />
           ) : (

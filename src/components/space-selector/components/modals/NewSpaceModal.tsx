@@ -156,7 +156,7 @@ const NewSpaceModal = () => {
               type="submit"
               disabled={!name || isLoading}
               size="smlg"
-              className="min-w-24 h-11 text-white bg-primary dark:text-zinc-800  dark:hover:bg-primary dark:text-zinc-800/90 dark:text-zinc-800"
+              className="min-w-24 h-11 text-white bg-primary dark:hover:bg-primary/90"
             >
               {isLoading
                 ? t("newSpaceModal.creating")

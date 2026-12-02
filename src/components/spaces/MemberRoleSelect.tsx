@@ -137,7 +137,7 @@ const MemberRoleSelect = ({
                 </div>
 
                 {value === roleOption.value ? (
-                  <div className="absolute end-4 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full bg-primary text-white dark:text-zinc-800">
+                  <div className="absolute end-4 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full bg-primary text-white">
                     <Check className="h-3.5 w-3.5" />
                   </div>
                 ) : null}
