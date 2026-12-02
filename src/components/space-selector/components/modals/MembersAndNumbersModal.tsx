@@ -5,6 +5,7 @@ import { useSpaceSelector } from "../../context";
 import { DrawerDialog } from "../../ui/drawer-dialog";
 import MembersAndNumbers from "../../../spaces/MembersAndNumbers";
 import { getSpaceImageUrl } from "../SpaceAvatar";
+import { resolveSpaceRole } from "../../../spaces/member-role-config";
 
 const MembersAndNumbersModal = () => {
   const {
@@ -18,6 +19,7 @@ const MembersAndNumbersModal = () => {
     activeSpace,
     setActiveSpace,
     enableImageUpload,
+    currentUserId,
   } = useSpaceSelector();
 
   const spaceId = props?.manageSpaceMembers?.spaceId;
@@ -50,10 +52,13 @@ const MembersAndNumbersModal = () => {
         spaceImage={spaceImage}
         enableImageUpload={enableImageUpload}
         api={api}
-        // No currentUserRole here yet: the space's role isn't who owns it. A space made
-        // with Create space gives its creator the role "manager" (ownership is the
-        // space's owner_id), so passing the role hid the controls from those owners.
-        // Every control shows, and the server refuses non-owners with a clear message.
+        // Ownership comes from the space's owner_id, not its role: Create space gives
+        // its creator the role "manager". Without currentUserId every control shows.
+        currentUserRole={resolveSpaceRole({
+          role: targetSpace?.role,
+          ownerId: targetSpace?.owner_id,
+          userId: currentUserId,
+        })}
         isOpen={modal === "membersAndNumbers"}
         onRefreshSpaces={refreshSpaces}
         onSpaceNameChange={(nextSpaceName) => {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Key01Icon, Tv01Icon } from "@hugeicons/core-free-icons";
 import { toast } from "sonner";
@@ -27,6 +27,7 @@ import {
 import { useNitxUiTranslation } from "../../i18n/nitxuilib";
 import { describeActionError, isPermissionDenied } from "../../lib/api-errors";
 import { canManageSpace } from "./member-role-config";
+import { createLatestLoad, loadMembersAndInvitations } from "./load-members";
 
 export interface MembersAndNumbersProps {
   spaceId: string;
@@ -42,7 +43,9 @@ export interface MembersAndNumbersProps {
    * The signed-in user's role in this space ("owner", "manager", ...). Roles
    * that can't manage the space see the members read-only: no invite, role
    * menu, Remove, invitation actions or rename. Leave it out to show every
-   * control, as before.
+   * control, as before; pass null when the user is known but their role isn't,
+   * to keep the space read-only. resolveSpaceRole works it out from the
+   * space's owner_id.
    */
   currentUserRole?: string | null;
 }
@@ -106,28 +109,32 @@ const MembersAndNumbers = ({
     };
   }, [settingsSpaceImage]);
 
+  const latestLoad = useRef(createLatestLoad()).current;
+
   const fetchData = async () => {
     if (!spaceId || !api) return;
 
+    const load = latestLoad.start();
     setLoading(true);
     try {
-      const [membersData, invitationsData] = await Promise.all([
-        api.fetchMembers(spaceId),
-        api.fetchInvitations(spaceId),
-      ]);
+      const { members: membersData, invitations: invitationsData } =
+        await loadMembersAndInvitations(api, spaceId, { canManage });
+      // A newer load (for example once the user's role is known) wins.
+      if (!latestLoad.isLatest(load)) return;
 
-      setMembers(membersData || []);
-      setInvitations(invitationsData || []);
+      setMembers(membersData);
+      setInvitations(invitationsData);
 
       if (api.fetchStats) {
         const stats = await api.fetchStats();
+        if (!latestLoad.isLatest(load)) return;
         setScreensCount(stats.screens);
         setLicenseCount(stats.licenses);
       }
     } catch (error) {
-      console.error("Failed to fetch data", error);
+      if (latestLoad.isLatest(load)) console.error("Failed to fetch data", error);
     } finally {
-      setLoading(false);
+      if (latestLoad.isLatest(load)) setLoading(false);
     }
   };
 
@@ -135,7 +142,7 @@ const MembersAndNumbers = ({
     if (isOpen && spaceId) {
       fetchData();
     }
-  }, [api, isOpen, spaceId]);
+  }, [api, isOpen, spaceId, canManage]);
 
   if (!isOpen || !spaceId || !api) return null;
 
