@@ -598,7 +598,8 @@ var nitxuilib_default = {
       next: "\u0627\u0644\u062A\u0627\u0644\u064A",
       pageCount: "{{current}} / {{total}} \u0635\u0641\u062D\u0627\u062A"
     },
-    settingsOwnerOnly: "\u064A\u0645\u0643\u0646 \u0644\u0645\u0627\u0644\u0643 \u0627\u0644\u0645\u0633\u0627\u062D\u0629 \u0641\u0642\u0637 \u062A\u063A\u064A\u064A\u0631 \u0627\u0644\u0627\u0633\u0645 \u0648\u0627\u0644\u0635\u0648\u0631\u0629."
+    settingsOwnerOnly: "\u064A\u0645\u0643\u0646 \u0644\u0645\u0627\u0644\u0643 \u0627\u0644\u0645\u0633\u0627\u062D\u0629 \u0641\u0642\u0637 \u062A\u063A\u064A\u064A\u0631 \u0627\u0644\u0627\u0633\u0645 \u0648\u0627\u0644\u0635\u0648\u0631\u0629.",
+    loadMembersFailed: "\u062A\u0639\u0630\u0651\u0631 \u062A\u062D\u0645\u064A\u0644 \u0623\u0639\u0636\u0627\u0621 \u0647\u0630\u0647 \u0627\u0644\u0645\u0633\u0627\u062D\u0629."
   },
   membersManager: {
     title: "\u0625\u0636\u0627\u0641\u0629 \u0623\u0639\u0636\u0627\u0621",
@@ -1641,7 +1642,8 @@ var nitxuilib_default2 = {
       next: "Next",
       pageCount: "{{current}} / {{total}} pages"
     },
-    settingsOwnerOnly: "Only the space owner can change the name and image."
+    settingsOwnerOnly: "Only the space owner can change the name and image.",
+    loadMembersFailed: "We couldn't load the members of this space."
   },
   membersManager: {
     title: "Add Members",
@@ -7954,6 +7956,7 @@ var MembersAndNumbers = ({
   const [members, setMembers] = useState11([]);
   const [invitations, setInvitations] = useState11([]);
   const [loading, setLoading] = useState11(false);
+  const [membersStatus, setMembersStatus] = useState11("pending");
   const [searchQuery, setSearchQuery] = useState11("");
   const [memberToRemove, setMemberToRemove] = useState11(null);
   const [invitationToCancel, setInvitationToCancel] = useState11(
@@ -7998,6 +8001,7 @@ var MembersAndNumbers = ({
       if (!latestLoad.isLatest(load)) return;
       setMembers(membersData);
       setInvitations(invitationsData);
+      setMembersStatus("ready");
       if (api.fetchStats) {
         const stats2 = await api.fetchStats();
         if (!latestLoad.isLatest(load)) return;
@@ -8005,7 +8009,10 @@ var MembersAndNumbers = ({
         setLicenseCount(stats2.licenses);
       }
     } catch (error) {
-      if (latestLoad.isLatest(load)) console.error("Failed to fetch data", error);
+      if (latestLoad.isLatest(load)) {
+        console.error("Failed to fetch data", error);
+        setMembersStatus("failed");
+      }
     } finally {
       if (latestLoad.isLatest(load)) setLoading(false);
     }
@@ -8197,7 +8204,13 @@ var MembersAndNumbers = ({
       canManage
     }
   ) : null;
-  const membersContent = /* @__PURE__ */ jsx45(
+  const membersContent = membersStatus === "failed" ? /* @__PURE__ */ jsx45(
+    error_state_default,
+    {
+      message: t("membersAndNumbers.loadMembersFailed"),
+      onRetry: fetchData
+    }
+  ) : /* @__PURE__ */ jsx45(
     MembersTable_default,
     {
       items: paginatedMembers,
@@ -8238,8 +8251,8 @@ var MembersAndNumbers = ({
           {
             title: t("manageMembersModal.title"),
             stats,
-            loading,
-            pendingInvitesContent,
+            loading: loading || membersStatus === "pending",
+            pendingInvitesContent: membersStatus === "failed" ? null : pendingInvitesContent,
             membersContent
           }
         ),

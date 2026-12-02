@@ -591,7 +591,8 @@
       "next": "التالي",
       "pageCount": "{{current}} / {{total}} صفحات"
     },
-    "settingsOwnerOnly": "يمكن لمالك المساحة فقط تغيير الاسم والصورة."
+    "settingsOwnerOnly": "يمكن لمالك المساحة فقط تغيير الاسم والصورة.",
+    "loadMembersFailed": "تعذّر تحميل أعضاء هذه المساحة."
   },
   "membersManager": {
     "title": "إضافة أعضاء",

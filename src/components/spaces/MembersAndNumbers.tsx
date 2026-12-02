@@ -28,6 +28,7 @@ import { useNitxUiTranslation } from "../../i18n/nitxuilib";
 import { describeActionError, isPermissionDenied } from "../../lib/api-errors";
 import { canManageSpace } from "./member-role-config";
 import { createLatestLoad, loadMembersAndInvitations } from "./load-members";
+import ErrorState from "../ui/error-state";
 
 export interface MembersAndNumbersProps {
   spaceId: string;
@@ -71,6 +72,9 @@ const MembersAndNumbers = ({
   const [members, setMembers] = useState<Member[]>([]);
   const [invitations, setInvitations] = useState<Invitation[]>([]);
   const [loading, setLoading] = useState(false);
+  // "No members yet" only after the members request succeeds; an error with
+  // Try again when it fails.
+  const [membersStatus, setMembersStatus] = useState<"pending" | "ready" | "failed">("pending");
   const [searchQuery, setSearchQuery] = useState("");
   const [memberToRemove, setMemberToRemove] = useState<Member | null>(null);
   const [invitationToCancel, setInvitationToCancel] = useState<Invitation | null>(
@@ -124,6 +128,7 @@ const MembersAndNumbers = ({
 
       setMembers(membersData);
       setInvitations(invitationsData);
+      setMembersStatus("ready");
 
       if (api.fetchStats) {
         const stats = await api.fetchStats();
@@ -132,7 +137,10 @@ const MembersAndNumbers = ({
         setLicenseCount(stats.licenses);
       }
     } catch (error) {
-      if (latestLoad.isLatest(load)) console.error("Failed to fetch data", error);
+      if (latestLoad.isLatest(load)) {
+        console.error("Failed to fetch data", error);
+        setMembersStatus("failed");
+      }
     } finally {
       if (latestLoad.isLatest(load)) setLoading(false);
     }
@@ -363,7 +371,12 @@ const MembersAndNumbers = ({
       />
     ) : null;
 
-  const membersContent = (
+  const membersContent = membersStatus === "failed" ? (
+    <ErrorState
+      message={t("membersAndNumbers.loadMembersFailed")}
+      onRetry={fetchData}
+    />
+  ) : (
     <MembersTable
       items={paginatedMembers}
       memberCount={members.length}
@@ -403,8 +416,8 @@ const MembersAndNumbers = ({
             <MembersTabContent
               title={t("manageMembersModal.title")}
               stats={stats}
-              loading={loading}
-              pendingInvitesContent={pendingInvitesContent}
+              loading={loading || membersStatus === "pending"}
+              pendingInvitesContent={membersStatus === "failed" ? null : pendingInvitesContent}
               membersContent={membersContent}
             />
           }
