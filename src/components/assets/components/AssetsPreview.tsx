@@ -2,7 +2,15 @@
 
 import React from "react";
 import { createPortal } from "react-dom";
-import { ChevronLeft, ChevronRight, X, Download } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  X,
+  Download,
+  Plus,
+  Minus,
+  ZoomOut,
+} from "lucide-react";
 
 import { Button } from "../../ui/button";
 import { useNitxUiTranslation } from "../../../i18n/nitxuilib";
@@ -22,6 +30,53 @@ interface AssetsPreviewProps {
   onDownload?: (asset: Asset) => void;
 }
 
+const ZOOM_STEP = 0.25;
+const ZOOM_MIN = 0.5;
+const ZOOM_MAX = 3;
+
+/** Zoom in, reset and zoom out for pictures. */
+const ZoomPill = ({
+  zoom,
+  onZoom,
+}: {
+  zoom: number;
+  onZoom: (zoom: number) => void;
+}) => {
+  const { t } = useNitxUiTranslation();
+  const button =
+    "flex size-8 items-center justify-center rounded-lg outline-none transition-colors hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white disabled:cursor-not-allowed disabled:opacity-40";
+  return (
+    <div className="flex h-12 items-center gap-1 rounded-xl bg-zinc-900/90 px-2 text-white">
+      <button
+        type="button"
+        aria-label={t("assets.assetsPreview.zoomIn")}
+        disabled={zoom >= ZOOM_MAX}
+        onClick={() => onZoom(Math.min(ZOOM_MAX, zoom + ZOOM_STEP))}
+        className={button}
+      >
+        <Plus className="h-4 w-4" />
+      </button>
+      <button
+        type="button"
+        aria-label={t("assets.assetsPreview.zoomReset")}
+        onClick={() => onZoom(1)}
+        className={`${button} text-white/70`}
+      >
+        <ZoomOut className="h-4 w-4" />
+      </button>
+      <button
+        type="button"
+        aria-label={t("assets.assetsPreview.zoomOut")}
+        disabled={zoom <= ZOOM_MIN}
+        onClick={() => onZoom(Math.max(ZOOM_MIN, zoom - ZOOM_STEP))}
+        className={button}
+      >
+        <Minus className="h-4 w-4" />
+      </button>
+    </div>
+  );
+};
+
 const AssetsPreview: React.FC<AssetsPreviewProps> = ({
   previewAsset,
   previewIndex,
@@ -33,6 +88,57 @@ const AssetsPreview: React.FC<AssetsPreviewProps> = ({
 }) => {
   const { t } = useNitxUiTranslation();
   const { images } = useAssetsConfig();
+  const [zoom, setZoom] = React.useState(1);
+  const strip = React.useRef<HTMLDivElement>(null);
+  const canZoom = previewAsset.type === "image";
+
+  // Each file opens at its own size.
+  React.useEffect(() => setZoom(1), [previewIndex]);
+
+  // The strip keeps the current file in view as the arrows move through it.
+  React.useEffect(() => {
+    const current = strip.current?.querySelector<HTMLElement>(
+      `[data-preview-thumb="${previewIndex}"]`
+    );
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    current?.scrollIntoView({
+      inline: "center",
+      block: "nearest",
+      behavior: calm ? "auto" : "smooth",
+    });
+  }, [previewIndex]);
+
+  // Arrow keys move between files and Escape closes, unless something on
+  // top (a menu, a document viewer field) has already handled the key.
+  React.useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.defaultPrevented) return;
+      if (event.key === "Escape") setPreviewAsset(null);
+      if (
+        event.key === "ArrowRight" &&
+        previewIndex < filteredAssets.length - 1
+      ) {
+        handlePreviewNavigation("next");
+      }
+      if (event.key === "ArrowLeft" && previewIndex > 0) {
+        handlePreviewNavigation("prev");
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [
+    previewIndex,
+    filteredAssets.length,
+    handlePreviewNavigation,
+    setPreviewAsset,
+  ]);
+
+  const openAt = (index: number) => {
+    const asset = filteredAssets[index];
+    if (!asset) return;
+    setPreviewAsset(asset);
+    setPreviewIndex(index);
+  };
 
   const renderMedia = () => {
     if (previewAsset.type === "image") {
@@ -40,7 +146,8 @@ const AssetsPreview: React.FC<AssetsPreviewProps> = ({
         <img
           src={previewAsset.image.compressed_path}
           alt={previewAsset.name}
-          className="max-w-full max-h-[80vh] object-contain"
+          style={{ transform: `scale(${zoom})` }}
+          className="max-w-full max-h-full object-contain origin-center transition-transform duration-150"
         />
       );
     }
@@ -84,26 +191,6 @@ const AssetsPreview: React.FC<AssetsPreviewProps> = ({
     );
   };
 
-  const getThumbnailWindow = () => {
-    const total = filteredAssets.length;
-
-    if (total <= 4) {
-      return [0, total];
-    }
-
-    // Keep the window locked to 5 items.
-    if (previewIndex <= 1) {
-      return [0, 5];
-    }
-
-    if (previewIndex >= total - 2) {
-      return [total - 5, total];
-    }
-
-    return [previewIndex - 2, previewIndex + 3];
-  };
-
-  const [start, end] = getThumbnailWindow();
 
   const modalContent = (
     <div
@@ -122,10 +209,11 @@ const AssetsPreview: React.FC<AssetsPreviewProps> = ({
             app, where the page is drawn behind the phone's status bar, the
             row starts below it: --safe-top is that bar's height there and
             0px (or unset) everywhere else. */}
-        <div className="flex items-center justify-between gap-3 px-6 pb-4 pt-[calc(1rem+var(--safe-top,0px))] text-white flex-shrink-0">
+        <div className="relative flex items-center justify-between gap-3 px-6 pb-4 pt-[calc(1rem+var(--safe-top,0px))] text-white flex-shrink-0">
           {/* This side gives way: a long name is cut with an ellipsis and the
-              buttons keep their place. */}
-          <div className="flex min-w-0 flex-1 items-center gap-4">
+              buttons keep their place. On desktop it also stops short of the
+              zoom controls in the middle. */}
+          <div className="flex min-w-0 flex-1 items-center gap-4 lg:max-w-[calc(50%-5rem)]">
             <h2
               className="min-w-0 truncate text-lg font-medium max-w-md"
               title={previewAsset.name}
@@ -137,6 +225,11 @@ const AssetsPreview: React.FC<AssetsPreviewProps> = ({
               {filteredAssets.length}
             </span>
           </div>
+          {canZoom && (
+            <div className="absolute start-1/2 top-[calc(0.5rem+var(--safe-top,0px))] hidden -translate-x-1/2 rtl:translate-x-1/2 lg:block">
+              <ZoomPill zoom={zoom} onZoom={setZoom} />
+            </div>
+          )}
           <div className="flex shrink-0 items-center gap-2">
             {onDownload && (
               <Button
@@ -159,8 +252,15 @@ const AssetsPreview: React.FC<AssetsPreviewProps> = ({
           </div>
         </div>
 
+        {/* Phones: the header row is full, so zoom gets its own row. */}
+        {canZoom && (
+          <div className="flex shrink-0 justify-center pb-2 lg:hidden">
+            <ZoomPill zoom={zoom} onZoom={setZoom} />
+          </div>
+        )}
+
         {/* Main content */}
-        <div className="flex-1 flex items-center justify-center relative w-full min-h-0 pb-6">
+        <div className="flex-1 flex items-center justify-center relative w-full min-h-0 pb-6 overflow-auto">
           <button
             className="absolute start-8 top-1/2 -translate-y-1/2 z-10 disabled:opacity-30 disabled:cursor-not-allowed bg-black/50 hover:bg-black/70 text-white p-3 rounded-full transition-all"
             onClick={() => handlePreviewNavigation("prev")}
@@ -170,7 +270,7 @@ const AssetsPreview: React.FC<AssetsPreviewProps> = ({
             <ChevronLeft className="h-6 w-6 rtl:rotate-180" />
           </button>
 
-          <div className="flex items-center justify-center w-full h-full max-h-[80vh]">
+          <div className="flex items-center justify-center w-full h-full max-h-[80vh] px-4 lg:px-24">
             {renderMedia()}
           </div>
 
@@ -184,85 +284,93 @@ const AssetsPreview: React.FC<AssetsPreviewProps> = ({
           </button>
         </div>
 
-        {/* Footer thumbnails */}
-        <div className="w-full pt-6 pb-8 flex-shrink-0">
-          <div className="flex items-center justify-center gap-2 overflow-x-auto w-full px-6">
-            {filteredAssets.slice(start, end).map((asset, idx) => {
-              const actualIndex = start + idx;
-              return (
-                <button
-                  key={asset.uuid}
-                  className={`flex-shrink-0 w-16 h-16 rounded-lg outline-none overflow-hidden border-2 transition-all ${
-                    actualIndex === previewIndex
-                      ? "border-white"
-                      : "border-transparent opacity-60 hover:opacity-80"
-                  }`}
-                  onClick={() => {
-                    const index = filteredAssets.findIndex(
-                      (a) => a.uuid === asset.uuid
-                    );
-                    setPreviewAsset(asset);
-                    if (index !== -1) {
-                      setPreviewIndex(index);
-                    }
-                  }}
-                >
-                  {asset.type === "image" && (
-                    <img
-                      src={asset.image.compressed_path || images.clock}
-                      alt={asset.name}
-                      className="w-full h-full object-cover bg-yellow-50"
-                    />
-                  )}
-                  {asset.type === "link" && !asset.link.thumbnail_url && (
-                    <img
-                      src={asset.link.thumbnail_url || images.linkFallback}
-                      alt={asset.name}
-                      className="w-full h-full object-cover bg-yellow-50"
-                    />
-                  )}
-                  {asset.type === "link" && asset.link.thumbnail_url && (
-                    <iframe
-                      src={asset.link.url}
-                      className="w-full h-full lg:aspect-square"
-                      title="URL Preview"
-                    />
-                  )}
-                  {asset.type === "video" && (
-                    <div className="w-full h-full bg-gray-700 flex items-center justify-center">
-                      <svg
-                        className="w-6 h-6 text-white"
-                        fill="currentColor"
-                        viewBox="0 0 20 20"
-                      >
-                        <path
-                          fillRule="evenodd"
-                          d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"
-                          clipRule="evenodd"
+        {/* Footer thumbnails: every file, in the order the arrows go
+            through them. A long strip scrolls sideways and keeps the current
+            file in view. */}
+        {filteredAssets.length > 1 && (
+          <div className="w-full pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] flex-shrink-0 lg:pt-6 lg:pb-8">
+            <div
+              ref={strip}
+              role="toolbar"
+              aria-label={t("assets.assetsPreview.files")}
+              className="w-full overflow-x-auto px-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            >
+              <div className="mx-auto flex w-max items-center gap-2 p-1">
+                {filteredAssets.map((asset, actualIndex) => {
+                  const active = actualIndex === previewIndex;
+                  return (
+                    <button
+                      key={asset.uuid}
+                      type="button"
+                      data-preview-thumb={actualIndex}
+                      aria-label={asset.name}
+                      aria-current={active ? "true" : undefined}
+                      title={asset.name}
+                      className={`flex-shrink-0 w-12 h-12 sm:w-16 sm:h-16 rounded-lg outline-none overflow-hidden border-2 transition-all focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black ${
+                        active
+                          ? "border-white"
+                          : "border-transparent opacity-60 hover:opacity-80"
+                      }`}
+                      onClick={() => openAt(actualIndex)}
+                    >
+                      {asset.type === "image" && (
+                        <img
+                          src={asset.image.compressed_path || images.clock}
+                          alt={asset.name}
+                          className="w-full h-full object-cover bg-yellow-50"
                         />
-                      </svg>
-                    </div>
-                  )}
-                  {asset.type === "document" && (
-                    <div className="w-full h-full bg-gray-700 flex items-center justify-center">
-                      <svg
-                        className="w-6 h-6 text-white"
-                        fill="currentColor"
-                        viewBox="0 0 20 20"
-                      >
-                        <path
-                          fillRule="evenodd"
-                          d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4z"
-                          clipRule="evenodd"
+                      )}
+                      {asset.type === "link" && !asset.link.thumbnail_url && (
+                        <img
+                          src={asset.link.thumbnail_url || images.linkFallback}
+                          alt={asset.name}
+                          className="w-full h-full object-cover bg-yellow-50"
                         />
-                      </svg>
-                    </div>
-                  )}
-                </button>
-              );
-            })}
+                      )}
+                      {asset.type === "link" && asset.link.thumbnail_url && (
+                        <iframe
+                          src={asset.link.url}
+                          className="w-full h-full lg:aspect-square"
+                          title="URL Preview"
+                        />
+                      )}
+                      {asset.type === "video" && (
+                        <div className="w-full h-full bg-gray-700 flex items-center justify-center">
+                          <svg
+                            className="w-6 h-6 text-white"
+                            fill="currentColor"
+                            viewBox="0 0 20 20"
+                          >
+                            <path
+                              fillRule="evenodd"
+                              d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"
+                              clipRule="evenodd"
+                            />
+                          </svg>
+                        </div>
+                      )}
+                      {asset.type === "document" && (
+                        <div className="w-full h-full bg-gray-700 flex items-center justify-center">
+                          <svg
+                            className="w-6 h-6 text-white"
+                            fill="currentColor"
+                            viewBox="0 0 20 20"
+                          >
+                            <path
+                              fillRule="evenodd"
+                              d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4z"
+                              clipRule="evenodd"
+                            />
+                          </svg>
+                        </div>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           </div>
-        </div>
+        )}
       </div>
     </div>
   );

@@ -823,7 +823,11 @@
       "documentErrorHint": "It may be damaged, or the file could not be reached. You can try again, open it in a new tab or download it.",
       "documentProtected": "This document is password protected",
       "documentProtectedHint": "Open it in a new tab or download it to enter the password.",
-      "documentUnsupported": "No preview for this document type"
+      "documentUnsupported": "No preview for this document type",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "zoomReset": "Reset zoom",
+      "files": "Files in this preview"
     },
     "assetsTabbar": {
       "all": "All",
