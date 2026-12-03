@@ -832,7 +832,11 @@ var nitxuilib_default = {
       documentErrorHint: "\u0642\u062F \u064A\u0643\u0648\u0646 \u0627\u0644\u0645\u0644\u0641 \u062A\u0627\u0644\u0641\u064B\u0627 \u0623\u0648 \u063A\u064A\u0631 \u0645\u062A\u0627\u062D. \u064A\u0645\u0643\u0646\u0643 \u0625\u0639\u0627\u062F\u0629 \u0627\u0644\u0645\u062D\u0627\u0648\u0644\u0629 \u0623\u0648 \u0641\u062A\u062D\u0647 \u0641\u064A \u062A\u0628\u0648\u064A\u0628 \u062C\u062F\u064A\u062F \u0623\u0648 \u062A\u0646\u0632\u064A\u0644\u0647.",
       documentProtected: "\u0647\u0630\u0627 \u0627\u0644\u0645\u0633\u062A\u0646\u062F \u0645\u062D\u0645\u064A \u0628\u0643\u0644\u0645\u0629 \u0645\u0631\u0648\u0631",
       documentProtectedHint: "\u0627\u0641\u062A\u062D\u0647 \u0641\u064A \u062A\u0628\u0648\u064A\u0628 \u062C\u062F\u064A\u062F \u0623\u0648 \u0646\u0632\u0651\u0644\u0647 \u0644\u0625\u062F\u062E\u0627\u0644 \u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631.",
-      documentUnsupported: "\u0644\u0627 \u062A\u062A\u0648\u0641\u0631 \u0645\u0639\u0627\u064A\u0646\u0629 \u0644\u0647\u0630\u0627 \u0627\u0644\u0646\u0648\u0639 \u0645\u0646 \u0627\u0644\u0645\u0633\u062A\u0646\u062F\u0627\u062A"
+      documentUnsupported: "\u0644\u0627 \u062A\u062A\u0648\u0641\u0631 \u0645\u0639\u0627\u064A\u0646\u0629 \u0644\u0647\u0630\u0627 \u0627\u0644\u0646\u0648\u0639 \u0645\u0646 \u0627\u0644\u0645\u0633\u062A\u0646\u062F\u0627\u062A",
+      zoomIn: "\u062A\u0643\u0628\u064A\u0631",
+      zoomOut: "\u062A\u0635\u063A\u064A\u0631",
+      zoomReset: "\u0625\u0639\u0627\u062F\u0629 \u0627\u0644\u062D\u062C\u0645",
+      files: "\u0627\u0644\u0645\u0644\u0641\u0627\u062A \u0641\u064A \u0647\u0630\u0647 \u0627\u0644\u0645\u0639\u0627\u064A\u0646\u0629"
     },
     assetsTabbar: {
       all: "\u0627\u0644\u0643\u0644",
@@ -1881,7 +1885,11 @@ var nitxuilib_default2 = {
       documentErrorHint: "It may be damaged, or the file could not be reached. You can try again, open it in a new tab or download it.",
       documentProtected: "This document is password protected",
       documentProtectedHint: "Open it in a new tab or download it to enter the password.",
-      documentUnsupported: "No preview for this document type"
+      documentUnsupported: "No preview for this document type",
+      zoomIn: "Zoom in",
+      zoomOut: "Zoom out",
+      zoomReset: "Reset zoom",
+      files: "Files in this preview"
     },
     assetsTabbar: {
       all: "All",
@@ -11176,7 +11184,7 @@ function useLazyLoading(items, options = {}) {
 }
 
 // src/components/assets/components/AssetsBrowser.tsx
-import React44, { useEffect as useEffect23, useState as useState27 } from "react";
+import React45, { useEffect as useEffect23, useState as useState27 } from "react";
 import { toast as toast11 } from "sonner";
 import { useQueryClient as useQueryClient4 } from "@tanstack/react-query";
 
@@ -13309,8 +13317,17 @@ var AssetCardSkeleton = ({
 var AssetCard_default = AssetCard;
 
 // src/components/assets/components/AssetsPreview.tsx
+import React37 from "react";
 import { createPortal } from "react-dom";
-import { ChevronLeft as ChevronLeft5, ChevronRight as ChevronRight8, X as X5, Download as Download4 } from "lucide-react";
+import {
+  ChevronLeft as ChevronLeft5,
+  ChevronRight as ChevronRight8,
+  X as X5,
+  Download as Download4,
+  Plus as Plus3,
+  Minus,
+  ZoomOut as ZoomOut2
+} from "lucide-react";
 
 // src/components/assets/components/DocumentPreview.tsx
 import React36 from "react";
@@ -13662,6 +13679,50 @@ var DocumentPreview_default = DocumentPreview;
 
 // src/components/assets/components/AssetsPreview.tsx
 import { jsx as jsx70, jsxs as jsxs51 } from "react/jsx-runtime";
+var ZOOM_STEP2 = 0.25;
+var ZOOM_MIN2 = 0.5;
+var ZOOM_MAX2 = 3;
+var ZoomPill = ({
+  zoom,
+  onZoom
+}) => {
+  const { t } = useNitxUiTranslation();
+  const button = "flex size-8 items-center justify-center rounded-lg outline-none transition-colors hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white disabled:cursor-not-allowed disabled:opacity-40";
+  return /* @__PURE__ */ jsxs51("div", { className: "flex h-12 items-center gap-1 rounded-xl bg-zinc-900/90 px-2 text-white", children: [
+    /* @__PURE__ */ jsx70(
+      "button",
+      {
+        type: "button",
+        "aria-label": t("assets.assetsPreview.zoomIn"),
+        disabled: zoom >= ZOOM_MAX2,
+        onClick: () => onZoom(Math.min(ZOOM_MAX2, zoom + ZOOM_STEP2)),
+        className: button,
+        children: /* @__PURE__ */ jsx70(Plus3, { className: "h-4 w-4" })
+      }
+    ),
+    /* @__PURE__ */ jsx70(
+      "button",
+      {
+        type: "button",
+        "aria-label": t("assets.assetsPreview.zoomReset"),
+        onClick: () => onZoom(1),
+        className: `${button} text-white/70`,
+        children: /* @__PURE__ */ jsx70(ZoomOut2, { className: "h-4 w-4" })
+      }
+    ),
+    /* @__PURE__ */ jsx70(
+      "button",
+      {
+        type: "button",
+        "aria-label": t("assets.assetsPreview.zoomOut"),
+        disabled: zoom <= ZOOM_MIN2,
+        onClick: () => onZoom(Math.max(ZOOM_MIN2, zoom - ZOOM_STEP2)),
+        className: button,
+        children: /* @__PURE__ */ jsx70(Minus, { className: "h-4 w-4" })
+      }
+    )
+  ] });
+};
 var AssetsPreview = ({
   previewAsset,
   previewIndex,
@@ -13673,6 +13734,46 @@ var AssetsPreview = ({
 }) => {
   const { t } = useNitxUiTranslation();
   const { images } = useAssetsConfig();
+  const [zoom, setZoom] = React37.useState(1);
+  const strip = React37.useRef(null);
+  const canZoom = previewAsset.type === "image";
+  React37.useEffect(() => setZoom(1), [previewIndex]);
+  React37.useEffect(() => {
+    const current = strip.current?.querySelector(
+      `[data-preview-thumb="${previewIndex}"]`
+    );
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    current?.scrollIntoView({
+      inline: "center",
+      block: "nearest",
+      behavior: calm ? "auto" : "smooth"
+    });
+  }, [previewIndex]);
+  React37.useEffect(() => {
+    const onKey = (event) => {
+      if (event.defaultPrevented) return;
+      if (event.key === "Escape") setPreviewAsset(null);
+      if (event.key === "ArrowRight" && previewIndex < filteredAssets.length - 1) {
+        handlePreviewNavigation("next");
+      }
+      if (event.key === "ArrowLeft" && previewIndex > 0) {
+        handlePreviewNavigation("prev");
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [
+    previewIndex,
+    filteredAssets.length,
+    handlePreviewNavigation,
+    setPreviewAsset
+  ]);
+  const openAt = (index) => {
+    const asset = filteredAssets[index];
+    if (!asset) return;
+    setPreviewAsset(asset);
+    setPreviewIndex(index);
+  };
   const renderMedia = () => {
     if (previewAsset.type === "image") {
       return /* @__PURE__ */ jsx70(
@@ -13680,7 +13781,8 @@ var AssetsPreview = ({
         {
           src: previewAsset.image.compressed_path,
           alt: previewAsset.name,
-          className: "max-w-full max-h-[80vh] object-contain"
+          style: { transform: `scale(${zoom})` },
+          className: "max-w-full max-h-full object-contain origin-center transition-transform duration-150"
         }
       );
     }
@@ -13720,20 +13822,6 @@ var AssetsPreview = ({
     }
     return /* @__PURE__ */ jsx70("div", { className: "text-white", children: t("assets.assetsPreview.notAvailable") });
   };
-  const getThumbnailWindow = () => {
-    const total = filteredAssets.length;
-    if (total <= 4) {
-      return [0, total];
-    }
-    if (previewIndex <= 1) {
-      return [0, 5];
-    }
-    if (previewIndex >= total - 2) {
-      return [total - 5, total];
-    }
-    return [previewIndex - 2, previewIndex + 3];
-  };
-  const [start, end] = getThumbnailWindow();
   const modalContent = /* @__PURE__ */ jsx70(
     "div",
     {
@@ -13747,8 +13835,8 @@ var AssetsPreview = ({
         zIndex: 99999
       },
       children: /* @__PURE__ */ jsxs51("div", { className: "relative w-full h-full max-w-none flex flex-col", children: [
-        /* @__PURE__ */ jsxs51("div", { className: "flex items-center justify-between gap-3 px-6 pb-4 pt-[calc(1rem+var(--safe-top,0px))] text-white flex-shrink-0", children: [
-          /* @__PURE__ */ jsxs51("div", { className: "flex min-w-0 flex-1 items-center gap-4", children: [
+        /* @__PURE__ */ jsxs51("div", { className: "relative flex items-center justify-between gap-3 px-6 pb-4 pt-[calc(1rem+var(--safe-top,0px))] text-white flex-shrink-0", children: [
+          /* @__PURE__ */ jsxs51("div", { className: "flex min-w-0 flex-1 items-center gap-4 lg:max-w-[calc(50%-5rem)]", children: [
             /* @__PURE__ */ jsx70(
               "h2",
               {
@@ -13765,6 +13853,7 @@ var AssetsPreview = ({
               filteredAssets.length
             ] })
           ] }),
+          canZoom && /* @__PURE__ */ jsx70("div", { className: "absolute start-1/2 top-[calc(0.5rem+var(--safe-top,0px))] hidden -translate-x-1/2 rtl:translate-x-1/2 lg:block", children: /* @__PURE__ */ jsx70(ZoomPill, { zoom, onZoom: setZoom }) }),
           /* @__PURE__ */ jsxs51("div", { className: "flex shrink-0 items-center gap-2", children: [
             onDownload && /* @__PURE__ */ jsx70(
               Button,
@@ -13788,7 +13877,8 @@ var AssetsPreview = ({
             )
           ] })
         ] }),
-        /* @__PURE__ */ jsxs51("div", { className: "flex-1 flex items-center justify-center relative w-full min-h-0 pb-6", children: [
+        canZoom && /* @__PURE__ */ jsx70("div", { className: "flex shrink-0 justify-center pb-2 lg:hidden", children: /* @__PURE__ */ jsx70(ZoomPill, { zoom, onZoom: setZoom }) }),
+        /* @__PURE__ */ jsxs51("div", { className: "flex-1 flex items-center justify-center relative w-full min-h-0 pb-6 overflow-auto", children: [
           /* @__PURE__ */ jsx70(
             "button",
             {
@@ -13799,7 +13889,7 @@ var AssetsPreview = ({
               children: /* @__PURE__ */ jsx70(ChevronLeft5, { className: "h-6 w-6 rtl:rotate-180" })
             }
           ),
-          /* @__PURE__ */ jsx70("div", { className: "flex items-center justify-center w-full h-full max-h-[80vh]", children: renderMedia() }),
+          /* @__PURE__ */ jsx70("div", { className: "flex items-center justify-center w-full h-full max-h-[80vh] px-4 lg:px-24", children: renderMedia() }),
           /* @__PURE__ */ jsx70(
             "button",
             {
@@ -13811,83 +13901,89 @@ var AssetsPreview = ({
             }
           )
         ] }),
-        /* @__PURE__ */ jsx70("div", { className: "w-full pt-6 pb-8 flex-shrink-0", children: /* @__PURE__ */ jsx70("div", { className: "flex items-center justify-center gap-2 overflow-x-auto w-full px-6", children: filteredAssets.slice(start, end).map((asset, idx) => {
-          const actualIndex = start + idx;
-          return /* @__PURE__ */ jsxs51(
-            "button",
-            {
-              className: `flex-shrink-0 w-16 h-16 rounded-lg outline-none overflow-hidden border-2 transition-all ${actualIndex === previewIndex ? "border-white" : "border-transparent opacity-60 hover:opacity-80"}`,
-              onClick: () => {
-                const index = filteredAssets.findIndex(
-                  (a) => a.uuid === asset.uuid
-                );
-                setPreviewAsset(asset);
-                if (index !== -1) {
-                  setPreviewIndex(index);
-                }
-              },
-              children: [
-                asset.type === "image" && /* @__PURE__ */ jsx70(
-                  "img",
-                  {
-                    src: asset.image.compressed_path || images.clock,
-                    alt: asset.name,
-                    className: "w-full h-full object-cover bg-yellow-50"
-                  }
-                ),
-                asset.type === "link" && !asset.link.thumbnail_url && /* @__PURE__ */ jsx70(
-                  "img",
-                  {
-                    src: asset.link.thumbnail_url || images.linkFallback,
-                    alt: asset.name,
-                    className: "w-full h-full object-cover bg-yellow-50"
-                  }
-                ),
-                asset.type === "link" && asset.link.thumbnail_url && /* @__PURE__ */ jsx70(
-                  "iframe",
-                  {
-                    src: asset.link.url,
-                    className: "w-full h-full lg:aspect-square",
-                    title: "URL Preview"
-                  }
-                ),
-                asset.type === "video" && /* @__PURE__ */ jsx70("div", { className: "w-full h-full bg-gray-700 flex items-center justify-center", children: /* @__PURE__ */ jsx70(
-                  "svg",
-                  {
-                    className: "w-6 h-6 text-white",
-                    fill: "currentColor",
-                    viewBox: "0 0 20 20",
-                    children: /* @__PURE__ */ jsx70(
-                      "path",
+        filteredAssets.length > 1 && /* @__PURE__ */ jsx70("div", { className: "w-full pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] flex-shrink-0 lg:pt-6 lg:pb-8", children: /* @__PURE__ */ jsx70(
+          "div",
+          {
+            ref: strip,
+            role: "toolbar",
+            "aria-label": t("assets.assetsPreview.files"),
+            className: "w-full overflow-x-auto px-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+            children: /* @__PURE__ */ jsx70("div", { className: "mx-auto flex w-max items-center gap-2 p-1", children: filteredAssets.map((asset, actualIndex) => {
+              const active = actualIndex === previewIndex;
+              return /* @__PURE__ */ jsxs51(
+                "button",
+                {
+                  type: "button",
+                  "data-preview-thumb": actualIndex,
+                  "aria-label": asset.name,
+                  "aria-current": active ? "true" : void 0,
+                  title: asset.name,
+                  className: `flex-shrink-0 w-12 h-12 sm:w-16 sm:h-16 rounded-lg outline-none overflow-hidden border-2 transition-all focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black ${active ? "border-white" : "border-transparent opacity-60 hover:opacity-80"}`,
+                  onClick: () => openAt(actualIndex),
+                  children: [
+                    asset.type === "image" && /* @__PURE__ */ jsx70(
+                      "img",
                       {
-                        fillRule: "evenodd",
-                        d: "M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z",
-                        clipRule: "evenodd"
+                        src: asset.image.compressed_path || images.clock,
+                        alt: asset.name,
+                        className: "w-full h-full object-cover bg-yellow-50"
                       }
-                    )
-                  }
-                ) }),
-                asset.type === "document" && /* @__PURE__ */ jsx70("div", { className: "w-full h-full bg-gray-700 flex items-center justify-center", children: /* @__PURE__ */ jsx70(
-                  "svg",
-                  {
-                    className: "w-6 h-6 text-white",
-                    fill: "currentColor",
-                    viewBox: "0 0 20 20",
-                    children: /* @__PURE__ */ jsx70(
-                      "path",
+                    ),
+                    asset.type === "link" && !asset.link.thumbnail_url && /* @__PURE__ */ jsx70(
+                      "img",
                       {
-                        fillRule: "evenodd",
-                        d: "M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4z",
-                        clipRule: "evenodd"
+                        src: asset.link.thumbnail_url || images.linkFallback,
+                        alt: asset.name,
+                        className: "w-full h-full object-cover bg-yellow-50"
                       }
-                    )
-                  }
-                ) })
-              ]
-            },
-            asset.uuid
-          );
-        }) }) })
+                    ),
+                    asset.type === "link" && asset.link.thumbnail_url && /* @__PURE__ */ jsx70(
+                      "iframe",
+                      {
+                        src: asset.link.url,
+                        className: "w-full h-full lg:aspect-square",
+                        title: "URL Preview"
+                      }
+                    ),
+                    asset.type === "video" && /* @__PURE__ */ jsx70("div", { className: "w-full h-full bg-gray-700 flex items-center justify-center", children: /* @__PURE__ */ jsx70(
+                      "svg",
+                      {
+                        className: "w-6 h-6 text-white",
+                        fill: "currentColor",
+                        viewBox: "0 0 20 20",
+                        children: /* @__PURE__ */ jsx70(
+                          "path",
+                          {
+                            fillRule: "evenodd",
+                            d: "M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z",
+                            clipRule: "evenodd"
+                          }
+                        )
+                      }
+                    ) }),
+                    asset.type === "document" && /* @__PURE__ */ jsx70("div", { className: "w-full h-full bg-gray-700 flex items-center justify-center", children: /* @__PURE__ */ jsx70(
+                      "svg",
+                      {
+                        className: "w-6 h-6 text-white",
+                        fill: "currentColor",
+                        viewBox: "0 0 20 20",
+                        children: /* @__PURE__ */ jsx70(
+                          "path",
+                          {
+                            fillRule: "evenodd",
+                            d: "M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4z",
+                            clipRule: "evenodd"
+                          }
+                        )
+                      }
+                    ) })
+                  ]
+                },
+                asset.uuid
+              );
+            }) })
+          }
+        ) })
       ] })
     }
   );
@@ -13944,11 +14040,11 @@ var LazyLoadingSkeleton = ({
 var LazyLoadingSkeleton_default = LazyLoadingSkeleton;
 
 // src/components/assets/components/ConfirmDeleteDialog.tsx
-import React37 from "react";
+import React38 from "react";
 import { jsx as jsx73, jsxs as jsxs53 } from "react/jsx-runtime";
 var ConfirmDeleteDialog = ({ state, onClose }) => {
   const { t } = useNitxUiTranslation();
-  const [busy, setBusy] = React37.useState(false);
+  const [busy, setBusy] = React38.useState(false);
   if (!state) return null;
   const handleConfirm = async () => {
     setBusy(true);
@@ -14271,11 +14367,11 @@ import { toast as toast10 } from "sonner";
 import { useQueryClient as useQueryClient3 } from "@tanstack/react-query";
 
 // src/components/ui/checkbox.tsx
-import * as React41 from "react";
+import * as React42 from "react";
 import * as CheckboxPrimitive from "@radix-ui/react-checkbox";
 import { Check as Check11 } from "lucide-react";
 import { jsx as jsx77 } from "react/jsx-runtime";
-var Checkbox = React41.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx77(
+var Checkbox = React42.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx77(
   CheckboxPrimitive.Root,
   {
     ref,
@@ -14508,9 +14604,9 @@ import {
 } from "lucide-react";
 
 // src/components/ui/floating-bar.tsx
-import * as React43 from "react";
+import * as React44 from "react";
 import { jsx as jsx79 } from "react/jsx-runtime";
-var FloatingBar = React43.forwardRef(
+var FloatingBar = React44.forwardRef(
   ({ className, barClassName, children, ...props }, ref) => /* @__PURE__ */ jsx79(
     "div",
     {
@@ -14704,8 +14800,8 @@ var AssetsBrowser = ({
   const { data, isLoading: isFetching } = useAssetsQuery(currentFolderId);
   const assetsRaw = data?.assets || [];
   const foldersRaw = data?.folders || [];
-  const assets = React44.useMemo(() => assetsRaw, [JSON.stringify(assetsRaw)]);
-  const folders = React44.useMemo(() => foldersRaw, [JSON.stringify(foldersRaw)]);
+  const assets = React45.useMemo(() => assetsRaw, [JSON.stringify(assetsRaw)]);
+  const folders = React45.useMemo(() => foldersRaw, [JSON.stringify(foldersRaw)]);
   const { mutateAsync: deleteAssets } = useDeleteAssetMutation(currentFolderId);
   const { mutateAsync: deleteFolder } = useDeleteFolderMutation(currentFolderId);
   const { mutateAsync: deleteFolders } = useBulkDeleteFoldersMutation(currentFolderId);
@@ -14736,7 +14832,7 @@ var AssetsBrowser = ({
       setSelected([]);
     }
   }, [enableCheckbox]);
-  const filteredAssets = React44.useMemo(() => {
+  const filteredAssets = React45.useMemo(() => {
     let filtered = assets;
     if (activeTab === "media") {
       filtered = assets.filter(
@@ -14755,7 +14851,7 @@ var AssetsBrowser = ({
     }
     return sortItems(filtered, sortBy);
   }, [assets, activeTab, searchTerm, sortBy]);
-  const filteredDirectories = React44.useMemo(() => {
+  const filteredDirectories = React45.useMemo(() => {
     if (!features.folders || activeTab !== "all") return [];
     let filtered = folders;
     if (searchTerm) {
@@ -14775,7 +14871,7 @@ var AssetsBrowser = ({
     itemsPerBatch: 12,
     rootMargin: "200px"
   });
-  const selectAllItems = React44.useCallback(() => {
+  const selectAllItems = React45.useCallback(() => {
     setSelected([
       ...filteredAssets.map((asset) => asset.uuid),
       ...filteredDirectories.map((folder) => folder.id)
@@ -15349,16 +15445,16 @@ var AssetsBrowser = ({
 var AssetsBrowser_default = AssetsBrowser;
 
 // src/components/assets/links/LinkEditor.tsx
-import React46 from "react";
+import React47 from "react";
 import QRCode2 from "react-qr-code";
 import { toast as toast12 } from "sonner";
 import { useQueryClient as useQueryClient5 } from "@tanstack/react-query";
 
 // src/components/ui/switch.tsx
-import * as React45 from "react";
+import * as React46 from "react";
 import * as SwitchPrimitives from "@radix-ui/react-switch";
 import { jsx as jsx82 } from "react/jsx-runtime";
-var Switch = React45.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx82(
+var Switch = React46.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx82(
   SwitchPrimitives.Root,
   {
     className: cn(
@@ -15407,13 +15503,13 @@ var LinkEditor = (props) => {
   const queryClient = useQueryClient5();
   const linkUuid = props.mode === "edit" ? props.linkUuid : null;
   const { onTitleChange } = props;
-  const [loading, setLoading] = React46.useState(props.mode === "edit");
-  const [saving, setSaving] = React46.useState(false);
-  const [name, setName] = React46.useState("");
-  const [url, setUrl] = React46.useState("");
-  const [showQR, setShowQR] = React46.useState(false);
-  const [qrPosition, setQrPosition] = React46.useState("bottom_right");
-  React46.useEffect(() => {
+  const [loading, setLoading] = React47.useState(props.mode === "edit");
+  const [saving, setSaving] = React47.useState(false);
+  const [name, setName] = React47.useState("");
+  const [url, setUrl] = React47.useState("");
+  const [showQR, setShowQR] = React47.useState(false);
+  const [qrPosition, setQrPosition] = React47.useState("bottom_right");
+  React47.useEffect(() => {
     if (!linkUuid) {
       onTitleChange?.({
         title: t("assets.newLinkPage.newLink"),
@@ -16529,9 +16625,9 @@ import {
 } from "lucide-react";
 
 // src/components/ui/card.tsx
-import * as React48 from "react";
+import * as React49 from "react";
 import { jsx as jsx91 } from "react/jsx-runtime";
-var Card2 = React48.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx91(
+var Card2 = React49.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx91(
   "div",
   {
     ref,
@@ -16543,7 +16639,7 @@ var Card2 = React48.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */
   }
 ));
 Card2.displayName = "Card";
-var CardHeader2 = React48.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx91(
+var CardHeader2 = React49.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx91(
   "div",
   {
     ref,
@@ -16552,7 +16648,7 @@ var CardHeader2 = React48.forwardRef(({ className, ...props }, ref) => /* @__PUR
   }
 ));
 CardHeader2.displayName = "CardHeader";
-var CardTitle2 = React48.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx91(
+var CardTitle2 = React49.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx91(
   "div",
   {
     ref,
@@ -16564,7 +16660,7 @@ var CardTitle2 = React48.forwardRef(({ className, ...props }, ref) => /* @__PURE
   }
 ));
 CardTitle2.displayName = "CardTitle";
-var CardDescription2 = React48.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx91(
+var CardDescription2 = React49.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx91(
   "div",
   {
     ref,
@@ -16573,9 +16669,9 @@ var CardDescription2 = React48.forwardRef(({ className, ...props }, ref) => /* @
   }
 ));
 CardDescription2.displayName = "CardDescription";
-var CardContent2 = React48.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx91("div", { ref, className: cn("p-6 pt-0", className), ...props }));
+var CardContent2 = React49.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx91("div", { ref, className: cn("p-6 pt-0", className), ...props }));
 CardContent2.displayName = "CardContent";
-var CardFooter2 = React48.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx91(
+var CardFooter2 = React49.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx91(
   "div",
   {
     ref,
@@ -16865,10 +16961,10 @@ var AdBlockerNotice = ({
 };
 
 // src/components/search/search-provider.tsx
-import * as React51 from "react";
+import * as React52 from "react";
 
 // src/components/search/search-dialog.tsx
-import * as React50 from "react";
+import * as React51 from "react";
 import * as DialogPrimitive4 from "@radix-ui/react-dialog";
 import { Loader2 as Loader27, Search as Search2, X as X8 } from "lucide-react";
 
@@ -17032,7 +17128,7 @@ function SearchDialog({
   rtl
 }) {
   const { t } = useNitxUiTranslation();
-  const choosingRef = React50.useRef(false);
+  const choosingRef = React51.useRef(false);
   const choose = (hit) => {
     choosingRef.current = true;
     onOpenChange(false);
@@ -17074,20 +17170,20 @@ function SearchPanel({
   onChoose
 }) {
   const { t } = useNitxUiTranslation();
-  const [query, setQuery] = React50.useState("");
-  const [activeId, setActiveId] = React50.useState(null);
+  const [query, setQuery] = React51.useState("");
+  const [activeId, setActiveId] = React51.useState(null);
   const { groups, hits, loading, failed, retry } = useSearchEngine(
     sources,
     query
   );
-  const baseId = React50.useId();
+  const baseId = React51.useId();
   const listboxId = `${baseId}-listbox`;
   const optionId = (index) => `${baseId}-option-${index}`;
   const activeIndex = hits.length === 0 ? -1 : Math.max(
     0,
     hits.findIndex((hit) => hit.id === activeId)
   );
-  React50.useEffect(() => {
+  React51.useEffect(() => {
     if (activeIndex < 0) return;
     document.getElementById(`${baseId}-option-${activeIndex}`)?.scrollIntoView({ block: "nearest" });
   }, [activeIndex, baseId]);
@@ -17231,9 +17327,9 @@ function isSearchShortcut(event, apple) {
 
 // src/components/search/search-provider.tsx
 import { jsx as jsx96, jsxs as jsxs70 } from "react/jsx-runtime";
-var GlobalSearchContext = React51.createContext(null);
+var GlobalSearchContext = React52.createContext(null);
 function useGlobalSearch() {
-  const context = React51.useContext(GlobalSearchContext);
+  const context = React52.useContext(GlobalSearchContext);
   if (!context) {
     throw new Error(
       "useGlobalSearch must be used inside <GlobalSearchProvider>"
@@ -17253,18 +17349,18 @@ function GlobalSearchProvider({
   const { i18n } = useNitxUiTranslation();
   const language = i18n?.resolvedLanguage ?? i18n?.language;
   const isRtl = rtl ?? language?.toLowerCase().startsWith("ar") ?? false;
-  const [open, setOpen] = React51.useState(false);
-  const openRef = React51.useRef(open);
-  const returnFocusRef = React51.useRef(null);
-  const isApple = React51.useSyncExternalStore(
+  const [open, setOpen] = React52.useState(false);
+  const openRef = React52.useRef(open);
+  const returnFocusRef = React52.useRef(null);
+  const isApple = React52.useSyncExternalStore(
     subscribe,
     getIsApple,
     getServerIsApple
   );
-  React51.useEffect(() => {
+  React52.useEffect(() => {
     openRef.current = open;
   }, [open]);
-  const openSearch = React51.useCallback(
+  const openSearch = React52.useCallback(
     (returnFocusTo) => {
       const focused = document.activeElement;
       returnFocusRef.current = returnFocusTo ?? (focused instanceof HTMLElement ? focused : null);
@@ -17272,7 +17368,7 @@ function GlobalSearchProvider({
     },
     []
   );
-  React51.useEffect(() => {
+  React52.useEffect(() => {
     if (isApple === null) return;
     const onKeyDown = (event) => {
       if (event.repeat || event.isComposing || !isSearchShortcut(event, isApple)) {
@@ -17285,7 +17381,7 @@ function GlobalSearchProvider({
     window.addEventListener("keydown", onKeyDown, true);
     return () => window.removeEventListener("keydown", onKeyDown, true);
   }, [isApple, openSearch]);
-  const value = React51.useMemo(
+  const value = React52.useMemo(
     () => ({
       openSearch,
       shortcut: isApple === null ? null : searchShortcut(isApple)
