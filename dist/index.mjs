@@ -3029,6 +3029,7 @@ import {
   Loader2,
   Copy,
   Check as Check3,
+  CheckCircle2,
   Plug
 } from "lucide-react";
 import { toast } from "sonner";
@@ -3050,6 +3051,78 @@ var getSharedApiClient = () => {
   }
   return null;
 };
+
+// src/lib/api-errors.ts
+var asErrorLike = (error) => error && typeof error === "object" ? error : null;
+var asStatus = (value) => typeof value === "number" && Number.isInteger(value) && value >= 100 && value <= 599 ? value : void 0;
+function getErrorStatus(error) {
+  const err = asErrorLike(error);
+  if (!err) return void 0;
+  const fromFields = asStatus(err.response?.status) ?? asStatus(typeof err.originalResponse?.getStatus === "function" ? err.originalResponse.getStatus() : void 0) ?? asStatus(err.status) ?? asStatus(err.statusCode);
+  if (fromFields !== void 0) return fromFields;
+  for (const text of [err.details, err.message]) {
+    if (typeof text !== "string") continue;
+    const match = text.match(/response code: (\d{3})\b/);
+    if (match) return Number(match[1]);
+  }
+  return void 0;
+}
+function isPermissionDenied(error) {
+  return getErrorStatus(error) === 403;
+}
+function getServerErrorMessage(error) {
+  const status = getErrorStatus(error);
+  if (status !== 400 && status !== 409 && status !== 422) return void 0;
+  const data = asErrorLike(error)?.response?.data;
+  if (!data || typeof data !== "object") return void 0;
+  const { errors, message } = data;
+  if (errors && typeof errors === "object") {
+    for (const value of Object.values(errors)) {
+      const first = Array.isArray(value) ? value[0] : value;
+      if (typeof first === "string" && first.trim()) return first;
+    }
+  }
+  return typeof message === "string" && message.trim() ? message : void 0;
+}
+function describeActionError(error, fallback, permissionMessage) {
+  return isPermissionDenied(error) ? permissionMessage : fallback;
+}
+
+// src/components/user-account/delete-account.ts
+var DELETE_ACCOUNT_REQUEST_PATH = "/api/users/delete-account";
+var DELETE_ACCOUNT_CONFIRM_PATH = "/api/users/delete-account/confirm";
+var DELETE_ACCOUNT_CODE_LENGTH = 6;
+var DELETE_ACCOUNT_SIGN_OUT_DELAY_MS = 3500;
+function isCompleteDeleteAccountCode(code) {
+  return new RegExp(`^\\d{${DELETE_ACCOUNT_CODE_LENGTH}}$`).test(code.trim());
+}
+function isDeleteAccountCodeAlreadySent(step, status) {
+  return step === "request" && status === 400;
+}
+function deleteAccountErrorMessage(step, status, isRTL) {
+  if (status === 429) {
+    return isRTL ? "\u0645\u062D\u0627\u0648\u0644\u0627\u062A \u0643\u062B\u064A\u0631\u0629. \u0627\u0646\u062A\u0638\u0631 \u062F\u0642\u064A\u0642\u0629 \u062B\u0645 \u062D\u0627\u0648\u0644 \u0645\u0631\u0629 \u0623\u062E\u0631\u0649." : "Too many attempts. Wait a minute and try again.";
+  }
+  if (status === 401) {
+    return isRTL ? "\u0627\u0646\u062A\u0647\u062A \u062C\u0644\u0633\u062A\u0643. \u0633\u062C\u0651\u0644 \u0627\u0644\u062F\u062E\u0648\u0644 \u0645\u0631\u0629 \u0623\u062E\u0631\u0649 \u062B\u0645 \u0623\u0639\u062F \u0627\u0644\u0645\u062D\u0627\u0648\u0644\u0629." : "Your session has expired. Sign in again and retry.";
+  }
+  if (step === "request") {
+    if (status === 400) {
+      return isRTL ? "\u0623\u064F\u0631\u0633\u0644 \u0631\u0645\u0632 \u062E\u0644\u0627\u0644 \u0622\u062E\u0631 5 \u062F\u0642\u0627\u0626\u0642. \u0627\u0633\u062A\u062E\u062F\u0645 \u0627\u0644\u0631\u0645\u0632 \u0627\u0644\u0645\u0648\u062C\u0648\u062F \u0641\u064A \u0628\u0631\u064A\u062F\u0643\u060C \u0623\u0648 \u0627\u0646\u062A\u0638\u0631 \u062B\u0645 \u0627\u0637\u0644\u0628 \u0631\u0645\u0632\u0627\u064B \u062C\u062F\u064A\u062F\u0627\u064B." : "A code was already sent in the last 5 minutes. Use the code in your email, or wait and ask for a new one.";
+    }
+    return isRTL ? "\u062A\u0639\u0630\u0631 \u0625\u0631\u0633\u0627\u0644 \u0631\u0645\u0632 \u0627\u0644\u062A\u062D\u0642\u0642. \u062A\u062D\u0642\u0642 \u0645\u0646 \u0627\u062A\u0635\u0627\u0644\u0643 \u0648\u062D\u0627\u0648\u0644 \u0645\u0631\u0629 \u0623\u062E\u0631\u0649." : "Could not send the verification code. Check your connection and try again.";
+  }
+  if (status === 400 || status === 422) {
+    return isRTL ? "\u0627\u0644\u0631\u0645\u0632 \u063A\u064A\u0631 \u0635\u062D\u064A\u062D \u0623\u0648 \u0627\u0646\u062A\u0647\u062A \u0635\u0644\u0627\u062D\u064A\u062A\u0647. \u062A\u062D\u0642\u0642 \u0645\u0646\u0647 \u0648\u062D\u0627\u0648\u0644 \u0645\u0631\u0629 \u0623\u062E\u0631\u0649." : "That code is wrong or has expired. Check it and try again.";
+  }
+  return isRTL ? "\u062A\u0639\u0630\u0631 \u062D\u0630\u0641 \u062D\u0633\u0627\u0628\u0643. \u0644\u0645 \u064A\u062A\u063A\u064A\u0631 \u0634\u064A\u0621. \u062D\u0627\u0648\u0644 \u0645\u0631\u0629 \u0623\u062E\u0631\u0649." : "Could not delete your account. Nothing was changed. Try again.";
+}
+function deletedAccountSignOutUrl(authUrl, authUser, pathname) {
+  const base = `${(authUrl ?? "").replace(/\/$/, "")}/signout`;
+  const fromPath = pathname?.match(/^\/(\d+)(?:\/|$)/)?.[1];
+  const session = authUser !== void 0 && String(authUser).trim() !== "" ? String(authUser) : fromPath;
+  return session === void 0 ? base : `${base}?session=${encodeURIComponent(session)}`;
+}
 
 // src/components/ui/skeleton.tsx
 import { jsx as jsx10 } from "react/jsx-runtime";
@@ -3222,9 +3295,12 @@ async function callUpdateBasicInfo(payload, options) {
   if (options?.onUpdateUser) {
     return await options.onUpdateUser(payload);
   }
+  return await postToNitxApi("/api/user-info/update-basic-info", payload, options);
+}
+async function postToNitxApi(path, payload, options) {
   const client = options?.apiClient || getSharedApiClient();
   if (client && typeof client.post === "function") {
-    return await client.post("/api/user-info/update-basic-info", payload);
+    return await client.post(path, payload);
   }
   const rawBaseUrl = options?.apiUrl || (typeof process !== "undefined" ? process.env.NEXT_PUBLIC_API_URL : void 0);
   let baseUrl = rawBaseUrl || "";
@@ -3240,7 +3316,7 @@ async function callUpdateBasicInfo(payload, options) {
       baseUrl = "https://api.dev.nitx.app";
     }
   }
-  const endpoint = `${baseUrl ? baseUrl.replace(/\/$/, "") : ""}/api/user-info/update-basic-info`;
+  const endpoint = `${baseUrl ? baseUrl.replace(/\/$/, "") : ""}${path}`;
   const headers = {
     "Content-Type": "application/json",
     Accept: "application/json",
@@ -3254,11 +3330,14 @@ async function callUpdateBasicInfo(payload, options) {
     method: "POST",
     headers,
     credentials: "include",
-    body: JSON.stringify(payload)
+    body: payload === void 0 ? void 0 : JSON.stringify(payload)
   });
   if (!res.ok) {
     const errorData = await res.json().catch(() => null);
-    throw new Error(errorData?.message || `Request failed with status ${res.status}`);
+    throw Object.assign(
+      new Error(errorData?.message || `Request failed with status ${res.status}`),
+      { status: res.status }
+    );
   }
   return await res.json().catch(() => ({}));
 }
@@ -3323,6 +3402,7 @@ function AccountPreferencesModal({
   const [deleteCodeSent, setDeleteCodeSent] = useState3(false);
   const [isDeletingAccount, setIsDeletingAccount] = useState3(false);
   const [deleteAccountError, setDeleteAccountError] = useState3(null);
+  const [isAccountDeleted, setIsAccountDeleted] = useState3(false);
   const [activeMcpTab, setActiveMcpTab] = useState3("claude");
   const [copiedMcpKey, setCopiedMcpKey] = useState3(null);
   const [disconnectingAppId, setDisconnectingAppId] = useState3(null);
@@ -3395,6 +3475,7 @@ function AccountPreferencesModal({
       setDeleteAccountError(null);
       setIsDeletingAccount(false);
       setIsSendingDeleteCode(false);
+      setIsAccountDeleted(false);
     }
   }, [open, isMobile]);
   const language = controlledLanguage ?? internalLanguage;
@@ -3605,19 +3686,21 @@ function AccountPreferencesModal({
     }
   };
   const shouldShowDeleteAccount = (showDeleteAccount ?? true) && hasUser;
+  const usesBuiltInDeletion = !onDeleteAccount;
+  const canRequestDeleteCode = Boolean(onRequestDeleteAccountCode) || usesBuiltInDeletion;
   const needsDeleteCode = Boolean(
-    requiresDeleteVerificationCode || onRequestDeleteAccountCode
+    requiresDeleteVerificationCode || onRequestDeleteAccountCode || usesBuiltInDeletion
   );
   const trimmedDeleteConfirm = deleteConfirmText.trim();
   const isDeletePhraseValid = trimmedDeleteConfirm.toLowerCase() === "delete" || trimmedDeleteConfirm === "\u062D\u0630\u0641";
-  const isDeleteCodeValid = !needsDeleteCode || deleteCodeInput.trim().length >= 4;
-  const canConfirmDelete = isDeletePhraseValid && isDeleteCodeValid && !isDeletingAccount;
+  const isDeleteCodeValid = !needsDeleteCode || (usesBuiltInDeletion ? isCompleteDeleteAccountCode(deleteCodeInput) : deleteCodeInput.trim().length >= 4);
+  const canConfirmDelete = isDeletePhraseValid && isDeleteCodeValid && !isDeletingAccount && !isAccountDeleted;
   const openDeleteFlow = () => {
     setDeleteAccountError(null);
     setIsDeleteFlowOpen(true);
   };
   const resetDeleteFlow = () => {
-    if (isDeletingAccount) return;
+    if (isDeletingAccount || isAccountDeleted) return;
     setIsDeleteFlowOpen(false);
     setDeleteConfirmText("");
     setDeleteCodeInput("");
@@ -3625,8 +3708,8 @@ function AccountPreferencesModal({
     setDeleteAccountError(null);
   };
   const handleRequestDeleteCode = async () => {
-    if (isSendingDeleteCode || isDeletingAccount) return;
-    if (!onRequestDeleteAccountCode) {
+    if (isSendingDeleteCode || isDeletingAccount || isAccountDeleted) return;
+    if (!canRequestDeleteCode) {
       setDeleteAccountError(
         isRTL ? "\u0625\u0631\u0633\u0627\u0644 \u0631\u0645\u0632 \u0627\u0644\u062A\u062D\u0642\u0642 \u063A\u064A\u0631 \u0645\u062A\u0627\u062D \u062D\u0627\u0644\u064A\u0627. \u064A\u0631\u062C\u0649 \u0627\u0644\u0645\u062D\u0627\u0648\u0644\u0629 \u0644\u0627\u062D\u0642\u0627." : "Sending a verification code is not available right now. Please try again later."
       );
@@ -3635,7 +3718,17 @@ function AccountPreferencesModal({
     setIsSendingDeleteCode(true);
     setDeleteAccountError(null);
     try {
-      await onRequestDeleteAccountCode();
+      if (onRequestDeleteAccountCode) {
+        await onRequestDeleteAccountCode();
+      } else {
+        try {
+          await postToNitxApi(DELETE_ACCOUNT_REQUEST_PATH, void 0, { apiClient, apiUrl });
+        } catch (err) {
+          const status = getErrorStatus(err);
+          if (isDeleteAccountCodeAlreadySent("request", status)) setDeleteCodeSent(true);
+          throw new Error(deleteAccountErrorMessage("request", status, isRTL));
+        }
+      }
       setDeleteCodeSent(true);
       toast.success(
         isRTL ? "\u062A\u0645 \u0625\u0631\u0633\u0627\u0644 \u0631\u0645\u0632 \u0627\u0644\u062A\u062D\u0642\u0642 \u0625\u0644\u0649 \u0628\u0631\u064A\u062F\u0643 \u0627\u0644\u0625\u0644\u0643\u062A\u0631\u0648\u0646\u064A." : "Verification code sent to your email."
@@ -3650,18 +3743,37 @@ function AccountPreferencesModal({
   };
   const handleConfirmDeleteAccount = async () => {
     if (!canConfirmDelete) return;
-    if (!onDeleteAccount) {
-      setDeleteAccountError(
-        isRTL ? "\u062D\u0630\u0641 \u0627\u0644\u062D\u0633\u0627\u0628 \u063A\u064A\u0631 \u0645\u062A\u0627\u062D \u0645\u0646 \u0647\u0630\u0627 \u0627\u0644\u062A\u0637\u0628\u064A\u0642 \u062D\u0627\u0644\u064A\u0627. \u064A\u0645\u0643\u0646\u0643 \u0627\u0644\u0645\u062A\u0627\u0628\u0639\u0629 \u0645\u0646 \u0645\u0631\u0643\u0632 \u062D\u0633\u0627\u0628\u0627\u062A My Nitx." : "Account deletion is not available from this app right now. You can continue from the My Nitx Account Portal."
-      );
-      return;
-    }
     setIsDeletingAccount(true);
     setDeleteAccountError(null);
     try {
-      await onDeleteAccount(
-        needsDeleteCode ? { code: deleteCodeInput.trim() } : void 0
-      );
+      if (onDeleteAccount) {
+        await onDeleteAccount(
+          needsDeleteCode ? { code: deleteCodeInput.trim() } : void 0
+        );
+      } else {
+        try {
+          await postToNitxApi(
+            DELETE_ACCOUNT_CONFIRM_PATH,
+            { code: deleteCodeInput.trim() },
+            { apiClient, apiUrl }
+          );
+        } catch (err) {
+          setDeleteCodeInput("");
+          throw new Error(
+            deleteAccountErrorMessage("confirm", getErrorStatus(err), isRTL)
+          );
+        }
+        setIsAccountDeleted(true);
+        window.setTimeout(() => {
+          window.location.assign(
+            deletedAccountSignOutUrl(
+              process.env.NEXT_PUBLIC_AUTH_URL,
+              authUser,
+              window.location.pathname
+            )
+          );
+        }, DELETE_ACCOUNT_SIGN_OUT_DELAY_MS);
+      }
     } catch (err) {
       const msg = err instanceof Error && err.message ? err.message : isRTL ? "\u062A\u0639\u0630\u0631 \u062D\u0630\u0641 \u0627\u0644\u062D\u0633\u0627\u0628. \u064A\u0631\u062C\u0649 \u0627\u0644\u0645\u062D\u0627\u0648\u0644\u0629 \u0645\u0631\u0629 \u0623\u062E\u0631\u0649." : "Could not delete your account. Please try again.";
       setDeleteAccountError(msg);
@@ -4482,10 +4594,29 @@ codex mcp login ${mcpServerName}`;
     const scrollFieldIntoView = (e) => {
       e.currentTarget.scrollIntoView({ block: "nearest", behavior: "smooth" });
     };
+    if (isAccountDeleted) {
+      return /* @__PURE__ */ jsxs8(
+        "div",
+        {
+          role: "status",
+          "data-testid": "delete-account-done",
+          className: "w-full bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800/90 rounded-[16px] sm:rounded-[20px] corner-squircle p-6 flex flex-col items-center gap-3 text-center",
+          children: [
+            /* @__PURE__ */ jsx11(CheckCircle2, { className: "size-10 text-emerald-600 dark:text-emerald-400", "aria-hidden": true }),
+            /* @__PURE__ */ jsx11("h3", { className: "text-[15px] sm:text-base font-semibold text-zinc-900 dark:text-zinc-100", children: isRTL ? "\u062A\u0645 \u062D\u0630\u0641 \u062D\u0633\u0627\u0628\u0643" : "Your account has been deleted" }),
+            /* @__PURE__ */ jsxs8("p", { className: "inline-flex items-center gap-2 text-xs sm:text-[13px] text-zinc-600 dark:text-zinc-400", children: [
+              /* @__PURE__ */ jsx11(Loader2, { className: "size-4 animate-spin shrink-0", "aria-hidden": true }),
+              /* @__PURE__ */ jsx11("span", { children: isRTL ? "\u062C\u0627\u0631\u064D \u062A\u0633\u062C\u064A\u0644 \u062E\u0631\u0648\u062C\u0643" : "Signing you out" })
+            ] })
+          ]
+        }
+      );
+    }
     return /* @__PURE__ */ jsxs8(
       "form",
       {
         className: "flex flex-col gap-4",
+        "data-testid": "delete-account-form",
         onSubmit: (e) => {
           e.preventDefault();
           handleConfirmDeleteAccount();
@@ -4508,9 +4639,10 @@ codex mcp login ${mcpServerName}`;
               userEmail && /* @__PURE__ */ jsx11("span", { className: "text-xs text-zinc-500 dark:text-zinc-400 truncate", children: userEmail })
             ] }),
             /* @__PURE__ */ jsxs8("ul", { className: "flex flex-col gap-2 text-xs sm:text-[13px] text-zinc-700 dark:text-zinc-300 bg-red-50/60 dark:bg-red-950/25 border border-red-200/60 dark:border-red-900/40 rounded-[12px] corner-squircle p-3.5 list-disc ps-7", children: [
-              /* @__PURE__ */ jsx11("li", { children: isRTL ? "\u0633\u064A\u062A\u0645 \u0625\u0632\u0627\u0644\u0629 \u062D\u0633\u0627\u0628\u0643 \u0648\u0645\u0644\u0641\u0643 \u0627\u0644\u0634\u062E\u0635\u064A \u0648\u0625\u0644\u063A\u0627\u0621 \u0648\u0635\u0648\u0644\u0643 \u0625\u0644\u0649 \u0645\u0646\u062A\u062C\u0627\u062A Nitx." : "Your account, profile, and access across Nitx products will be removed." }),
-              /* @__PURE__ */ jsx11("li", { children: isRTL ? "\u0642\u062F \u062A\u062A\u0623\u062B\u0631 \u0627\u0644\u0645\u0633\u0627\u062D\u0627\u062A \u0648\u0627\u0644\u0627\u0634\u062A\u0631\u0627\u0643\u0627\u062A \u0648\u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u0645\u062D\u0641\u0648\u0638\u0629 \u0628\u0634\u0643\u0644 \u062F\u0627\u0626\u0645." : "Active spaces, memberships, and stored data may be permanently affected." }),
-              /* @__PURE__ */ jsx11("li", { children: isRTL ? "\u0633\u064A\u062A\u0645 \u062A\u0633\u062C\u064A\u0644 \u062E\u0631\u0648\u062C\u0643 \u0648\u0625\u0646\u0647\u0627\u0621 \u062C\u0644\u0633\u062A\u0643 \u0627\u0644\u062D\u0627\u0644\u064A\u0629 \u0641\u0648\u0631 \u0627\u0643\u062A\u0645\u0627\u0644 \u0627\u0644\u062D\u0630\u0641." : "Your current session will be signed out immediately once deletion completes." })
+              /* @__PURE__ */ jsx11("li", { children: isRTL ? "\u064A\u064F\u062D\u0630\u0641 \u062D\u0633\u0627\u0628\u0643 \u0648\u0645\u0644\u0641\u0643 \u0627\u0644\u0634\u062E\u0635\u064A\u060C \u0648\u062A\u0641\u0642\u062F \u0627\u0644\u0648\u0635\u0648\u0644 \u0625\u0644\u0649 \u062C\u0645\u064A\u0639 \u0645\u0646\u062A\u062C\u0627\u062A Nitx." : "Your account and profile are deleted, and you lose access to every Nitx product." }),
+              /* @__PURE__ */ jsx11("li", { children: isRTL ? "\u062A\u064F\u062D\u0630\u0641 \u0643\u0644 \u0645\u0633\u0627\u062D\u0629 \u062A\u0645\u0644\u0643\u0647\u0627\u060C \u0644\u0643 \u0648\u0644\u0623\u0639\u0636\u0627\u0626\u0647\u0627\u060C \u0645\u0639 \u0634\u0627\u0634\u0627\u062A\u0647\u0627 \u0648\u0645\u062D\u062A\u0648\u0627\u0647\u0627 \u0648\u062A\u0635\u0627\u0645\u064A\u0645\u0647\u0627 \u0648\u062C\u0647\u0627\u062A \u0627\u062A\u0635\u0627\u0644\u0647\u0627 \u0648\u062D\u0645\u0644\u0627\u062A\u0647\u0627." : "Every space you own is deleted for you and its members, with its screens, content, designs, contacts and campaigns." }),
+              /* @__PURE__ */ jsx11("li", { children: isRTL ? "\u062A\u064F\u0632\u0627\u0644 \u062A\u0631\u0627\u062E\u064A\u0635\u0643 \u0648\u0627\u0634\u062A\u0631\u0627\u0643\u0627\u062A\u0643 \u0648\u0623\u0631\u0635\u062F\u062A\u0643 \u0648\u0631\u0635\u064A\u062F \u0645\u062D\u0641\u0638\u062A\u0643 \u0648\u0641\u0648\u0627\u062A\u064A\u0631\u0643 \u0648\u0648\u0633\u0627\u0626\u0644 \u0627\u0644\u062F\u0641\u0639 \u0627\u0644\u0645\u062D\u0641\u0648\u0638\u0629. \u0644\u0627 \u062A\u064F\u0633\u062A\u0631\u062F \u0627\u0644\u0623\u0631\u0635\u062F\u0629 \u0627\u0644\u0645\u062A\u0628\u0642\u064A\u0629 \u0648\u0644\u0627 \u0645\u062F\u0629 \u0627\u0644\u0627\u0634\u062A\u0631\u0627\u0643." : "Your licenses, subscriptions, credits, wallet balance, invoices and saved payment methods are removed. Remaining balances and subscription time are not refunded." }),
+              /* @__PURE__ */ jsx11("li", { children: isRTL ? "\u064A\u064F\u0633\u062C\u064E\u0651\u0644 \u062E\u0631\u0648\u062C\u0643 \u0645\u0646 \u062C\u0645\u064A\u0639 \u0627\u0644\u0623\u062C\u0647\u0632\u0629 \u0641\u0648\u0631 \u0627\u0643\u062A\u0645\u0627\u0644 \u0627\u0644\u062D\u0630\u0641." : "You are signed out of every device as soon as deletion completes." })
             ] }),
             needsDeleteCode && /* @__PURE__ */ jsxs8("div", { className: "flex flex-col gap-2 pt-1", children: [
               /* @__PURE__ */ jsxs8("div", { className: "flex items-center justify-between gap-2 flex-wrap", children: [
@@ -4522,10 +4654,11 @@ codex mcp login ${mcpServerName}`;
                     children: isRTL ? "\u0631\u0645\u0632 \u0627\u0644\u062A\u062D\u0642\u0642 \u0639\u0628\u0631 \u0627\u0644\u0628\u0631\u064A\u062F" : "Email verification code"
                   }
                 ),
-                onRequestDeleteAccountCode && /* @__PURE__ */ jsx11(
+                canRequestDeleteCode && /* @__PURE__ */ jsx11(
                   "button",
                   {
                     type: "button",
+                    "data-testid": "delete-account-send-code",
                     onClick: handleRequestDeleteCode,
                     disabled: isSendingDeleteCode || isDeletingAccount,
                     className: "text-xs font-medium text-[#183EC2] dark:text-blue-400 hover:underline disabled:opacity-50 cursor-pointer rounded-[6px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600",
@@ -4541,6 +4674,7 @@ codex mcp login ${mcpServerName}`;
                   inputMode: "numeric",
                   autoComplete: "one-time-code",
                   maxLength: 12,
+                  "data-testid": "delete-account-code",
                   value: deleteCodeInput,
                   onChange: (e) => setDeleteCodeInput(e.target.value),
                   onFocus: scrollFieldIntoView,
@@ -7053,42 +7187,6 @@ var MemberRoleSelect = ({
   ] }) });
 };
 var MemberRoleSelect_default = MemberRoleSelect;
-
-// src/lib/api-errors.ts
-var asErrorLike = (error) => error && typeof error === "object" ? error : null;
-var asStatus = (value) => typeof value === "number" && Number.isInteger(value) && value >= 100 && value <= 599 ? value : void 0;
-function getErrorStatus(error) {
-  const err = asErrorLike(error);
-  if (!err) return void 0;
-  const fromFields = asStatus(err.response?.status) ?? asStatus(typeof err.originalResponse?.getStatus === "function" ? err.originalResponse.getStatus() : void 0) ?? asStatus(err.status) ?? asStatus(err.statusCode);
-  if (fromFields !== void 0) return fromFields;
-  for (const text of [err.details, err.message]) {
-    if (typeof text !== "string") continue;
-    const match = text.match(/response code: (\d{3})\b/);
-    if (match) return Number(match[1]);
-  }
-  return void 0;
-}
-function isPermissionDenied(error) {
-  return getErrorStatus(error) === 403;
-}
-function getServerErrorMessage(error) {
-  const status = getErrorStatus(error);
-  if (status !== 400 && status !== 409 && status !== 422) return void 0;
-  const data = asErrorLike(error)?.response?.data;
-  if (!data || typeof data !== "object") return void 0;
-  const { errors, message } = data;
-  if (errors && typeof errors === "object") {
-    for (const value of Object.values(errors)) {
-      const first = Array.isArray(value) ? value[0] : value;
-      if (typeof first === "string" && first.trim()) return first;
-    }
-  }
-  return typeof message === "string" && message.trim() ? message : void 0;
-}
-function describeActionError(error, fallback, permissionMessage) {
-  return isPermissionDenied(error) ? permissionMessage : fallback;
-}
 
 // src/components/spaces/MembersManager.tsx
 import { jsx as jsx32, jsxs as jsxs22 } from "react/jsx-runtime";

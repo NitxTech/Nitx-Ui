@@ -31,12 +31,23 @@ import {
   Loader2,
   Copy,
   Check,
+  CheckCircle2,
   Plug,
 } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "../../lib/utils";
 import { useNitxUiTranslation } from "../../i18n/nitxuilib";
 import { getSharedApiClient } from "../../lib/api-client";
+import { getErrorStatus } from "../../lib/api-errors";
+import {
+  DELETE_ACCOUNT_CONFIRM_PATH,
+  DELETE_ACCOUNT_REQUEST_PATH,
+  DELETE_ACCOUNT_SIGN_OUT_DELAY_MS,
+  deleteAccountErrorMessage,
+  deletedAccountSignOutUrl,
+  isCompleteDeleteAccountCode,
+  isDeleteAccountCodeAlreadySent,
+} from "./delete-account";
 import { Skeleton } from "../ui/skeleton";
 
 export type SettingsSectionKey = "profile" | "preferences" | "plan" | "mcp";
@@ -314,9 +325,22 @@ export async function callUpdateBasicInfo(
     return await options.onUpdateUser(payload);
   }
 
+  return await postToNitxApi("/api/user-info/update-basic-info", payload, options);
+}
+
+/**
+ * POSTs to the Nitx API the way the host does: through its axios client when
+ * one is shared, otherwise with fetch against NEXT_PUBLIC_API_URL. A failed
+ * fetch throws an error that carries the HTTP status.
+ */
+async function postToNitxApi(
+  path: string,
+  payload?: unknown,
+  options?: { apiClient?: any; apiUrl?: string }
+): Promise<any> {
   const client = options?.apiClient || getSharedApiClient();
   if (client && typeof client.post === "function") {
-    return await client.post("/api/user-info/update-basic-info", payload);
+    return await client.post(path, payload);
   }
 
   const rawBaseUrl =
@@ -337,7 +361,7 @@ export async function callUpdateBasicInfo(
     }
   }
 
-  const endpoint = `${baseUrl ? baseUrl.replace(/\/$/, "") : ""}/api/user-info/update-basic-info`;
+  const endpoint = `${baseUrl ? baseUrl.replace(/\/$/, "") : ""}${path}`;
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
     Accept: "application/json",
@@ -364,12 +388,15 @@ export async function callUpdateBasicInfo(
     method: "POST",
     headers,
     credentials: "include",
-    body: JSON.stringify(payload),
+    body: payload === undefined ? undefined : JSON.stringify(payload),
   });
 
   if (!res.ok) {
     const errorData = await res.json().catch(() => null);
-    throw new Error(errorData?.message || `Request failed with status ${res.status}`);
+    throw Object.assign(
+      new Error(errorData?.message || `Request failed with status ${res.status}`),
+      { status: res.status }
+    );
   }
 
   return await res.json().catch(() => ({}));
@@ -452,6 +479,7 @@ export function AccountPreferencesModal({
   const [deleteCodeSent, setDeleteCodeSent] = useState(false);
   const [isDeletingAccount, setIsDeletingAccount] = useState(false);
   const [deleteAccountError, setDeleteAccountError] = useState<string | null>(null);
+  const [isAccountDeleted, setIsAccountDeleted] = useState(false);
 
   // Connect to MCP section state
   const [activeMcpTab, setActiveMcpTab] = useState<McpAppTabKey>("claude");
@@ -536,6 +564,7 @@ export function AccountPreferencesModal({
       setDeleteAccountError(null);
       setIsDeletingAccount(false);
       setIsSendingDeleteCode(false);
+      setIsAccountDeleted(false);
     }
   }, [open, isMobile]);
 
@@ -858,16 +887,24 @@ export function AccountPreferencesModal({
   };
 
   const shouldShowDeleteAccount = (showDeleteAccount ?? true) && hasUser;
+  // A host that passes onDeleteAccount owns the flow. Without it the modal
+  // calls the backend itself, which always asks for an emailed code.
+  const usesBuiltInDeletion = !onDeleteAccount;
+  const canRequestDeleteCode = Boolean(onRequestDeleteAccountCode) || usesBuiltInDeletion;
   const needsDeleteCode = Boolean(
-    requiresDeleteVerificationCode || onRequestDeleteAccountCode
+    requiresDeleteVerificationCode || onRequestDeleteAccountCode || usesBuiltInDeletion
   );
   const trimmedDeleteConfirm = deleteConfirmText.trim();
   const isDeletePhraseValid =
     trimmedDeleteConfirm.toLowerCase() === "delete" ||
     trimmedDeleteConfirm === "حذف";
-  const isDeleteCodeValid = !needsDeleteCode || deleteCodeInput.trim().length >= 4;
+  const isDeleteCodeValid =
+    !needsDeleteCode ||
+    (usesBuiltInDeletion
+      ? isCompleteDeleteAccountCode(deleteCodeInput)
+      : deleteCodeInput.trim().length >= 4);
   const canConfirmDelete =
-    isDeletePhraseValid && isDeleteCodeValid && !isDeletingAccount;
+    isDeletePhraseValid && isDeleteCodeValid && !isDeletingAccount && !isAccountDeleted;
 
   const openDeleteFlow = () => {
     setDeleteAccountError(null);
@@ -875,7 +912,7 @@ export function AccountPreferencesModal({
   };
 
   const resetDeleteFlow = () => {
-    if (isDeletingAccount) return;
+    if (isDeletingAccount || isAccountDeleted) return;
     setIsDeleteFlowOpen(false);
     setDeleteConfirmText("");
     setDeleteCodeInput("");
@@ -884,8 +921,8 @@ export function AccountPreferencesModal({
   };
 
   const handleRequestDeleteCode = async () => {
-    if (isSendingDeleteCode || isDeletingAccount) return;
-    if (!onRequestDeleteAccountCode) {
+    if (isSendingDeleteCode || isDeletingAccount || isAccountDeleted) return;
+    if (!canRequestDeleteCode) {
       setDeleteAccountError(
         isRTL
           ? "إرسال رمز التحقق غير متاح حاليا. يرجى المحاولة لاحقا."
@@ -897,7 +934,18 @@ export function AccountPreferencesModal({
     setIsSendingDeleteCode(true);
     setDeleteAccountError(null);
     try {
-      await onRequestDeleteAccountCode();
+      if (onRequestDeleteAccountCode) {
+        await onRequestDeleteAccountCode();
+      } else {
+        try {
+          await postToNitxApi(DELETE_ACCOUNT_REQUEST_PATH, undefined, { apiClient, apiUrl });
+        } catch (err) {
+          const status = getErrorStatus(err);
+          // A code from the last 5 minutes is still in the inbox and still works.
+          if (isDeleteAccountCodeAlreadySent("request", status)) setDeleteCodeSent(true);
+          throw new Error(deleteAccountErrorMessage("request", status, isRTL));
+        }
+      }
       setDeleteCodeSent(true);
       toast.success(
         isRTL
@@ -921,21 +969,39 @@ export function AccountPreferencesModal({
   const handleConfirmDeleteAccount = async () => {
     if (!canConfirmDelete) return;
 
-    if (!onDeleteAccount) {
-      setDeleteAccountError(
-        isRTL
-          ? "حذف الحساب غير متاح من هذا التطبيق حاليا. يمكنك المتابعة من مركز حسابات My Nitx."
-          : "Account deletion is not available from this app right now. You can continue from the My Nitx Account Portal."
-      );
-      return;
-    }
-
     setIsDeletingAccount(true);
     setDeleteAccountError(null);
     try {
-      await onDeleteAccount(
-        needsDeleteCode ? { code: deleteCodeInput.trim() } : undefined
-      );
+      if (onDeleteAccount) {
+        await onDeleteAccount(
+          needsDeleteCode ? { code: deleteCodeInput.trim() } : undefined
+        );
+      } else {
+        try {
+          await postToNitxApi(
+            DELETE_ACCOUNT_CONFIRM_PATH,
+            { code: deleteCodeInput.trim() },
+            { apiClient, apiUrl }
+          );
+        } catch (err) {
+          setDeleteCodeInput("");
+          throw new Error(
+            deleteAccountErrorMessage("confirm", getErrorStatus(err), isRTL)
+          );
+        }
+        // The account and every session are gone. Show that, then leave
+        // through Auth's sign out, which drops this account from the cookie.
+        setIsAccountDeleted(true);
+        window.setTimeout(() => {
+          window.location.assign(
+            deletedAccountSignOutUrl(
+              process.env.NEXT_PUBLIC_AUTH_URL,
+              authUser,
+              window.location.pathname
+            )
+          );
+        }, DELETE_ACCOUNT_SIGN_OUT_DELAY_MS);
+      }
     } catch (err) {
       const msg =
         err instanceof Error && err.message
@@ -2103,9 +2169,29 @@ export function AccountPreferencesModal({
       e.currentTarget.scrollIntoView({ block: "nearest", behavior: "smooth" });
     };
 
+    if (isAccountDeleted) {
+      return (
+        <div
+          role="status"
+          data-testid="delete-account-done"
+          className="w-full bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800/90 rounded-[16px] sm:rounded-[20px] corner-squircle p-6 flex flex-col items-center gap-3 text-center"
+        >
+          <CheckCircle2 className="size-10 text-emerald-600 dark:text-emerald-400" aria-hidden />
+          <h3 className="text-[15px] sm:text-base font-semibold text-zinc-900 dark:text-zinc-100">
+            {isRTL ? "تم حذف حسابك" : "Your account has been deleted"}
+          </h3>
+          <p className="inline-flex items-center gap-2 text-xs sm:text-[13px] text-zinc-600 dark:text-zinc-400">
+            <Loader2 className="size-4 animate-spin shrink-0" aria-hidden />
+            <span>{isRTL ? "جارٍ تسجيل خروجك" : "Signing you out"}</span>
+          </p>
+        </div>
+      );
+    }
+
     return (
       <form
         className="flex flex-col gap-4"
+        data-testid="delete-account-form"
         onSubmit={(e) => {
           e.preventDefault();
           handleConfirmDeleteAccount();
@@ -2154,18 +2240,23 @@ export function AccountPreferencesModal({
           <ul className="flex flex-col gap-2 text-xs sm:text-[13px] text-zinc-700 dark:text-zinc-300 bg-red-50/60 dark:bg-red-950/25 border border-red-200/60 dark:border-red-900/40 rounded-[12px] corner-squircle p-3.5 list-disc ps-7">
             <li>
               {isRTL
-                ? "سيتم إزالة حسابك وملفك الشخصي وإلغاء وصولك إلى منتجات Nitx."
-                : "Your account, profile, and access across Nitx products will be removed."}
+                ? "يُحذف حسابك وملفك الشخصي، وتفقد الوصول إلى جميع منتجات Nitx."
+                : "Your account and profile are deleted, and you lose access to every Nitx product."}
             </li>
             <li>
               {isRTL
-                ? "قد تتأثر المساحات والاشتراكات والبيانات المحفوظة بشكل دائم."
-                : "Active spaces, memberships, and stored data may be permanently affected."}
+                ? "تُحذف كل مساحة تملكها، لك ولأعضائها، مع شاشاتها ومحتواها وتصاميمها وجهات اتصالها وحملاتها."
+                : "Every space you own is deleted for you and its members, with its screens, content, designs, contacts and campaigns."}
             </li>
             <li>
               {isRTL
-                ? "سيتم تسجيل خروجك وإنهاء جلستك الحالية فور اكتمال الحذف."
-                : "Your current session will be signed out immediately once deletion completes."}
+                ? "تُزال تراخيصك واشتراكاتك وأرصدتك ورصيد محفظتك وفواتيرك ووسائل الدفع المحفوظة. لا تُسترد الأرصدة المتبقية ولا مدة الاشتراك."
+                : "Your licenses, subscriptions, credits, wallet balance, invoices and saved payment methods are removed. Remaining balances and subscription time are not refunded."}
+            </li>
+            <li>
+              {isRTL
+                ? "يُسجَّل خروجك من جميع الأجهزة فور اكتمال الحذف."
+                : "You are signed out of every device as soon as deletion completes."}
             </li>
           </ul>
 
@@ -2178,9 +2269,10 @@ export function AccountPreferencesModal({
                 >
                   {isRTL ? "رمز التحقق عبر البريد" : "Email verification code"}
                 </label>
-                {onRequestDeleteAccountCode && (
+                {canRequestDeleteCode && (
                   <button
                     type="button"
+                    data-testid="delete-account-send-code"
                     onClick={handleRequestDeleteCode}
                     disabled={isSendingDeleteCode || isDeletingAccount}
                     className="text-xs font-medium text-[#183EC2] dark:text-blue-400 hover:underline disabled:opacity-50 cursor-pointer rounded-[6px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
@@ -2205,6 +2297,7 @@ export function AccountPreferencesModal({
                 inputMode="numeric"
                 autoComplete="one-time-code"
                 maxLength={12}
+                data-testid="delete-account-code"
                 value={deleteCodeInput}
                 onChange={(e) => setDeleteCodeInput(e.target.value)}
                 onFocus={scrollFieldIntoView}
