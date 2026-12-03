@@ -2,6 +2,7 @@ import React from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 import AssetCard, { AssetCardSkeleton } from "../components/assets/components/AssetCard";
 import { AssetsProvider } from "../components/assets/context";
+import { storybookAssetsApi } from "./storybook-assets-api";
 import type { Asset } from "../components/assets/types";
 import { assetCardIconButtonClass } from "../components/assets/lib/card-styles";
 
@@ -116,7 +117,7 @@ const meta: Meta<typeof AssetCard> = {
   tags: ["autodocs"],
   decorators: [
     (Story) => (
-      <AssetsProvider spaceUuid="storybook-space">
+      <AssetsProvider spaceUuid="storybook-space" api={storybookAssetsApi}>
         <div className="w-[240px] p-4 bg-background">
           <Story />
         </div>
