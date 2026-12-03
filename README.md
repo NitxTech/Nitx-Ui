@@ -364,6 +364,19 @@ MIT
 
 Pull requests are welcome! For major changes, please open an issue first to discuss what you would like to change.
 
+### Working on this package
+
+This repo uses **npm**, and `package-lock.json` is the only lockfile. (The pnpm notes above are for apps that consume nitxui.)
+
+```bash
+npm ci            # install exactly what the lockfile pins
+npm test          # source checks and rendered component tests
+npm run build     # dist/ (JS, types and styles.css)
+npm run storybook # component playground on port 6006
+```
+
+Add or update dependencies with `npm install` so `package-lock.json` stays in sync, and keep every `storybook` and `@storybook/*` package on the same version.
+
 ---
 
 ## Author
