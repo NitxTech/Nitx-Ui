@@ -7,7 +7,6 @@
 
 import type { StorybookConfig } from "@storybook/nextjs";
 import path from "path";
-import webpack from "webpack";
 import dotenv from "dotenv";
 
 const config: StorybookConfig = {
@@ -25,19 +24,23 @@ const config: StorybookConfig = {
 
   docs: {},
 
-  webpackFinal: async (config) => {
+  // Expose NEXT_PUBLIC_* values from .env to stories as process.env.
+  // Storybook's env option does this itself. Don't add a webpack
+  // DefinePlugin from the standalone "webpack" package in webpackFinal:
+  // @storybook/nextjs builds with Next's bundled webpack, and a plugin from
+  // another webpack copy crashes the build ("Cannot read properties of
+  // undefined (reading 'tap')").
+  env: (config) => {
     dotenv.config({ path: path.resolve(__dirname, "../.env") });
 
-    const nextPublicVariables = Object.keys(process.env).reduce((acc, key) => {
-      if (key.startsWith("NEXT_PUBLIC_")) {
-        acc[`process.env.${key}`] = JSON.stringify(process.env[key]);
-      }
-      return acc;
-    }, {});
+    const nextPublicVariables = Object.fromEntries(
+      Object.entries(process.env).filter(
+        (entry): entry is [string, string] =>
+          entry[0].startsWith("NEXT_PUBLIC_") && typeof entry[1] === "string",
+      ),
+    );
 
-    config.plugins?.push(new webpack.DefinePlugin(nextPublicVariables));
-
-    return config;
+    return { ...config, ...nextPublicVariables };
   },
 };
 export default config;

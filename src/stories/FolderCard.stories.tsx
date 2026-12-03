@@ -5,6 +5,7 @@ import FolderCard, {
 } from "../components/assets/components/FolderCard";
 import { AssetCardSkeleton } from "../components/assets/components/AssetCard";
 import { AssetsProvider } from "../components/assets/context";
+import { storybookAssetsApi } from "./storybook-assets-api";
 import { useAssetsStore } from "../components/assets/hooks/use-assets-store";
 import type { Folder } from "../components/assets/types";
 
@@ -36,7 +37,7 @@ const meta: Meta<typeof FolderCard> = {
   tags: ["autodocs"],
   decorators: [
     (Story) => (
-      <AssetsProvider spaceUuid="storybook-space">
+      <AssetsProvider spaceUuid="storybook-space" api={storybookAssetsApi}>
         <div className="w-[246px] p-6 bg-background">
           <Story />
         </div>

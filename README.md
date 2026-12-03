@@ -377,6 +377,8 @@ npm run storybook # component playground on port 6006
 
 Add or update dependencies with `npm install` so `package-lock.json` stays in sync, and keep every `storybook` and `@storybook/*` package on the same version.
 
+`webpack` is pinned to the exact version bundled inside `next` (Storybook builds with Next's copy but loads some plugins from the installed one; when they differ, Storybook fails with "Cannot read properties of undefined (reading 'tap')"). When you update `next`, set `webpack` to match; `npm test` checks this.
+
 ---
 
 ## Author
