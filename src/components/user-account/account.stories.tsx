@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import UserAccount from "./account";
+import type { ProxySpace, SpaceSelectorApi } from "../space-selector/types";
 
 const meta: Meta<typeof UserAccount> = {
   title: "Components/User Account",
@@ -33,6 +34,42 @@ const mockAccounts = [
     active: false,
   },
 ];
+
+const SPACE_OWNER_ID = "9f3c2a10-1111-4b4b-8c8c-000000000001";
+
+const mockSpace: ProxySpace = {
+  space_uuid: "space-1",
+  proxyId: "space-1",
+  name: "Marketing Team",
+  role: "manager",
+  owner_id: SPACE_OWNER_ID,
+};
+
+const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+const mockSpaceApi: SpaceSelectorApi = {
+  createSpace: async (name) => ({ ...mockSpace, name }),
+  deleteSpace: () => wait(300),
+  renameSpace: () => wait(600),
+  fetchMembers: async () => {
+    await wait(400);
+    return [
+      { id: "1", name: "Abdulaziz Al-Qahtani", email: "abdalazizqa@nitx.io", role: "owner" },
+      { id: "2", name: "John Smith", email: "john.smith@example.com", role: "manager" },
+      { id: "3", name: "Sara Noor", email: "sara.noor@example.com", role: "viewer" },
+    ];
+  },
+  fetchInvitations: async () => [
+    { id: "i1", email: "new.person@example.com", role: "viewer", status: "pending", createdAt: "2026-12-01" },
+  ],
+  inviteMembers: () => wait(300),
+  removeMember: () => wait(300),
+  updateMemberRole: () => wait(300),
+  revokeInvitation: () => wait(300),
+  resendInvitation: () => wait(300),
+  getInviteLink: async () => "https://my.nitx.io/invite/example",
+  fetchStats: async () => ({ screens: 12, licenses: 20 }),
+};
 
 export const Expanded: Story = {
   args: {
@@ -102,6 +139,61 @@ export const SettingsWithConnectedMcp: Story = {
       ],
       onDisconnectMcpApp: async () => {
         await new Promise((resolve) => setTimeout(resolve, 600));
+      },
+    },
+  },
+};
+
+export const SettingsWithSpaceOwner: Story = {
+  args: {
+    accounts: mockAccounts,
+    isExpanded: true,
+    auth_user: "0",
+    authCallbackUrl: "https://signage.nitx.io",
+    platform: "studio",
+    preferencesOpen: true,
+    accountPreferencesProps: {
+      spaceSettings: {
+        activeSpace: mockSpace,
+        api: mockSpaceApi,
+        currentUserId: SPACE_OWNER_ID,
+      },
+    },
+  },
+};
+
+export const SettingsWithSpaceReadOnly: Story = {
+  args: {
+    accounts: mockAccounts,
+    isExpanded: true,
+    auth_user: "0",
+    authCallbackUrl: "https://signage.nitx.io",
+    platform: "studio",
+    preferencesOpen: true,
+    accountPreferencesProps: {
+      spaceSettings: {
+        activeSpace: { ...mockSpace, role: "viewer" },
+        api: mockSpaceApi,
+        currentUserId: "9f3c2a10-2222-4b4b-8c8c-000000000002",
+      },
+    },
+  },
+};
+
+export const SettingsWithSpaceAndMcpHidden: Story = {
+  args: {
+    accounts: mockAccounts,
+    isExpanded: true,
+    auth_user: "0",
+    authCallbackUrl: "https://signage.nitx.io",
+    platform: "signage",
+    preferencesOpen: true,
+    accountPreferencesProps: {
+      showMcp: false,
+      spaceSettings: {
+        activeSpace: mockSpace,
+        api: mockSpaceApi,
+        currentUserId: SPACE_OWNER_ID,
       },
     },
   },

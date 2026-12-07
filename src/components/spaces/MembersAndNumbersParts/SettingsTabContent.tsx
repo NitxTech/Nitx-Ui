@@ -18,6 +18,10 @@ interface SettingsTabContentProps {
   onSave: () => void;
   /** False for roles that can't rename the space: read-only, no Save. */
   canEdit?: boolean;
+  /** Renders as a card that sizes to its content, for a panel that scrolls on its own. */
+  embedded?: boolean;
+  /** Whether there is anything to save. Left out, Save is always available. */
+  isDirty?: boolean;
 }
 
 const SettingsTabContent = ({
@@ -30,13 +34,12 @@ const SettingsTabContent = ({
   onImageChange,
   onSave,
   canEdit = true,
+  embedded = false,
+  isDirty = true,
 }: SettingsTabContentProps) => {
   const { t } = useNitxUiTranslation();
 
-  return (
-    <div className="flex-1 h-full min-h-0 flex flex-col gap-6 p-4 sm:p-8 overflow-y-auto pb-20">
-      <h2 className="text-xl font-semibold capitalize mt-4">{title}</h2>
-
+  const fields = (
       <div className="flex flex-1 flex-col gap-4">
         <div className="flex flex-col sm:flex-row items-start gap-3 sm:gap-4">
           {enableImageUpload && canEdit ? (
@@ -55,7 +58,7 @@ const SettingsTabContent = ({
             />
           )}
 
-          <div className="grid flex-1 items-center gap-1.5">
+          <div className={embedded ? "grid w-full flex-1 items-center gap-1.5" : "grid flex-1 items-center gap-1.5"}>
             <Label
               htmlFor="spaceName"
               className="text-sm font-medium text-neutral-700 dark:text-neutral-200"
@@ -87,7 +90,7 @@ const SettingsTabContent = ({
           <div className="pt-4">
             <Button
               onClick={onSave}
-              disabled={isSaving || !spaceName.trim()}
+              disabled={isSaving || !isDirty || !spaceName.trim()}
               className="bg-primary h-11 hover:bg-primary dark:hover:bg-primary/90 text-white min-w-[120px]"
             >
               {isSaving ? (
@@ -99,6 +102,24 @@ const SettingsTabContent = ({
           </div>
         ) : null}
       </div>
+  );
+
+  if (embedded) {
+    return (
+      <section
+        aria-label={title}
+        className="flex flex-col p-4 sm:p-5 bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800/90 rounded-[16px] sm:rounded-[20px] corner-squircle"
+      >
+        {fields}
+      </section>
+    );
+  }
+
+  return (
+    <div className="flex-1 h-full min-h-0 flex flex-col gap-6 p-4 sm:p-8 overflow-y-auto pb-20">
+      <h2 className="text-xl font-semibold capitalize mt-4">{title}</h2>
+
+      {fields}
     </div>
   );
 };

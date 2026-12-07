@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "../../ui/avatar";
+import { cn } from "../../../lib/utils";
 
 interface StatCardProps {
   label: string;
@@ -30,11 +31,12 @@ const StatCard = ({ label, value, icon }: StatCardProps) => {
 
 interface StatsCardsProps {
   items: StatCardProps[];
+  className?: string;
 }
 
-const StatsCards = ({ items }: StatsCardsProps) => {
+const StatsCards = ({ items, className }: StatsCardsProps) => {
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-2">
+    <div className={cn("grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-2", className)}>
       {items.map((item) => (
         <StatCard key={item.label} {...item} />
       ))}
