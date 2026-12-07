@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Key01Icon, Tv01Icon } from "@hugeicons/core-free-icons";
 import { toast } from "sonner";
@@ -17,10 +17,12 @@ import {
   CancelInvitationDialog,
   InvitationsTable,
   MembersAndNumbersLayout,
+  MembersLoadingState,
   MembersTable,
   MembersTabContent,
   RemoveMemberDialog,
   SettingsTabContent,
+  StatsCards,
   type MembersAndNumbersTab,
   type StatCardProps,
 } from "./MembersAndNumbersParts";
@@ -49,6 +51,13 @@ export interface MembersAndNumbersProps {
    * space's owner_id.
    */
   currentUserRole?: string | null;
+  /**
+   * "tabs" (default) is the full-height Members and Settings layout of the
+   * space selector's modal. "embedded" stacks the space's image and name above
+   * the members, sized to its content, for a host panel that scrolls on its
+   * own (General Settings).
+   */
+  layout?: "tabs" | "embedded";
 }
 
 const MembersAndNumbers = ({
@@ -62,6 +71,7 @@ const MembersAndNumbers = ({
   onSpaceNameChange,
   onSpaceImageChange,
   currentUserRole,
+  layout = "tabs",
 }: MembersAndNumbersProps) => {
   const { t } = useNitxUiTranslation();
   const canManage = canManageSpace(currentUserRole);
@@ -113,6 +123,7 @@ const MembersAndNumbers = ({
     };
   }, [settingsSpaceImage]);
 
+  const membersHeadingId = useId();
   const latestLoad = useRef(createLatestLoad()).current;
 
   const fetchData = async () => {
@@ -211,6 +222,8 @@ const MembersAndNumbers = ({
       if (settingsSpaceImage && settingsSpaceImage.startsWith("blob:")) {
         URL.revokeObjectURL(settingsSpaceImage);
       }
+      setSelectedImageFile(null);
+      setImageRemoved(false);
 
       toast.success(t("membersAndNumbers.toasts.spaceNameUpdated"));
     } catch (error: any) {
@@ -403,8 +416,58 @@ const MembersAndNumbers = ({
     />
   );
 
+  const isEmbedded = layout === "embedded";
+  const hasSettingsChanges =
+    settingsSpaceName.trim() !== (spaceName ?? "").trim() ||
+    selectedImageFile !== null ||
+    imageRemoved;
+
+  const settingsContent = (
+    <SettingsTabContent
+      title={t("manageMembersModal.settings")}
+      spaceName={settingsSpaceName}
+      currentImageUrl={settingsSpaceImage}
+      enableImageUpload={enableImageUpload}
+      isSaving={savingSettings}
+      onSpaceNameChange={setSettingsSpaceName}
+      onImageChange={handleImageChange}
+      onSave={handleUpdateSpace}
+      canEdit={canManage}
+      embedded={isEmbedded}
+      isDirty={isEmbedded ? hasSettingsChanges : undefined}
+    />
+  );
+
   return (
     <>
+      {isEmbedded ? (
+        <div className="flex flex-col gap-5 w-full">
+          {settingsContent}
+
+          <section
+            aria-labelledby={membersHeadingId}
+            className="flex flex-col gap-4"
+          >
+            <h3
+              id={membersHeadingId}
+              className="text-base font-semibold text-zinc-900 dark:text-zinc-100"
+            >
+              {t("manageMembersModal.title")}
+            </h3>
+
+            <StatsCards items={stats} className="lg:grid-cols-2 mb-0" />
+
+            {loading || membersStatus === "pending" ? (
+              <MembersLoadingState />
+            ) : (
+              <>
+                {membersStatus === "failed" ? null : pendingInvitesContent}
+                {membersContent}
+              </>
+            )}
+          </section>
+        </div>
+      ) : (
       <div className="h-full min-h-0 overflow-hidden">
         <MembersAndNumbersLayout
           activeTab={activeTab}
@@ -421,21 +484,10 @@ const MembersAndNumbers = ({
               membersContent={membersContent}
             />
           }
-          settingsContent={
-            <SettingsTabContent
-              title={t("manageMembersModal.settings")}
-              spaceName={settingsSpaceName}
-              currentImageUrl={settingsSpaceImage}
-              enableImageUpload={enableImageUpload}
-              isSaving={savingSettings}
-              onSpaceNameChange={setSettingsSpaceName}
-              onImageChange={handleImageChange}
-              onSave={handleUpdateSpace}
-              canEdit={canManage}
-            />
-          }
+          settingsContent={settingsContent}
         />
       </div>
+      )}
 
       <RemoveMemberDialog
         member={memberToRemove}

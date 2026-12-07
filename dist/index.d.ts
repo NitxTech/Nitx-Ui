@@ -24,208 +24,6 @@ interface ProductSwitcherProps {
 }
 declare const ProductSwitcher: ({ auth_user, profileImage, profileName, }: ProductSwitcherProps) => React$1.JSX.Element | null;
 
-type SettingsSectionKey = "profile" | "preferences" | "plan" | "mcp";
-type McpAppTabKey = "claude" | "chatgpt" | "claude-code" | "cursor" | "codex";
-interface McpConnectedApp {
-    id: string;
-    name: string;
-    appType?: McpAppTabKey | string;
-    scope?: string;
-    lastUsed?: string;
-    status?: "connected" | "disconnected";
-}
-interface UpdateBasicInfoPayload {
-    language?: string;
-    display_mode?: 0 | 1 | 2;
-    name?: string;
-    last_name?: string;
-}
-interface DeleteAccountPayload {
-    /** Verification code when the host requires email OTP confirmation. */
-    code?: string;
-}
-/** Host-owned data state for one settings section. */
-interface SettingsSectionStatus {
-    loading?: boolean;
-    error?: string | null;
-    onRetry?: () => void;
-}
-interface AccountPreferencesModalProps {
-    open: boolean;
-    onOpenChange: (open: boolean) => void;
-    authUser?: string | number;
-    user?: {
-        name?: string;
-        /**
-         * First and last name are edited separately, matching the
-         * update-basic-info contract. Pass them when the host has them (the
-         * session carries `name` and `last_name`). When only `name` is given the
-         * modal splits it on the first space to pre-fill the fields, so editing
-         * is available on every product, not just those with a user-info fetch.
-         */
-        firstName?: string;
-        lastName?: string;
-        email?: string;
-        imageUrl?: string | null;
-        phone?: string;
-    };
-    sectionStatus?: Partial<Record<SettingsSectionKey, SettingsSectionStatus>>;
-    plan?: {
-        name?: string;
-        badgeText?: string;
-        nextPayment?: string;
-        usedCredits?: number;
-        totalCredits?: number;
-        availableCredits?: number;
-    };
-    showPlan?: boolean;
-    platform?: "studio" | "my-nitx" | "signage" | string;
-    language?: string;
-    onLanguageChange?: (language: string) => void;
-    theme?: "light" | "dark" | "system";
-    onThemeChange?: (theme: "light" | "dark" | "system") => void;
-    onManageAccount?: () => void;
-    myNitxUrl?: string;
-    apiUrl?: string;
-    apiClient?: any;
-    onUpdateUser?: (payload: UpdateBasicInfoPayload) => Promise<unknown>;
-    /** Whether to show the Delete My Account entry in settings (defaults to true when user data is present). */
-    showDeleteAccount?: boolean;
-    /** Whether the confirmation flow requires a verification code before deleting. */
-    requiresDeleteVerificationCode?: boolean;
-    /** Optional handler to send/resend an account-deletion verification code. */
-    onRequestDeleteAccountCode?: () => Promise<unknown>;
-    /** Host-owned handler that executes account deletion and handles session cleanup/redirect. */
-    onDeleteAccount?: (payload?: DeleteAccountPayload) => Promise<unknown>;
-    /** Whether to show the Connect to MCP section (defaults to true). */
-    showMcp?: boolean;
-    /** MCP connector endpoint URL (defaults to "https://mcp.nitx.io/mcp"). */
-    mcpUrl?: string;
-    /** MCP server key used in CLI/JSON snippets (defaults to "nitx-studio"). */
-    mcpServerName?: string;
-    /** Documentation link for full MCP setup guide. */
-    mcpDocsUrl?: string;
-    /** Starter prompt copied by the "Copy starter prompt" actions. */
-    mcpStarterPrompt?: string;
-    /** Connected AI apps displayed in the Connected apps card. */
-    connectedMcpApps?: McpConnectedApp[];
-    /** Optional handler to disconnect a connected AI app. */
-    onDisconnectMcpApp?: (appId: string) => Promise<unknown>;
-    /** Optional handler when clicking "Start creating" in the Claude tab. */
-    onMcpStartCreating?: (app: McpAppTabKey) => void;
-}
-declare const displayModeToTheme: (displayMode: unknown) => "light" | "dark" | "system";
-declare const themeToDisplayMode: (theme: "light" | "dark" | "system") => 0 | 1 | 2;
-declare function cookieDomain(): string;
-declare function readThemeCookie(): "light" | "dark" | "system" | null;
-declare function writeThemeCookie(theme: "light" | "dark" | "system"): void;
-declare function readLanguageCookie(): "ar" | "en" | null;
-declare function writeLanguageCookie(lang: string): void;
-/**
- * Splits a joined display name into first and last name on the first space.
- * Used only when the host did not supply them separately; the user sees both
- * fields pre-filled and can correct the split before saving.
- */
-declare function splitDisplayName(name?: string | null): {
-    firstName: string;
-    lastName: string;
-};
-declare function callUpdateBasicInfo(payload: UpdateBasicInfoPayload, options?: {
-    apiClient?: any;
-    apiUrl?: string;
-    onUpdateUser?: (payload: UpdateBasicInfoPayload) => Promise<unknown>;
-}): Promise<any>;
-declare function AccountPreferencesModal({ open, onOpenChange, authUser, user, plan, showPlan, platform, language: controlledLanguage, onLanguageChange, theme: controlledTheme, onThemeChange, onManageAccount, myNitxUrl, apiUrl, apiClient, onUpdateUser, showDeleteAccount, requiresDeleteVerificationCode, onRequestDeleteAccountCode, onDeleteAccount, showMcp, mcpUrl, mcpServerName, mcpDocsUrl, mcpStarterPrompt, connectedMcpApps, onDisconnectMcpApp, onMcpStartCreating, sectionStatus, }: AccountPreferencesModalProps): React__default.JSX.Element;
-
-interface UserAccountProps {
-    accounts: {
-        id: string;
-        name: string;
-        /**
-         * Separate first/last name from the session (`name` / `last_name`).
-         * Lets the settings modal edit the name on every product; without them
-         * the modal splits `name` on the first space.
-         */
-        firstName?: string | null;
-        lastName?: string | null;
-        email: string;
-        /**
-         * The session's `img_path`: an absolute URL or a bare S3 object key.
-         * Keys are resolved against `avatarBaseUrl`. Empty/null shows the
-         * initials fallback without firing a request.
-         */
-        imageUrl?: string | null;
-        active: boolean;
-    }[];
-    /**
-     * Base URL that bare `img_path` object keys are resolved against. Defaults
-     * to the Nitx S3 bucket; override only if a product stores pictures
-     * elsewhere.
-     */
-    avatarBaseUrl?: string;
-    isExpanded: boolean;
-    auth_user: string | number;
-    /**
-     * Absolute URL the auth service sends the user back to after they finish
-     * signing in to another account (the "Add another account" entry).
-     *
-     * REQUIRED. Each dashboard passes the page the user is on so they land back
-     * on the product they started from instead of the auth service's default
-     * landing page (My Nitx):
-     *
-     *   authCallbackUrl={typeof window !== "undefined" ? window.location.href : ""}
-     *
-     * The guard keeps SSR safe; the value is only read after mount, and the
-     * component throws then if it is missing or not an absolute http(s) URL.
-     * The host must be on nitx-auth's NEXT_PUBLIC_TRUSTED_CALLBACK_HOSTS.
-     * See docs/user-account-auth-callback.md.
-     */
-    authCallbackUrl: string;
-    showPlan?: boolean;
-    platform?: "studio" | "my-nitx" | "signage" | string;
-    onOpenSettings?: () => void;
-    onSettingsClick?: () => void;
-    settingsHref?: string;
-    preferencesOpen?: boolean;
-    onPreferencesOpenChange?: (open: boolean) => void;
-    accountPreferencesProps?: Partial<AccountPreferencesModalProps>;
-    apiClient?: any;
-    apiUrl?: string;
-    onUpdateUser?: AccountPreferencesModalProps["onUpdateUser"];
-    onDeleteAccount?: AccountPreferencesModalProps["onDeleteAccount"];
-    onRequestDeleteAccountCode?: AccountPreferencesModalProps["onRequestDeleteAccountCode"];
-    showDeleteAccount?: AccountPreferencesModalProps["showDeleteAccount"];
-}
-/**
- * Validates the post-login callback URL that every dashboard must provide.
- * Throws so a missing/invalid value surfaces immediately during development
- * and in CI instead of silently sending users to the auth default landing.
- */
-declare const assertAuthCallbackUrl: (value: unknown) => string;
-/** Builds the "Add another account" href understood by nitx-auth. */
-declare const buildAddAccountHref: (authCallbackUrl: string, authUrl?: string | undefined) => string;
-declare const UserAccount: ({ accounts, avatarBaseUrl, isExpanded, auth_user, authCallbackUrl, showPlan, platform, onOpenSettings, onSettingsClick, settingsHref, preferencesOpen, onPreferencesOpenChange, accountPreferencesProps, apiClient, apiUrl, onUpdateUser, onDeleteAccount, onRequestDeleteAccountCode, showDeleteAccount, }: UserAccountProps) => React$1.JSX.Element | null;
-
-/**
- * The API stores a user's picture as `img_path`, which is sometimes an
- * absolute URL and sometimes a bare object key in the Nitx S3 bucket. Rendering
- * the key as-is resolves it against the dashboard's own origin, 404s, and the
- * avatar silently falls back to initials. Studio already resolves keys through
- * this bucket; every other product rendered the raw value, which is why the
- * picture "sometimes" did not show.
- */
-declare const DEFAULT_AVATAR_BASE_URL = "https://nitx-v2.s3.eu-west-1.amazonaws.com";
-/**
- * Turns an `img_path` value into something an `<img>` can load.
- *
- * - Empty / null / whitespace -> `undefined` (lets the initials fallback show
- *   without firing a request for "/undefined").
- * - Absolute (`http://`, `https://`, `//`), `data:` and `blob:` URLs, and
- *   same-origin paths starting with `/` are returned untouched.
- * - Anything else is treated as an object key under `baseUrl`.
- */
-declare function resolveAvatarUrl(path: string | null | undefined, baseUrl?: string): string | undefined;
-
 type MemberRole = "owner" | "manager" | "editor" | "viewer";
 interface Member {
     id: string;
@@ -334,6 +132,238 @@ interface SpaceSelectorApi {
         licenses: number;
     }>;
 }
+
+/**
+ * What General Settings needs to show Space Settings. The modal renders outside
+ * the space selector, so the host passes the same values it gives SpaceSelector.
+ */
+interface SpaceSettingsConfig {
+    /** The space currently selected in the dashboard. */
+    activeSpace?: ProxySpace | null;
+    /** The same api object the dashboard gives SpaceSelector. */
+    api?: SpaceSelectorApi;
+    /**
+     * The signed-in user's id (the id the spaces list gives as `owner_id`). With
+     * it, only the space's owner gets the editing and member controls; without
+     * it, every control shows and the server refuses what isn't allowed.
+     */
+    currentUserId?: string;
+    /** Whether the space image can be changed. Off until the backend saves space images. */
+    enableImageUpload?: boolean;
+    /** Reloads the dashboard's spaces after a change, as SpaceSelector's onRefreshSpaces does. */
+    onRefreshSpaces?: () => void | Promise<void>;
+    /** Called with the updated space after its name or image is saved, so the selector shows it. */
+    onSpaceChange?: (space: ProxySpace) => void;
+}
+
+type SettingsSectionKey = "profile" | "preferences" | "space" | "plan" | "mcp";
+type McpAppTabKey = "claude" | "chatgpt" | "claude-code" | "cursor" | "codex";
+interface McpConnectedApp {
+    id: string;
+    name: string;
+    appType?: McpAppTabKey | string;
+    scope?: string;
+    lastUsed?: string;
+    status?: "connected" | "disconnected";
+}
+interface UpdateBasicInfoPayload {
+    language?: string;
+    display_mode?: 0 | 1 | 2;
+    name?: string;
+    last_name?: string;
+}
+interface DeleteAccountPayload {
+    /** Verification code when the host requires email OTP confirmation. */
+    code?: string;
+}
+/** Host-owned data state for one settings section. */
+interface SettingsSectionStatus {
+    loading?: boolean;
+    error?: string | null;
+    onRetry?: () => void;
+}
+interface AccountPreferencesModalProps {
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+    authUser?: string | number;
+    user?: {
+        name?: string;
+        /**
+         * First and last name are edited separately, matching the
+         * update-basic-info contract. Pass them when the host has them (the
+         * session carries `name` and `last_name`). When only `name` is given the
+         * modal splits it on the first space to pre-fill the fields, so editing
+         * is available on every product, not just those with a user-info fetch.
+         */
+        firstName?: string;
+        lastName?: string;
+        email?: string;
+        imageUrl?: string | null;
+        phone?: string;
+    };
+    sectionStatus?: Partial<Record<SettingsSectionKey, SettingsSectionStatus>>;
+    plan?: {
+        name?: string;
+        badgeText?: string;
+        nextPayment?: string;
+        usedCredits?: number;
+        totalCredits?: number;
+        availableCredits?: number;
+    };
+    showPlan?: boolean;
+    platform?: "studio" | "my-nitx" | "signage" | string;
+    language?: string;
+    onLanguageChange?: (language: string) => void;
+    theme?: "light" | "dark" | "system";
+    onThemeChange?: (theme: "light" | "dark" | "system") => void;
+    onManageAccount?: () => void;
+    myNitxUrl?: string;
+    apiUrl?: string;
+    apiClient?: any;
+    onUpdateUser?: (payload: UpdateBasicInfoPayload) => Promise<unknown>;
+    /** Whether to show the Delete My Account entry in settings (defaults to true when user data is present). */
+    showDeleteAccount?: boolean;
+    /** Whether the confirmation flow requires a verification code before deleting. */
+    requiresDeleteVerificationCode?: boolean;
+    /** Optional handler to send/resend an account-deletion verification code. */
+    onRequestDeleteAccountCode?: () => Promise<unknown>;
+    /** Host-owned handler that executes account deletion and handles session cleanup/redirect. */
+    onDeleteAccount?: (payload?: DeleteAccountPayload) => Promise<unknown>;
+    /** Whether to show the Connect to MCP section (defaults to true). */
+    showMcp?: boolean;
+    /** MCP connector endpoint URL (defaults to "https://mcp.nitx.io/mcp"). */
+    mcpUrl?: string;
+    /** MCP server key used in CLI/JSON snippets (defaults to "nitx-studio"). */
+    mcpServerName?: string;
+    /** Documentation link for full MCP setup guide. */
+    mcpDocsUrl?: string;
+    /** Starter prompt copied by the "Copy starter prompt" actions. */
+    mcpStarterPrompt?: string;
+    /** Connected AI apps displayed in the Connected apps card. */
+    connectedMcpApps?: McpConnectedApp[];
+    /** Optional handler to disconnect a connected AI app. */
+    onDisconnectMcpApp?: (appId: string) => Promise<unknown>;
+    /** Optional handler when clicking "Start creating" in the Claude tab. */
+    onMcpStartCreating?: (app: McpAppTabKey) => void;
+    /**
+     * Shows the Space Settings section for the dashboard's selected space: its
+     * image and name, then its members and invitations. Pass the values the
+     * dashboard gives SpaceSelector. Left out, the section is hidden. Loading and
+     * load errors for the space go through `sectionStatus.space`.
+     */
+    spaceSettings?: SpaceSettingsConfig;
+}
+declare const displayModeToTheme: (displayMode: unknown) => "light" | "dark" | "system";
+declare const themeToDisplayMode: (theme: "light" | "dark" | "system") => 0 | 1 | 2;
+declare function cookieDomain(): string;
+declare function readThemeCookie(): "light" | "dark" | "system" | null;
+declare function writeThemeCookie(theme: "light" | "dark" | "system"): void;
+declare function readLanguageCookie(): "ar" | "en" | null;
+declare function writeLanguageCookie(lang: string): void;
+/**
+ * Splits a joined display name into first and last name on the first space.
+ * Used only when the host did not supply them separately; the user sees both
+ * fields pre-filled and can correct the split before saving.
+ */
+declare function splitDisplayName(name?: string | null): {
+    firstName: string;
+    lastName: string;
+};
+declare function callUpdateBasicInfo(payload: UpdateBasicInfoPayload, options?: {
+    apiClient?: any;
+    apiUrl?: string;
+    onUpdateUser?: (payload: UpdateBasicInfoPayload) => Promise<unknown>;
+}): Promise<any>;
+declare function AccountPreferencesModal({ open, onOpenChange, authUser, user, plan, showPlan, platform, language: controlledLanguage, onLanguageChange, theme: controlledTheme, onThemeChange, onManageAccount, myNitxUrl, apiUrl, apiClient, onUpdateUser, showDeleteAccount, requiresDeleteVerificationCode, onRequestDeleteAccountCode, onDeleteAccount, showMcp, mcpUrl, mcpServerName, mcpDocsUrl, mcpStarterPrompt, connectedMcpApps, onDisconnectMcpApp, onMcpStartCreating, sectionStatus, spaceSettings, }: AccountPreferencesModalProps): React__default.JSX.Element;
+
+interface UserAccountProps {
+    accounts: {
+        id: string;
+        name: string;
+        /**
+         * Separate first/last name from the session (`name` / `last_name`).
+         * Lets the settings modal edit the name on every product; without them
+         * the modal splits `name` on the first space.
+         */
+        firstName?: string | null;
+        lastName?: string | null;
+        email: string;
+        /**
+         * The session's `img_path`: an absolute URL or a bare S3 object key.
+         * Keys are resolved against `avatarBaseUrl`. Empty/null shows the
+         * initials fallback without firing a request.
+         */
+        imageUrl?: string | null;
+        active: boolean;
+    }[];
+    /**
+     * Base URL that bare `img_path` object keys are resolved against. Defaults
+     * to the Nitx S3 bucket; override only if a product stores pictures
+     * elsewhere.
+     */
+    avatarBaseUrl?: string;
+    isExpanded: boolean;
+    auth_user: string | number;
+    /**
+     * Absolute URL the auth service sends the user back to after they finish
+     * signing in to another account (the "Add another account" entry).
+     *
+     * REQUIRED. Each dashboard passes the page the user is on so they land back
+     * on the product they started from instead of the auth service's default
+     * landing page (My Nitx):
+     *
+     *   authCallbackUrl={typeof window !== "undefined" ? window.location.href : ""}
+     *
+     * The guard keeps SSR safe; the value is only read after mount, and the
+     * component throws then if it is missing or not an absolute http(s) URL.
+     * The host must be on nitx-auth's NEXT_PUBLIC_TRUSTED_CALLBACK_HOSTS.
+     * See docs/user-account-auth-callback.md.
+     */
+    authCallbackUrl: string;
+    showPlan?: boolean;
+    platform?: "studio" | "my-nitx" | "signage" | string;
+    onOpenSettings?: () => void;
+    onSettingsClick?: () => void;
+    settingsHref?: string;
+    preferencesOpen?: boolean;
+    onPreferencesOpenChange?: (open: boolean) => void;
+    accountPreferencesProps?: Partial<AccountPreferencesModalProps>;
+    apiClient?: any;
+    apiUrl?: string;
+    onUpdateUser?: AccountPreferencesModalProps["onUpdateUser"];
+    onDeleteAccount?: AccountPreferencesModalProps["onDeleteAccount"];
+    onRequestDeleteAccountCode?: AccountPreferencesModalProps["onRequestDeleteAccountCode"];
+    showDeleteAccount?: AccountPreferencesModalProps["showDeleteAccount"];
+}
+/**
+ * Validates the post-login callback URL that every dashboard must provide.
+ * Throws so a missing/invalid value surfaces immediately during development
+ * and in CI instead of silently sending users to the auth default landing.
+ */
+declare const assertAuthCallbackUrl: (value: unknown) => string;
+/** Builds the "Add another account" href understood by nitx-auth. */
+declare const buildAddAccountHref: (authCallbackUrl: string, authUrl?: string | undefined) => string;
+declare const UserAccount: ({ accounts, avatarBaseUrl, isExpanded, auth_user, authCallbackUrl, showPlan, platform, onOpenSettings, onSettingsClick, settingsHref, preferencesOpen, onPreferencesOpenChange, accountPreferencesProps, apiClient, apiUrl, onUpdateUser, onDeleteAccount, onRequestDeleteAccountCode, showDeleteAccount, }: UserAccountProps) => React$1.JSX.Element | null;
+
+/**
+ * The API stores a user's picture as `img_path`, which is sometimes an
+ * absolute URL and sometimes a bare object key in the Nitx S3 bucket. Rendering
+ * the key as-is resolves it against the dashboard's own origin, 404s, and the
+ * avatar silently falls back to initials. Studio already resolves keys through
+ * this bucket; every other product rendered the raw value, which is why the
+ * picture "sometimes" did not show.
+ */
+declare const DEFAULT_AVATAR_BASE_URL = "https://nitx-v2.s3.eu-west-1.amazonaws.com";
+/**
+ * Turns an `img_path` value into something an `<img>` can load.
+ *
+ * - Empty / null / whitespace -> `undefined` (lets the initials fallback show
+ *   without firing a request for "/undefined").
+ * - Absolute (`http://`, `https://`, `//`), `data:` and `blob:` URLs, and
+ *   same-origin paths starting with `/` are returned untouched.
+ * - Anything else is treated as an object key under `baseUrl`.
+ */
+declare function resolveAvatarUrl(path: string | null | undefined, baseUrl?: string): string | undefined;
 
 interface SpaceBrowserClasses {
     className?: string;
@@ -537,8 +567,15 @@ interface MembersAndNumbersProps {
      * space's owner_id.
      */
     currentUserRole?: string | null;
+    /**
+     * "tabs" (default) is the full-height Members and Settings layout of the
+     * space selector's modal. "embedded" stacks the space's image and name above
+     * the members, sized to its content, for a host panel that scrolls on its
+     * own (General Settings).
+     */
+    layout?: "tabs" | "embedded";
 }
-declare const MembersAndNumbers: ({ spaceId, spaceName, spaceImage, enableImageUpload, api, isOpen, onRefreshSpaces, onSpaceNameChange, onSpaceImageChange, currentUserRole, }: MembersAndNumbersProps) => React$1.JSX.Element | null;
+declare const MembersAndNumbers: ({ spaceId, spaceName, spaceImage, enableImageUpload, api, isOpen, onRefreshSpaces, onSpaceNameChange, onSpaceImageChange, currentUserRole, layout, }: MembersAndNumbersProps) => React$1.JSX.Element | null;
 
 /** The member role a value names ("Owner", " owner "...), or undefined when it isn't one. */
 declare function toMemberRole(value: unknown): MemberRole | undefined;

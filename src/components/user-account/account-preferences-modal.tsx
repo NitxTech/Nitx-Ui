@@ -33,6 +33,7 @@ import {
   Check,
   CheckCircle2,
   Plug,
+  Building2,
 } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "../../lib/utils";
@@ -49,8 +50,24 @@ import {
   isDeleteAccountCodeAlreadySent,
 } from "./delete-account";
 import { Skeleton } from "../ui/skeleton";
+import MembersAndNumbers from "../spaces/MembersAndNumbers";
+import { resolveSpaceRole } from "../spaces/member-role-config";
+import { getSpaceImageUrl } from "../space-selector/lib/space-avatar-utils";
+import {
+  getSpaceSettingsId,
+  resolveSpaceSettingsName,
+  withSpaceImage,
+  type SavedSpaceName,
+  type SpaceSettingsConfig,
+} from "./space-settings";
 
-export type SettingsSectionKey = "profile" | "preferences" | "plan" | "mcp";
+export type SettingsSectionKey = "profile" | "preferences" | "space" | "plan" | "mcp";
+
+/**
+ * Height of the desktop detail panel: what the Connect to MCP section needs, so
+ * the modal keeps one height whichever section is open, with or without MCP.
+ */
+const SETTINGS_PANEL_HEIGHT_PX = 736;
 
 export type McpAppTabKey = "claude" | "chatgpt" | "claude-code" | "cursor" | "codex";
 
@@ -145,6 +162,13 @@ export interface AccountPreferencesModalProps {
   onDisconnectMcpApp?: (appId: string) => Promise<unknown>;
   /** Optional handler when clicking "Start creating" in the Claude tab. */
   onMcpStartCreating?: (app: McpAppTabKey) => void;
+  /**
+   * Shows the Space Settings section for the dashboard's selected space: its
+   * image and name, then its members and invitations. Pass the values the
+   * dashboard gives SpaceSelector. Left out, the section is hidden. Loading and
+   * load errors for the space go through `sectionStatus.space`.
+   */
+  spaceSettings?: SpaceSettingsConfig;
 }
 
 function getSessionTokenFromCookie(): string | null {
@@ -432,6 +456,7 @@ export function AccountPreferencesModal({
   onDisconnectMcpApp,
   onMcpStartCreating,
   sectionStatus,
+  spaceSettings,
 }: AccountPreferencesModalProps) {
   let params: any = null;
   try {
@@ -487,6 +512,9 @@ export function AccountPreferencesModal({
   const [disconnectingAppId, setDisconnectingAppId] = useState<string | null>(null);
   const [mcpError, setMcpError] = useState<string | null>(null);
   const mcpTabId = useId();
+
+  // Space Settings: the name saved here, shown until the host passes the space again
+  const [savedSpaceName, setSavedSpaceName] = useState<SavedSpaceName | null>(null);
 
   useEffect(() => {
     setFirstNameInput(initialFirstName);
@@ -1016,6 +1044,13 @@ export function AccountPreferencesModal({
     }
   };
 
+  const settingsSpace = spaceSettings?.activeSpace ?? null;
+  const settingsSpaceId = getSpaceSettingsId(settingsSpace);
+  const hasSettingsSpace = Boolean(spaceSettings?.api && settingsSpaceId);
+  const shouldShowSpace = Boolean(
+    spaceSettings && (hasSettingsSpace || sectionStatus?.space),
+  );
+
   // Section configs for navigation
   const sections = useMemo(() => {
     const list: Array<{
@@ -1044,6 +1079,17 @@ export function AccountPreferencesModal({
       },
     ];
 
+    if (shouldShowSpace) {
+      list.push({
+        key: "space",
+        title: "Space Settings",
+        titleAr: "إعدادات المساحة",
+        description: "Name, image and members of this space",
+        descriptionAr: "اسم المساحة وصورتها وأعضاؤها",
+        icon: <Building2 className="size-4 shrink-0 text-zinc-700 dark:text-zinc-300" />,
+      });
+    }
+
     if (shouldShowPlan) {
       list.push({
         key: "plan",
@@ -1067,7 +1113,7 @@ export function AccountPreferencesModal({
     }
 
     return list;
-  }, [shouldShowPlan, showMcp, platformDisplayName]);
+  }, [shouldShowPlan, shouldShowSpace, showMcp, platformDisplayName]);
 
   // Modal Title calculation
   const modalTitle = useMemo(() => {
@@ -2464,6 +2510,57 @@ export function AccountPreferencesModal({
     );
   };
 
+  // Render detail contents for Space Settings: the selected space's image and
+  // name, then the same members and invitations the space selector manages.
+  const renderSpaceDetail = () => {
+    const statusView = renderSectionStatus("space", hasSettingsSpace);
+    if (statusView) return statusView;
+    if (!hasSettingsSpace || !settingsSpace || !spaceSettings?.api) {
+      return renderEmptyState(
+        isRTL ? "لم يتم اختيار مساحة." : "No space is selected."
+      );
+    }
+
+    return (
+      <MembersAndNumbers
+        // A different space starts clean: its own members, search and pages.
+        key={settingsSpaceId}
+        layout="embedded"
+        spaceId={settingsSpaceId}
+        spaceName={resolveSpaceSettingsName(settingsSpace, savedSpaceName)}
+        spaceImage={getSpaceImageUrl(settingsSpace)}
+        enableImageUpload={spaceSettings.enableImageUpload}
+        api={spaceSettings.api}
+        currentUserRole={resolveSpaceRole({
+          role: settingsSpace.role,
+          ownerId: settingsSpace.owner_id,
+          userId: spaceSettings.currentUserId,
+        })}
+        isOpen={open}
+        onRefreshSpaces={spaceSettings.onRefreshSpaces}
+        onSpaceNameChange={(nextName) => {
+          setSavedSpaceName({
+            spaceId: settingsSpaceId,
+            nameAtSave: settingsSpace.name,
+            name: nextName,
+          });
+          spaceSettings.onSpaceChange?.({ ...settingsSpace, name: nextName });
+        }}
+        onSpaceImageChange={(nextImage) => {
+          spaceSettings.onSpaceChange?.(
+            withSpaceImage(
+              {
+                ...settingsSpace,
+                name: resolveSpaceSettingsName(settingsSpace, savedSpaceName),
+              },
+              nextImage,
+            ),
+          );
+        }}
+      />
+    );
+  };
+
   // Active detail view dispatcher
   const renderActiveDetailView = () => {
     if (isDeleteFlowOpen) {
@@ -2474,6 +2571,8 @@ export function AccountPreferencesModal({
         return renderProfileDetail();
       case "preferences":
         return renderPreferencesDetail();
+      case "space":
+        return renderSpaceDetail();
       case "plan":
         return renderPlanDetail();
       case "mcp":
@@ -2533,9 +2632,14 @@ export function AccountPreferencesModal({
         </div>
       ) : (
         // Desktop View: Two-pane section navigation (Tabs on left, Detail on right)
-        <div className="flex gap-6 w-full items-start min-h-[420px]">
+        // One height for every section, capped to the viewport: the navigation
+        // stays put and only the active panel scrolls.
+        <div
+          className="flex gap-6 w-full items-start h-[min(var(--settings-panel-height),calc(88dvh-8rem))]"
+          style={{ "--settings-panel-height": `${SETTINGS_PANEL_HEIGHT_PX}px` } as React.CSSProperties}
+        >
           {/* Left Navigation Sidebar */}
-          <div className="w-56 shrink-0 flex flex-col gap-1.5 bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800/90 rounded-[18px] corner-squircle p-2 shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
+          <div className="w-56 shrink-0 max-h-full overflow-y-auto flex flex-col gap-1.5 bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800/90 rounded-[18px] corner-squircle p-2 shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
             {sections.map((section) => {
               const isActive = (activeSection || "profile") === section.key;
               return (
@@ -2566,7 +2670,12 @@ export function AccountPreferencesModal({
           </div>
 
           {/* Right Detail Panel */}
-          <div className="flex-1 min-w-0">
+          <div
+            // A new section starts at the top.
+            key={isDeleteFlowOpen ? "delete-account" : activeSection || "profile"}
+            data-settings-panel=""
+            className="flex-1 min-w-0 h-full overflow-y-auto overscroll-contain"
+          >
             {renderActiveDetailView()}
           </div>
         </div>

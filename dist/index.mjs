@@ -2541,12 +2541,12 @@ var ProductSwitcher = ({
 
 // src/components/user-account/account.tsx
 import { useRouter } from "next/navigation";
-import { BadgeCheck, ChevronDown as ChevronDown2, LogOut, PlusSquare, Settings } from "lucide-react";
-import { useEffect as useEffect4, useRef, useState as useState5 } from "react";
+import { BadgeCheck, ChevronDown as ChevronDown3, LogOut, PlusSquare, Settings } from "lucide-react";
+import { useEffect as useEffect8, useRef as useRef3, useState as useState9 } from "react";
 import Link2 from "next/link";
 
 // src/components/user-account/account-preferences-modal.tsx
-import { useState as useState3, useEffect as useEffect3, useId, useMemo as useMemo2 } from "react";
+import { useState as useState7, useEffect as useEffect7, useId as useId2, useMemo as useMemo5 } from "react";
 import { useParams } from "next/navigation";
 
 // src/components/ui/drawer-dialog.tsx
@@ -3034,13 +3034,14 @@ import {
   AlertTriangle,
   Sparkles,
   Trash2,
-  Loader2,
+  Loader2 as Loader23,
   Copy,
-  Check as Check3,
+  Check as Check4,
   CheckCircle2,
-  Plug
+  Plug,
+  Building2 as Building22
 } from "lucide-react";
-import { toast } from "sonner";
+import { toast as toast4 } from "sonner";
 
 // src/lib/api-client.ts
 var sharedClient = null;
@@ -3150,8 +3151,2500 @@ function Skeleton({
   );
 }
 
+// src/components/spaces/MembersAndNumbers.tsx
+import { useEffect as useEffect6, useId, useRef as useRef2, useState as useState6 } from "react";
+import { HugeiconsIcon as HugeiconsIcon6 } from "@hugeicons/react";
+import { Key01Icon, Tv01Icon } from "@hugeicons/core-free-icons";
+import { toast as toast3 } from "sonner";
+
+// src/components/space-selector/context.tsx
+import {
+  createContext,
+  useContext,
+  useState as useState3,
+  useEffect as useEffect3,
+  useCallback,
+  useMemo as useMemo2
+} from "react";
+
+// src/components/space-selector/lib/space-recent.ts
+var SPACE_RECENT_STORAGE_PREFIX = "nitx_space_last_used_";
+var SPACE_RECENT_EVENT_NAME = "nitx-space-recent-updated";
+function getSpaceIdentifier(space) {
+  if (!space) return "";
+  return space.space_uuid || space.proxyId || space.uuid || "";
+}
+function getRecentSpacesStorageKey(authUser) {
+  const normalized = authUser !== void 0 && authUser !== null && String(authUser).trim() !== "" ? String(authUser).trim() : "default";
+  return `${SPACE_RECENT_STORAGE_PREFIX}${normalized}`;
+}
+function getRecentSpacesMap(authUser) {
+  if (typeof window === "undefined") {
+    return {};
+  }
+  try {
+    const key = getRecentSpacesStorageKey(authUser);
+    const raw = window.localStorage.getItem(key);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+      return parsed;
+    }
+    return {};
+  } catch {
+    return {};
+  }
+}
+function recordSpaceUsage(spaceOrId, authUser, timestamp = Date.now()) {
+  if (typeof window === "undefined" || !spaceOrId) {
+    return {};
+  }
+  const primaryId = typeof spaceOrId === "string" ? spaceOrId : getSpaceIdentifier(spaceOrId);
+  if (!primaryId) return {};
+  try {
+    const key = getRecentSpacesStorageKey(authUser);
+    const currentMap = getRecentSpacesMap(authUser);
+    const updatedMap = {
+      ...currentMap,
+      [primaryId]: timestamp
+    };
+    if (typeof spaceOrId === "object") {
+      if (spaceOrId.space_uuid) updatedMap[spaceOrId.space_uuid] = timestamp;
+      if (spaceOrId.proxyId) updatedMap[spaceOrId.proxyId] = timestamp;
+      if (spaceOrId.uuid) updatedMap[spaceOrId.uuid] = timestamp;
+    }
+    window.localStorage.setItem(key, JSON.stringify(updatedMap));
+    window.dispatchEvent(
+      new CustomEvent(SPACE_RECENT_EVENT_NAME, {
+        detail: { authUser, spaceId: primaryId, timestamp }
+      })
+    );
+    return updatedMap;
+  } catch {
+    return {};
+  }
+}
+function removeSpaceRecent(spaceOrId, authUser) {
+  if (typeof window === "undefined" || !spaceOrId) {
+    return {};
+  }
+  const idsToRemove = [];
+  if (typeof spaceOrId === "string") {
+    idsToRemove.push(spaceOrId);
+  } else {
+    if (spaceOrId.space_uuid) idsToRemove.push(spaceOrId.space_uuid);
+    if (spaceOrId.proxyId) idsToRemove.push(spaceOrId.proxyId);
+    if (spaceOrId.uuid) idsToRemove.push(spaceOrId.uuid);
+  }
+  try {
+    const key = getRecentSpacesStorageKey(authUser);
+    const currentMap = getRecentSpacesMap(authUser);
+    const updatedMap = { ...currentMap };
+    for (const id of idsToRemove) {
+      delete updatedMap[id];
+    }
+    window.localStorage.setItem(key, JSON.stringify(updatedMap));
+    window.dispatchEvent(
+      new CustomEvent(SPACE_RECENT_EVENT_NAME, {
+        detail: { authUser, spaceId: idsToRemove[0] || "", removed: true }
+      })
+    );
+    return updatedMap;
+  } catch {
+    return {};
+  }
+}
+function getSpaceTimestamp(space, recentMap) {
+  let timestamp = 0;
+  if (space.last_used_at) {
+    if (typeof space.last_used_at === "number" && Number.isFinite(space.last_used_at)) {
+      timestamp = space.last_used_at;
+    } else if (typeof space.last_used_at === "string") {
+      const parsed = new Date(space.last_used_at).getTime();
+      if (Number.isFinite(parsed) && parsed > 0) {
+        timestamp = parsed;
+      }
+    }
+  }
+  const candidateIds = [space.space_uuid, space.proxyId, space.uuid].filter(
+    Boolean
+  );
+  for (const id of candidateIds) {
+    const localTime = recentMap[id];
+    if (typeof localTime === "number" && Number.isFinite(localTime) && localTime > timestamp) {
+      timestamp = localTime;
+    }
+  }
+  return timestamp;
+}
+function isSameSpace(a, b) {
+  if (!a || !b) return false;
+  if (a.space_uuid && b.space_uuid && a.space_uuid === b.space_uuid) return true;
+  if (a.proxyId && b.proxyId && a.proxyId === b.proxyId) return true;
+  if (a.uuid && b.uuid && a.uuid === b.uuid) return true;
+  return false;
+}
+function sortSpacesByLastUsed(spaces, recentMap = {}, activeSpace) {
+  if (!spaces || spaces.length === 0) return [];
+  const indexed = spaces.map((space, originalIndex) => {
+    let timestamp = getSpaceTimestamp(space, recentMap);
+    if (isSameSpace(space, activeSpace) && timestamp === 0) {
+      timestamp = 1;
+    }
+    return {
+      space,
+      originalIndex,
+      timestamp
+    };
+  });
+  indexed.sort((a, b) => {
+    if (a.timestamp > 0 && b.timestamp > 0) {
+      if (b.timestamp !== a.timestamp) {
+        return b.timestamp - a.timestamp;
+      }
+      return a.originalIndex - b.originalIndex;
+    }
+    if (a.timestamp > 0 && b.timestamp === 0) {
+      return -1;
+    }
+    if (b.timestamp > 0 && a.timestamp === 0) {
+      return 1;
+    }
+    return a.originalIndex - b.originalIndex;
+  });
+  return indexed.map((item) => item.space);
+}
+
+// src/components/space-selector/context.tsx
+import { jsx as jsx11 } from "react/jsx-runtime";
+var SpaceSelectorContext = createContext(void 0);
+var useOptionalSpaceSelector = () => {
+  return useContext(SpaceSelectorContext);
+};
+var useSpaceSelector = () => {
+  const context = useOptionalSpaceSelector();
+  if (!context) {
+    throw new Error(
+      "useSpaceSelector must be used within a SpaceSelectorProvider"
+    );
+  }
+  return context;
+};
+var SpaceSelectorProvider = ({
+  children,
+  activeSpace,
+  spaces,
+  onSpaceSelect,
+  onRefreshSpaces,
+  authUser,
+  currentUserId,
+  api,
+  isExpanded = true,
+  className,
+  triggerClassName,
+  enableImageUpload = false,
+  isLoading = false,
+  error = null,
+  onFail = () => {
+  }
+}) => {
+  const [activeModal, setActiveModal] = useState3(null);
+  const [modalProps, setModalProps] = useState3({});
+  const [recentMap, setRecentMap] = useState3(
+    () => getRecentSpacesMap(authUser)
+  );
+  useEffect3(() => {
+    setRecentMap(getRecentSpacesMap(authUser));
+    const handleSync = () => {
+      setRecentMap(getRecentSpacesMap(authUser));
+    };
+    if (typeof window !== "undefined") {
+      window.addEventListener(SPACE_RECENT_EVENT_NAME, handleSync);
+      window.addEventListener("storage", handleSync);
+      return () => {
+        window.removeEventListener(SPACE_RECENT_EVENT_NAME, handleSync);
+        window.removeEventListener("storage", handleSync);
+      };
+    }
+  }, [authUser]);
+  useEffect3(() => {
+    if (activeSpace) {
+      const updated = recordSpaceUsage(activeSpace, authUser);
+      setRecentMap(updated);
+    }
+  }, [activeSpace, authUser]);
+  const handleSpaceSelect = useCallback(
+    (space) => {
+      const updated = recordSpaceUsage(space, authUser);
+      setRecentMap(updated);
+      onSpaceSelect(space);
+    },
+    [authUser, onSpaceSelect]
+  );
+  const sortedSpaces = useMemo2(() => {
+    return sortSpacesByLastUsed(spaces, recentMap, activeSpace);
+  }, [spaces, recentMap, activeSpace]);
+  const setModal = (modal) => {
+    setActiveModal(modal);
+    if (modal === null) setModalProps({});
+  };
+  return /* @__PURE__ */ jsx11(
+    SpaceSelectorContext.Provider,
+    {
+      value: {
+        activeSpace,
+        spaces: sortedSpaces,
+        sortedSpaces,
+        rawSpaces: spaces,
+        isExpanded,
+        className,
+        triggerClassName,
+        setActiveSpace: handleSpaceSelect,
+        refreshSpaces: onRefreshSpaces || (() => {
+        }),
+        recordRecentSpace: (space) => {
+          const updated = recordSpaceUsage(space, authUser);
+          setRecentMap(updated);
+        },
+        activeModal,
+        setModal,
+        modalProps,
+        setModalProps,
+        api,
+        authUser,
+        currentUserId,
+        recentMap,
+        enableImageUpload,
+        isLoading,
+        error,
+        onFail
+      },
+      children
+    }
+  );
+};
+
+// src/components/spaces/MembersManager.tsx
+import { useEffect as useEffect4, useMemo as useMemo3, useState as useState4 } from "react";
+import { HugeiconsIcon as HugeiconsIcon2 } from "@hugeicons/react";
+import {
+  Tick02Icon,
+  UserAdd01Icon
+} from "@hugeicons/core-free-icons";
+
+// src/components/ui/label.tsx
+import * as React9 from "react";
+import * as LabelPrimitive from "@radix-ui/react-label";
+import { cva as cva2 } from "class-variance-authority";
+import { jsx as jsx12 } from "react/jsx-runtime";
+var labelVariants = cva2(
+  "text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+);
+var Label3 = React9.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx12(
+  LabelPrimitive.Root,
+  {
+    ref,
+    className: cn(labelVariants(), className),
+    ...props
+  }
+));
+Label3.displayName = LabelPrimitive.Root.displayName;
+
+// src/components/spaces/MembersManager.tsx
+import { Loader2, X as X2 } from "lucide-react";
+
+// node_modules/.pnpm/uuid@11.1.1/node_modules/uuid/dist/esm/stringify.js
+var byteToHex = [];
+for (let i = 0; i < 256; ++i) {
+  byteToHex.push((i + 256).toString(16).slice(1));
+}
+function unsafeStringify(arr, offset = 0) {
+  return (byteToHex[arr[offset + 0]] + byteToHex[arr[offset + 1]] + byteToHex[arr[offset + 2]] + byteToHex[arr[offset + 3]] + "-" + byteToHex[arr[offset + 4]] + byteToHex[arr[offset + 5]] + "-" + byteToHex[arr[offset + 6]] + byteToHex[arr[offset + 7]] + "-" + byteToHex[arr[offset + 8]] + byteToHex[arr[offset + 9]] + "-" + byteToHex[arr[offset + 10]] + byteToHex[arr[offset + 11]] + byteToHex[arr[offset + 12]] + byteToHex[arr[offset + 13]] + byteToHex[arr[offset + 14]] + byteToHex[arr[offset + 15]]).toLowerCase();
+}
+
+// node_modules/.pnpm/uuid@11.1.1/node_modules/uuid/dist/esm/rng.js
+import { randomFillSync } from "crypto";
+var rnds8Pool = new Uint8Array(256);
+var poolPtr = rnds8Pool.length;
+function rng() {
+  if (poolPtr > rnds8Pool.length - 16) {
+    randomFillSync(rnds8Pool);
+    poolPtr = 0;
+  }
+  return rnds8Pool.slice(poolPtr, poolPtr += 16);
+}
+
+// node_modules/.pnpm/uuid@11.1.1/node_modules/uuid/dist/esm/native.js
+import { randomUUID } from "crypto";
+var native_default = { randomUUID };
+
+// node_modules/.pnpm/uuid@11.1.1/node_modules/uuid/dist/esm/v4.js
+function v4(options, buf, offset) {
+  if (native_default.randomUUID && !buf && !options) {
+    return native_default.randomUUID();
+  }
+  options = options || {};
+  const rnds = options.random ?? options.rng?.() ?? rng();
+  if (rnds.length < 16) {
+    throw new Error("Random bytes length must be >= 16");
+  }
+  rnds[6] = rnds[6] & 15 | 64;
+  rnds[8] = rnds[8] & 63 | 128;
+  if (buf) {
+    offset = offset || 0;
+    if (offset < 0 || offset + 16 > buf.length) {
+      throw new RangeError(`UUID byte range ${offset}:${offset + 15} is out of buffer bounds`);
+    }
+    for (let i = 0; i < 16; ++i) {
+      buf[offset + i] = rnds[i];
+    }
+    return buf;
+  }
+  return unsafeStringify(rnds);
+}
+var v4_default = v4;
+
+// src/components/spaces/MembersManager.tsx
+import { toast } from "sonner";
+
+// src/components/spaces/MemberRoleSelect.tsx
+import { HugeiconsIcon } from "@hugeicons/react";
+import { Check as Check3, ChevronDown as ChevronDown2 } from "lucide-react";
+
+// src/components/spaces/member-role-config.ts
+import {
+  EyeIcon,
+  PencilEdit01Icon,
+  Shield01Icon,
+  User02Icon
+} from "@hugeicons/core-free-icons";
+var MEMBER_ROLE_DEFINITIONS = {
+  viewer: {
+    value: "viewer",
+    labelKey: "roles.viewer",
+    descriptionKey: "membersManager.roles.viewer.description",
+    shortDescriptionKey: "membersManager.roles.viewer.shortDescription",
+    triggerIcon: User02Icon,
+    menuIcon: EyeIcon
+  },
+  editor: {
+    value: "editor",
+    labelKey: "roles.editor",
+    descriptionKey: "membersManager.roles.editor.description",
+    shortDescriptionKey: "membersManager.roles.editor.shortDescription",
+    triggerIcon: PencilEdit01Icon,
+    menuIcon: PencilEdit01Icon
+  },
+  manager: {
+    value: "manager",
+    labelKey: "roles.manager",
+    descriptionKey: "membersManager.roles.manager.description",
+    shortDescriptionKey: "membersManager.roles.manager.shortDescription",
+    triggerIcon: Shield01Icon,
+    menuIcon: Shield01Icon
+  },
+  owner: {
+    value: "owner",
+    labelKey: "roles.owner",
+    descriptionKey: "membersManager.roles.owner.description",
+    shortDescriptionKey: "membersManager.roles.owner.shortDescription",
+    triggerIcon: Shield01Icon,
+    menuIcon: Shield01Icon
+  }
+};
+var DEFAULT_MEMBER_ROLE_OPTIONS = [
+  "viewer",
+  "editor",
+  "manager"
+];
+var getMemberRoleDefinition = (role) => MEMBER_ROLE_DEFINITIONS[role];
+var getMemberRoleDefinitions = (roles = DEFAULT_MEMBER_ROLE_OPTIONS) => roles.map((role) => getMemberRoleDefinition(role));
+var MEMBER_ROLES = ["owner", "manager", "editor", "viewer"];
+function toMemberRole(value) {
+  if (typeof value !== "string") return void 0;
+  const role = value.trim().toLowerCase();
+  return MEMBER_ROLES.includes(role) ? role : void 0;
+}
+function canManageSpace(role) {
+  if (role === void 0) return true;
+  return toMemberRole(role) === "owner";
+}
+var sameId = (a, b) => typeof a === "string" && typeof b === "string" && a.trim() !== "" && a.trim().toLowerCase() === b.trim().toLowerCase();
+function resolveSpaceRole({
+  role,
+  ownerId,
+  userId
+}) {
+  if (typeof userId !== "string" || userId.trim() === "") return void 0;
+  if (sameId(ownerId, userId)) return "owner";
+  const memberRole = toMemberRole(role);
+  if (!memberRole) return null;
+  if (memberRole === "owner") return typeof ownerId === "string" && ownerId.trim() ? null : "owner";
+  return memberRole;
+}
+
+// src/components/spaces/MemberRoleSelect.tsx
+import { jsx as jsx13, jsxs as jsxs8 } from "react/jsx-runtime";
+var MemberRoleSelect = ({
+  value,
+  onValueChange,
+  options,
+  disabled = false,
+  modal = true,
+  variant = "detailed",
+  className,
+  triggerClassName,
+  contentClassName
+}) => {
+  const { t } = useNitxUiTranslation();
+  const selectedRole = getMemberRoleDefinition(value);
+  const availableRoles = [
+    ...options ?? DEFAULT_MEMBER_ROLE_OPTIONS,
+    ...options?.includes(value) ? [] : [value]
+  ];
+  const roleOptions = getMemberRoleDefinitions(
+    Array.from(new Set(availableRoles))
+  );
+  const isCompact = variant === "compact";
+  return /* @__PURE__ */ jsx13("div", { className, children: /* @__PURE__ */ jsxs8(DropdownMenu, { modal, children: [
+    /* @__PURE__ */ jsx13(DropdownMenuTrigger, { asChild: true, children: /* @__PURE__ */ jsxs8(
+      "button",
+      {
+        type: "button",
+        disabled,
+        "aria-label": `${t("membersManager.selectRole")}: ${t(selectedRole.labelKey)}`,
+        className: cn(
+          "flex w-full cursor-pointer items-center justify-between outline-none transition-colors disabled:pointer-events-none",
+          isCompact ? "h-8 min-w-[120px] gap-2 rounded-md bg-transparent px-2 text-sm font-normal text-neutral-700 hover:bg-neutral-100 disabled:cursor-default disabled:opacity-100 dark:text-neutral-200 dark:hover:bg-neutral-800" : "min-h-20 rounded-xl border border-neutral-200 bg-neutral-50 px-4 py-4 text-start hover:border-primary/50 hover:bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-900 dark:hover:bg-neutral-800",
+          triggerClassName
+        ),
+        children: [
+          isCompact ? /* @__PURE__ */ jsx13("span", { className: "truncate", children: t(selectedRole.labelKey) }) : /* @__PURE__ */ jsxs8("div", { className: "flex w-full items-center gap-4", children: [
+            /* @__PURE__ */ jsx13("div", { className: "flex items-start justify-start", children: /* @__PURE__ */ jsx13("div", { className: "h-5 w-5 text-gray-600 dark:text-neutral-300", children: /* @__PURE__ */ jsx13(
+              HugeiconsIcon,
+              {
+                icon: selectedRole.triggerIcon,
+                className: "h-full w-full"
+              }
+            ) }) }),
+            /* @__PURE__ */ jsxs8("div", { className: "flex flex-1 flex-col gap-0.5 text-start", children: [
+              /* @__PURE__ */ jsx13("span", { className: "font-medium text-sm text-neutral-700 dark:text-neutral-200", children: t(selectedRole.labelKey) }),
+              /* @__PURE__ */ jsx13("span", { className: "line-clamp-2 text-xs font-medium text-neutral-500 dark:text-neutral-400", children: t(selectedRole.descriptionKey) })
+            ] })
+          ] }),
+          !disabled ? /* @__PURE__ */ jsx13(ChevronDown2, { className: "ms-2 h-4 w-4 shrink-0 text-neutral-500 dark:text-neutral-400" }) : null
+        ]
+      }
+    ) }),
+    /* @__PURE__ */ jsxs8(
+      DropdownMenuContent,
+      {
+        align: "start",
+        sideOffset: 8,
+        style: { pointerEvents: "auto" },
+        className: cn(
+          "z-[100001] rounded-[22px] border border-neutral-200 bg-white p-0 shadow-[0_24px_48px_rgba(15,23,42,0.14)] dark:border-neutral-800 dark:bg-neutral-950 dark:shadow-none",
+          isCompact ? "w-[min(320px,calc(100vw-2rem))]" : "w-[var(--radix-dropdown-menu-trigger-width)] max-w-[calc(100vw-2rem)]",
+          contentClassName
+        ),
+        children: [
+          /* @__PURE__ */ jsx13("div", { className: "px-4 pt-4 pb-2 text-start text-sm font-medium text-neutral-500 dark:text-neutral-400", children: t("membersManager.selectRole") }),
+          /* @__PURE__ */ jsx13("div", { className: "pb-2", children: roleOptions.map((roleOption) => /* @__PURE__ */ jsxs8(
+            DropdownMenuItem,
+            {
+              onSelect: () => onValueChange(roleOption.value),
+              className: "relative flex cursor-pointer items-start gap-3 px-4 py-3 focus:bg-neutral-100 dark:focus:bg-neutral-900",
+              children: [
+                /* @__PURE__ */ jsx13("div", { className: "mt-1 h-4 w-4 shrink-0 text-neutral-600 dark:text-neutral-300", children: /* @__PURE__ */ jsx13(
+                  HugeiconsIcon,
+                  {
+                    icon: roleOption.menuIcon,
+                    className: "h-full w-full"
+                  }
+                ) }),
+                /* @__PURE__ */ jsxs8("div", { className: "flex min-w-0 flex-1 flex-col gap-1 pe-8 text-start", children: [
+                  /* @__PURE__ */ jsx13("span", { className: "text-base font-medium text-neutral-900 dark:text-neutral-100", children: t(roleOption.labelKey) }),
+                  /* @__PURE__ */ jsx13("span", { className: "text-sm leading-6 text-neutral-500 dark:text-neutral-400", children: t(roleOption.descriptionKey) })
+                ] }),
+                value === roleOption.value ? /* @__PURE__ */ jsx13("div", { className: "absolute end-4 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full bg-primary text-white", children: /* @__PURE__ */ jsx13(Check3, { className: "h-3.5 w-3.5" }) }) : null
+              ]
+            },
+            roleOption.value
+          )) })
+        ]
+      }
+    )
+  ] }) });
+};
+var MemberRoleSelect_default = MemberRoleSelect;
+
+// src/components/spaces/MembersManager.tsx
+import { jsx as jsx14, jsxs as jsxs9 } from "react/jsx-runtime";
+var MembersManager = ({
+  spaceId,
+  api: apiProp,
+  initialEmail,
+  initialRole,
+  existingMemberEmails,
+  onSuccess,
+  onCancel
+}) => {
+  const { t } = useNitxUiTranslation();
+  const spaceSelector = useOptionalSpaceSelector();
+  const api = apiProp ?? spaceSelector?.api;
+  const [email, setEmail] = useState4("");
+  const [pendingEmails, setPendingEmails] = useState4([]);
+  const [pendingRole, setPendingRole] = useState4(
+    initialRole ?? "viewer"
+  );
+  const [isLoading, setIsLoading] = useState4(false);
+  const [isSuccess, setIsSuccess] = useState4(false);
+  const [emailError, setEmailError] = useState4(null);
+  const [fetchedMemberEmails, setFetchedMemberEmails] = useState4([]);
+  const fetchMembers = api?.fetchMembers;
+  useEffect4(() => {
+    if (existingMemberEmails || !spaceId || !fetchMembers) return;
+    let cancelled = false;
+    fetchMembers(spaceId).then((members) => {
+      if (!cancelled) {
+        setFetchedMemberEmails((members ?? []).map((member) => member.email));
+      }
+    }).catch(() => {
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [existingMemberEmails, fetchMembers, spaceId]);
+  const memberEmails = useMemo3(
+    () => new Set(
+      (existingMemberEmails ?? fetchedMemberEmails).map(
+        (memberEmail) => memberEmail.trim().toLowerCase()
+      )
+    ),
+    [existingMemberEmails, fetchedMemberEmails]
+  );
+  const isExistingMember = (candidate) => memberEmails.has(candidate.trim().toLowerCase());
+  useEffect4(() => {
+    if (initialEmail) {
+      setEmail(initialEmail);
+      setPendingEmails([{ id: v4_default(), email: initialEmail }]);
+    }
+    if (initialRole) {
+      setPendingRole(initialRole);
+    }
+  }, [initialEmail, initialRole]);
+  if (!spaceId || !api?.inviteMembers) return null;
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const addEmailToList = (emailToAdd) => {
+    const cleanEmail = emailToAdd.trim().replace(/,$/, "");
+    if (cleanEmail && emailRegex.test(cleanEmail) && isExistingMember(cleanEmail)) {
+      setEmailError(t("membersManager.alreadyMember", { email: cleanEmail }));
+      return false;
+    }
+    if (cleanEmail && emailRegex.test(cleanEmail)) {
+      setEmailError(null);
+      setPendingEmails((prev) => {
+        if (prev.some((p) => p.email === cleanEmail)) return prev;
+        return [...prev, { id: v4_default(), email: cleanEmail }];
+      });
+      setEmail("");
+      return true;
+    }
+    return false;
+  };
+  const handleEmailKeyDown = (e) => {
+    if ((e.key === "Enter" || e.key === "Tab" || e.key === ",") && email.trim()) {
+      e.preventDefault();
+      addEmailToList(email);
+    }
+  };
+  const handleEmailBlur = () => {
+    addEmailToList(email);
+  };
+  const removeEmail = (idToRemove) => {
+    setPendingEmails((prev) => prev.filter((item) => item.id !== idToRemove));
+  };
+  const handleFormSubmit = async (e) => {
+    e.preventDefault();
+    if (email.trim()) {
+      addEmailToList(email);
+    }
+    const currentEmailValue = email.trim();
+    let emailsToSubmit = pendingEmails.map((p) => p.email);
+    if (currentEmailValue && emailRegex.test(currentEmailValue) && !emailsToSubmit.includes(currentEmailValue)) {
+      emailsToSubmit.push(currentEmailValue);
+    }
+    const alreadyMember = emailsToSubmit.find(isExistingMember);
+    if (alreadyMember) {
+      setEmailError(t("membersManager.alreadyMember", { email: alreadyMember }));
+      setPendingEmails((prev) => prev.filter((item) => !isExistingMember(item.email)));
+      return;
+    }
+    if (emailsToSubmit.length === 0) return;
+    setIsLoading(true);
+    try {
+      await api.inviteMembers(spaceId, emailsToSubmit, pendingRole);
+      setIsSuccess(true);
+      onSuccess?.();
+    } catch (error) {
+      console.error("INVITATION_ERROR:", error);
+      toast.error(
+        isPermissionDenied(error) ? t("permissionErrors.action") : getServerErrorMessage(error) ?? t("manageMembersModal.wrong")
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  };
+  const handleReset = () => {
+    setPendingEmails([]);
+    setEmail("");
+    setPendingRole(initialRole ?? "viewer");
+    setIsSuccess(false);
+    setEmailError(null);
+  };
+  if (isSuccess) {
+    return /* @__PURE__ */ jsxs9("div", { className: "flex flex-col items-center justify-center py-6 gap-4 text-center", children: [
+      /* @__PURE__ */ jsx14("div", { className: "w-12 h-12 bg-primary rounded-full flex items-center justify-center text-white mb-2 shadow-sm animate-in zoom-in-50 duration-300", children: /* @__PURE__ */ jsx14(HugeiconsIcon2, { icon: Tick02Icon, className: "w-6 h-6" }) }),
+      /* @__PURE__ */ jsx14("h2", { className: "text-xl font-bold text-neutral-900 dark:text-neutral-50", children: t("membersManager.successTitle") }),
+      /* @__PURE__ */ jsx14("p", { className: "text-sm text-neutral-500 max-w-[250px] dark:text-neutral-400", children: t("membersManager.successDescription") }),
+      /* @__PURE__ */ jsx14(
+        Button,
+        {
+          variant: "default",
+          className: "bg-primary hover:bg-primary/90 text-white min-w-[200px] mt-6 rounded-lg h-11 dark:hover:bg-primary/90",
+          onClick: handleReset,
+          children: t("membersManager.done")
+        }
+      )
+    ] });
+  }
+  const isInputValidEmail = email.trim() && emailRegex.test(email.trim());
+  const isButtonDisabled = isLoading || pendingEmails.length === 0 && !isInputValidEmail;
+  return /* @__PURE__ */ jsxs9("div", { className: "w-full flex flex-col", children: [
+    /* @__PURE__ */ jsxs9("div", { className: "flex flex-col items-center gap-3 p-6", children: [
+      /* @__PURE__ */ jsx14("div", { className: "flex h-14 w-14 items-center justify-center rounded-2xl bg-primary dark:bg-secondary", children: /* @__PURE__ */ jsx14(HugeiconsIcon2, { icon: UserAdd01Icon, className: "h-8 w-8 text-primary !dark:text-white" }) }),
+      /* @__PURE__ */ jsx14("h2", { className: "text-2xl font-medium text-neutral-900 dark:text-neutral-50", children: t("membersManager.title") }),
+      /* @__PURE__ */ jsx14("p", { className: "text-center text-sm text-neutral-600 max-w-sm leading-relaxed dark:text-neutral-400", children: t("membersManager.description") })
+    ] }),
+    /* @__PURE__ */ jsxs9(
+      "form",
+      {
+        onSubmit: handleFormSubmit,
+        className: "flex flex-col gap-6 p-6",
+        children: [
+          /* @__PURE__ */ jsxs9("div", { className: "flex flex-wrap items-center gap-2 min-h-[50px] p-2.5 border border-neutral-200 rounded-xl focus-within:ring-2 focus-within:ring-primary/20 focus-within:border-primary transition-all bg-neutral-50 sticky top-0 dark:border-neutral-700 dark:bg-neutral-900", children: [
+            pendingEmails.map((item) => /* @__PURE__ */ jsxs9(
+              "div",
+              {
+                className: "bg-primary text-white text-sm pl-3 pr-1 py-1 rounded-full flex items-center gap-1 animate-in fade-in zoom-in-95 duration-200 dark:hover:bg-primary/90",
+                children: [
+                  /* @__PURE__ */ jsx14("span", { children: item.email }),
+                  /* @__PURE__ */ jsx14(
+                    "button",
+                    {
+                      type: "button",
+                      onClick: () => removeEmail(item.id),
+                      className: "p-1 hover:bg-white/20 rounded-full transition-colors",
+                      children: /* @__PURE__ */ jsx14(X2, { className: "w-3 h-3" })
+                    }
+                  )
+                ]
+              },
+              item.id
+            )),
+            /* @__PURE__ */ jsx14(
+              "input",
+              {
+                value: email,
+                onChange: (e) => {
+                  setEmail(e.target.value);
+                  setEmailError(null);
+                },
+                onKeyDown: handleEmailKeyDown,
+                onBlur: handleEmailBlur,
+                placeholder: pendingEmails.length === 0 ? t("membersManager.emailPlaceholder") : "",
+                "aria-invalid": emailError ? true : void 0,
+                "aria-describedby": emailError ? "members-manager-email-error" : void 0,
+                className: "flex-1 border-0 focus:ring-0 outline-none text-sm min-w-[150px] bg-transparent placeholder:text-neutral-400 h-8 dark:text-neutral-50 dark:placeholder:text-neutral-500"
+              }
+            )
+          ] }),
+          emailError ? /* @__PURE__ */ jsx14(
+            "p",
+            {
+              id: "members-manager-email-error",
+              role: "alert",
+              className: "-mt-4 text-sm text-red-600 dark:text-red-400",
+              children: emailError
+            }
+          ) : null,
+          /* @__PURE__ */ jsxs9("div", { className: "flex flex-col gap-2", children: [
+            /* @__PURE__ */ jsx14(Label3, { className: "text-sm font-medium text-neutral-600 dark:text-neutral-300", children: t("membersManager.selectRole") }),
+            /* @__PURE__ */ jsx14(
+              MemberRoleSelect_default,
+              {
+                value: pendingRole,
+                onValueChange: setPendingRole,
+                variant: "detailed"
+              }
+            )
+          ] }),
+          /* @__PURE__ */ jsxs9("div", { className: "flex flex-col gap-3 mt-4", children: [
+            /* @__PURE__ */ jsxs9(
+              Button,
+              {
+                type: "submit",
+                disabled: isButtonDisabled,
+                className: "w-full h-12 bg-primary hover:bg-primary/90 text-white font-semibold text-base rounded-xl transition-all shadow-sm shadow-primary/20 disabled:opacity-50 dark:hover:bg-primary/90",
+                children: [
+                  isLoading ? /* @__PURE__ */ jsx14(Loader2, { className: "w-5 h-5 animate-spin mr-2" }) : null,
+                  isLoading ? t("membersManager.sendingInvites") : t("membersManager.sendInvite")
+                ]
+              }
+            ),
+            onCancel && /* @__PURE__ */ jsx14(
+              Button,
+              {
+                type: "button",
+                variant: "ghost",
+                onClick: onCancel,
+                className: "w-full h-12 text-neutral-500 font-normal hover:bg-neutral-100 hover:text-neutral-900 rounded-xl h-11 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-50",
+                children: t("membersManager.cancel")
+              }
+            )
+          ] })
+        ]
+      }
+    )
+  ] });
+};
+var MembersManager_default = MembersManager;
+
+// src/components/space-selector/components/modals/ManageMembersModal.tsx
+import { jsx as jsx15 } from "react/jsx-runtime";
+var ManageMembersModal = ({
+  isOpen,
+  onClose,
+  spaceId: spaceIdProp,
+  api: apiProp,
+  initialEmail,
+  initialRole,
+  onSuccess
+}) => {
+  const spaceSelector = useOptionalSpaceSelector();
+  const activeModal = spaceSelector?.activeModal;
+  const modalProps = spaceSelector?.modalProps;
+  const setModal = spaceSelector?.setModal;
+  const api = apiProp ?? spaceSelector?.api;
+  const effectiveOpen = isOpen || activeModal === "manageMembers";
+  const spaceId = spaceIdProp ?? modalProps?.manageSpaceMembers?.spaceId;
+  const editEmail = initialEmail ?? modalProps?.manageMembersProps?.initialEmail;
+  const editRole = initialRole ?? modalProps?.manageMembersProps?.initialRole;
+  const handleClose = onClose ?? (() => setModal?.(null));
+  const handleSuccess = onSuccess ?? (() => setModal?.("membersAndNumbers"));
+  const canRenderManager = Boolean(spaceId && api?.inviteMembers);
+  return /* @__PURE__ */ jsx15(
+    DrawerDialog,
+    {
+      open: effectiveOpen,
+      onClose: handleClose,
+      className: "sm:max-w-[500px] p-0 overflow-hidden z-[10011] bg-neutral-50 dark:bg-black",
+      overlayClassName: "z-[10010]",
+      drawerClassName: "z-[10011]",
+      children: effectiveOpen && canRenderManager ? /* @__PURE__ */ jsx15(
+        MembersManager_default,
+        {
+          spaceId,
+          api,
+          initialEmail: editEmail,
+          initialRole: editRole,
+          onSuccess: handleSuccess,
+          onCancel: handleClose
+        }
+      ) : null
+    }
+  );
+};
+var ManageMembersModal_default = ManageMembersModal;
+
+// src/components/spaces/MembersAndNumbersParts/constants.ts
+var getSharedTableColumns = (t) => [
+  { label: t("membersAndNumbers.table.columns.person") },
+  { label: t("membersAndNumbers.table.columns.roles") },
+  {
+    label: t("membersAndNumbers.table.columns.actions"),
+    className: "text-right"
+  }
+];
+var TABLE_CONTAINER_CLASS = "w-full bg-neutral-50 border border-neutral-200 rounded-lg overflow-hidden dark:bg-neutral-900 dark:border-neutral-800";
+var TABLE_HEADER_CLASS = "hidden sm:grid grid-cols-[1fr_200px_100px] gap-4 px-4 py-3 bg-neutral-50/50 border-b border-neutral-200 text-xs font-semibold text-neutral-500 dark:bg-zinc-800 dark:border-neutral-800 dark:text-neutral-400";
+var TABLE_ROW_CLASS = "relative flex flex-col sm:grid sm:grid-cols-[1fr_200px_100px] gap-4 items-start sm:items-center p-4 border-b border-neutral-200 last:border-0 hover:bg-neutral-100 transition-colors dark:border-neutral-800 dark:hover:bg-neutral-800";
+var TABLE_ROLE_CELL_CLASS = "h-8 px-2 text-sm font-normal text-neutral-700 capitalize flex items-center justify-start w-24 dark:text-neutral-200";
+var MEMBER_PAGE_SIZE_OPTIONS = [5, 10, 20, 50];
+var INVITATION_PAGE_SIZE_OPTIONS = [5, 10, 20, 50];
+var getSectionDescription = (t) => t("membersAndNumbers.sectionDescription");
+var MEMBER_ROLE_OPTIONS = [...DEFAULT_MEMBER_ROLE_OPTIONS];
+var getFallbackText = (value) => value.trim().slice(0, 2).toUpperCase();
+
+// src/components/spaces/MembersAndNumbersParts/CancelInvitationDialog.tsx
+import { jsx as jsx16, jsxs as jsxs10 } from "react/jsx-runtime";
+var CancelInvitationDialog = ({
+  invitation,
+  onOpenChange,
+  onConfirm
+}) => {
+  const { t } = useNitxUiTranslation();
+  if (!invitation) return null;
+  return /* @__PURE__ */ jsx16(Dialog, { open: !!invitation, onOpenChange, children: /* @__PURE__ */ jsxs10(
+    DialogContent,
+    {
+      overlayClassName: "z-[10010]",
+      className: "sm:max-w-[400px] p-6 flex flex-col items-center text-center gap-4 z-[10010] border-none shadow-none bg-neutral-50 text-neutral-900 dark:bg-neutral-900 dark:text-neutral-50",
+      children: [
+        /* @__PURE__ */ jsx16("div", { className: "w-12 h-12 bg-red-50 text-red-500 rounded-lg flex items-center justify-center mb-1 font-bold text-lg", children: getFallbackText(invitation.email) }),
+        /* @__PURE__ */ jsxs10("div", { className: "flex flex-col gap-1", children: [
+          /* @__PURE__ */ jsx16("h3", { className: "text-lg font-semibold text-neutral-900 dark:text-neutral-50", children: t("cancelInvitationDialog.title", { email: invitation.email }) }),
+          /* @__PURE__ */ jsx16("p", { className: "text-sm text-neutral-500 max-w-[300px] mx-auto leading-relaxed dark:text-neutral-400", children: t("cancelInvitationDialog.description") })
+        ] }),
+        /* @__PURE__ */ jsxs10("div", { className: "flex flex-col w-full gap-2 mt-2", children: [
+          /* @__PURE__ */ jsx16(
+            Button,
+            {
+              onClick: onConfirm,
+              className: "w-full bg-red-500 hover:bg-red-600 text-white font-medium rounded-lg h-11",
+              children: t("cancelInvitationDialog.confirm")
+            }
+          ),
+          /* @__PURE__ */ jsx16(
+            Button,
+            {
+              variant: "ghost",
+              onClick: () => onOpenChange(false),
+              className: "w-full text-neutral-600 font-normal hover:bg-neutral-100 rounded-lg h-11 dark:text-neutral-300 dark:hover:bg-neutral-800",
+              children: t("cancelInvitationDialog.cancel")
+            }
+          )
+        ] })
+      ]
+    }
+  ) });
+};
+var CancelInvitationDialog_default = CancelInvitationDialog;
+
+// src/components/spaces/MembersAndNumbersParts/DataTableShell.tsx
+import { jsx as jsx17, jsxs as jsxs11 } from "react/jsx-runtime";
+var DataTableShell = ({
+  columns,
+  children,
+  emptyState,
+  hasRows = true,
+  className
+}) => {
+  return /* @__PURE__ */ jsxs11("div", { className: cn(TABLE_CONTAINER_CLASS, className), children: [
+    /* @__PURE__ */ jsx17("div", { className: TABLE_HEADER_CLASS, children: columns.map((column) => /* @__PURE__ */ jsx17("div", { className: column.className, children: column.label }, column.label)) }),
+    hasRows ? children : emptyState
+  ] });
+};
+var DataTableShell_default = DataTableShell;
+
+// src/components/spaces/MembersAndNumbersParts/InvitationsTable.tsx
+import { MoreVertical } from "lucide-react";
+import { HugeiconsIcon as HugeiconsIcon3 } from "@hugeicons/react";
+import {
+  Cancel01Icon,
+  Copy02Icon,
+  Link01Icon,
+  Refresh01Icon
+} from "@hugeicons/core-free-icons";
+
+// src/components/spaces/MembersAndNumbersParts/TablePagination.tsx
+import { jsx as jsx18, jsxs as jsxs12 } from "react/jsx-runtime";
+var TablePagination = ({
+  currentPage,
+  rowsPerPage,
+  totalItems,
+  totalPages,
+  pageSizeOptions,
+  onPageChange,
+  onRowsPerPageChange
+}) => {
+  const { t } = useNitxUiTranslation();
+  if (totalItems === 0) return null;
+  const safeTotalPages = totalPages || 1;
+  const startItem = (currentPage - 1) * rowsPerPage + 1;
+  const endItem = Math.min(currentPage * rowsPerPage, totalItems);
+  return /* @__PURE__ */ jsxs12("div", { className: "flex items-center justify-between px-2 text-xs text-neutral-500 mt-2 dark:text-neutral-400", children: [
+    /* @__PURE__ */ jsxs12("div", { className: "flex items-center gap-2", children: [
+      /* @__PURE__ */ jsx18(
+        "select",
+        {
+          className: "border border-neutral-200 rounded p-1 bg-neutral-50 focus:outline-none focus:border-primary dark:border-neutral-700 dark:bg-neutral-900",
+          value: rowsPerPage,
+          onChange: (event) => onRowsPerPageChange(Number(event.target.value)),
+          children: pageSizeOptions.map((option) => /* @__PURE__ */ jsx18("option", { value: option, children: option }, option))
+        }
+      ),
+      /* @__PURE__ */ jsx18("span", { children: t("membersAndNumbers.table.rowsPerPage") })
+    ] }),
+    /* @__PURE__ */ jsxs12("div", { className: "flex items-center gap-4", children: [
+      /* @__PURE__ */ jsx18("span", { children: t("membersAndNumbers.table.range", {
+        start: startItem,
+        end: endItem,
+        total: totalItems
+      }) }),
+      /* @__PURE__ */ jsxs12("div", { className: "flex items-center gap-1", children: [
+        /* @__PURE__ */ jsxs12(
+          Button,
+          {
+            variant: "ghost",
+            size: "icon",
+            className: "h-6 w-6",
+            disabled: currentPage === 1,
+            onClick: () => onPageChange(Math.max(1, currentPage - 1)),
+            children: [
+              /* @__PURE__ */ jsx18("span", { className: "sr-only", children: t("membersAndNumbers.table.previous") }),
+              "\u2039"
+            ]
+          }
+        ),
+        /* @__PURE__ */ jsx18("span", { className: "text-neutral-900 font-medium dark:text-neutral-50", children: t("membersAndNumbers.table.pageCount", {
+          current: currentPage,
+          total: safeTotalPages
+        }) }),
+        /* @__PURE__ */ jsxs12(
+          Button,
+          {
+            variant: "ghost",
+            size: "icon",
+            className: "h-6 w-6",
+            disabled: currentPage >= safeTotalPages,
+            onClick: () => onPageChange(Math.min(safeTotalPages, currentPage + 1)),
+            children: [
+              /* @__PURE__ */ jsx18("span", { className: "sr-only", children: t("membersAndNumbers.table.next") }),
+              "\u203A"
+            ]
+          }
+        )
+      ] })
+    ] })
+  ] });
+};
+var TablePagination_default = TablePagination;
+
+// src/components/spaces/MembersAndNumbersParts/TablePersonCell.tsx
+import { jsx as jsx19, jsxs as jsxs13 } from "react/jsx-runtime";
+var TablePersonCell = ({
+  title,
+  subtitle,
+  fallbackValue,
+  avatarSrc
+}) => {
+  return /* @__PURE__ */ jsxs13("div", { className: "flex items-center gap-3", children: [
+    /* @__PURE__ */ jsxs13(Avatar, { className: "size-10 h-12 w-12 rounded-full", children: [
+      /* @__PURE__ */ jsx19(AvatarImage, { src: avatarSrc }),
+      /* @__PURE__ */ jsx19(AvatarFallback, { className: "bg-primary/10 dark:bg-primary/20 text-primary text-sm rounded-full font-semibold", children: getFallbackText(fallbackValue) })
+    ] }),
+    /* @__PURE__ */ jsxs13("div", { className: "flex flex-col", children: [
+      /* @__PURE__ */ jsx19("span", { className: "text-sm font-medium text-neutral-900 dark:text-neutral-50", children: title }),
+      /* @__PURE__ */ jsx19("span", { className: "text-xs text-neutral-500 dark:text-neutral-400", children: subtitle })
+    ] })
+  ] });
+};
+var TablePersonCell_default = TablePersonCell;
+
+// src/components/spaces/MembersAndNumbersParts/InvitationsTable.tsx
+import { Fragment, jsx as jsx20, jsxs as jsxs14 } from "react/jsx-runtime";
+var InvitationRowActions = ({
+  invite,
+  onResend,
+  onCopyEmail,
+  onCopyInviteLink,
+  onRevoke,
+  canManage
+}) => {
+  const { t } = useNitxUiTranslation();
+  return /* @__PURE__ */ jsx20("div", { className: "absolute right-2 top-2 sm:static flex justify-end", children: /* @__PURE__ */ jsxs14(DropdownMenu, { modal: false, children: [
+    /* @__PURE__ */ jsx20(DropdownMenuTrigger, { asChild: true, children: /* @__PURE__ */ jsx20(
+      Button,
+      {
+        variant: "ghost",
+        size: "icon",
+        className: "h-8 w-8 hover:bg-neutral-100 dark:hover:bg-neutral-800",
+        children: /* @__PURE__ */ jsx20(MoreVertical, { className: "w-4 h-4 text-neutral-500 dark:text-neutral-400" })
+      }
+    ) }),
+    /* @__PURE__ */ jsxs14(DropdownMenuContent, { align: "end", className: "w-[200px] p-2 z-[10005]", children: [
+      canManage ? /* @__PURE__ */ jsxs14(
+        DropdownMenuItem,
+        {
+          className: "gap-2 cursor-pointer py-2.5",
+          onClick: () => onResend(invite.id),
+          children: [
+            /* @__PURE__ */ jsx20("div", { className: "w-4 h-4 flex items-center justify-center", children: /* @__PURE__ */ jsx20(HugeiconsIcon3, { icon: Refresh01Icon }) }),
+            /* @__PURE__ */ jsx20("span", { children: t("membersAndNumbers.table.actions.resendInvitation") })
+          ]
+        }
+      ) : null,
+      /* @__PURE__ */ jsxs14(
+        DropdownMenuItem,
+        {
+          className: "gap-2 cursor-pointer py-2.5",
+          onClick: () => onCopyEmail(invite.email),
+          children: [
+            /* @__PURE__ */ jsx20("div", { className: "w-4 h-4 flex items-center justify-center", children: /* @__PURE__ */ jsx20(HugeiconsIcon3, { icon: Copy02Icon }) }),
+            /* @__PURE__ */ jsx20("span", { children: t("membersAndNumbers.table.actions.copyEmail") })
+          ]
+        }
+      ),
+      canManage ? /* @__PURE__ */ jsxs14(Fragment, { children: [
+        /* @__PURE__ */ jsxs14(
+          DropdownMenuItem,
+          {
+            className: "gap-2 cursor-pointer py-2.5",
+            onClick: () => onCopyInviteLink(invite),
+            children: [
+              /* @__PURE__ */ jsx20("div", { className: "w-4 h-4 flex items-center justify-center", children: /* @__PURE__ */ jsx20(HugeiconsIcon3, { icon: Link01Icon }) }),
+              /* @__PURE__ */ jsx20("span", { children: t("membersAndNumbers.table.actions.copyInviteLink") })
+            ]
+          }
+        ),
+        /* @__PURE__ */ jsxs14(
+          DropdownMenuItem,
+          {
+            className: "gap-2 cursor-pointer py-2.5 text-red-600 focus:text-red-600 focus:bg-red-50",
+            onClick: () => onRevoke(invite),
+            children: [
+              /* @__PURE__ */ jsx20("div", { className: "w-4 h-4 flex items-center justify-center", children: /* @__PURE__ */ jsx20(HugeiconsIcon3, { icon: Cancel01Icon }) }),
+              /* @__PURE__ */ jsx20("span", { children: t("membersAndNumbers.table.actions.cancelInvitation") })
+            ]
+          }
+        )
+      ] }) : null
+    ] })
+  ] }) });
+};
+var InvitationsTable = ({
+  items,
+  totalItems,
+  currentPage,
+  rowsPerPage,
+  totalPages,
+  onPageChange,
+  onRowsPerPageChange,
+  onResend,
+  onCopyEmail,
+  onCopyInviteLink,
+  onRevoke,
+  canManage = true
+}) => {
+  const { t } = useNitxUiTranslation();
+  const columns = getSharedTableColumns(t);
+  const sectionDescription = getSectionDescription(t);
+  if (totalItems === 0) return null;
+  return /* @__PURE__ */ jsxs14("div", { className: "flex flex-col gap-4", children: [
+    /* @__PURE__ */ jsx20("h3", { className: "text-base font-semibold", children: t("membersAndNumbers.pendingInvitesCount", { count: totalItems }) }),
+    /* @__PURE__ */ jsx20("p", { className: "text-sm text-neutral-500 -mt-3 dark:text-neutral-400", children: sectionDescription }),
+    /* @__PURE__ */ jsx20(DataTableShell_default, { columns, children: items.map((invite) => /* @__PURE__ */ jsxs14("div", { className: TABLE_ROW_CLASS, children: [
+      /* @__PURE__ */ jsx20(
+        TablePersonCell_default,
+        {
+          title: t("membersAndNumbers.table.pendingMemberTitle"),
+          subtitle: invite.email,
+          fallbackValue: invite.email
+        }
+      ),
+      /* @__PURE__ */ jsx20("div", { className: "ml-14 sm:ml-0", children: /* @__PURE__ */ jsx20("div", { className: TABLE_ROLE_CELL_CLASS, children: t(`roles.${invite.role}`) }) }),
+      /* @__PURE__ */ jsx20(
+        InvitationRowActions,
+        {
+          invite,
+          onResend,
+          onCopyEmail,
+          onCopyInviteLink,
+          onRevoke,
+          canManage
+        }
+      )
+    ] }, invite.id)) }),
+    /* @__PURE__ */ jsx20(
+      TablePagination_default,
+      {
+        currentPage,
+        rowsPerPage,
+        totalItems,
+        totalPages,
+        pageSizeOptions: INVITATION_PAGE_SIZE_OPTIONS,
+        onPageChange,
+        onRowsPerPageChange
+      }
+    )
+  ] });
+};
+var InvitationsTable_default = InvitationsTable;
+
+// src/components/spaces/MembersAndNumbersParts/MembersAndNumbersLayout.tsx
+import { UserPlus } from "lucide-react";
+import { HugeiconsIcon as HugeiconsIcon4 } from "@hugeicons/react";
+import { Settings01Icon } from "@hugeicons/core-free-icons";
+import { jsx as jsx21, jsxs as jsxs15 } from "react/jsx-runtime";
+var MembersAndNumbersLayout = ({
+  activeTab,
+  onTabChange,
+  spaceName,
+  membersLabel,
+  settingsLabel,
+  membersContent,
+  settingsContent
+}) => {
+  const { t } = useNitxUiTranslation();
+  return /* @__PURE__ */ jsxs15("div", { className: "flex flex-col sm:flex-row w-full h-full min-h-0 overflow-hidden bg-neutral-50 dark:bg-black", children: [
+    /* @__PURE__ */ jsxs15("div", { className: "w-full sm:w-64 bg-neutral-50 border-b sm:border-b-0 sm:border-r border-neutral-200 p-4 flex flex-col gap-2 shrink-0 dark:bg-neutral-900 dark:border-neutral-800", children: [
+      /* @__PURE__ */ jsx21("h3", { className: "text-sm font-semibold px-4 py-2 hidden sm:block truncate", children: spaceName || t("membersAndNumbers.spaceFallback") }),
+      /* @__PURE__ */ jsxs15("div", { className: "flex flex-row sm:flex-col gap-2 overflow-x-auto no-scrollbar w-full", children: [
+        /* @__PURE__ */ jsxs15(
+          "button",
+          {
+            onClick: () => onTabChange("members"),
+            className: cn(
+              "flex items-center gap-3 px-4 py-3 rounded-md text-sm font-medium transition-colors whitespace-nowrap flex-1 sm:w-full justify-center sm:justify-start",
+              activeTab === "members" ? "bg-primary text-white dark:hover:bg-primary/90" : "text-neutral-600 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800"
+            ),
+            children: [
+              /* @__PURE__ */ jsx21("div", { className: "w-5 h-5 flex items-center justify-center", children: /* @__PURE__ */ jsx21(UserPlus, { className: "w-4 h-4" }) }),
+              membersLabel
+            ]
+          }
+        ),
+        /* @__PURE__ */ jsxs15(
+          "button",
+          {
+            onClick: () => onTabChange("settings"),
+            className: cn(
+              "flex items-center gap-3 px-4 py-3 rounded-md text-sm font-medium transition-colors whitespace-nowrap flex-1 sm:w-full justify-center sm:justify-start",
+              activeTab === "settings" ? "bg-primary text-white shadow-sm dark:hover:bg-primary/90" : "text-neutral-600 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800"
+            ),
+            children: [
+              /* @__PURE__ */ jsx21("div", { className: "w-5 h-5 flex items-center justify-center", children: /* @__PURE__ */ jsx21(HugeiconsIcon4, { icon: Settings01Icon }) }),
+              settingsLabel
+            ]
+          }
+        )
+      ] })
+    ] }),
+    /* @__PURE__ */ jsx21("div", { className: "flex-1 min-h-0 w-full", children: activeTab === "members" ? membersContent : settingsContent })
+  ] });
+};
+var MembersAndNumbersLayout_default = MembersAndNumbersLayout;
+
+// src/components/spaces/MembersAndNumbersParts/MembersLoadingState.tsx
+import { jsx as jsx22, jsxs as jsxs16 } from "react/jsx-runtime";
+var LoadingTableCard = ({ rowCount }) => {
+  return /* @__PURE__ */ jsxs16("div", { className: "border border-neutral-200 rounded-lg overflow-hidden dark:border-neutral-800", children: [
+    /* @__PURE__ */ jsx22("div", { className: "bg-neutral-50/50 p-4 border-b border-neutral-200 hidden sm:block dark:bg-neutral-900/40 dark:border-neutral-800", children: /* @__PURE__ */ jsxs16("div", { className: "grid grid-cols-[1fr_200px_100px] gap-4", children: [
+      /* @__PURE__ */ jsx22(Skeleton, { className: "h-4 w-20" }),
+      /* @__PURE__ */ jsx22(Skeleton, { className: "h-4 w-20" }),
+      /* @__PURE__ */ jsx22(Skeleton, { className: "h-4 w-10 ml-auto" })
+    ] }) }),
+    Array.from({ length: rowCount }).map((_, index) => /* @__PURE__ */ jsx22(
+      "div",
+      {
+        className: "p-4 border-b border-neutral-200 last:border-0 relative dark:border-neutral-800",
+        children: /* @__PURE__ */ jsxs16("div", { className: "flex flex-col sm:grid sm:grid-cols-[1fr_200px_100px] gap-4 items-start sm:items-center", children: [
+          /* @__PURE__ */ jsxs16("div", { className: "flex items-center gap-3 w-full", children: [
+            /* @__PURE__ */ jsx22(Skeleton, { className: "w-8 h-8 rounded-md" }),
+            /* @__PURE__ */ jsxs16("div", { className: "flex flex-col gap-1 flex-1", children: [
+              /* @__PURE__ */ jsx22(Skeleton, { className: "h-4 w-32" }),
+              /* @__PURE__ */ jsx22(Skeleton, { className: "h-3 w-48" })
+            ] })
+          ] }),
+          /* @__PURE__ */ jsx22(Skeleton, { className: "h-8 w-20 ml-11 sm:ml-0" }),
+          /* @__PURE__ */ jsx22(Skeleton, { className: "h-8 w-8 absolute right-4 top-4 sm:static sm:ml-auto" })
+        ] })
+      },
+      index
+    ))
+  ] });
+};
+var MembersLoadingState = () => {
+  return /* @__PURE__ */ jsxs16("div", { className: "flex flex-col gap-6", children: [
+    /* @__PURE__ */ jsx22("div", { className: "flex justify-between items-center", children: /* @__PURE__ */ jsx22(Skeleton, { className: "h-8 w-32" }) }),
+    /* @__PURE__ */ jsx22(LoadingTableCard, { rowCount: 1 }),
+    /* @__PURE__ */ jsxs16("div", { className: "flex flex-col gap-4 mt-4", children: [
+      /* @__PURE__ */ jsxs16("div", { className: "flex justify-between", children: [
+        /* @__PURE__ */ jsx22(Skeleton, { className: "h-10 w-64" }),
+        /* @__PURE__ */ jsx22(Skeleton, { className: "h-10 w-32" })
+      ] }),
+      /* @__PURE__ */ jsx22(LoadingTableCard, { rowCount: 5 })
+    ] })
+  ] });
+};
+var MembersLoadingState_default = MembersLoadingState;
+
+// src/components/spaces/MembersAndNumbersParts/MembersTable.tsx
+import { Search, UserPlus as UserPlus2 } from "lucide-react";
+import { MoreVertical as MoreVertical2 } from "lucide-react";
+import { HugeiconsIcon as HugeiconsIcon5 } from "@hugeicons/react";
+import { Copy02Icon as Copy02Icon2 } from "@hugeicons/core-free-icons";
+
+// src/components/ui/input.tsx
+import * as React11 from "react";
+import { jsx as jsx23 } from "react/jsx-runtime";
+var Input = React11.forwardRef(
+  ({ className, type, ...props }, ref) => {
+    return /* @__PURE__ */ jsx23(
+      "input",
+      {
+        type,
+        className: cn(
+          "flex h-12 w-full text-zinc-800 dark:text-zinc-300 rounded-[10px] border border-input bg-background px-3 py-3 text-base ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm",
+          className
+        ),
+        ref,
+        ...props
+      }
+    );
+  }
+);
+Input.displayName = "Input";
+
+// src/components/spaces/MembersAndNumbersParts/MembersTable.tsx
+import { Fragment as Fragment2, jsx as jsx24, jsxs as jsxs17 } from "react/jsx-runtime";
+var MemberRowActions = ({
+  member,
+  onCopyEmail,
+  onRemove,
+  canRemove
+}) => {
+  const { t } = useNitxUiTranslation();
+  return /* @__PURE__ */ jsx24("div", { className: "absolute right-2 top-2 sm:static flex justify-end", children: /* @__PURE__ */ jsxs17(DropdownMenu, { modal: false, children: [
+    /* @__PURE__ */ jsx24(DropdownMenuTrigger, { asChild: true, children: /* @__PURE__ */ jsx24(
+      Button,
+      {
+        variant: "ghost",
+        size: "icon",
+        className: "h-8 w-8 hover:bg-neutral-100 dark:hover:bg-neutral-800",
+        children: /* @__PURE__ */ jsx24(MoreVertical2, { className: "w-4 h-4 text-neutral-500 dark:text-neutral-400" })
+      }
+    ) }),
+    /* @__PURE__ */ jsxs17(DropdownMenuContent, { align: "end", className: "w-[200px] p-2 z-[10005]", children: [
+      /* @__PURE__ */ jsxs17(
+        DropdownMenuItem,
+        {
+          className: "gap-2 cursor-pointer py-2.5",
+          onClick: () => onCopyEmail(member.email),
+          children: [
+            /* @__PURE__ */ jsx24("div", { className: "w-4 h-4 flex items-center justify-center", children: /* @__PURE__ */ jsx24(HugeiconsIcon5, { icon: Copy02Icon2 }) }),
+            /* @__PURE__ */ jsx24("span", { children: t("membersAndNumbers.table.actions.copyEmail") })
+          ]
+        }
+      ),
+      canRemove ? /* @__PURE__ */ jsxs17(
+        DropdownMenuItem,
+        {
+          className: "gap-2 cursor-pointer py-2.5 text-red-600 dark:text-red-500 focus:text-red-600 focus:bg-red-50",
+          onClick: () => onRemove(member),
+          children: [
+            /* @__PURE__ */ jsx24("div", { className: "w-4 h-4 flex items-center justify-center", children: /* @__PURE__ */ jsx24(
+              "svg",
+              {
+                xmlns: "http://www.w3.org/2000/svg",
+                width: "13",
+                height: "14",
+                viewBox: "0 0 13 14",
+                fill: "none",
+                children: /* @__PURE__ */ jsx24(
+                  "path",
+                  {
+                    d: "M0.879331 6.34768L1.91868 9.13184C2.40271 10.4285 2.64476 11.0768 3.03998 11.5211C3.64442 12.2004 4.51484 12.5977 5.43492 12.6144C6.03661 12.6252 6.69948 12.39 8.02521 11.9195C8.72048 11.6728 9.06812 11.5494 9.36568 11.3651C9.81966 11.0838 10.1948 10.6965 10.4573 10.2381C10.6294 9.93764 10.7365 9.59162 10.9505 8.89957L11.8938 5.85011C12.0388 5.38158 11.8408 4.87587 11.4125 4.62071C10.8528 4.28722 10.1217 4.5027 9.84555 5.08255L9.21565 6.40503L7.44206 1.65401C7.25756 1.15976 6.69705 0.904925 6.19011 1.08482C5.68317 1.26471 5.42185 1.81121 5.60635 2.30545M5.60635 2.30545L5.16087 1.11223C4.97636 0.617985 4.41585 0.363153 3.90898 0.543045C3.40204 0.722931 3.14065 1.26943 3.32515 1.76368L3.77057 2.95689M5.60635 2.30545L6.60857 4.99019M3.77057 2.95689C3.58607 2.46265 3.02556 2.20781 2.51868 2.3877C2.01174 2.56759 1.75035 3.11409 1.93485 3.60833L2.38027 4.80155M3.77057 2.95689L4.77286 5.64162M2.38027 4.80155C2.19577 4.3073 1.63526 4.05247 1.12839 4.23236C0.621447 4.41225 0.360058 4.95875 0.544559 5.453L1.10137 6.94451M2.38027 4.80155L2.93708 6.2931",
+                    stroke: "#F44336",
+                    strokeWidth: "0.97035",
+                    strokeLinecap: "round",
+                    strokeLinejoin: "round"
+                  }
+                )
+              }
+            ) }),
+            /* @__PURE__ */ jsx24("span", { children: t("membersAndNumbers.table.actions.removeFromSpace") })
+          ]
+        }
+      ) : null
+    ] })
+  ] }) });
+};
+var MembersEmptyState = ({
+  title,
+  description,
+  inviteLabel,
+  onInvite
+}) => {
+  return /* @__PURE__ */ jsxs17("div", { className: "flex flex-col items-center justify-center py-10 min-h-[300px]", children: [
+    /* @__PURE__ */ jsxs17("div", { className: "flex flex-col items-center gap-2 mb-4 opacity-50", children: [
+      /* @__PURE__ */ jsx24("div", { className: "w-16 h-8 bg-primary/10 rounded-md mb-[-10px] z-0 mx-auto" }),
+      /* @__PURE__ */ jsx24("div", { className: "w-20 h-10 bg-primary/10 rounded-md mb-[-15px] z-10 mx-auto border-2 border-white dark:border-neutral-800" }),
+      /* @__PURE__ */ jsxs17("div", { className: "w-24 h-12 bg-neutral-50 border border-neutral-200 shadow-sm rounded-md z-20 flex items-center gap-2 px-2 dark:bg-neutral-900 dark:border-neutral-700", children: [
+        /* @__PURE__ */ jsx24("div", { className: "w-6 h-6 bg-neutral-200 rounded-full dark:bg-neutral-700" }),
+        /* @__PURE__ */ jsx24("div", { className: "h-2 w-10 bg-neutral-200 rounded-full dark:bg-neutral-700" })
+      ] })
+    ] }),
+    /* @__PURE__ */ jsx24("h3", { className: "text-lg font-semibold mt-4", children: title }),
+    onInvite ? /* @__PURE__ */ jsxs17(Fragment2, { children: [
+      /* @__PURE__ */ jsx24("p", { className: "text-sm text-neutral-500 text-center max-w-sm mt-2 dark:text-neutral-400", children: description }),
+      /* @__PURE__ */ jsxs17(
+        Button,
+        {
+          className: "mt-6 bg-primary hover:bg-primary/90 dark:hover:bg-primary/90 text-white rounded-md px-8 !h-12",
+          onClick: onInvite,
+          children: [
+            /* @__PURE__ */ jsx24(UserPlus2, { className: "w-4 h-4 mr-2" }),
+            inviteLabel
+          ]
+        }
+      )
+    ] }) : null
+  ] });
+};
+var MembersTable = ({
+  items,
+  memberCount,
+  totalItems,
+  showEmptyState,
+  searchQuery,
+  inviteLabel,
+  emptyTitle,
+  emptyDescription,
+  currentPage,
+  rowsPerPage,
+  totalPages,
+  onSearchQueryChange,
+  onPageChange,
+  onRowsPerPageChange,
+  onOpenInviteModal,
+  onRoleChange,
+  onCopyEmail,
+  onRemove,
+  canManage = true
+}) => {
+  const { t } = useNitxUiTranslation();
+  const columns = getSharedTableColumns(t);
+  const sectionDescription = getSectionDescription(t);
+  if (showEmptyState) {
+    return /* @__PURE__ */ jsx24(
+      MembersEmptyState,
+      {
+        title: emptyTitle,
+        description: emptyDescription,
+        inviteLabel,
+        onInvite: canManage ? onOpenInviteModal : void 0
+      }
+    );
+  }
+  return /* @__PURE__ */ jsxs17("div", { className: "flex flex-col gap-4 mt-2", children: [
+    /* @__PURE__ */ jsx24("div", { className: "flex items-center justify-between", children: /* @__PURE__ */ jsxs17("div", { className: "flex flex-col", children: [
+      /* @__PURE__ */ jsx24("h3", { className: "text-base font-semibold", children: t("membersAndNumbers.membersCount", { count: memberCount }) }),
+      canManage ? /* @__PURE__ */ jsx24("p", { className: "text-sm text-neutral-500 dark:text-neutral-400", children: sectionDescription }) : null
+    ] }) }),
+    /* @__PURE__ */ jsxs17("div", { className: "flex flex-col sm:flex-row items-stretch sm:items-center gap-2 mb-2", children: [
+      /* @__PURE__ */ jsxs17("div", { className: "relative flex-1", children: [
+        /* @__PURE__ */ jsx24(Search, { className: "absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400 dark:text-neutral-500" }),
+        /* @__PURE__ */ jsx24(
+          Input,
+          {
+            placeholder: t("membersAndNumbers.table.searchPlaceholder"),
+            className: "pl-9 !h-12 bg-neutral-50 border-neutral-200 rounded-sm text-sm dark:bg-neutral-900 dark:border-neutral-700",
+            value: searchQuery,
+            onChange: (event) => onSearchQueryChange(event.target.value)
+          }
+        )
+      ] }),
+      canManage ? /* @__PURE__ */ jsxs17(
+        Button,
+        {
+          className: "bg-primary hover:bg-primary/90 dark:hover:bg-primary/90 text-white px-4 rounded-sm !h-12",
+          onClick: onOpenInviteModal,
+          children: [
+            /* @__PURE__ */ jsx24(UserPlus2, { className: "w-4 h-4 mr-2" }),
+            inviteLabel
+          ]
+        }
+      ) : null
+    ] }),
+    /* @__PURE__ */ jsx24(
+      DataTableShell_default,
+      {
+        columns,
+        hasRows: items.length > 0,
+        emptyState: /* @__PURE__ */ jsx24("div", { className: "p-8 text-center text-neutral-500 text-sm dark:text-neutral-400", children: t("membersAndNumbers.table.noMembersFound", { query: searchQuery }) }),
+        children: items.map((member) => /* @__PURE__ */ jsxs17("div", { className: TABLE_ROW_CLASS, children: [
+          /* @__PURE__ */ jsx24(
+            TablePersonCell_default,
+            {
+              title: member.name,
+              subtitle: member.email,
+              fallbackValue: member.name,
+              avatarSrc: member.image || member.imageURL
+            }
+          ),
+          /* @__PURE__ */ jsx24("div", { className: "ml-14 sm:ml-0", children: canManage ? /* @__PURE__ */ jsx24(
+            MemberRoleSelect_default,
+            {
+              value: member.role,
+              onValueChange: (role) => onRoleChange(member.id, role),
+              options: member.role === "owner" ? ["owner"] : DEFAULT_MEMBER_ROLE_OPTIONS,
+              disabled: member.role === "owner",
+              variant: "compact",
+              modal: false,
+              triggerClassName: "w-auto max-w-full",
+              contentClassName: "z-[10005]"
+            }
+          ) : /* @__PURE__ */ jsx24("div", { className: TABLE_ROLE_CELL_CLASS, children: t(`roles.${member.role}`) }) }),
+          /* @__PURE__ */ jsx24(
+            MemberRowActions,
+            {
+              member,
+              onCopyEmail,
+              onRemove,
+              canRemove: canManage
+            }
+          )
+        ] }, member.id))
+      }
+    ),
+    /* @__PURE__ */ jsx24(
+      TablePagination_default,
+      {
+        currentPage,
+        rowsPerPage,
+        totalItems,
+        totalPages,
+        pageSizeOptions: MEMBER_PAGE_SIZE_OPTIONS,
+        onPageChange,
+        onRowsPerPageChange
+      }
+    )
+  ] });
+};
+var MembersTable_default = MembersTable;
+
+// src/components/spaces/MembersAndNumbersParts/StatsCards.tsx
+import { jsx as jsx25, jsxs as jsxs18 } from "react/jsx-runtime";
+var StatCard = ({ label, value, icon }) => {
+  return /* @__PURE__ */ jsxs18("div", { className: "flex items-center gap-4 p-4 bg-white border border-neutral-200 rounded-xl shadow-sm dark:bg-card dark:border-zinc-600", children: [
+    /* @__PURE__ */ jsxs18(Avatar, { className: "size-10 h-12 w-12 rounded-full", children: [
+      /* @__PURE__ */ jsx25(AvatarImage, { src: "" }),
+      /* @__PURE__ */ jsx25(AvatarFallback, { className: "bg-primary/10 dark:bg-primary/20 text-primary text-sm rounded-full font-semibold", children: icon })
+    ] }),
+    /* @__PURE__ */ jsxs18("div", { className: "flex flex-col", children: [
+      /* @__PURE__ */ jsx25("span", { className: "text-lg font-semibold text-neutral-900 dark:text-neutral-50", children: value }),
+      /* @__PURE__ */ jsx25("span", { className: "text-xs text-neutral-500 font-medium dark:text-neutral-400", children: label })
+    ] })
+  ] });
+};
+var StatsCards = ({ items, className }) => {
+  return /* @__PURE__ */ jsx25("div", { className: cn("grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-2", className), children: items.map((item) => /* @__PURE__ */ jsx25(StatCard, { ...item }, item.label)) });
+};
+var StatsCards_default = StatsCards;
+
+// src/components/spaces/MembersAndNumbersParts/MembersTabContent.tsx
+import { Fragment as Fragment3, jsx as jsx26, jsxs as jsxs19 } from "react/jsx-runtime";
+var MembersTabContent = ({
+  title,
+  stats,
+  loading,
+  pendingInvitesContent,
+  membersContent
+}) => {
+  return /* @__PURE__ */ jsxs19("div", { className: "flex-1 h-full min-h-0 flex flex-col gap-6 p-4 sm:p-6 sm:pb-10 overflow-y-auto pb-20", children: [
+    /* @__PURE__ */ jsx26("div", { className: "flex justify-between items-center", children: /* @__PURE__ */ jsx26("h2", { className: "text-xl font-semibold capitalize mt-4", children: title }) }),
+    /* @__PURE__ */ jsx26(StatsCards_default, { items: stats }),
+    loading ? /* @__PURE__ */ jsx26(MembersLoadingState_default, {}) : /* @__PURE__ */ jsxs19(Fragment3, { children: [
+      pendingInvitesContent,
+      membersContent
+    ] })
+  ] });
+};
+var MembersTabContent_default = MembersTabContent;
+
+// src/components/spaces/MembersAndNumbersParts/RemoveMemberDialog.tsx
+import { jsx as jsx27, jsxs as jsxs20 } from "react/jsx-runtime";
+var RemoveMemberDialog = ({
+  member,
+  onOpenChange,
+  onConfirm
+}) => {
+  const { t } = useNitxUiTranslation();
+  if (!member) return null;
+  return /* @__PURE__ */ jsx27(Dialog, { open: !!member, onOpenChange, children: /* @__PURE__ */ jsxs20(
+    DialogContent,
+    {
+      overlayClassName: "z-[10010]",
+      className: "sm:max-w-[400px] p-6 flex flex-col items-center text-center gap-4 z-[10010] border-none shadow-none bg-neutral-50 text-neutral-900 dark:bg-neutral-900 dark:text-neutral-50",
+      children: [
+        /* @__PURE__ */ jsx27("div", { className: "w-12 h-12 bg-red-50 text-red-500 rounded-lg flex items-center justify-center mb-1 font-bold text-lg", children: getFallbackText(member.name) }),
+        /* @__PURE__ */ jsxs20("div", { className: "flex flex-col gap-1", children: [
+          /* @__PURE__ */ jsx27("h3", { className: "text-lg font-semibold text-neutral-900 dark:text-neutral-50", children: t("removeMemberDialog.title", { email: member.email }) }),
+          /* @__PURE__ */ jsx27("p", { className: "text-sm text-neutral-500 max-w-[300px] mx-auto leading-relaxed dark:text-neutral-400", children: t("removeMemberDialog.description") })
+        ] }),
+        /* @__PURE__ */ jsxs20("div", { className: "flex flex-col w-full gap-2 mt-2", children: [
+          /* @__PURE__ */ jsx27(
+            Button,
+            {
+              onClick: onConfirm,
+              className: "w-full bg-red-500 hover:bg-red-600 text-white font-medium rounded-lg h-11",
+              children: t("removeMemberDialog.confirm")
+            }
+          ),
+          /* @__PURE__ */ jsx27(
+            Button,
+            {
+              variant: "ghost",
+              onClick: () => onOpenChange(false),
+              className: "w-full text-neutral-600 font-normal hover:bg-neutral-100 rounded-lg h-11 dark:text-neutral-300 dark:hover:bg-neutral-800",
+              children: t("removeMemberDialog.cancel")
+            }
+          )
+        ] })
+      ]
+    }
+  ) });
+};
+var RemoveMemberDialog_default = RemoveMemberDialog;
+
+// src/components/spaces/MembersAndNumbersParts/SettingsTabContent.tsx
+import { Loader2 as Loader22 } from "lucide-react";
+
+// src/components/space-selector/components/SpaceAvatarUpload.tsx
+import { useRef, useState as useState5, useCallback as useCallback2, useEffect as useEffect5 } from "react";
+import { Camera, ImagePlus, X as X3 } from "lucide-react";
+import { toast as toast2 } from "sonner";
+
+// src/components/space-selector/components/SpaceAvatar.tsx
+import { useMemo as useMemo4 } from "react";
+import { Building2 } from "lucide-react";
+
+// src/components/space-selector/lib/utils.ts
+import { clsx as clsx2 } from "clsx";
+import { twMerge as twMerge2 } from "tailwind-merge";
+function cn2(...inputs) {
+  return twMerge2(clsx2(inputs));
+}
+
+// src/components/space-selector/lib/space-avatar-utils.ts
+var getSpaceImageUrl = (space, overrideUrl) => {
+  if (overrideUrl) return overrideUrl;
+  if (!space) return void 0;
+  return space.avatar || space.image || space.image_url || space.icon || void 0;
+};
+var getSpaceInitials = (name) => {
+  if (!name) return "SP";
+  const trimmed = name.trim();
+  if (!trimmed) return "SP";
+  const words = trimmed.split(/\s+/).filter(Boolean);
+  if (words.length >= 2) {
+    return (words[0][0] + words[1][0]).toUpperCase();
+  }
+  return trimmed.slice(0, 2).toUpperCase();
+};
+
+// src/components/space-selector/components/SpaceAvatar.tsx
+import { jsx as jsx28, jsxs as jsxs21 } from "react/jsx-runtime";
+var sizeClasses = {
+  xs: "size-4 rounded-sm corner-squircle",
+  sm: "size-6 rounded-md corner-squircle",
+  md: "size-10 lg:size-[50px] rounded-lg corner-squircle",
+  lg: "w-[70px] h-[70px] rounded-2xl corner-squircle",
+  xl: "w-[72px] h-[72px] rounded-2xl corner-squircle",
+  custom: ""
+};
+var SpaceAvatar = ({
+  space,
+  name,
+  spaceName,
+  imageUrl,
+  className,
+  imageClassName,
+  fallbackClassName,
+  size = "md",
+  fallbackType = "initials"
+}) => {
+  const effectiveName = name || spaceName || space?.name || "";
+  const effectiveImageUrl = useMemo4(
+    () => getSpaceImageUrl(space, imageUrl),
+    [space, imageUrl]
+  );
+  const initials2 = useMemo4(() => getSpaceInitials(effectiveName), [effectiveName]);
+  const sizeClass = sizeClasses[size];
+  return /* @__PURE__ */ jsxs21(
+    Avatar,
+    {
+      className: cn2(
+        "relative shrink-0 overflow-hidden select-none flex items-center justify-center font-semibold tracking-tight",
+        fallbackType === "cardBuilding" ? "bg-[#007AFF1A] shadow-none" : "shadow-sm bg-neutral-900 text-white dark:bg-secondary dark:text-white",
+        sizeClass,
+        className
+      ),
+      children: [
+        effectiveImageUrl ? /* @__PURE__ */ jsx28(
+          AvatarImage,
+          {
+            src: effectiveImageUrl,
+            alt: effectiveName || "Space",
+            className: cn2("h-full w-full object-cover", imageClassName)
+          }
+        ) : null,
+        /* @__PURE__ */ jsx28(
+          AvatarFallback,
+          {
+            className: cn2(
+              "h-full w-full flex items-center justify-center !rounded-none font-semibold",
+              fallbackType === "cardBuilding" ? "bg-transparent text-primary" : "bg-neutral-900 text-white dark:bg-secondary dark:text-white",
+              fallbackClassName
+            ),
+            children: fallbackType === "initials" ? /* @__PURE__ */ jsx28("span", { children: initials2 }) : fallbackType === "icon" ? /* @__PURE__ */ jsx28(Building2, { className: "w-1/2 h-1/2 stroke-[1.8] text-white" }) : /* @__PURE__ */ jsxs21(
+              "svg",
+              {
+                xmlns: "http://www.w3.org/2000/svg",
+                width: "55",
+                height: "55",
+                viewBox: "0 0 55 55",
+                fill: "none",
+                className: "w-full h-full",
+                children: [
+                  /* @__PURE__ */ jsx28("rect", { width: "55", height: "55", rx: "13", fill: "#007AFF", fillOpacity: "0.1" }),
+                  /* @__PURE__ */ jsx28(
+                    "path",
+                    {
+                      d: "M32.6371 26.7579L32.7808 26.279L32.7808 26.279L32.6371 26.7579ZM23.3335 24.7502C23.0574 24.7502 22.8335 24.974 22.8335 25.2502C22.8335 25.5263 23.0574 25.7502 23.3335 25.7502V24.7502ZM26.0835 25.7502C26.3596 25.7502 26.5835 25.5263 26.5835 25.2502C26.5835 24.974 26.3596 24.7502 26.0835 24.7502V25.7502ZM23.3335 28.4168C23.0574 28.4168 22.8335 28.6407 22.8335 28.9168C22.8335 29.193 23.0574 29.4168 23.3335 29.4168V28.4168ZM26.0835 29.4168C26.3596 29.4168 26.5835 29.193 26.5835 28.9168C26.5835 28.6407 26.3596 28.4168 26.0835 28.4168V29.4168ZM22.6853 32.852L22.3318 32.4984L22.3318 32.4984L22.6853 32.852ZM17.8335 36.6668C17.5574 36.6668 17.3335 36.8907 17.3335 37.1668C17.3335 37.443 17.5574 37.6668 17.8335 37.6668V36.6668ZM36.1668 37.6668C36.443 37.6668 36.6668 37.443 36.6668 37.1668C36.6668 36.8907 36.443 36.6668 36.1668 36.6668V37.6668ZM18.2502 37.1668C18.2502 37.443 18.474 37.6668 18.7502 37.6668C19.0263 37.6668 19.2502 37.443 19.2502 37.1668H18.2502ZM19.4754 19.1344L19.1661 18.7415L19.1661 18.7415L19.4754 19.1344ZM23.4046 19.4934L23.2652 19.9736L23.2652 19.9736L23.4046 19.4934ZM27.9879 20.8238L28.1273 20.3436L28.1273 20.3436L27.9879 20.8238ZM30.294 21.8948L29.8904 22.1899L29.8904 22.19L30.294 21.8948ZM30.1668 37.1668C30.1668 37.443 30.3907 37.6668 30.6668 37.6668C30.943 37.6668 31.1668 37.443 31.1668 37.1668H30.1668ZM30.6668 26.1668L30.5232 26.6457L32.4934 27.2368L32.6371 26.7579L32.7808 26.279L30.8105 25.6879L30.6668 26.1668ZM32.6371 26.7579L32.4934 27.2368C33.1341 27.429 33.5733 27.5616 33.9005 27.7028C34.2156 27.8387 34.3769 27.9626 34.4866 28.11L34.8877 27.8115L35.2889 27.513C35.036 27.1733 34.7015 26.9592 34.2966 26.7846C33.9037 26.6151 33.3989 26.4644 32.7808 26.279L32.6371 26.7579ZM34.8877 27.8115L34.4866 28.11C34.5962 28.2573 34.6685 28.4475 34.7082 28.7884C34.7494 29.1423 34.7502 29.6011 34.7502 30.2699H35.2502H35.7502C35.7502 29.6246 35.7509 29.0978 35.7015 28.6728C35.6506 28.2348 35.5417 27.8528 35.2889 27.513L34.8877 27.8115ZM35.2502 30.2699H34.7502V37.1668H35.2502H35.7502V30.2699H35.2502ZM23.3335 25.2502V25.7502H26.0835V25.2502V24.7502H23.3335V25.2502ZM23.3335 28.9168V29.4168H26.0835V28.9168V28.4168H23.3335V28.9168ZM27.0002 37.1668H27.5002V34.4168H27.0002H26.5002V37.1668H27.0002ZM27.0002 34.4168H27.5002C27.5002 33.9989 27.5012 33.6351 27.4621 33.3444C27.4211 33.0393 27.3279 32.7411 27.0852 32.4984L26.7317 32.852L26.3781 33.2055C26.404 33.2314 26.445 33.2835 26.4711 33.4776C26.4991 33.6862 26.5002 33.9706 26.5002 34.4168H27.0002ZM26.7317 32.852L27.0852 32.4984C26.8426 32.2558 26.5443 32.1625 26.2393 32.1215C25.9486 32.0824 25.5848 32.0835 25.1668 32.0835V32.5835V33.0835C25.6131 33.0835 25.8975 33.0846 26.106 33.1126C26.3002 33.1387 26.3523 33.1797 26.3781 33.2055L26.7317 32.852ZM25.1668 32.5835V32.0835H24.2502V32.5835V33.0835H25.1668V32.5835ZM24.2502 32.5835V32.0835C23.8322 32.0835 23.4684 32.0824 23.1777 32.1215C22.8726 32.1625 22.5744 32.2558 22.3318 32.4984L22.6853 32.852L23.0389 33.2055C23.0647 33.1797 23.1168 33.1387 23.311 33.1126C23.5195 33.0846 23.8039 33.0835 24.2502 33.0835V32.5835ZM22.6853 32.852L22.3318 32.4984C22.0891 32.7411 21.9959 33.0393 21.9548 33.3444C21.9158 33.6351 21.9168 33.9989 21.9168 34.4168H22.4168H22.9168C22.9168 33.9706 22.9179 33.6862 22.9459 33.4776C22.972 33.2835 23.013 33.2314 23.0389 33.2055L22.6853 32.852ZM22.4168 34.4168H21.9168V37.1668H22.4168H22.9168V34.4168H22.4168ZM17.8335 37.1668V37.6668H36.1668V37.1668V36.6668H17.8335V37.1668ZM18.7502 37.1668H19.2502V23.1576H18.7502H18.2502V37.1668H18.7502ZM18.7502 23.1576H19.2502C19.2502 21.9915 19.2513 21.1703 19.336 20.5665C19.4192 19.9724 19.5705 19.6959 19.7847 19.5272L19.4754 19.1344L19.1661 18.7415C18.6551 19.1438 18.4437 19.7282 18.3457 20.4276C18.249 21.1173 18.2502 22.0222 18.2502 23.1576H18.7502ZM19.4754 19.1344L19.7847 19.5272C19.9944 19.3621 20.2806 19.2874 20.8446 19.3629C21.4232 19.4403 22.1813 19.659 23.2652 19.9736L23.4046 19.4934L23.5439 19.0132C22.4918 18.7078 21.6481 18.4615 20.9773 18.3717C20.2921 18.28 19.6816 18.3357 19.1661 18.7415L19.4754 19.1344ZM23.4046 19.4934L23.2652 19.9736L27.8485 21.304L27.9879 20.8238L28.1273 20.3436L23.5439 19.0132L23.4046 19.4934ZM27.9879 20.8238L27.8485 21.304C28.5047 21.4944 28.9538 21.6257 29.2884 21.7684C29.6096 21.9053 29.7758 22.0332 29.8904 22.1899L30.294 21.8948L30.6977 21.5998C30.4395 21.2466 30.0971 21.0261 29.6806 20.8485C29.2775 20.6766 28.76 20.5273 28.1273 20.3436L27.9879 20.8238ZM30.294 21.8948L29.8904 22.19C30.0062 22.3483 30.0821 22.5538 30.1234 22.9181C30.1661 23.2944 30.1668 23.7821 30.1668 24.488H30.6668H31.1668C31.1668 23.8051 31.1676 23.2511 31.117 22.8055C31.0652 22.3479 30.9546 21.9512 30.6976 21.5997L30.294 21.8948ZM30.6668 24.488H30.1668V37.1668H30.6668H31.1668V24.488H30.6668Z",
+                      fill: "#007AFF"
+                    }
+                  )
+                ]
+              }
+            )
+          }
+        )
+      ]
+    }
+  );
+};
+var SpaceAvatar_default = SpaceAvatar;
+
+// src/components/space-selector/components/SpaceAvatarUpload.tsx
+import { jsx as jsx29, jsxs as jsxs22 } from "react/jsx-runtime";
+var MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024;
+var ALLOWED_MIME_TYPES = [
+  "image/jpeg",
+  "image/png",
+  "image/webp"
+];
+var SpaceAvatarUpload = ({
+  currentImageUrl,
+  spaceName,
+  onImageChange,
+  disabled = false,
+  className,
+  size = "xl",
+  showRemoveButton = true
+}) => {
+  const { t } = useNitxUiTranslation();
+  const fileInputRef = useRef(null);
+  const createdUrlRef = useRef(null);
+  const [previewUrl, setPreviewUrl] = useState5(
+    currentImageUrl || null
+  );
+  const [isDragging, setIsDragging] = useState5(false);
+  const cleanupCreatedUrl = useCallback2(() => {
+    if (createdUrlRef.current && createdUrlRef.current.startsWith("blob:")) {
+      URL.revokeObjectURL(createdUrlRef.current);
+      createdUrlRef.current = null;
+    }
+  }, []);
+  useEffect5(() => {
+    setPreviewUrl(currentImageUrl || null);
+  }, [currentImageUrl]);
+  useEffect5(() => {
+    return () => {
+      cleanupCreatedUrl();
+    };
+  }, [cleanupCreatedUrl]);
+  const validateAndProcessFile = useCallback2(
+    (file) => {
+      if (!ALLOWED_MIME_TYPES.includes(file.type)) {
+        toast2.error(t("spaceAvatar.invalidType"));
+        return false;
+      }
+      if (file.size > MAX_FILE_SIZE_BYTES) {
+        toast2.error(t("spaceAvatar.fileTooLarge"));
+        return false;
+      }
+      try {
+        cleanupCreatedUrl();
+        const objectUrl = URL.createObjectURL(file);
+        createdUrlRef.current = objectUrl;
+        setPreviewUrl(objectUrl);
+        onImageChange(file, objectUrl);
+        return true;
+      } catch {
+        toast2.error(t("spaceAvatar.uploadError"));
+        return false;
+      }
+    },
+    [cleanupCreatedUrl, onImageChange, t]
+  );
+  const handleFileChange = (e) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      validateAndProcessFile(file);
+    }
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+  };
+  const handleDrop = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(false);
+    if (disabled) return;
+    const file = e.dataTransfer.files?.[0];
+    if (file) {
+      validateAndProcessFile(file);
+    }
+  };
+  const handleDragOver = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!disabled) {
+      setIsDragging(true);
+    }
+  };
+  const handleDragLeave = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(false);
+  };
+  const handleClick = () => {
+    if (disabled) return;
+    fileInputRef.current?.click();
+  };
+  const handleRemove = (e) => {
+    e.stopPropagation();
+    e.preventDefault();
+    cleanupCreatedUrl();
+    setPreviewUrl(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+    onImageChange(null, null);
+  };
+  const hasImage = Boolean(previewUrl);
+  const dimensionClasses = size === "md" ? "w-12 h-12" : size === "lg" ? "w-[70px] h-[70px]" : "w-[72px] h-[72px]";
+  return /* @__PURE__ */ jsxs22("div", { className: cn2("flex flex-col items-start gap-2", className), children: [
+    /* @__PURE__ */ jsxs22("div", { className: "relative group", children: [
+      /* @__PURE__ */ jsxs22(
+        "div",
+        {
+          role: "button",
+          tabIndex: disabled ? -1 : 0,
+          "aria-label": hasImage ? t("spaceAvatar.changeImage") : t("spaceAvatar.uploadImage"),
+          onClick: handleClick,
+          onKeyDown: (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              handleClick();
+            }
+          },
+          onDrop: handleDrop,
+          onDragOver: handleDragOver,
+          onDragLeave: handleDragLeave,
+          className: cn2(
+            dimensionClasses,
+            "relative shrink-0 rounded-2xl corner-squircle overflow-hidden cursor-pointer select-none transition-all duration-200 outline-none",
+            "border border-transparent focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
+            isDragging && "ring-2 ring-primary ring-offset-2 scale-105",
+            disabled && "cursor-not-allowed opacity-60"
+          ),
+          children: [
+            /* @__PURE__ */ jsx29(
+              SpaceAvatar,
+              {
+                imageUrl: previewUrl,
+                name: spaceName,
+                size,
+                className: "w-full h-full rounded-none"
+              }
+            ),
+            /* @__PURE__ */ jsx29(
+              "div",
+              {
+                className: cn2(
+                  "absolute inset-0 bg-black/50 backdrop-blur-[1px] flex flex-col items-center justify-center text-white opacity-0 transition-opacity duration-200",
+                  !disabled && "group-hover:opacity-100",
+                  isDragging && "opacity-100"
+                ),
+                children: hasImage ? /* @__PURE__ */ jsx29(Camera, { className: "w-5 h-5 stroke-[1.8]" }) : /* @__PURE__ */ jsx29(ImagePlus, { className: "w-5 h-5 stroke-[1.8]" })
+              }
+            )
+          ]
+        }
+      ),
+      !disabled && /* @__PURE__ */ jsx29(
+        "span",
+        {
+          "aria-hidden": "true",
+          className: "pointer-events-none absolute -bottom-1 -end-1 size-5 rounded-full bg-white text-neutral-700 dark:bg-neutral-900 dark:text-neutral-200 border border-neutral-200 dark:border-neutral-700 flex items-center justify-center shadow-xs z-10 group-hover:opacity-0 transition-opacity duration-200",
+          children: hasImage ? /* @__PURE__ */ jsx29(Camera, { className: "size-3 stroke-[2]" }) : /* @__PURE__ */ jsx29(ImagePlus, { className: "size-3 stroke-[2]" })
+        }
+      ),
+      hasImage && !disabled && showRemoveButton && /* @__PURE__ */ jsx29(
+        "button",
+        {
+          type: "button",
+          onClick: handleRemove,
+          title: t("spaceAvatar.removeImage"),
+          "aria-label": t("spaceAvatar.removeImage"),
+          className: "absolute -top-1.5 -end-1.5 size-5 rounded-full bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 border border-white dark:border-neutral-900 flex items-center justify-center shadow-md hover:scale-110 active:scale-95 transition-transform cursor-pointer z-10",
+          children: /* @__PURE__ */ jsx29(X3, { className: "size-3 stroke-[2.5]" })
+        }
+      )
+    ] }),
+    /* @__PURE__ */ jsx29(
+      "input",
+      {
+        ref: fileInputRef,
+        type: "file",
+        accept: ALLOWED_MIME_TYPES.join(","),
+        onChange: handleFileChange,
+        disabled,
+        className: "hidden",
+        "aria-hidden": "true"
+      }
+    )
+  ] });
+};
+var SpaceAvatarUpload_default = SpaceAvatarUpload;
+
+// src/components/spaces/MembersAndNumbersParts/SettingsTabContent.tsx
+import { jsx as jsx30, jsxs as jsxs23 } from "react/jsx-runtime";
+var SettingsTabContent = ({
+  title,
+  spaceName,
+  currentImageUrl,
+  enableImageUpload,
+  isSaving,
+  onSpaceNameChange,
+  onImageChange,
+  onSave,
+  canEdit = true,
+  embedded = false,
+  isDirty = true
+}) => {
+  const { t } = useNitxUiTranslation();
+  const fields = /* @__PURE__ */ jsxs23("div", { className: "flex flex-1 flex-col gap-4", children: [
+    /* @__PURE__ */ jsxs23("div", { className: "flex flex-col sm:flex-row items-start gap-3 sm:gap-4", children: [
+      enableImageUpload && canEdit ? /* @__PURE__ */ jsx30(
+        SpaceAvatarUpload_default,
+        {
+          spaceName,
+          currentImageUrl,
+          onImageChange: onImageChange || (() => {
+          }),
+          disabled: isSaving,
+          size: "lg"
+        }
+      ) : /* @__PURE__ */ jsx30(
+        SpaceAvatar_default,
+        {
+          spaceName,
+          imageUrl: currentImageUrl,
+          size: "lg"
+        }
+      ),
+      /* @__PURE__ */ jsxs23("div", { className: embedded ? "grid w-full flex-1 items-center gap-1.5" : "grid flex-1 items-center gap-1.5", children: [
+        /* @__PURE__ */ jsx30(
+          Label3,
+          {
+            htmlFor: "spaceName",
+            className: "text-sm font-medium text-neutral-700 dark:text-neutral-200",
+            children: t("renameSpaceModal.spaceNameLabel")
+          }
+        ),
+        /* @__PURE__ */ jsx30(
+          Input,
+          {
+            type: "text",
+            id: "spaceName",
+            placeholder: t("renameSpaceModal.spaceNamePlaceholder"),
+            value: spaceName,
+            onChange: (event) => onSpaceNameChange(event.target.value),
+            readOnly: !canEdit,
+            "aria-describedby": canEdit ? void 0 : "space-settings-owner-only",
+            className: "bg-neutral-50 dark:bg-card dark:text-neutral-50"
+          }
+        ),
+        canEdit ? null : /* @__PURE__ */ jsx30(
+          "p",
+          {
+            id: "space-settings-owner-only",
+            className: "text-sm text-neutral-500 dark:text-neutral-400",
+            children: t("membersAndNumbers.settingsOwnerOnly")
+          }
+        )
+      ] })
+    ] }),
+    canEdit ? /* @__PURE__ */ jsx30("div", { className: "pt-4", children: /* @__PURE__ */ jsx30(
+      Button,
+      {
+        onClick: onSave,
+        disabled: isSaving || !isDirty || !spaceName.trim(),
+        className: "bg-primary h-11 hover:bg-primary dark:hover:bg-primary/90 text-white min-w-[120px]",
+        children: isSaving ? /* @__PURE__ */ jsx30(Loader22, { className: "w-4 h-4 animate-spin" }) : t("renameSpaceModal.saveChanges")
+      }
+    ) }) : null
+  ] });
+  if (embedded) {
+    return /* @__PURE__ */ jsx30(
+      "section",
+      {
+        "aria-label": title,
+        className: "flex flex-col p-4 sm:p-5 bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800/90 rounded-[16px] sm:rounded-[20px] corner-squircle",
+        children: fields
+      }
+    );
+  }
+  return /* @__PURE__ */ jsxs23("div", { className: "flex-1 h-full min-h-0 flex flex-col gap-6 p-4 sm:p-8 overflow-y-auto pb-20", children: [
+    /* @__PURE__ */ jsx30("h2", { className: "text-xl font-semibold capitalize mt-4", children: title }),
+    fields
+  ] });
+};
+var SettingsTabContent_default = SettingsTabContent;
+
+// src/components/spaces/load-members.ts
+async function loadMembersAndInvitations(api, spaceId, { canManage }) {
+  const invitationsRequest = canManage ? api.fetchInvitations(spaceId).catch((error) => {
+    console.error("Failed to fetch invitations", error);
+    return [];
+  }) : Promise.resolve([]);
+  const [members, invitations] = await Promise.all([
+    api.fetchMembers(spaceId),
+    invitationsRequest
+  ]);
+  return { members: members || [], invitations: invitations || [] };
+}
+function createLatestLoad() {
+  let latest = 0;
+  return {
+    start: () => ++latest,
+    isLatest: (load) => load === latest
+  };
+}
+
+// src/components/ui/error-state.tsx
+import { jsx as jsx31, jsxs as jsxs24 } from "react/jsx-runtime";
+var ErrorState = ({
+  message,
+  title,
+  onRetry,
+  retryLabel
+}) => {
+  const { t } = useNitxUiTranslation();
+  const resolvedTitle = title ?? t("errorState.title");
+  const resolvedRetryLabel = retryLabel ?? t("buttons.tryAgain");
+  return /* @__PURE__ */ jsxs24("div", { className: "w-full flex flex-col items-center justify-center gap-5 py-14 px-6", children: [
+    /* @__PURE__ */ jsx31("span", { className: "flex h-14 w-14 items-center justify-center rounded-2xl bg-muted/60", children: /* @__PURE__ */ jsxs24(
+      "svg",
+      {
+        xmlns: "http://www.w3.org/2000/svg",
+        className: "h-7 w-7 text-muted-foreground",
+        viewBox: "0 0 24 24",
+        fill: "none",
+        stroke: "currentColor",
+        strokeWidth: 1.5,
+        strokeLinecap: "round",
+        strokeLinejoin: "round",
+        children: [
+          /* @__PURE__ */ jsx31("path", { d: "M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" }),
+          /* @__PURE__ */ jsx31("line", { x1: "2", y1: "2", x2: "22", y2: "22" })
+        ]
+      }
+    ) }),
+    /* @__PURE__ */ jsxs24("div", { className: "flex flex-col items-center gap-1.5 text-center max-w-[260px]", children: [
+      /* @__PURE__ */ jsx31("p", { className: "text-sm font-medium text-foreground/80", children: resolvedTitle }),
+      /* @__PURE__ */ jsx31("p", { className: "text-xs text-muted-foreground leading-relaxed", children: message })
+    ] }),
+    onRetry && /* @__PURE__ */ jsxs24(
+      "button",
+      {
+        onClick: onRetry,
+        className: cn([
+          "group inline-flex items-center gap-2 rounded-lg px-4 py-2",
+          "border border-border bg-background",
+          "text-xs font-medium text-foreground/70",
+          "transition-all duration-150 ease-out",
+          "hover:bg-muted hover:text-foreground",
+          "active:scale-[0.97]",
+          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
+        ]),
+        children: [
+          /* @__PURE__ */ jsxs24(
+            "svg",
+            {
+              xmlns: "http://www.w3.org/2000/svg",
+              className: "h-3.5 w-3.5 transition-transform duration-300 group-hover:-rotate-180",
+              viewBox: "0 0 24 24",
+              fill: "none",
+              stroke: "currentColor",
+              strokeWidth: 2,
+              strokeLinecap: "round",
+              strokeLinejoin: "round",
+              children: [
+                /* @__PURE__ */ jsx31("path", { d: "M1 4v6h6" }),
+                /* @__PURE__ */ jsx31("path", { d: "M3.51 15a9 9 0 1 0 .49-3.41" })
+              ]
+            }
+          ),
+          resolvedRetryLabel
+        ]
+      }
+    )
+  ] });
+};
+var error_state_default = ErrorState;
+
+// src/components/spaces/MembersAndNumbers.tsx
+import { Fragment as Fragment4, jsx as jsx32, jsxs as jsxs25 } from "react/jsx-runtime";
+var MembersAndNumbers = ({
+  spaceId,
+  spaceName,
+  spaceImage,
+  enableImageUpload,
+  api,
+  isOpen = true,
+  onRefreshSpaces,
+  onSpaceNameChange,
+  onSpaceImageChange,
+  currentUserRole,
+  layout = "tabs"
+}) => {
+  const { t } = useNitxUiTranslation();
+  const canManage = canManageSpace(currentUserRole);
+  const [activeTab, setActiveTab] = useState6("members");
+  const [licenseCount, setLicenseCount] = useState6(0);
+  const [screensCount, setScreensCount] = useState6(0);
+  const [members, setMembers] = useState6([]);
+  const [invitations, setInvitations] = useState6([]);
+  const [loading, setLoading] = useState6(false);
+  const [membersStatus, setMembersStatus] = useState6("pending");
+  const [searchQuery, setSearchQuery] = useState6("");
+  const [memberToRemove, setMemberToRemove] = useState6(null);
+  const [invitationToCancel, setInvitationToCancel] = useState6(
+    null
+  );
+  const [currentPage, setCurrentPage] = useState6(1);
+  const [rowsPerPage, setRowsPerPage] = useState6(5);
+  const [invitesCurrentPage, setInvitesCurrentPage] = useState6(1);
+  const [invitesRowsPerPage, setInvitesRowsPerPage] = useState6(5);
+  const [settingsSpaceName, setSettingsSpaceName] = useState6("");
+  const [selectedImageFile, setSelectedImageFile] = useState6(null);
+  const [settingsSpaceImage, setSettingsSpaceImage] = useState6(
+    spaceImage || null
+  );
+  const [imageRemoved, setImageRemoved] = useState6(false);
+  const [savingSettings, setSavingSettings] = useState6(false);
+  const [showInviteModal, setShowInviteModal] = useState6(false);
+  useEffect6(() => {
+    if (spaceName) {
+      setSettingsSpaceName(spaceName);
+    }
+  }, [spaceName]);
+  useEffect6(() => {
+    setSettingsSpaceImage(spaceImage || null);
+    setSelectedImageFile(null);
+    setImageRemoved(false);
+  }, [spaceImage]);
+  useEffect6(() => {
+    return () => {
+      if (settingsSpaceImage && settingsSpaceImage.startsWith("blob:")) {
+        URL.revokeObjectURL(settingsSpaceImage);
+      }
+    };
+  }, [settingsSpaceImage]);
+  const membersHeadingId = useId();
+  const latestLoad = useRef2(createLatestLoad()).current;
+  const fetchData = async () => {
+    if (!spaceId || !api) return;
+    const load = latestLoad.start();
+    setLoading(true);
+    try {
+      const { members: membersData, invitations: invitationsData } = await loadMembersAndInvitations(api, spaceId, { canManage });
+      if (!latestLoad.isLatest(load)) return;
+      setMembers(membersData);
+      setInvitations(invitationsData);
+      setMembersStatus("ready");
+      if (api.fetchStats) {
+        const stats2 = await api.fetchStats();
+        if (!latestLoad.isLatest(load)) return;
+        setScreensCount(stats2.screens);
+        setLicenseCount(stats2.licenses);
+      }
+    } catch (error) {
+      if (latestLoad.isLatest(load)) {
+        console.error("Failed to fetch data", error);
+        setMembersStatus("failed");
+      }
+    } finally {
+      if (latestLoad.isLatest(load)) setLoading(false);
+    }
+  };
+  useEffect6(() => {
+    if (isOpen && spaceId) {
+      fetchData();
+    }
+  }, [api, isOpen, spaceId, canManage]);
+  if (!isOpen || !spaceId || !api) return null;
+  const filteredMembers = members.filter(
+    (member) => member.name.toLowerCase().includes(searchQuery.toLowerCase()) || member.email.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+  const totalPages = Math.ceil(filteredMembers.length / rowsPerPage);
+  const paginatedMembers = filteredMembers.slice(
+    (currentPage - 1) * rowsPerPage,
+    currentPage * rowsPerPage
+  );
+  const totalInvitePages = Math.ceil(invitations.length / invitesRowsPerPage);
+  const paginatedInvitations = invitations.slice(
+    (invitesCurrentPage - 1) * invitesRowsPerPage,
+    invitesCurrentPage * invitesRowsPerPage
+  );
+  const handleImageChange = (file, previewUrl) => {
+    if (settingsSpaceImage && settingsSpaceImage.startsWith("blob:") && settingsSpaceImage !== previewUrl) {
+      URL.revokeObjectURL(settingsSpaceImage);
+    }
+    setSelectedImageFile(file);
+    setSettingsSpaceImage(previewUrl);
+    setImageRemoved(file === null && previewUrl === null);
+  };
+  const handleUpdateSpace = async () => {
+    const nextSpaceName = settingsSpaceName.trim();
+    if (!spaceId || !nextSpaceName || !api) return;
+    setSavingSettings(true);
+    try {
+      const imageParam = enableImageUpload ? selectedImageFile ? selectedImageFile : imageRemoved ? null : void 0 : void 0;
+      await api.renameSpace(spaceId, nextSpaceName, imageParam);
+      await onRefreshSpaces?.();
+      onSpaceNameChange?.(nextSpaceName);
+      setSettingsSpaceName(nextSpaceName);
+      if (enableImageUpload) {
+        if (settingsSpaceImage && !settingsSpaceImage.startsWith("blob:")) {
+          onSpaceImageChange?.(settingsSpaceImage);
+        } else if (imageRemoved) {
+          onSpaceImageChange?.(void 0);
+        }
+      }
+      if (settingsSpaceImage && settingsSpaceImage.startsWith("blob:")) {
+        URL.revokeObjectURL(settingsSpaceImage);
+      }
+      setSelectedImageFile(null);
+      setImageRemoved(false);
+      toast3.success(t("membersAndNumbers.toasts.spaceNameUpdated"));
+    } catch (error) {
+      const renameErrorMessage = isPermissionDenied(error) ? t("permissionErrors.action") : error?.response?.data?.errors?.name?.[0] ?? error?.response?.data?.message ?? t("membersAndNumbers.toasts.failedToUpdateSpaceName");
+      toast3.error(renameErrorMessage);
+    } finally {
+      setSavingSettings(false);
+    }
+  };
+  const handleRolesUpdate = async (memberId, newRole) => {
+    try {
+      const member = members.find((entry) => entry.id === memberId);
+      if (!member) return;
+      setMembers(
+        (prev) => prev.map(
+          (entry) => entry.id === memberId ? { ...entry, role: newRole } : entry
+        )
+      );
+      await api.updateMemberRole(spaceId, memberId, newRole, member.email);
+      toast3.success(t("manageMembersModal.role_success"));
+    } catch (error) {
+      toast3.error(
+        describeActionError(error, t("manageMembersModal.error"), t("permissionErrors.action"))
+      );
+      fetchData();
+    }
+  };
+  const confirmCancelInvitation = async () => {
+    if (!invitationToCancel) return;
+    try {
+      setInvitations(
+        (prev) => prev.filter((invite) => invite.id !== invitationToCancel.id)
+      );
+      await api.revokeInvitation(spaceId, invitationToCancel.id);
+      toast3.success(t("membersAndNumbers.toasts.invitationCancelled"));
+      setInvitationToCancel(null);
+    } catch (error) {
+      toast3.error(
+        describeActionError(
+          error,
+          t("membersAndNumbers.toasts.failedToCancelInvitation"),
+          t("permissionErrors.action")
+        )
+      );
+      fetchData();
+    }
+  };
+  const handleCopyEmail = (email) => {
+    navigator.clipboard.writeText(email);
+    toast3.success(t("membersAndNumbers.toasts.emailCopied"));
+  };
+  const confirmRemoveMember = async () => {
+    if (!memberToRemove) return;
+    try {
+      setMembers((prev) => prev.filter((member) => member.id !== memberToRemove.id));
+      await api.removeMember(spaceId, memberToRemove.id);
+      toast3.success(t("manageMembersModal.removed"));
+      setMemberToRemove(null);
+    } catch (error) {
+      toast3.error(
+        describeActionError(error, t("manageMembersModal.error_remove"), t("permissionErrors.action"))
+      );
+      fetchData();
+    }
+  };
+  const handleResendInvitation = async (id) => {
+    try {
+      await api.resendInvitation(spaceId, id);
+      toast3.success(t("membersAndNumbers.toasts.invitationResent"));
+    } catch (error) {
+      toast3.error(
+        describeActionError(
+          error,
+          t("membersAndNumbers.toasts.failedToResendInvitation"),
+          t("permissionErrors.action")
+        )
+      );
+    }
+  };
+  const handleCopyInviteLink = async (invite) => {
+    try {
+      const link = await api.getInviteLink(spaceId, invite.id);
+      if (!link) {
+        toast3.error(t("membersAndNumbers.toasts.failedToGetInviteLink"));
+        return;
+      }
+      await navigator.clipboard.writeText(link);
+      toast3.success(t("membersAndNumbers.toasts.inviteLinkCopied"));
+    } catch (error) {
+      console.error(error);
+      toast3.error(
+        describeActionError(
+          error,
+          t("membersAndNumbers.toasts.failedToGetInviteLink"),
+          t("permissionErrors.action")
+        )
+      );
+    }
+  };
+  const stats = [
+    {
+      label: t("membersAndNumbers.stats.totalScreens"),
+      value: screensCount,
+      icon: /* @__PURE__ */ jsx32(HugeiconsIcon6, { icon: Tv01Icon, className: "w-5 h-5" })
+    },
+    {
+      label: t("membersAndNumbers.stats.totalLicenses"),
+      value: licenseCount,
+      icon: /* @__PURE__ */ jsx32(HugeiconsIcon6, { icon: Key01Icon, className: "w-5 h-5" })
+    },
+    {
+      label: t("membersAndNumbers.stats.totalActiveLicenses"),
+      value: null,
+      icon: /* @__PURE__ */ jsx32(HugeiconsIcon6, { icon: Key01Icon, className: "w-5 h-5" })
+    },
+    {
+      label: t("membersAndNumbers.stats.unusedLicenses"),
+      value: null,
+      icon: /* @__PURE__ */ jsx32(HugeiconsIcon6, { icon: Key01Icon, className: "w-5 h-5" })
+    }
+  ];
+  const pendingInvitesContent = invitations.length > 0 ? /* @__PURE__ */ jsx32(
+    InvitationsTable_default,
+    {
+      items: paginatedInvitations,
+      totalItems: invitations.length,
+      currentPage: invitesCurrentPage,
+      rowsPerPage: invitesRowsPerPage,
+      totalPages: totalInvitePages,
+      onPageChange: setInvitesCurrentPage,
+      onRowsPerPageChange: (nextRowsPerPage) => {
+        setInvitesRowsPerPage(nextRowsPerPage);
+        setInvitesCurrentPage(1);
+      },
+      onResend: handleResendInvitation,
+      onCopyEmail: handleCopyEmail,
+      onCopyInviteLink: handleCopyInviteLink,
+      onRevoke: setInvitationToCancel,
+      canManage
+    }
+  ) : null;
+  const membersContent = membersStatus === "failed" ? /* @__PURE__ */ jsx32(
+    error_state_default,
+    {
+      message: t("membersAndNumbers.loadMembersFailed"),
+      onRetry: fetchData
+    }
+  ) : /* @__PURE__ */ jsx32(
+    MembersTable_default,
+    {
+      items: paginatedMembers,
+      memberCount: members.length,
+      totalItems: filteredMembers.length,
+      showEmptyState: members.length === 0 && invitations.length === 0,
+      searchQuery,
+      inviteLabel: t("manageMembersModal.invite"),
+      emptyTitle: t("manageMembersModal.noMembersYet"),
+      emptyDescription: t("manageMembersModal.inviteTeammatesDescription"),
+      currentPage,
+      rowsPerPage,
+      totalPages,
+      onSearchQueryChange: setSearchQuery,
+      onPageChange: setCurrentPage,
+      onRowsPerPageChange: (nextRowsPerPage) => {
+        setRowsPerPage(nextRowsPerPage);
+        setCurrentPage(1);
+      },
+      onOpenInviteModal: () => setShowInviteModal(true),
+      onRoleChange: handleRolesUpdate,
+      onCopyEmail: handleCopyEmail,
+      onRemove: setMemberToRemove,
+      canManage
+    }
+  );
+  const isEmbedded = layout === "embedded";
+  const hasSettingsChanges = settingsSpaceName.trim() !== (spaceName ?? "").trim() || selectedImageFile !== null || imageRemoved;
+  const settingsContent = /* @__PURE__ */ jsx32(
+    SettingsTabContent_default,
+    {
+      title: t("manageMembersModal.settings"),
+      spaceName: settingsSpaceName,
+      currentImageUrl: settingsSpaceImage,
+      enableImageUpload,
+      isSaving: savingSettings,
+      onSpaceNameChange: setSettingsSpaceName,
+      onImageChange: handleImageChange,
+      onSave: handleUpdateSpace,
+      canEdit: canManage,
+      embedded: isEmbedded,
+      isDirty: isEmbedded ? hasSettingsChanges : void 0
+    }
+  );
+  return /* @__PURE__ */ jsxs25(Fragment4, { children: [
+    isEmbedded ? /* @__PURE__ */ jsxs25("div", { className: "flex flex-col gap-5 w-full", children: [
+      settingsContent,
+      /* @__PURE__ */ jsxs25(
+        "section",
+        {
+          "aria-labelledby": membersHeadingId,
+          className: "flex flex-col gap-4",
+          children: [
+            /* @__PURE__ */ jsx32(
+              "h3",
+              {
+                id: membersHeadingId,
+                className: "text-base font-semibold text-zinc-900 dark:text-zinc-100",
+                children: t("manageMembersModal.title")
+              }
+            ),
+            /* @__PURE__ */ jsx32(StatsCards_default, { items: stats, className: "lg:grid-cols-2 mb-0" }),
+            loading || membersStatus === "pending" ? /* @__PURE__ */ jsx32(MembersLoadingState_default, {}) : /* @__PURE__ */ jsxs25(Fragment4, { children: [
+              membersStatus === "failed" ? null : pendingInvitesContent,
+              membersContent
+            ] })
+          ]
+        }
+      )
+    ] }) : /* @__PURE__ */ jsx32("div", { className: "h-full min-h-0 overflow-hidden", children: /* @__PURE__ */ jsx32(
+      MembersAndNumbersLayout_default,
+      {
+        activeTab,
+        onTabChange: setActiveTab,
+        spaceName,
+        membersLabel: t("manageMembersModal.title"),
+        settingsLabel: t("manageMembersModal.settings"),
+        membersContent: /* @__PURE__ */ jsx32(
+          MembersTabContent_default,
+          {
+            title: t("manageMembersModal.title"),
+            stats,
+            loading: loading || membersStatus === "pending",
+            pendingInvitesContent: membersStatus === "failed" ? null : pendingInvitesContent,
+            membersContent
+          }
+        ),
+        settingsContent
+      }
+    ) }),
+    /* @__PURE__ */ jsx32(
+      RemoveMemberDialog_default,
+      {
+        member: memberToRemove,
+        onOpenChange: (open) => {
+          if (!open) {
+            setMemberToRemove(null);
+          }
+        },
+        onConfirm: confirmRemoveMember
+      }
+    ),
+    /* @__PURE__ */ jsx32(
+      CancelInvitationDialog_default,
+      {
+        invitation: invitationToCancel,
+        onOpenChange: (open) => {
+          if (!open) {
+            setInvitationToCancel(null);
+          }
+        },
+        onConfirm: confirmCancelInvitation
+      }
+    ),
+    /* @__PURE__ */ jsx32(
+      ManageMembersModal_default,
+      {
+        isOpen: showInviteModal,
+        onClose: () => setShowInviteModal(false),
+        spaceId,
+        api,
+        onSuccess: fetchData
+      }
+    )
+  ] });
+};
+var MembersAndNumbers_default = MembersAndNumbers;
+
+// src/components/user-account/space-settings.ts
+function getSpaceSettingsId(space) {
+  if (!space) return "";
+  for (const id of [space.space_uuid, space.uuid, space.proxyId]) {
+    if (typeof id === "string" && id.trim() !== "") return id;
+  }
+  return "";
+}
+function resolveSpaceSettingsName(space, saved) {
+  const hostName = space?.name ?? "";
+  if (!saved) return hostName;
+  if (saved.spaceId !== getSpaceSettingsId(space)) return hostName;
+  return saved.nameAtSave === hostName ? saved.name : hostName;
+}
+function withSpaceImage(space, imageUrl) {
+  const image = imageUrl && !imageUrl.startsWith("blob:") ? imageUrl : void 0;
+  return {
+    ...space,
+    avatar: image,
+    image,
+    ...image ? {} : { image_url: void 0, icon: void 0 }
+  };
+}
+
 // src/components/user-account/account-preferences-modal.tsx
-import { Fragment, jsx as jsx11, jsxs as jsxs8 } from "react/jsx-runtime";
+import { Fragment as Fragment5, jsx as jsx33, jsxs as jsxs26 } from "react/jsx-runtime";
+var SETTINGS_PANEL_HEIGHT_PX = 736;
 function getSessionTokenFromCookie() {
   if (typeof document === "undefined") return null;
   const cookieNames = [
@@ -3378,7 +5871,8 @@ function AccountPreferencesModal({
   connectedMcpApps = [],
   onDisconnectMcpApp,
   onMcpStartCreating,
-  sectionStatus
+  sectionStatus,
+  spaceSettings
 }) {
   let params = null;
   try {
@@ -3387,41 +5881,42 @@ function AccountPreferencesModal({
     params = null;
   }
   const { i18n } = useNitxUiTranslation();
-  const [internalLanguage, setInternalLanguage] = useState3("en");
-  const [internalTheme, setInternalTheme] = useState3("system");
-  const [mounted, setMounted] = useState3(false);
-  const [isMobile, setIsMobile] = useState3(false);
-  const [activeSection, setActiveSection] = useState3(null);
+  const [internalLanguage, setInternalLanguage] = useState7("en");
+  const [internalTheme, setInternalTheme] = useState7("system");
+  const [mounted, setMounted] = useState7(false);
+  const [isMobile, setIsMobile] = useState7(false);
+  const [activeSection, setActiveSection] = useState7(null);
   const initialFirstName = user?.firstName ?? splitDisplayName(user?.name).firstName;
   const initialLastName = user?.lastName ?? splitDisplayName(user?.name).lastName;
-  const [isEditingName, setIsEditingName] = useState3(false);
-  const [firstNameInput, setFirstNameInput] = useState3(initialFirstName);
-  const [lastNameInput, setLastNameInput] = useState3(initialLastName);
-  const [savedUserName, setSavedUserName] = useState3(null);
-  const [isSavingName, setIsSavingName] = useState3(false);
-  const [sectionErrors, setSectionErrors] = useState3({});
-  const [failedPreference, setFailedPreference] = useState3(null);
-  const nameFieldId = useId();
-  const deleteFieldId = useId();
-  const [isDeleteFlowOpen, setIsDeleteFlowOpen] = useState3(false);
-  const [deleteConfirmText, setDeleteConfirmText] = useState3("");
-  const [deleteCodeInput, setDeleteCodeInput] = useState3("");
-  const [isSendingDeleteCode, setIsSendingDeleteCode] = useState3(false);
-  const [deleteCodeSent, setDeleteCodeSent] = useState3(false);
-  const [isDeletingAccount, setIsDeletingAccount] = useState3(false);
-  const [deleteAccountError, setDeleteAccountError] = useState3(null);
-  const [isAccountDeleted, setIsAccountDeleted] = useState3(false);
-  const [activeMcpTab, setActiveMcpTab] = useState3("claude");
-  const [copiedMcpKey, setCopiedMcpKey] = useState3(null);
-  const [disconnectingAppId, setDisconnectingAppId] = useState3(null);
-  const [mcpError, setMcpError] = useState3(null);
-  const mcpTabId = useId();
-  useEffect3(() => {
+  const [isEditingName, setIsEditingName] = useState7(false);
+  const [firstNameInput, setFirstNameInput] = useState7(initialFirstName);
+  const [lastNameInput, setLastNameInput] = useState7(initialLastName);
+  const [savedUserName, setSavedUserName] = useState7(null);
+  const [isSavingName, setIsSavingName] = useState7(false);
+  const [sectionErrors, setSectionErrors] = useState7({});
+  const [failedPreference, setFailedPreference] = useState7(null);
+  const nameFieldId = useId2();
+  const deleteFieldId = useId2();
+  const [isDeleteFlowOpen, setIsDeleteFlowOpen] = useState7(false);
+  const [deleteConfirmText, setDeleteConfirmText] = useState7("");
+  const [deleteCodeInput, setDeleteCodeInput] = useState7("");
+  const [isSendingDeleteCode, setIsSendingDeleteCode] = useState7(false);
+  const [deleteCodeSent, setDeleteCodeSent] = useState7(false);
+  const [isDeletingAccount, setIsDeletingAccount] = useState7(false);
+  const [deleteAccountError, setDeleteAccountError] = useState7(null);
+  const [isAccountDeleted, setIsAccountDeleted] = useState7(false);
+  const [activeMcpTab, setActiveMcpTab] = useState7("claude");
+  const [copiedMcpKey, setCopiedMcpKey] = useState7(null);
+  const [disconnectingAppId, setDisconnectingAppId] = useState7(null);
+  const [mcpError, setMcpError] = useState7(null);
+  const mcpTabId = useId2();
+  const [savedSpaceName, setSavedSpaceName] = useState7(null);
+  useEffect7(() => {
     setFirstNameInput(initialFirstName);
     setLastNameInput(initialLastName);
     setSavedUserName(null);
   }, [initialFirstName, initialLastName]);
-  useEffect3(() => {
+  useEffect7(() => {
     setMounted(true);
     if (typeof document !== "undefined") {
       const cookieLang = readLanguageCookie();
@@ -3451,7 +5946,7 @@ function AccountPreferencesModal({
     window.addEventListener("resize", checkMobile);
     return () => window.removeEventListener("resize", checkMobile);
   }, [activeSection]);
-  useEffect3(() => {
+  useEffect7(() => {
     if (typeof window === "undefined") return;
     const handleThemeChangeEvt = (e) => {
       if (e.detail && (e.detail === "light" || e.detail === "dark" || e.detail === "system")) {
@@ -3470,7 +5965,7 @@ function AccountPreferencesModal({
       window.removeEventListener("nitx-language-change", handleLangChangeEvt);
     };
   }, []);
-  useEffect3(() => {
+  useEffect7(() => {
     if (!open) {
       if (isMobile) {
         setActiveSection(null);
@@ -3586,7 +6081,7 @@ function AccountPreferencesModal({
         document.documentElement.setAttribute("dir", prevLang === "ar" ? "rtl" : "ltr");
         document.documentElement.setAttribute("lang", prevLang);
       }
-      toast.error(
+      toast4.error(
         value === "ar" ? "\u0641\u0634\u0644 \u062A\u062D\u062F\u064A\u062B \u0627\u0644\u0644\u063A\u0629. \u062A\u0645\u062A \u0627\u0633\u062A\u0639\u0627\u062F\u0629 \u0627\u0644\u0625\u0639\u062F\u0627\u062F \u0627\u0644\u0633\u0627\u0628\u0642." : "Failed to update language. Reverted to previous setting."
       );
     }
@@ -3632,7 +6127,7 @@ function AccountPreferencesModal({
           document.documentElement.classList.remove("dark");
         }
       }
-      toast.error(
+      toast4.error(
         language === "ar" ? "\u0641\u0634\u0644 \u062A\u062D\u062F\u064A\u062B \u0627\u0644\u0645\u0638\u0647\u0631. \u062A\u0645\u062A \u0627\u0633\u062A\u0639\u0627\u062F\u0629 \u0627\u0644\u0625\u0639\u062F\u0627\u062F \u0627\u0644\u0633\u0627\u0628\u0642." : "Failed to update appearance mode. Reverted to previous setting."
       );
     }
@@ -3671,14 +6166,14 @@ function AccountPreferencesModal({
           })
         );
       }
-      toast.success(isRTL ? "\u062A\u0645 \u062A\u062D\u062F\u064A\u062B \u0627\u0644\u0627\u0633\u0645 \u0628\u0646\u062C\u0627\u062D" : "Name updated successfully");
+      toast4.success(isRTL ? "\u062A\u0645 \u062A\u062D\u062F\u064A\u062B \u0627\u0644\u0627\u0633\u0645 \u0628\u0646\u062C\u0627\u062D" : "Name updated successfully");
     } catch (err) {
       console.error("Failed to save name:", err);
       setSectionErrors((prev) => ({
         ...prev,
         profile: isRTL ? "\u0641\u0634\u0644 \u062D\u0641\u0638 \u0627\u0644\u062A\u063A\u064A\u064A\u0631\u0627\u062A. \u064A\u0631\u062C\u0649 \u0625\u0639\u0627\u062F\u0629 \u0627\u0644\u0645\u062D\u0627\u0648\u0644\u0629." : "Failed to save changes. Please try again."
       }));
-      toast.error(isRTL ? "\u062A\u0639\u0630\u0631 \u062D\u0641\u0638 \u0627\u0644\u0627\u0633\u0645" : "Could not save name");
+      toast4.error(isRTL ? "\u062A\u0639\u0630\u0631 \u062D\u0641\u0638 \u0627\u0644\u0627\u0633\u0645" : "Could not save name");
     } finally {
       setIsSavingName(false);
     }
@@ -3738,13 +6233,13 @@ function AccountPreferencesModal({
         }
       }
       setDeleteCodeSent(true);
-      toast.success(
+      toast4.success(
         isRTL ? "\u062A\u0645 \u0625\u0631\u0633\u0627\u0644 \u0631\u0645\u0632 \u0627\u0644\u062A\u062D\u0642\u0642 \u0625\u0644\u0649 \u0628\u0631\u064A\u062F\u0643 \u0627\u0644\u0625\u0644\u0643\u062A\u0631\u0648\u0646\u064A." : "Verification code sent to your email."
       );
     } catch (err) {
       const msg = err instanceof Error && err.message ? err.message : isRTL ? "\u062A\u0639\u0630\u0631 \u0625\u0631\u0633\u0627\u0644 \u0631\u0645\u0632 \u0627\u0644\u062A\u062D\u0642\u0642. \u064A\u0631\u062C\u0649 \u0627\u0644\u0645\u062D\u0627\u0648\u0644\u0629 \u0645\u0631\u0629 \u0623\u062E\u0631\u0649." : "Could not send verification code. Please try again.";
       setDeleteAccountError(msg);
-      toast.error(msg);
+      toast4.error(msg);
     } finally {
       setIsSendingDeleteCode(false);
     }
@@ -3785,12 +6280,18 @@ function AccountPreferencesModal({
     } catch (err) {
       const msg = err instanceof Error && err.message ? err.message : isRTL ? "\u062A\u0639\u0630\u0631 \u062D\u0630\u0641 \u0627\u0644\u062D\u0633\u0627\u0628. \u064A\u0631\u062C\u0649 \u0627\u0644\u0645\u062D\u0627\u0648\u0644\u0629 \u0645\u0631\u0629 \u0623\u062E\u0631\u0649." : "Could not delete your account. Please try again.";
       setDeleteAccountError(msg);
-      toast.error(msg);
+      toast4.error(msg);
     } finally {
       setIsDeletingAccount(false);
     }
   };
-  const sections = useMemo2(() => {
+  const settingsSpace = spaceSettings?.activeSpace ?? null;
+  const settingsSpaceId = getSpaceSettingsId(settingsSpace);
+  const hasSettingsSpace = Boolean(spaceSettings?.api && settingsSpaceId);
+  const shouldShowSpace = Boolean(
+    spaceSettings && (hasSettingsSpace || sectionStatus?.space)
+  );
+  const sections = useMemo5(() => {
     const list = [
       {
         key: "profile",
@@ -3798,7 +6299,7 @@ function AccountPreferencesModal({
         titleAr: "\u0627\u0644\u0645\u0644\u0641 \u0648\u0627\u0644\u062D\u0633\u0627\u0628",
         description: `Your personal identity in ${platformDisplayName}`,
         descriptionAr: `\u0645\u0639\u0644\u0648\u0645\u0627\u062A \u062D\u0633\u0627\u0628\u0643 \u0641\u064A ${platformDisplayName}`,
-        icon: /* @__PURE__ */ jsx11(User, { className: "size-4 shrink-0 text-zinc-700 dark:text-zinc-300" })
+        icon: /* @__PURE__ */ jsx33(User, { className: "size-4 shrink-0 text-zinc-700 dark:text-zinc-300" })
       },
       {
         key: "preferences",
@@ -3806,9 +6307,19 @@ function AccountPreferencesModal({
         titleAr: "\u0627\u0644\u062A\u0641\u0636\u064A\u0644\u0627\u062A \u0627\u0644\u0639\u0627\u0645\u0629",
         description: "Language and appearance settings",
         descriptionAr: "\u0625\u0639\u062F\u0627\u062F\u0627\u062A \u0627\u0644\u0644\u063A\u0629 \u0648\u0645\u0638\u0647\u0631 \u0627\u0644\u0648\u0627\u062C\u0647\u0629",
-        icon: /* @__PURE__ */ jsx11(Sliders, { className: "size-4 shrink-0 text-zinc-700 dark:text-zinc-300" })
+        icon: /* @__PURE__ */ jsx33(Sliders, { className: "size-4 shrink-0 text-zinc-700 dark:text-zinc-300" })
       }
     ];
+    if (shouldShowSpace) {
+      list.push({
+        key: "space",
+        title: "Space Settings",
+        titleAr: "\u0625\u0639\u062F\u0627\u062F\u0627\u062A \u0627\u0644\u0645\u0633\u0627\u062D\u0629",
+        description: "Name, image and members of this space",
+        descriptionAr: "\u0627\u0633\u0645 \u0627\u0644\u0645\u0633\u0627\u062D\u0629 \u0648\u0635\u0648\u0631\u062A\u0647\u0627 \u0648\u0623\u0639\u0636\u0627\u0624\u0647\u0627",
+        icon: /* @__PURE__ */ jsx33(Building22, { className: "size-4 shrink-0 text-zinc-700 dark:text-zinc-300" })
+      });
+    }
     if (shouldShowPlan) {
       list.push({
         key: "plan",
@@ -3816,7 +6327,7 @@ function AccountPreferencesModal({
         titleAr: "\u0627\u0644\u062E\u0637\u0629 \u0627\u0644\u062D\u0627\u0644\u064A\u0629",
         description: "Subscription credits and quota details",
         descriptionAr: "\u062A\u0641\u0627\u0635\u064A\u0644 \u0627\u0644\u0627\u0634\u062A\u0631\u0627\u0643 \u0648\u0627\u0644\u0631\u0635\u064A\u062F \u0627\u0644\u0645\u062A\u0628\u0642\u064A",
-        icon: /* @__PURE__ */ jsx11(CreditCard, { className: "size-4 shrink-0 text-zinc-700 dark:text-zinc-300" })
+        icon: /* @__PURE__ */ jsx33(CreditCard, { className: "size-4 shrink-0 text-zinc-700 dark:text-zinc-300" })
       });
     }
     if (showMcp) {
@@ -3826,12 +6337,12 @@ function AccountPreferencesModal({
         titleAr: "\u0627\u0644\u0627\u062A\u0635\u0627\u0644 \u0628\u0640 MCP",
         description: `Use ${platformDisplayName} from your AI app`,
         descriptionAr: `\u0627\u0633\u062A\u062E\u062F\u0645 ${platformDisplayName} \u0645\u0646 \u062A\u0637\u0628\u064A\u0642 \u0627\u0644\u0630\u0643\u0627\u0621 \u0627\u0644\u0627\u0635\u0637\u0646\u0627\u0639\u064A`,
-        icon: /* @__PURE__ */ jsx11(Plug, { className: "size-4 shrink-0 text-zinc-700 dark:text-zinc-300" })
+        icon: /* @__PURE__ */ jsx33(Plug, { className: "size-4 shrink-0 text-zinc-700 dark:text-zinc-300" })
       });
     }
     return list;
-  }, [shouldShowPlan, showMcp, platformDisplayName]);
-  const modalTitle = useMemo2(() => {
+  }, [shouldShowPlan, shouldShowSpace, showMcp, platformDisplayName]);
+  const modalTitle = useMemo5(() => {
     if (isMobile) {
       if (isDeleteFlowOpen) {
         return isRTL ? "\u062D\u0630\u0641 \u062D\u0633\u0627\u0628\u064A" : "Delete My Account";
@@ -3848,25 +6359,25 @@ function AccountPreferencesModal({
     setActiveSection(null);
     setIsEditingName(false);
   } : void 0;
-  const renderErrorBanner = (message, onRetry) => /* @__PURE__ */ jsxs8(
+  const renderErrorBanner = (message, onRetry) => /* @__PURE__ */ jsxs26(
     "div",
     {
       role: "alert",
       className: "p-3 rounded-[12px] bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/60 flex items-center justify-between gap-3 text-xs sm:text-sm text-red-700 dark:text-red-300",
       children: [
-        /* @__PURE__ */ jsxs8("div", { className: "flex items-center gap-2 min-w-0", children: [
-          /* @__PURE__ */ jsx11(AlertCircle, { className: "size-4 shrink-0" }),
-          /* @__PURE__ */ jsx11("span", { children: message })
+        /* @__PURE__ */ jsxs26("div", { className: "flex items-center gap-2 min-w-0", children: [
+          /* @__PURE__ */ jsx33(AlertCircle, { className: "size-4 shrink-0" }),
+          /* @__PURE__ */ jsx33("span", { children: message })
         ] }),
-        onRetry && /* @__PURE__ */ jsxs8(
+        onRetry && /* @__PURE__ */ jsxs26(
           "button",
           {
             type: "button",
             onClick: onRetry,
             className: "font-medium underline hover:text-red-900 dark:hover:text-red-100 flex items-center gap-1 shrink-0 cursor-pointer rounded-[6px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500",
             children: [
-              /* @__PURE__ */ jsx11(RefreshCw, { className: "size-3" }),
-              /* @__PURE__ */ jsx11("span", { children: isRTL ? "\u0625\u0639\u0627\u062F\u0629 \u0627\u0644\u0645\u062D\u0627\u0648\u0644\u0629" : "Retry" })
+              /* @__PURE__ */ jsx33(RefreshCw, { className: "size-3" }),
+              /* @__PURE__ */ jsx33("span", { children: isRTL ? "\u0625\u0639\u0627\u062F\u0629 \u0627\u0644\u0645\u062D\u0627\u0648\u0644\u0629" : "Retry" })
             ]
           }
         )
@@ -3876,22 +6387,22 @@ function AccountPreferencesModal({
   const renderSectionStatus = (key, hasData) => {
     const status = sectionStatus?.[key];
     if (status?.loading && !hasData) {
-      return /* @__PURE__ */ jsxs8(
+      return /* @__PURE__ */ jsxs26(
         "div",
         {
           "aria-busy": "true",
           "aria-label": isRTL ? "\u062C\u0627\u0631\u064A \u0627\u0644\u062A\u062D\u0645\u064A\u0644" : "Loading",
           className: "flex flex-col gap-4 p-5 sm:p-6 bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800/90 rounded-[16px] sm:rounded-[20px] corner-squircle",
           children: [
-            /* @__PURE__ */ jsxs8("div", { className: "flex items-center gap-4", children: [
-              /* @__PURE__ */ jsx11(Skeleton, { className: "size-14 rounded-[16px] corner-squircle" }),
-              /* @__PURE__ */ jsxs8("div", { className: "flex flex-col gap-2 flex-1", children: [
-                /* @__PURE__ */ jsx11(Skeleton, { className: "h-5 w-40" }),
-                /* @__PURE__ */ jsx11(Skeleton, { className: "h-4 w-56 max-w-full" })
+            /* @__PURE__ */ jsxs26("div", { className: "flex items-center gap-4", children: [
+              /* @__PURE__ */ jsx33(Skeleton, { className: "size-14 rounded-[16px] corner-squircle" }),
+              /* @__PURE__ */ jsxs26("div", { className: "flex flex-col gap-2 flex-1", children: [
+                /* @__PURE__ */ jsx33(Skeleton, { className: "h-5 w-40" }),
+                /* @__PURE__ */ jsx33(Skeleton, { className: "h-4 w-56 max-w-full" })
               ] })
             ] }),
-            /* @__PURE__ */ jsx11(Skeleton, { className: "h-10 w-full" }),
-            /* @__PURE__ */ jsx11(Skeleton, { className: "h-10 w-full" })
+            /* @__PURE__ */ jsx33(Skeleton, { className: "h-10 w-full" }),
+            /* @__PURE__ */ jsx33(Skeleton, { className: "h-10 w-full" })
           ]
         }
       );
@@ -3901,7 +6412,7 @@ function AccountPreferencesModal({
     }
     return null;
   };
-  const renderEmptyState = (message) => /* @__PURE__ */ jsx11("div", { className: "p-8 text-center bg-white dark:bg-zinc-900 rounded-[16px] sm:rounded-[20px] corner-squircle border border-zinc-200/90 dark:border-zinc-800/90", children: /* @__PURE__ */ jsx11("p", { className: "text-sm text-zinc-500 dark:text-zinc-400", children: message }) });
+  const renderEmptyState = (message) => /* @__PURE__ */ jsx33("div", { className: "p-8 text-center bg-white dark:bg-zinc-900 rounded-[16px] sm:rounded-[20px] corner-squircle border border-zinc-200/90 dark:border-zinc-800/90", children: /* @__PURE__ */ jsx33("p", { className: "text-sm text-zinc-500 dark:text-zinc-400", children: message }) });
   const renderProfileDetail = () => {
     const statusView = renderSectionStatus("profile", hasUser);
     if (statusView) return statusView;
@@ -3912,25 +6423,25 @@ function AccountPreferencesModal({
     }
     const error = sectionErrors.profile;
     const loadError = sectionStatus?.profile?.error;
-    return /* @__PURE__ */ jsxs8("div", { className: "flex flex-col gap-5", children: [
+    return /* @__PURE__ */ jsxs26("div", { className: "flex flex-col gap-5", children: [
       loadError && renderErrorBanner(loadError, sectionStatus?.profile?.onRetry),
       error && renderErrorBanner(error, isEditingName ? handleSaveName : void 0),
-      /* @__PURE__ */ jsx11("div", { className: "bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800/90 rounded-[16px] sm:rounded-[20px] corner-squircle p-5 sm:p-6 shadow-[0_1px_2px_rgba(0,0,0,0.02)]", children: /* @__PURE__ */ jsx11("div", { className: "flex flex-col sm:flex-row sm:items-center gap-4 justify-between", children: /* @__PURE__ */ jsxs8("div", { className: "flex items-center gap-4", children: [
-        /* @__PURE__ */ jsxs8(Avatar, { className: "size-14 sm:size-16 !rounded-[16px] sm:!rounded-[18px] corner-squircle overflow-hidden shrink-0 border border-black/5 dark:border-white/10", children: [
-          userImage && /* @__PURE__ */ jsx11(AvatarImage, { src: userImage, alt: userName, className: "!rounded-[16px]" }),
-          /* @__PURE__ */ jsx11(AvatarFallback, { className: "!rounded-none bg-[#183EC2] text-white font-semibold text-lg flex items-center justify-center", children: initials2 })
+      /* @__PURE__ */ jsx33("div", { className: "bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800/90 rounded-[16px] sm:rounded-[20px] corner-squircle p-5 sm:p-6 shadow-[0_1px_2px_rgba(0,0,0,0.02)]", children: /* @__PURE__ */ jsx33("div", { className: "flex flex-col sm:flex-row sm:items-center gap-4 justify-between", children: /* @__PURE__ */ jsxs26("div", { className: "flex items-center gap-4", children: [
+        /* @__PURE__ */ jsxs26(Avatar, { className: "size-14 sm:size-16 !rounded-[16px] sm:!rounded-[18px] corner-squircle overflow-hidden shrink-0 border border-black/5 dark:border-white/10", children: [
+          userImage && /* @__PURE__ */ jsx33(AvatarImage, { src: userImage, alt: userName, className: "!rounded-[16px]" }),
+          /* @__PURE__ */ jsx33(AvatarFallback, { className: "!rounded-none bg-[#183EC2] text-white font-semibold text-lg flex items-center justify-center", children: initials2 })
         ] }),
-        /* @__PURE__ */ jsxs8("div", { className: "flex flex-col min-w-0", children: [
-          /* @__PURE__ */ jsx11("span", { className: "text-base sm:text-lg font-semibold text-zinc-900 dark:text-zinc-100 truncate", children: userName }),
-          userEmail && /* @__PURE__ */ jsx11("span", { className: "text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 truncate mt-0.5", children: userEmail })
+        /* @__PURE__ */ jsxs26("div", { className: "flex flex-col min-w-0", children: [
+          /* @__PURE__ */ jsx33("span", { className: "text-base sm:text-lg font-semibold text-zinc-900 dark:text-zinc-100 truncate", children: userName }),
+          userEmail && /* @__PURE__ */ jsx33("span", { className: "text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 truncate mt-0.5", children: userEmail })
         ] })
       ] }) }) }),
-      /* @__PURE__ */ jsxs8("div", { className: "bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800/90 rounded-[16px] sm:rounded-[20px] corner-squircle divide-y divide-zinc-200/80 dark:divide-zinc-800/80 shadow-[0_1px_2px_rgba(0,0,0,0.02)] overflow-hidden", children: [
-        /* @__PURE__ */ jsxs8("div", { className: "p-4 sm:px-6 sm:py-4", children: [
-          /* @__PURE__ */ jsx11("h4", { className: "text-sm font-semibold text-zinc-900 dark:text-zinc-100", children: isRTL ? "\u062A\u0641\u0627\u0635\u064A\u0644 \u0627\u0644\u062D\u0633\u0627\u0628" : "Account Details" }),
-          /* @__PURE__ */ jsx11("p", { className: "text-xs text-zinc-500 dark:text-zinc-400 mt-0.5", children: isRTL ? "\u064A\u0645\u0643\u0646\u0643 \u062A\u062D\u062F\u064A\u062B \u0627\u0633\u0645\u0643 \u0647\u0646\u0627 \u0645\u0628\u0627\u0634\u0631\u0629" : "Update your name directly here" })
+      /* @__PURE__ */ jsxs26("div", { className: "bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800/90 rounded-[16px] sm:rounded-[20px] corner-squircle divide-y divide-zinc-200/80 dark:divide-zinc-800/80 shadow-[0_1px_2px_rgba(0,0,0,0.02)] overflow-hidden", children: [
+        /* @__PURE__ */ jsxs26("div", { className: "p-4 sm:px-6 sm:py-4", children: [
+          /* @__PURE__ */ jsx33("h4", { className: "text-sm font-semibold text-zinc-900 dark:text-zinc-100", children: isRTL ? "\u062A\u0641\u0627\u0635\u064A\u0644 \u0627\u0644\u062D\u0633\u0627\u0628" : "Account Details" }),
+          /* @__PURE__ */ jsx33("p", { className: "text-xs text-zinc-500 dark:text-zinc-400 mt-0.5", children: isRTL ? "\u064A\u0645\u0643\u0646\u0643 \u062A\u062D\u062F\u064A\u062B \u0627\u0633\u0645\u0643 \u0647\u0646\u0627 \u0645\u0628\u0627\u0634\u0631\u0629" : "Update your name directly here" })
         ] }),
-        isEditingName ? /* @__PURE__ */ jsxs8(
+        isEditingName ? /* @__PURE__ */ jsxs26(
           "form",
           {
             className: "p-4 sm:px-6 sm:py-4 flex flex-col gap-3",
@@ -3939,9 +6450,9 @@ function AccountPreferencesModal({
               handleSaveName();
             },
             children: [
-              /* @__PURE__ */ jsxs8("div", { className: "grid grid-cols-1 sm:grid-cols-2 gap-3", children: [
-                /* @__PURE__ */ jsxs8("div", { className: "flex flex-col gap-1.5", children: [
-                  /* @__PURE__ */ jsx11(
+              /* @__PURE__ */ jsxs26("div", { className: "grid grid-cols-1 sm:grid-cols-2 gap-3", children: [
+                /* @__PURE__ */ jsxs26("div", { className: "flex flex-col gap-1.5", children: [
+                  /* @__PURE__ */ jsx33(
                     "label",
                     {
                       htmlFor: `${nameFieldId}-first`,
@@ -3949,7 +6460,7 @@ function AccountPreferencesModal({
                       children: isRTL ? "\u0627\u0644\u0627\u0633\u0645 \u0627\u0644\u0623\u0648\u0644" : "First name"
                     }
                   ),
-                  /* @__PURE__ */ jsx11(
+                  /* @__PURE__ */ jsx33(
                     "input",
                     {
                       id: `${nameFieldId}-first`,
@@ -3965,8 +6476,8 @@ function AccountPreferencesModal({
                     }
                   )
                 ] }),
-                /* @__PURE__ */ jsxs8("div", { className: "flex flex-col gap-1.5", children: [
-                  /* @__PURE__ */ jsx11(
+                /* @__PURE__ */ jsxs26("div", { className: "flex flex-col gap-1.5", children: [
+                  /* @__PURE__ */ jsx33(
                     "label",
                     {
                       htmlFor: `${nameFieldId}-last`,
@@ -3974,7 +6485,7 @@ function AccountPreferencesModal({
                       children: isRTL ? "\u0627\u0633\u0645 \u0627\u0644\u0639\u0627\u0626\u0644\u0629" : "Last name"
                     }
                   ),
-                  /* @__PURE__ */ jsx11(
+                  /* @__PURE__ */ jsx33(
                     "input",
                     {
                       id: `${nameFieldId}-last`,
@@ -3988,8 +6499,8 @@ function AccountPreferencesModal({
                   )
                 ] })
               ] }),
-              /* @__PURE__ */ jsxs8("div", { className: "flex items-center justify-end gap-2", children: [
-                /* @__PURE__ */ jsx11(
+              /* @__PURE__ */ jsxs26("div", { className: "flex items-center justify-end gap-2", children: [
+                /* @__PURE__ */ jsx33(
                   "button",
                   {
                     type: "button",
@@ -4004,7 +6515,7 @@ function AccountPreferencesModal({
                     children: isRTL ? "\u0625\u0644\u063A\u0627\u0621" : "Cancel"
                   }
                 ),
-                /* @__PURE__ */ jsx11(
+                /* @__PURE__ */ jsx33(
                   "button",
                   {
                     type: "submit",
@@ -4016,10 +6527,10 @@ function AccountPreferencesModal({
               ] })
             ]
           }
-        ) : /* @__PURE__ */ jsxs8("div", { className: "p-4 sm:px-6 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3", children: [
-          /* @__PURE__ */ jsx11("div", { className: "sm:w-36 shrink-0 text-sm font-medium text-zinc-900 dark:text-zinc-100", children: isRTL ? "\u0627\u0644\u0627\u0633\u0645 \u0627\u0644\u0643\u0627\u0645\u0644" : "Full name" }),
-          /* @__PURE__ */ jsx11("div", { className: "flex-1 min-w-0 text-sm text-zinc-800 dark:text-zinc-200 truncate", children: userName || "-" }),
-          canEditName && /* @__PURE__ */ jsx11(
+        ) : /* @__PURE__ */ jsxs26("div", { className: "p-4 sm:px-6 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3", children: [
+          /* @__PURE__ */ jsx33("div", { className: "sm:w-36 shrink-0 text-sm font-medium text-zinc-900 dark:text-zinc-100", children: isRTL ? "\u0627\u0644\u0627\u0633\u0645 \u0627\u0644\u0643\u0627\u0645\u0644" : "Full name" }),
+          /* @__PURE__ */ jsx33("div", { className: "flex-1 min-w-0 text-sm text-zinc-800 dark:text-zinc-200 truncate", children: userName || "-" }),
+          canEditName && /* @__PURE__ */ jsx33(
             "button",
             {
               type: "button",
@@ -4030,43 +6541,43 @@ function AccountPreferencesModal({
             }
           )
         ] }),
-        userEmail && /* @__PURE__ */ jsxs8("div", { className: "p-4 sm:px-6 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3", children: [
-          /* @__PURE__ */ jsx11("div", { className: "sm:w-36 shrink-0 text-sm font-medium text-zinc-900 dark:text-zinc-100", children: isRTL ? "\u0627\u0644\u0628\u0631\u064A\u062F \u0627\u0644\u0625\u0644\u0643\u062A\u0631\u0648\u0646\u064A" : "Email address" }),
-          /* @__PURE__ */ jsx11("div", { className: "flex-1 min-w-0 text-sm text-zinc-600 dark:text-zinc-400 truncate", children: userEmail })
+        userEmail && /* @__PURE__ */ jsxs26("div", { className: "p-4 sm:px-6 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3", children: [
+          /* @__PURE__ */ jsx33("div", { className: "sm:w-36 shrink-0 text-sm font-medium text-zinc-900 dark:text-zinc-100", children: isRTL ? "\u0627\u0644\u0628\u0631\u064A\u062F \u0627\u0644\u0625\u0644\u0643\u062A\u0631\u0648\u0646\u064A" : "Email address" }),
+          /* @__PURE__ */ jsx33("div", { className: "flex-1 min-w-0 text-sm text-zinc-600 dark:text-zinc-400 truncate", children: userEmail })
         ] }),
-        /* @__PURE__ */ jsxs8("div", { className: "p-4 sm:px-6 sm:py-4 flex items-center justify-between gap-3 bg-zinc-50/50 dark:bg-zinc-950/40", children: [
-          /* @__PURE__ */ jsxs8("div", { className: "flex flex-col", children: [
-            /* @__PURE__ */ jsx11("span", { className: "text-xs sm:text-sm font-medium text-zinc-900 dark:text-zinc-100", children: isRTL ? "\u0645\u0631\u0643\u0632 \u062D\u0633\u0627\u0628\u0627\u062A My Nitx" : "My Nitx Account Portal" }),
-            /* @__PURE__ */ jsx11("span", { className: "text-[11px] sm:text-xs text-zinc-500 dark:text-zinc-400", children: isRTL ? "\u0625\u062F\u0627\u0631\u0629 \u0627\u0644\u0641\u0648\u0627\u062A\u064A\u0631 \u0648\u0627\u0644\u0627\u0634\u062A\u0631\u0627\u0643\u0627\u062A \u0627\u0644\u0645\u062A\u0642\u062F\u0645\u0629" : "Manage billing, invoices, and organization spaces" })
+        /* @__PURE__ */ jsxs26("div", { className: "p-4 sm:px-6 sm:py-4 flex items-center justify-between gap-3 bg-zinc-50/50 dark:bg-zinc-950/40", children: [
+          /* @__PURE__ */ jsxs26("div", { className: "flex flex-col", children: [
+            /* @__PURE__ */ jsx33("span", { className: "text-xs sm:text-sm font-medium text-zinc-900 dark:text-zinc-100", children: isRTL ? "\u0645\u0631\u0643\u0632 \u062D\u0633\u0627\u0628\u0627\u062A My Nitx" : "My Nitx Account Portal" }),
+            /* @__PURE__ */ jsx33("span", { className: "text-[11px] sm:text-xs text-zinc-500 dark:text-zinc-400", children: isRTL ? "\u0625\u062F\u0627\u0631\u0629 \u0627\u0644\u0641\u0648\u0627\u062A\u064A\u0631 \u0648\u0627\u0644\u0627\u0634\u062A\u0631\u0627\u0643\u0627\u062A \u0627\u0644\u0645\u062A\u0642\u062F\u0645\u0629" : "Manage billing, invoices, and organization spaces" })
           ] }),
-          /* @__PURE__ */ jsxs8(
+          /* @__PURE__ */ jsxs26(
             "a",
             {
               href: myNitxDashboardUrl,
               onClick: handleManageAccountClick,
               className: "inline-flex items-center gap-1.5 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:text-black dark:hover:text-white px-3 py-1.5 rounded-[10px] corner-squircle border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-zinc-50 transition-colors shrink-0",
               children: [
-                /* @__PURE__ */ jsx11("span", { children: isRTL ? "\u0641\u062A\u062D \u0627\u0644\u0645\u0631\u0643\u0632" : "Open Portal" }),
-                /* @__PURE__ */ jsx11(ExternalLink, { className: "size-3.5" })
+                /* @__PURE__ */ jsx33("span", { children: isRTL ? "\u0641\u062A\u062D \u0627\u0644\u0645\u0631\u0643\u0632" : "Open Portal" }),
+                /* @__PURE__ */ jsx33(ExternalLink, { className: "size-3.5" })
               ]
             }
           )
         ] })
       ] }),
-      shouldShowDeleteAccount && /* @__PURE__ */ jsxs8("div", { className: "bg-white dark:bg-zinc-900 border border-red-200/80 dark:border-red-900/50 rounded-[16px] sm:rounded-[20px] corner-squircle p-4 sm:px-6 sm:py-5 shadow-[0_1px_2px_rgba(0,0,0,0.02)] flex flex-col sm:flex-row sm:items-center justify-between gap-4", children: [
-        /* @__PURE__ */ jsxs8("div", { className: "flex flex-col min-w-0", children: [
-          /* @__PURE__ */ jsx11("h4", { className: "text-sm font-semibold text-red-700 dark:text-red-400", children: isRTL ? "\u062D\u0630\u0641 \u0627\u0644\u062D\u0633\u0627\u0628" : "Delete Account" }),
-          /* @__PURE__ */ jsx11("p", { className: "text-xs text-zinc-600 dark:text-zinc-400 mt-0.5", children: isRTL ? "\u062D\u0630\u0641 \u062D\u0633\u0627\u0628\u0643 \u0641\u064A Nitx \u0648\u062C\u0645\u064A\u0639 \u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u0645\u0631\u062A\u0628\u0637\u0629 \u0628\u0647 \u0646\u0647\u0627\u0626\u064A\u0627." : "Permanently remove your Nitx account and associated data." })
+      shouldShowDeleteAccount && /* @__PURE__ */ jsxs26("div", { className: "bg-white dark:bg-zinc-900 border border-red-200/80 dark:border-red-900/50 rounded-[16px] sm:rounded-[20px] corner-squircle p-4 sm:px-6 sm:py-5 shadow-[0_1px_2px_rgba(0,0,0,0.02)] flex flex-col sm:flex-row sm:items-center justify-between gap-4", children: [
+        /* @__PURE__ */ jsxs26("div", { className: "flex flex-col min-w-0", children: [
+          /* @__PURE__ */ jsx33("h4", { className: "text-sm font-semibold text-red-700 dark:text-red-400", children: isRTL ? "\u062D\u0630\u0641 \u0627\u0644\u062D\u0633\u0627\u0628" : "Delete Account" }),
+          /* @__PURE__ */ jsx33("p", { className: "text-xs text-zinc-600 dark:text-zinc-400 mt-0.5", children: isRTL ? "\u062D\u0630\u0641 \u062D\u0633\u0627\u0628\u0643 \u0641\u064A Nitx \u0648\u062C\u0645\u064A\u0639 \u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u0645\u0631\u062A\u0628\u0637\u0629 \u0628\u0647 \u0646\u0647\u0627\u0626\u064A\u0627." : "Permanently remove your Nitx account and associated data." })
         ] }),
-        /* @__PURE__ */ jsxs8(
+        /* @__PURE__ */ jsxs26(
           "button",
           {
             type: "button",
             onClick: openDeleteFlow,
             className: "inline-flex items-center justify-center gap-2 min-h-[40px] px-4 py-2 rounded-[10px] corner-squircle border border-red-200 dark:border-red-900/70 bg-red-50 dark:bg-red-950/40 text-xs sm:text-sm font-medium text-red-700 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-950/70 transition-colors shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500",
             children: [
-              /* @__PURE__ */ jsx11(Trash2, { className: "size-4 shrink-0" }),
-              /* @__PURE__ */ jsx11("span", { children: isRTL ? "\u062D\u0630\u0641 \u062D\u0633\u0627\u0628\u064A" : "Delete My Account" })
+              /* @__PURE__ */ jsx33(Trash2, { className: "size-4 shrink-0" }),
+              /* @__PURE__ */ jsx33("span", { children: isRTL ? "\u062D\u0630\u0641 \u062D\u0633\u0627\u0628\u064A" : "Delete My Account" })
             ]
           }
         )
@@ -4076,47 +6587,47 @@ function AccountPreferencesModal({
   const renderPreferencesDetail = () => {
     const statusView = renderSectionStatus("preferences", true);
     if (statusView) return statusView;
-    return /* @__PURE__ */ jsxs8("div", { className: "flex flex-col gap-5", children: [
+    return /* @__PURE__ */ jsxs26("div", { className: "flex flex-col gap-5", children: [
       sectionErrors.preferences && renderErrorBanner(
         sectionErrors.preferences,
         failedPreference ? retryFailedPreference : void 0
       ),
-      /* @__PURE__ */ jsxs8("div", { className: "w-full bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800/90 rounded-[16px] sm:rounded-[20px] corner-squircle divide-y divide-zinc-200/80 dark:divide-zinc-800/80 shadow-[0_1px_2px_rgba(0,0,0,0.02)] overflow-hidden", children: [
-        /* @__PURE__ */ jsxs8("div", { className: "p-4 sm:px-6 sm:py-4", children: [
-          /* @__PURE__ */ jsx11("h3", { className: "text-[15px] sm:text-[16px] font-semibold text-zinc-900 dark:text-zinc-100 tracking-tight", children: isRTL ? "\u0627\u0644\u062A\u0641\u0636\u064A\u0644\u0627\u062A \u0627\u0644\u0639\u0627\u0645\u0629" : "General Preferences" }),
-          /* @__PURE__ */ jsx11("p", { className: "text-xs sm:text-[13px] text-zinc-500 dark:text-zinc-400 mt-0.5", children: isRTL ? `\u0643\u064A\u0641 \u064A\u0628\u062F\u0648 \u0648\u064A\u062A\u062D\u062F\u062B \u0625\u0644\u064A\u0643 ${platformDisplayName}` : `How ${platformDisplayName} looks and speaks to you` })
+      /* @__PURE__ */ jsxs26("div", { className: "w-full bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800/90 rounded-[16px] sm:rounded-[20px] corner-squircle divide-y divide-zinc-200/80 dark:divide-zinc-800/80 shadow-[0_1px_2px_rgba(0,0,0,0.02)] overflow-hidden", children: [
+        /* @__PURE__ */ jsxs26("div", { className: "p-4 sm:px-6 sm:py-4", children: [
+          /* @__PURE__ */ jsx33("h3", { className: "text-[15px] sm:text-[16px] font-semibold text-zinc-900 dark:text-zinc-100 tracking-tight", children: isRTL ? "\u0627\u0644\u062A\u0641\u0636\u064A\u0644\u0627\u062A \u0627\u0644\u0639\u0627\u0645\u0629" : "General Preferences" }),
+          /* @__PURE__ */ jsx33("p", { className: "text-xs sm:text-[13px] text-zinc-500 dark:text-zinc-400 mt-0.5", children: isRTL ? `\u0643\u064A\u0641 \u064A\u0628\u062F\u0648 \u0648\u064A\u062A\u062D\u062F\u062B \u0625\u0644\u064A\u0643 ${platformDisplayName}` : `How ${platformDisplayName} looks and speaks to you` })
         ] }),
-        /* @__PURE__ */ jsxs8("div", { className: "p-4 sm:px-6 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4", children: [
-          /* @__PURE__ */ jsxs8("div", { className: "flex items-center gap-2.5 sm:w-36 md:w-44 shrink-0", children: [
-            /* @__PURE__ */ jsx11(Globe, { className: "size-[18px] text-zinc-700 dark:text-zinc-300 shrink-0 stroke-[1.75]" }),
-            /* @__PURE__ */ jsx11("span", { className: "text-[13px] sm:text-sm font-medium text-zinc-900 dark:text-zinc-100", children: isRTL ? "\u0627\u0644\u0644\u063A\u0629" : "Language" })
+        /* @__PURE__ */ jsxs26("div", { className: "p-4 sm:px-6 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4", children: [
+          /* @__PURE__ */ jsxs26("div", { className: "flex items-center gap-2.5 sm:w-36 md:w-44 shrink-0", children: [
+            /* @__PURE__ */ jsx33(Globe, { className: "size-[18px] text-zinc-700 dark:text-zinc-300 shrink-0 stroke-[1.75]" }),
+            /* @__PURE__ */ jsx33("span", { className: "text-[13px] sm:text-sm font-medium text-zinc-900 dark:text-zinc-100", children: isRTL ? "\u0627\u0644\u0644\u063A\u0629" : "Language" })
           ] }),
-          /* @__PURE__ */ jsx11("div", { className: "text-xs sm:text-[13px] text-zinc-500 dark:text-zinc-400 flex-1 sm:px-2", children: isRTL ? "\u0627\u062E\u062A\u0631 \u0644\u063A\u0629 \u0627\u0644\u0648\u0627\u062C\u0647\u0629" : "Choose your interface language" }),
-          /* @__PURE__ */ jsx11("div", { className: "sm:self-center shrink-0 w-full sm:w-auto", children: /* @__PURE__ */ jsxs8(Select, { value: language, onValueChange: handleLanguageChange, children: [
-            /* @__PURE__ */ jsx11(SelectTrigger, { className: "h-9 sm:h-10 min-w-[120px] sm:min-w-[145px] w-full sm:w-auto rounded-[12px] corner-squircle border border-zinc-200 dark:border-zinc-700/80 bg-white dark:bg-zinc-900 px-3 py-2 text-xs sm:text-sm font-normal text-zinc-800 dark:text-zinc-200 shadow-none hover:bg-zinc-50 dark:hover:bg-zinc-800/40 transition-colors focus:ring-1 focus:ring-zinc-400", children: /* @__PURE__ */ jsx11(SelectValue, { placeholder: "Language" }) }),
-            /* @__PURE__ */ jsxs8(SelectContent, { className: "rounded-[16px] corner-squircle border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-lg", children: [
-              /* @__PURE__ */ jsx11(SelectItem, { value: "en", className: "text-xs sm:text-sm py-2", children: "English" }),
-              /* @__PURE__ */ jsx11(SelectItem, { value: "ar", className: "text-xs sm:text-sm py-2", children: "\u0627\u0644\u0639\u0631\u0628\u064A\u0629" })
+          /* @__PURE__ */ jsx33("div", { className: "text-xs sm:text-[13px] text-zinc-500 dark:text-zinc-400 flex-1 sm:px-2", children: isRTL ? "\u0627\u062E\u062A\u0631 \u0644\u063A\u0629 \u0627\u0644\u0648\u0627\u062C\u0647\u0629" : "Choose your interface language" }),
+          /* @__PURE__ */ jsx33("div", { className: "sm:self-center shrink-0 w-full sm:w-auto", children: /* @__PURE__ */ jsxs26(Select, { value: language, onValueChange: handleLanguageChange, children: [
+            /* @__PURE__ */ jsx33(SelectTrigger, { className: "h-9 sm:h-10 min-w-[120px] sm:min-w-[145px] w-full sm:w-auto rounded-[12px] corner-squircle border border-zinc-200 dark:border-zinc-700/80 bg-white dark:bg-zinc-900 px-3 py-2 text-xs sm:text-sm font-normal text-zinc-800 dark:text-zinc-200 shadow-none hover:bg-zinc-50 dark:hover:bg-zinc-800/40 transition-colors focus:ring-1 focus:ring-zinc-400", children: /* @__PURE__ */ jsx33(SelectValue, { placeholder: "Language" }) }),
+            /* @__PURE__ */ jsxs26(SelectContent, { className: "rounded-[16px] corner-squircle border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-lg", children: [
+              /* @__PURE__ */ jsx33(SelectItem, { value: "en", className: "text-xs sm:text-sm py-2", children: "English" }),
+              /* @__PURE__ */ jsx33(SelectItem, { value: "ar", className: "text-xs sm:text-sm py-2", children: "\u0627\u0644\u0639\u0631\u0628\u064A\u0629" })
             ] })
           ] }) })
         ] }),
-        /* @__PURE__ */ jsxs8("div", { className: "p-4 sm:px-6 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4", children: [
-          /* @__PURE__ */ jsxs8("div", { className: "flex items-center gap-2.5 sm:w-36 md:w-44 shrink-0", children: [
-            /* @__PURE__ */ jsxs8("svg", { width: "18", height: "18", viewBox: "0 0 18 18", fill: "none", xmlns: "http://www.w3.org/2000/svg", className: "text-zinc-800 dark:text-zinc-200 shrink-0", children: [
-              /* @__PURE__ */ jsxs8("g", { clipPath: "url(#clip0_theme_icon)", children: [
-                /* @__PURE__ */ jsx11("path", { d: "M9 16.5C13.1421 16.5 16.5 13.1421 16.5 9C16.5 4.85786 13.1421 1.5 9 1.5C4.85786 1.5 1.5 4.85786 1.5 9C1.5 13.1421 4.85786 16.5 9 16.5Z", stroke: "currentColor", strokeWidth: "1.35", strokeLinecap: "round", strokeLinejoin: "round" }),
-                /* @__PURE__ */ jsx11("path", { d: "M9 16.5V1.5", stroke: "currentColor", strokeWidth: "1.35", strokeLinecap: "round", strokeLinejoin: "round" }),
-                /* @__PURE__ */ jsx11("path", { d: "M9 5.25H15.375", stroke: "currentColor", strokeWidth: "1.35", strokeLinecap: "round" }),
-                /* @__PURE__ */ jsx11("path", { d: "M9 12.75H15.375", stroke: "currentColor", strokeWidth: "1.35", strokeLinecap: "round" }),
-                /* @__PURE__ */ jsx11("path", { d: "M9 9H16.5", stroke: "currentColor", strokeWidth: "1.35", strokeLinecap: "round" })
+        /* @__PURE__ */ jsxs26("div", { className: "p-4 sm:px-6 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4", children: [
+          /* @__PURE__ */ jsxs26("div", { className: "flex items-center gap-2.5 sm:w-36 md:w-44 shrink-0", children: [
+            /* @__PURE__ */ jsxs26("svg", { width: "18", height: "18", viewBox: "0 0 18 18", fill: "none", xmlns: "http://www.w3.org/2000/svg", className: "text-zinc-800 dark:text-zinc-200 shrink-0", children: [
+              /* @__PURE__ */ jsxs26("g", { clipPath: "url(#clip0_theme_icon)", children: [
+                /* @__PURE__ */ jsx33("path", { d: "M9 16.5C13.1421 16.5 16.5 13.1421 16.5 9C16.5 4.85786 13.1421 1.5 9 1.5C4.85786 1.5 1.5 4.85786 1.5 9C1.5 13.1421 4.85786 16.5 9 16.5Z", stroke: "currentColor", strokeWidth: "1.35", strokeLinecap: "round", strokeLinejoin: "round" }),
+                /* @__PURE__ */ jsx33("path", { d: "M9 16.5V1.5", stroke: "currentColor", strokeWidth: "1.35", strokeLinecap: "round", strokeLinejoin: "round" }),
+                /* @__PURE__ */ jsx33("path", { d: "M9 5.25H15.375", stroke: "currentColor", strokeWidth: "1.35", strokeLinecap: "round" }),
+                /* @__PURE__ */ jsx33("path", { d: "M9 12.75H15.375", stroke: "currentColor", strokeWidth: "1.35", strokeLinecap: "round" }),
+                /* @__PURE__ */ jsx33("path", { d: "M9 9H16.5", stroke: "currentColor", strokeWidth: "1.35", strokeLinecap: "round" })
               ] }),
-              /* @__PURE__ */ jsx11("defs", { children: /* @__PURE__ */ jsx11("clipPath", { id: "clip0_theme_icon", children: /* @__PURE__ */ jsx11("rect", { width: "18", height: "18", fill: "white" }) }) })
+              /* @__PURE__ */ jsx33("defs", { children: /* @__PURE__ */ jsx33("clipPath", { id: "clip0_theme_icon", children: /* @__PURE__ */ jsx33("rect", { width: "18", height: "18", fill: "white" }) }) })
             ] }),
-            /* @__PURE__ */ jsx11("span", { className: "text-[13px] sm:text-sm font-medium text-zinc-900 dark:text-zinc-100", children: isRTL ? "\u0627\u0644\u0645\u0638\u0647\u0631" : "Theme" })
+            /* @__PURE__ */ jsx33("span", { className: "text-[13px] sm:text-sm font-medium text-zinc-900 dark:text-zinc-100", children: isRTL ? "\u0627\u0644\u0645\u0638\u0647\u0631" : "Theme" })
           ] }),
-          /* @__PURE__ */ jsx11("div", { className: "text-xs sm:text-[13px] text-zinc-500 dark:text-zinc-400 flex-1 sm:px-2", children: isRTL ? "\u0627\u062E\u062A\u0631 \u0645\u0638\u0647\u0631 \u0627\u0644\u0648\u0627\u062C\u0647\u0629" : "Choose your interface appearance" }),
-          /* @__PURE__ */ jsx11("div", { className: "sm:self-center shrink-0", children: /* @__PURE__ */ jsxs8("div", { className: "inline-flex items-center p-1 rounded-[14px] sm:rounded-[16px] corner-squircle border border-zinc-200 dark:border-zinc-700/80 bg-zinc-50/50 dark:bg-zinc-850 gap-1", children: [
-            /* @__PURE__ */ jsxs8(
+          /* @__PURE__ */ jsx33("div", { className: "text-xs sm:text-[13px] text-zinc-500 dark:text-zinc-400 flex-1 sm:px-2", children: isRTL ? "\u0627\u062E\u062A\u0631 \u0645\u0638\u0647\u0631 \u0627\u0644\u0648\u0627\u062C\u0647\u0629" : "Choose your interface appearance" }),
+          /* @__PURE__ */ jsx33("div", { className: "sm:self-center shrink-0", children: /* @__PURE__ */ jsxs26("div", { className: "inline-flex items-center p-1 rounded-[14px] sm:rounded-[16px] corner-squircle border border-zinc-200 dark:border-zinc-700/80 bg-zinc-50/50 dark:bg-zinc-850 gap-1", children: [
+            /* @__PURE__ */ jsxs26(
               "button",
               {
                 type: "button",
@@ -4126,12 +6637,12 @@ function AccountPreferencesModal({
                   !isDarkActive ? "bg-[#18181b] text-white shadow-sm" : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 bg-transparent"
                 ),
                 children: [
-                  /* @__PURE__ */ jsx11(Sun, { className: "size-3.5 stroke-[2]" }),
-                  /* @__PURE__ */ jsx11("span", { children: isRTL ? "\u0641\u0627\u062A\u062D" : "Light" })
+                  /* @__PURE__ */ jsx33(Sun, { className: "size-3.5 stroke-[2]" }),
+                  /* @__PURE__ */ jsx33("span", { children: isRTL ? "\u0641\u0627\u062A\u062D" : "Light" })
                 ]
               }
             ),
-            /* @__PURE__ */ jsxs8(
+            /* @__PURE__ */ jsxs26(
               "button",
               {
                 type: "button",
@@ -4141,8 +6652,8 @@ function AccountPreferencesModal({
                   isDarkActive ? "bg-[#18181b] dark:bg-white text-white dark:text-zinc-900 shadow-sm" : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 bg-transparent"
                 ),
                 children: [
-                  /* @__PURE__ */ jsx11(Moon, { className: "size-3.5 stroke-[2]" }),
-                  /* @__PURE__ */ jsx11("span", { children: isRTL ? "\u062F\u0627\u0643\u0646" : "Dark" })
+                  /* @__PURE__ */ jsx33(Moon, { className: "size-3.5 stroke-[2]" }),
+                  /* @__PURE__ */ jsx33("span", { children: isRTL ? "\u062F\u0627\u0643\u0646" : "Dark" })
                 ]
               }
             )
@@ -4160,41 +6671,41 @@ function AccountPreferencesModal({
       );
     }
     const loadError = sectionStatus?.plan?.error;
-    return /* @__PURE__ */ jsxs8("div", { className: "flex flex-col gap-5", children: [
+    return /* @__PURE__ */ jsxs26("div", { className: "flex flex-col gap-5", children: [
       loadError && renderErrorBanner(loadError, sectionStatus?.plan?.onRetry),
-      /* @__PURE__ */ jsxs8("div", { className: "w-full bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800/90 rounded-[16px] sm:rounded-[20px] corner-squircle divide-y divide-zinc-200/80 dark:divide-zinc-800/80 shadow-[0_1px_2px_rgba(0,0,0,0.02)] overflow-hidden", children: [
-        /* @__PURE__ */ jsxs8("div", { className: "p-4 sm:px-6 sm:py-4", children: [
-          /* @__PURE__ */ jsx11("h3", { className: "text-[15px] sm:text-[16px] font-semibold text-zinc-900 dark:text-zinc-100 tracking-tight", children: isRTL ? "\u0627\u0644\u062E\u0637\u0629 \u0627\u0644\u062D\u0627\u0644\u064A\u0629" : "Current Plan" }),
-          /* @__PURE__ */ jsx11("p", { className: "text-xs sm:text-[13px] text-zinc-500 dark:text-zinc-400 mt-0.5", children: isRTL ? `\u0627\u0634\u062A\u0631\u0627\u0643\u0643 \u0641\u064A ${platformDisplayName}` : `Your ${platformDisplayName} subscription` })
+      /* @__PURE__ */ jsxs26("div", { className: "w-full bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800/90 rounded-[16px] sm:rounded-[20px] corner-squircle divide-y divide-zinc-200/80 dark:divide-zinc-800/80 shadow-[0_1px_2px_rgba(0,0,0,0.02)] overflow-hidden", children: [
+        /* @__PURE__ */ jsxs26("div", { className: "p-4 sm:px-6 sm:py-4", children: [
+          /* @__PURE__ */ jsx33("h3", { className: "text-[15px] sm:text-[16px] font-semibold text-zinc-900 dark:text-zinc-100 tracking-tight", children: isRTL ? "\u0627\u0644\u062E\u0637\u0629 \u0627\u0644\u062D\u0627\u0644\u064A\u0629" : "Current Plan" }),
+          /* @__PURE__ */ jsx33("p", { className: "text-xs sm:text-[13px] text-zinc-500 dark:text-zinc-400 mt-0.5", children: isRTL ? `\u0627\u0634\u062A\u0631\u0627\u0643\u0643 \u0641\u064A ${platformDisplayName}` : `Your ${platformDisplayName} subscription` })
         ] }),
-        /* @__PURE__ */ jsxs8("div", { className: "p-4 sm:px-6 sm:py-4 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4", children: [
-          /* @__PURE__ */ jsxs8("div", { className: "flex items-center gap-2.5 sm:w-36 md:w-44 shrink-0", children: [
-            /* @__PURE__ */ jsx11(Sparkles, { className: "size-4 text-zinc-700 dark:text-zinc-300 shrink-0" }),
-            /* @__PURE__ */ jsx11("span", { className: "text-[13px] sm:text-sm font-medium text-zinc-900 dark:text-zinc-100", children: isRTL ? "\u0627\u0644\u062E\u0637\u0629" : "Plan" })
+        /* @__PURE__ */ jsxs26("div", { className: "p-4 sm:px-6 sm:py-4 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4", children: [
+          /* @__PURE__ */ jsxs26("div", { className: "flex items-center gap-2.5 sm:w-36 md:w-44 shrink-0", children: [
+            /* @__PURE__ */ jsx33(Sparkles, { className: "size-4 text-zinc-700 dark:text-zinc-300 shrink-0" }),
+            /* @__PURE__ */ jsx33("span", { className: "text-[13px] sm:text-sm font-medium text-zinc-900 dark:text-zinc-100", children: isRTL ? "\u0627\u0644\u062E\u0637\u0629" : "Plan" })
           ] }),
-          /* @__PURE__ */ jsxs8("div", { className: "flex items-center gap-2.5 flex-wrap flex-1", children: [
-            /* @__PURE__ */ jsx11("span", { className: "text-sm font-normal text-zinc-800 dark:text-zinc-200", children: planName || "-" }),
-            planBadge && /* @__PURE__ */ jsx11("span", { className: "bg-[#EEF2FF] dark:bg-blue-950/60 text-[#305DFD] dark:text-blue-400 text-xs font-semibold px-2.5 py-0.5 rounded-[8px] corner-squircle inline-flex items-center leading-none", children: planBadge })
+          /* @__PURE__ */ jsxs26("div", { className: "flex items-center gap-2.5 flex-wrap flex-1", children: [
+            /* @__PURE__ */ jsx33("span", { className: "text-sm font-normal text-zinc-800 dark:text-zinc-200", children: planName || "-" }),
+            planBadge && /* @__PURE__ */ jsx33("span", { className: "bg-[#EEF2FF] dark:bg-blue-950/60 text-[#305DFD] dark:text-blue-400 text-xs font-semibold px-2.5 py-0.5 rounded-[8px] corner-squircle inline-flex items-center leading-none", children: planBadge })
           ] })
         ] }),
-        nextPaymentDate && /* @__PURE__ */ jsxs8("div", { className: "p-4 sm:px-6 sm:py-4 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4", children: [
-          /* @__PURE__ */ jsxs8("div", { className: "flex items-center gap-2.5 sm:w-36 md:w-44 shrink-0", children: [
-            /* @__PURE__ */ jsx11(CreditCard, { className: "size-4 text-zinc-700 dark:text-zinc-300 shrink-0" }),
-            /* @__PURE__ */ jsx11("span", { className: "text-[13px] sm:text-sm font-medium text-zinc-900 dark:text-zinc-100", children: isRTL ? "\u0627\u0644\u062F\u0641\u0639 \u0627\u0644\u062A\u0627\u0644\u064A" : "Next payment" })
+        nextPaymentDate && /* @__PURE__ */ jsxs26("div", { className: "p-4 sm:px-6 sm:py-4 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4", children: [
+          /* @__PURE__ */ jsxs26("div", { className: "flex items-center gap-2.5 sm:w-36 md:w-44 shrink-0", children: [
+            /* @__PURE__ */ jsx33(CreditCard, { className: "size-4 text-zinc-700 dark:text-zinc-300 shrink-0" }),
+            /* @__PURE__ */ jsx33("span", { className: "text-[13px] sm:text-sm font-medium text-zinc-900 dark:text-zinc-100", children: isRTL ? "\u0627\u0644\u062F\u0641\u0639 \u0627\u0644\u062A\u0627\u0644\u064A" : "Next payment" })
           ] }),
-          /* @__PURE__ */ jsx11("div", { className: "text-sm font-normal text-zinc-800 dark:text-zinc-200 flex-1", children: nextPaymentDate })
+          /* @__PURE__ */ jsx33("div", { className: "text-sm font-normal text-zinc-800 dark:text-zinc-200 flex-1", children: nextPaymentDate })
         ] }),
-        (usedCredits !== void 0 || availableCredits !== void 0) && /* @__PURE__ */ jsxs8("div", { className: "p-4 sm:px-6 sm:py-4 flex flex-col md:flex-row md:items-center gap-3 md:gap-4", children: [
-          /* @__PURE__ */ jsxs8("div", { className: "flex items-center gap-2.5 md:w-44 shrink-0", children: [
-            /* @__PURE__ */ jsx11(Sliders, { className: "size-4 text-zinc-700 dark:text-zinc-300 shrink-0" }),
-            /* @__PURE__ */ jsx11("span", { className: "text-[13px] sm:text-sm font-medium text-zinc-900 dark:text-zinc-100", children: isRTL ? "\u0627\u0644\u0631\u0635\u064A\u062F" : "Credits" })
+        (usedCredits !== void 0 || availableCredits !== void 0) && /* @__PURE__ */ jsxs26("div", { className: "p-4 sm:px-6 sm:py-4 flex flex-col md:flex-row md:items-center gap-3 md:gap-4", children: [
+          /* @__PURE__ */ jsxs26("div", { className: "flex items-center gap-2.5 md:w-44 shrink-0", children: [
+            /* @__PURE__ */ jsx33(Sliders, { className: "size-4 text-zinc-700 dark:text-zinc-300 shrink-0" }),
+            /* @__PURE__ */ jsx33("span", { className: "text-[13px] sm:text-sm font-medium text-zinc-900 dark:text-zinc-100", children: isRTL ? "\u0627\u0644\u0631\u0635\u064A\u062F" : "Credits" })
           ] }),
-          /* @__PURE__ */ jsxs8("div", { className: "flex-1 flex flex-col gap-1.5 w-full", children: [
-            /* @__PURE__ */ jsxs8("div", { className: "flex items-center justify-between gap-3 text-xs sm:text-sm font-medium", children: [
-              usedCredits !== void 0 && /* @__PURE__ */ jsx11("span", { className: "text-zinc-700 dark:text-zinc-300", children: isRTL ? `\u0627\u0644\u0645\u0633\u062A\u062E\u062F\u0645: ${usedCredits.toLocaleString()}` : `Used: ${usedCredits.toLocaleString()}` }),
-              availableCredits !== void 0 && /* @__PURE__ */ jsx11("span", { className: "text-zinc-500 dark:text-zinc-400 ms-auto", children: isRTL ? `\u0627\u0644\u0645\u062A\u0627\u062D: ${availableCredits.toLocaleString()}` : `Available: ${availableCredits.toLocaleString()}` })
+          /* @__PURE__ */ jsxs26("div", { className: "flex-1 flex flex-col gap-1.5 w-full", children: [
+            /* @__PURE__ */ jsxs26("div", { className: "flex items-center justify-between gap-3 text-xs sm:text-sm font-medium", children: [
+              usedCredits !== void 0 && /* @__PURE__ */ jsx33("span", { className: "text-zinc-700 dark:text-zinc-300", children: isRTL ? `\u0627\u0644\u0645\u0633\u062A\u062E\u062F\u0645: ${usedCredits.toLocaleString()}` : `Used: ${usedCredits.toLocaleString()}` }),
+              availableCredits !== void 0 && /* @__PURE__ */ jsx33("span", { className: "text-zinc-500 dark:text-zinc-400 ms-auto", children: isRTL ? `\u0627\u0644\u0645\u062A\u0627\u062D: ${availableCredits.toLocaleString()}` : `Available: ${availableCredits.toLocaleString()}` })
             ] }),
-            usagePercentage !== null && /* @__PURE__ */ jsx11(
+            usagePercentage !== null && /* @__PURE__ */ jsx33(
               "div",
               {
                 role: "progressbar",
@@ -4203,7 +6714,7 @@ function AccountPreferencesModal({
                 "aria-valuenow": usagePercentage,
                 "aria-label": isRTL ? "\u0627\u0633\u062A\u062E\u062F\u0627\u0645 \u0627\u0644\u0631\u0635\u064A\u062F" : "Credit usage",
                 className: "w-full h-1.5 sm:h-2 bg-[#E5E7EB] dark:bg-zinc-800 rounded-full overflow-hidden",
-                children: /* @__PURE__ */ jsx11(
+                children: /* @__PURE__ */ jsx33(
                   "div",
                   {
                     className: "h-full bg-[#183EC2] dark:bg-[#305DFD] rounded-full transition-all duration-500",
@@ -4247,14 +6758,14 @@ codex mcp login ${mcpServerName}`;
           await navigator.clipboard.writeText(value);
         }
         setCopiedMcpKey(key);
-        toast.success(
+        toast4.success(
           successLabel || (isRTL ? "\u062A\u0645 \u0627\u0644\u0646\u0633\u062E \u0625\u0644\u0649 \u0627\u0644\u062D\u0627\u0641\u0638\u0629" : "Copied to clipboard")
         );
         setTimeout(() => {
           setCopiedMcpKey((prev) => prev === key ? null : prev);
         }, 2e3);
       } catch {
-        toast.error(isRTL ? "\u062A\u0639\u0630\u0631 \u0627\u0644\u0646\u0633\u062E \u0625\u0644\u0649 \u0627\u0644\u062D\u0627\u0641\u0638\u0629" : "Could not copy to clipboard");
+        toast4.error(isRTL ? "\u062A\u0639\u0630\u0631 \u0627\u0644\u0646\u0633\u062E \u0625\u0644\u0649 \u0627\u0644\u062D\u0627\u0641\u0638\u0629" : "Could not copy to clipboard");
       }
     };
     const handleMcpTabKeyDown = (e, index) => {
@@ -4289,33 +6800,33 @@ codex mcp login ${mcpServerName}`;
       setMcpError(null);
       try {
         await onDisconnectMcpApp(appId);
-        toast.success(isRTL ? "\u062A\u0645 \u0641\u0635\u0644 \u0627\u0644\u062A\u0637\u0628\u064A\u0642 \u0628\u0646\u062C\u0627\u062D" : "App disconnected");
+        toast4.success(isRTL ? "\u062A\u0645 \u0641\u0635\u0644 \u0627\u0644\u062A\u0637\u0628\u064A\u0642 \u0628\u0646\u062C\u0627\u062D" : "App disconnected");
       } catch (err) {
         const msg = err instanceof Error && err.message ? err.message : isRTL ? "\u062A\u0639\u0630\u0631 \u0641\u0635\u0644 \u0627\u0644\u062A\u0637\u0628\u064A\u0642. \u064A\u0631\u062C\u0649 \u0627\u0644\u0645\u062D\u0627\u0648\u0644\u0629 \u0645\u0631\u0629 \u0623\u062E\u0631\u0649." : "Could not disconnect app. Please try again.";
         setMcpError(msg);
-        toast.error(msg);
+        toast4.error(msg);
       } finally {
         setDisconnectingAppId(null);
       }
     };
-    const renderStepBadge = (num) => /* @__PURE__ */ jsx11("span", { className: "size-[22px] rounded-full bg-[#212121] dark:bg-zinc-100 text-white dark:text-zinc-900 text-[11.5px] font-medium flex items-center justify-center shrink-0 mt-0.5", children: num });
+    const renderStepBadge = (num) => /* @__PURE__ */ jsx33("span", { className: "size-[22px] rounded-full bg-[#212121] dark:bg-zinc-100 text-white dark:text-zinc-900 text-[11.5px] font-medium flex items-center justify-center shrink-0 mt-0.5", children: num });
     const renderCopyBox = (copyKey, text, multiline = false) => {
       const isCopied = copiedMcpKey === copyKey;
-      return /* @__PURE__ */ jsxs8(
+      return /* @__PURE__ */ jsxs26(
         "div",
         {
           dir: "ltr",
           className: "w-full rounded-[10px] corner-squircle bg-[#fafafa] dark:bg-zinc-950 border border-[#d9dae4] dark:border-zinc-800 px-3.5 py-3 flex items-start justify-between gap-3",
           children: [
-            multiline ? /* @__PURE__ */ jsx11("pre", { className: "flex-1 min-w-0 font-mono text-[12px] sm:text-[12.5px] text-zinc-900 dark:text-zinc-100 whitespace-pre-wrap break-all leading-relaxed m-0", children: text }) : /* @__PURE__ */ jsx11("code", { className: "flex-1 min-w-0 font-mono text-[12.5px] sm:text-[13px] text-zinc-900 dark:text-zinc-100 break-all leading-normal", children: text }),
-            /* @__PURE__ */ jsx11(
+            multiline ? /* @__PURE__ */ jsx33("pre", { className: "flex-1 min-w-0 font-mono text-[12px] sm:text-[12.5px] text-zinc-900 dark:text-zinc-100 whitespace-pre-wrap break-all leading-relaxed m-0", children: text }) : /* @__PURE__ */ jsx33("code", { className: "flex-1 min-w-0 font-mono text-[12.5px] sm:text-[13px] text-zinc-900 dark:text-zinc-100 break-all leading-normal", children: text }),
+            /* @__PURE__ */ jsx33(
               "button",
               {
                 type: "button",
                 onClick: () => handleCopyMcp(copyKey, text),
                 "aria-label": isRTL ? "\u0646\u0633\u062E" : "Copy",
                 className: "shrink-0 p-1 rounded-[6px] text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 hover:bg-zinc-200/60 dark:hover:bg-zinc-800 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600",
-                children: isCopied ? /* @__PURE__ */ jsx11(Check3, { className: "size-4 text-emerald-600 dark:text-emerald-400" }) : /* @__PURE__ */ jsx11(Copy, { className: "size-4" })
+                children: isCopied ? /* @__PURE__ */ jsx33(Check4, { className: "size-4 text-emerald-600 dark:text-emerald-400" }) : /* @__PURE__ */ jsx33(Copy, { className: "size-4" })
               }
             )
           ]
@@ -4324,7 +6835,7 @@ codex mcp login ${mcpServerName}`;
     };
     const renderStarterPromptButton = (variant) => {
       const isCopied = copiedMcpKey === `prompt-${activeMcpTab}`;
-      return /* @__PURE__ */ jsxs8(
+      return /* @__PURE__ */ jsxs26(
         "button",
         {
           type: "button",
@@ -4338,21 +6849,21 @@ codex mcp login ${mcpServerName}`;
             variant === "green" ? "bg-[#71d083] hover:bg-[#5ec271] text-[#212121]" : "bg-[#212121] hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-zinc-200 text-white dark:text-zinc-900"
           ),
           children: [
-            isCopied ? /* @__PURE__ */ jsx11(Check3, { className: "size-4 shrink-0" }) : /* @__PURE__ */ jsx11(Copy, { className: "size-4 shrink-0" }),
-            /* @__PURE__ */ jsx11("span", { children: isCopied ? isRTL ? "\u062A\u0645 \u0627\u0644\u0646\u0633\u062E" : "Copied" : isRTL ? "\u0646\u0633\u062E \u0645\u0648\u062C\u0647 \u0627\u0644\u0628\u062F\u0627\u064A\u0629" : "Copy starter prompt" })
+            isCopied ? /* @__PURE__ */ jsx33(Check4, { className: "size-4 shrink-0" }) : /* @__PURE__ */ jsx33(Copy, { className: "size-4 shrink-0" }),
+            /* @__PURE__ */ jsx33("span", { children: isCopied ? isRTL ? "\u062A\u0645 \u0627\u0644\u0646\u0633\u062E" : "Copied" : isRTL ? "\u0646\u0633\u062E \u0645\u0648\u062C\u0647 \u0627\u0644\u0628\u062F\u0627\u064A\u0629" : "Copy starter prompt" })
           ]
         }
       );
     };
-    return /* @__PURE__ */ jsxs8("div", { className: "flex flex-col gap-4", children: [
+    return /* @__PURE__ */ jsxs26("div", { className: "flex flex-col gap-4", children: [
       mcpError && renderErrorBanner(mcpError),
-      /* @__PURE__ */ jsxs8("div", { className: "w-full bg-white dark:bg-zinc-900 border border-[#d9dae4] dark:border-zinc-800/90 rounded-[14px] sm:rounded-[16px] corner-squircle shadow-[0_1px_2px_rgba(0,0,0,0.02)] overflow-hidden", children: [
-        /* @__PURE__ */ jsxs8("div", { className: "px-5 sm:px-6 pt-5 pb-4", children: [
-          /* @__PURE__ */ jsx11("h3", { className: "text-[15.5px] font-semibold text-[#212121] dark:text-zinc-100", children: isRTL ? "\u0627\u0644\u0627\u062A\u0635\u0627\u0644 \u0628\u0640 MCP" : "Connect to MCP" }),
-          /* @__PURE__ */ jsx11("p", { className: "text-[12.5px] text-zinc-600 dark:text-zinc-400 mt-1", children: isRTL ? `\u0627\u0633\u062A\u062E\u062F\u0645 ${platformDisplayName} \u0645\u0646 \u062A\u0637\u0628\u064A\u0642 \u0627\u0644\u0630\u0643\u0627\u0621 \u0627\u0644\u0627\u0635\u0637\u0646\u0627\u0639\u064A \u0627\u0644\u062E\u0627\u0635 \u0628\u0643` : `Use ${platformDisplayName} from your AI app` })
+      /* @__PURE__ */ jsxs26("div", { className: "w-full bg-white dark:bg-zinc-900 border border-[#d9dae4] dark:border-zinc-800/90 rounded-[14px] sm:rounded-[16px] corner-squircle shadow-[0_1px_2px_rgba(0,0,0,0.02)] overflow-hidden", children: [
+        /* @__PURE__ */ jsxs26("div", { className: "px-5 sm:px-6 pt-5 pb-4", children: [
+          /* @__PURE__ */ jsx33("h3", { className: "text-[15.5px] font-semibold text-[#212121] dark:text-zinc-100", children: isRTL ? "\u0627\u0644\u0627\u062A\u0635\u0627\u0644 \u0628\u0640 MCP" : "Connect to MCP" }),
+          /* @__PURE__ */ jsx33("p", { className: "text-[12.5px] text-zinc-600 dark:text-zinc-400 mt-1", children: isRTL ? `\u0627\u0633\u062A\u062E\u062F\u0645 ${platformDisplayName} \u0645\u0646 \u062A\u0637\u0628\u064A\u0642 \u0627\u0644\u0630\u0643\u0627\u0621 \u0627\u0644\u0627\u0635\u0637\u0646\u0627\u0639\u064A \u0627\u0644\u062E\u0627\u0635 \u0628\u0643` : `Use ${platformDisplayName} from your AI app` })
         ] }),
-        /* @__PURE__ */ jsx11("div", { className: "h-px w-full bg-[#d9dae4] dark:bg-zinc-800" }),
-        /* @__PURE__ */ jsx11(
+        /* @__PURE__ */ jsx33("div", { className: "h-px w-full bg-[#d9dae4] dark:bg-zinc-800" }),
+        /* @__PURE__ */ jsx33(
           "div",
           {
             role: "tablist",
@@ -4360,7 +6871,7 @@ codex mcp login ${mcpServerName}`;
             className: "px-4 py-3 flex items-center gap-1 flex-wrap",
             children: mcpTabs.map((tab, idx) => {
               const isSelected = activeMcpTab === tab.key;
-              return /* @__PURE__ */ jsx11(
+              return /* @__PURE__ */ jsx33(
                 "button",
                 {
                   id: `${mcpTabId}-tab-${tab.key}`,
@@ -4382,8 +6893,8 @@ codex mcp login ${mcpServerName}`;
             })
           }
         ),
-        /* @__PURE__ */ jsx11("div", { className: "h-px w-full bg-[#d9dae4] dark:bg-zinc-800" }),
-        /* @__PURE__ */ jsxs8(
+        /* @__PURE__ */ jsx33("div", { className: "h-px w-full bg-[#d9dae4] dark:bg-zinc-800" }),
+        /* @__PURE__ */ jsxs26(
           "div",
           {
             id: `${mcpTabId}-panel`,
@@ -4391,21 +6902,21 @@ codex mcp login ${mcpServerName}`;
             "aria-labelledby": `${mcpTabId}-tab-${activeMcpTab}`,
             className: "p-5 sm:p-6 flex flex-col gap-6",
             children: [
-              activeMcpTab === "claude" && /* @__PURE__ */ jsxs8(Fragment, { children: [
-                /* @__PURE__ */ jsxs8("div", { className: "flex items-start gap-3", children: [
+              activeMcpTab === "claude" && /* @__PURE__ */ jsxs26(Fragment5, { children: [
+                /* @__PURE__ */ jsxs26("div", { className: "flex items-start gap-3", children: [
                   renderStepBadge(1),
-                  /* @__PURE__ */ jsxs8("div", { className: "flex-1 min-w-0 flex flex-col gap-2", children: [
-                    /* @__PURE__ */ jsx11("h4", { className: "text-[15px] sm:text-[15.5px] font-semibold text-zinc-900 dark:text-zinc-100", children: isRTL ? `\u0627\u0646\u0633\u062E \u0631\u0627\u0628\u0637 \u0645\u0648\u0635\u0644 ${platformDisplayName}` : `Copy the ${platformDisplayName} connector URL` }),
-                    /* @__PURE__ */ jsx11("p", { className: "text-[12.5px] text-zinc-600 dark:text-zinc-400", children: isRTL ? "\u0633\u062A\u0644\u0635\u0642 \u0647\u0630\u0627 \u0627\u0644\u0631\u0627\u0628\u0637 \u0641\u064A Claude \u0641\u064A \u0627\u0644\u062E\u0637\u0648\u0629 \u0627\u0644\u062A\u0627\u0644\u064A\u0629." : "You'll paste this URL into Claude in the next step." }),
+                  /* @__PURE__ */ jsxs26("div", { className: "flex-1 min-w-0 flex flex-col gap-2", children: [
+                    /* @__PURE__ */ jsx33("h4", { className: "text-[15px] sm:text-[15.5px] font-semibold text-zinc-900 dark:text-zinc-100", children: isRTL ? `\u0627\u0646\u0633\u062E \u0631\u0627\u0628\u0637 \u0645\u0648\u0635\u0644 ${platformDisplayName}` : `Copy the ${platformDisplayName} connector URL` }),
+                    /* @__PURE__ */ jsx33("p", { className: "text-[12.5px] text-zinc-600 dark:text-zinc-400", children: isRTL ? "\u0633\u062A\u0644\u0635\u0642 \u0647\u0630\u0627 \u0627\u0644\u0631\u0627\u0628\u0637 \u0641\u064A Claude \u0641\u064A \u0627\u0644\u062E\u0637\u0648\u0629 \u0627\u0644\u062A\u0627\u0644\u064A\u0629." : "You'll paste this URL into Claude in the next step." }),
                     renderCopyBox("claude-url", mcpUrl)
                   ] })
                 ] }),
-                /* @__PURE__ */ jsxs8("div", { className: "flex items-start gap-3", children: [
+                /* @__PURE__ */ jsxs26("div", { className: "flex items-start gap-3", children: [
                   renderStepBadge(2),
-                  /* @__PURE__ */ jsxs8("div", { className: "flex-1 min-w-0 flex flex-col gap-2", children: [
-                    /* @__PURE__ */ jsx11("h4", { className: "text-[15px] sm:text-[15.5px] font-semibold text-zinc-900 dark:text-zinc-100", children: isRTL ? `\u0623\u0636\u0641 ${platformDisplayName} \u0643\u0645\u0648\u0635\u0644 \u0645\u062E\u0635\u0635` : `Add ${platformDisplayName} as a custom connector` }),
-                    /* @__PURE__ */ jsx11("p", { className: "text-[12.5px] text-zinc-600 dark:text-zinc-400", children: isRTL ? `\u0641\u064A \u062A\u0637\u0628\u064A\u0642 Claude \u0623\u0648 claude.ai\u060C \u0627\u0641\u062A\u062D Customize \u062B\u0645 Connectors \u062B\u0645 + Add \u062B\u0645 Add custom connector. \u0633\u0645\u0647 ${platformDisplayName} \u0648\u0627\u0644\u0635\u0642 \u0627\u0644\u0631\u0627\u0628\u0637 \u0648\u0627\u0636\u063A\u0637 Add.` : `In the Claude desktop app or claude.ai, open Customize -> Connectors, then + Add -> Add custom connector. Name it ${platformDisplayName}, paste the URL and click Add.` }),
-                    /* @__PURE__ */ jsx11(
+                  /* @__PURE__ */ jsxs26("div", { className: "flex-1 min-w-0 flex flex-col gap-2", children: [
+                    /* @__PURE__ */ jsx33("h4", { className: "text-[15px] sm:text-[15.5px] font-semibold text-zinc-900 dark:text-zinc-100", children: isRTL ? `\u0623\u0636\u0641 ${platformDisplayName} \u0643\u0645\u0648\u0635\u0644 \u0645\u062E\u0635\u0635` : `Add ${platformDisplayName} as a custom connector` }),
+                    /* @__PURE__ */ jsx33("p", { className: "text-[12.5px] text-zinc-600 dark:text-zinc-400", children: isRTL ? `\u0641\u064A \u062A\u0637\u0628\u064A\u0642 Claude \u0623\u0648 claude.ai\u060C \u0627\u0641\u062A\u062D Customize \u062B\u0645 Connectors \u062B\u0645 + Add \u062B\u0645 Add custom connector. \u0633\u0645\u0647 ${platformDisplayName} \u0648\u0627\u0644\u0635\u0642 \u0627\u0644\u0631\u0627\u0628\u0637 \u0648\u0627\u0636\u063A\u0637 Add.` : `In the Claude desktop app or claude.ai, open Customize -> Connectors, then + Add -> Add custom connector. Name it ${platformDisplayName}, paste the URL and click Add.` }),
+                    /* @__PURE__ */ jsx33(
                       "button",
                       {
                         type: "button",
@@ -4422,12 +6933,12 @@ codex mcp login ${mcpServerName}`;
                     )
                   ] })
                 ] }),
-                /* @__PURE__ */ jsxs8("div", { className: "flex items-start gap-3", children: [
+                /* @__PURE__ */ jsxs26("div", { className: "flex items-start gap-3", children: [
                   renderStepBadge(3),
-                  /* @__PURE__ */ jsxs8("div", { className: "flex-1 min-w-0 flex flex-col gap-2", children: [
-                    /* @__PURE__ */ jsx11("h4", { className: "text-[15px] sm:text-[15.5px] font-semibold text-zinc-900 dark:text-zinc-100", children: isRTL ? "\u0633\u062C\u0644 \u0627\u0644\u062F\u062E\u0648\u0644 \u0648\u0627\u0628\u062F\u0623 \u0627\u0644\u0625\u0646\u0634\u0627\u0621" : "Sign in and start creating" }),
-                    /* @__PURE__ */ jsx11("p", { className: "text-[12.5px] text-zinc-600 dark:text-zinc-400", children: isRTL ? `\u0627\u0636\u063A\u0637 Connect \u0639\u0644\u0649 ${platformDisplayName} \u0648\u0633\u062C\u0644 \u0627\u0644\u062F\u062E\u0648\u0644\u060C \u062B\u0645 \u0627\u0641\u062A\u062D Claude \u0645\u0639 \u062C\u0627\u0647\u0632\u064A\u0629 \u0627\u0644\u0645\u0648\u062C\u0647.` : `Click Connect on ${platformDisplayName} and sign in, then open Claude with the prompt ready.` }),
-                    /* @__PURE__ */ jsxs8(
+                  /* @__PURE__ */ jsxs26("div", { className: "flex-1 min-w-0 flex flex-col gap-2", children: [
+                    /* @__PURE__ */ jsx33("h4", { className: "text-[15px] sm:text-[15.5px] font-semibold text-zinc-900 dark:text-zinc-100", children: isRTL ? "\u0633\u062C\u0644 \u0627\u0644\u062F\u062E\u0648\u0644 \u0648\u0627\u0628\u062F\u0623 \u0627\u0644\u0625\u0646\u0634\u0627\u0621" : "Sign in and start creating" }),
+                    /* @__PURE__ */ jsx33("p", { className: "text-[12.5px] text-zinc-600 dark:text-zinc-400", children: isRTL ? `\u0627\u0636\u063A\u0637 Connect \u0639\u0644\u0649 ${platformDisplayName} \u0648\u0633\u062C\u0644 \u0627\u0644\u062F\u062E\u0648\u0644\u060C \u062B\u0645 \u0627\u0641\u062A\u062D Claude \u0645\u0639 \u062C\u0627\u0647\u0632\u064A\u0629 \u0627\u0644\u0645\u0648\u062C\u0647.` : `Click Connect on ${platformDisplayName} and sign in, then open Claude with the prompt ready.` }),
+                    /* @__PURE__ */ jsxs26(
                       "button",
                       {
                         type: "button",
@@ -4444,96 +6955,96 @@ codex mcp login ${mcpServerName}`;
                         },
                         className: "w-full sm:w-auto sm:min-w-[260px] max-w-[462px] min-h-[40px] px-5 py-2.5 rounded-[12px] corner-squircle bg-[#eb8f70] hover:bg-[#e07d5c] text-white text-[14px] font-medium inline-flex items-center justify-center gap-2 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb8f70] focus-visible:ring-offset-2",
                         children: [
-                          /* @__PURE__ */ jsx11(Sparkles, { className: "size-4 shrink-0" }),
-                          /* @__PURE__ */ jsx11("span", { children: isRTL ? "\u0627\u0628\u062F\u0623 \u0627\u0644\u0625\u0646\u0634\u0627\u0621" : "Start creating" })
+                          /* @__PURE__ */ jsx33(Sparkles, { className: "size-4 shrink-0" }),
+                          /* @__PURE__ */ jsx33("span", { children: isRTL ? "\u0627\u0628\u062F\u0623 \u0627\u0644\u0625\u0646\u0634\u0627\u0621" : "Start creating" })
                         ]
                       }
                     ),
-                    /* @__PURE__ */ jsx11("p", { className: "text-[12px] text-zinc-500 dark:text-zinc-400", children: isRTL ? "\u064A\u062A\u0637\u0644\u0628 \u0625\u0643\u0645\u0627\u0644 \u0627\u0644\u062E\u0637\u0648\u062A\u064A\u0646 1 \u0648 2 \u0623\u0648\u0644\u0627." : "Requires steps 1 and 2 completed first." })
+                    /* @__PURE__ */ jsx33("p", { className: "text-[12px] text-zinc-500 dark:text-zinc-400", children: isRTL ? "\u064A\u062A\u0637\u0644\u0628 \u0625\u0643\u0645\u0627\u0644 \u0627\u0644\u062E\u0637\u0648\u062A\u064A\u0646 1 \u0648 2 \u0623\u0648\u0644\u0627." : "Requires steps 1 and 2 completed first." })
                   ] })
                 ] })
               ] }),
-              activeMcpTab === "chatgpt" && /* @__PURE__ */ jsxs8(Fragment, { children: [
-                /* @__PURE__ */ jsxs8("div", { className: "flex items-start gap-3", children: [
+              activeMcpTab === "chatgpt" && /* @__PURE__ */ jsxs26(Fragment5, { children: [
+                /* @__PURE__ */ jsxs26("div", { className: "flex items-start gap-3", children: [
                   renderStepBadge(1),
-                  /* @__PURE__ */ jsxs8("div", { className: "flex-1 min-w-0 flex flex-col gap-2", children: [
-                    /* @__PURE__ */ jsx11("h4", { className: "text-[15px] sm:text-[15.5px] font-semibold text-zinc-900 dark:text-zinc-100", children: isRTL ? `\u0627\u0646\u0633\u062E \u0631\u0627\u0628\u0637 \u0645\u0648\u0635\u0644 ${platformDisplayName}` : `Copy the ${platformDisplayName} connector URL` }),
-                    /* @__PURE__ */ jsx11("p", { className: "text-[12.5px] text-zinc-600 dark:text-zinc-400", children: isRTL ? "\u0633\u062A\u0644\u0635\u0642 \u0647\u0630\u0627 \u0627\u0644\u0631\u0627\u0628\u0637 \u0641\u064A ChatGPT \u0641\u064A \u0627\u0644\u062E\u0637\u0648\u0629 \u0627\u0644\u062A\u0627\u0644\u064A\u0629." : "You'll paste this URL into ChatGPT in the next step." }),
+                  /* @__PURE__ */ jsxs26("div", { className: "flex-1 min-w-0 flex flex-col gap-2", children: [
+                    /* @__PURE__ */ jsx33("h4", { className: "text-[15px] sm:text-[15.5px] font-semibold text-zinc-900 dark:text-zinc-100", children: isRTL ? `\u0627\u0646\u0633\u062E \u0631\u0627\u0628\u0637 \u0645\u0648\u0635\u0644 ${platformDisplayName}` : `Copy the ${platformDisplayName} connector URL` }),
+                    /* @__PURE__ */ jsx33("p", { className: "text-[12.5px] text-zinc-600 dark:text-zinc-400", children: isRTL ? "\u0633\u062A\u0644\u0635\u0642 \u0647\u0630\u0627 \u0627\u0644\u0631\u0627\u0628\u0637 \u0641\u064A ChatGPT \u0641\u064A \u0627\u0644\u062E\u0637\u0648\u0629 \u0627\u0644\u062A\u0627\u0644\u064A\u0629." : "You'll paste this URL into ChatGPT in the next step." }),
                     renderCopyBox("chatgpt-url", mcpUrl)
                   ] })
                 ] }),
-                /* @__PURE__ */ jsxs8("div", { className: "flex items-start gap-3", children: [
+                /* @__PURE__ */ jsxs26("div", { className: "flex items-start gap-3", children: [
                   renderStepBadge(2),
-                  /* @__PURE__ */ jsxs8("div", { className: "flex-1 min-w-0 flex flex-col gap-2", children: [
-                    /* @__PURE__ */ jsx11("h4", { className: "text-[15px] sm:text-[15.5px] font-semibold text-zinc-900 dark:text-zinc-100", children: isRTL ? "\u0627\u0631\u0628\u0637 \u062D\u0633\u0627\u0628\u0643 \u0641\u064A Nitx" : "Connect your Nitx account" }),
-                    /* @__PURE__ */ jsx11("p", { className: "text-[12.5px] text-zinc-600 dark:text-zinc-400", children: isRTL ? `\u0627\u062A\u0628\u0639 \u0627\u0644\u062E\u0637\u0648\u0627\u062A \u0641\u064A ChatGPT \u0644\u062A\u0633\u062C\u064A\u0644 \u0627\u0644\u062F\u062E\u0648\u0644 \u0625\u0644\u0649 ${platformDisplayName} \u0648\u0627\u0644\u0627\u062A\u0635\u0627\u0644.` : `Follow the prompts in ChatGPT to sign in to ${platformDisplayName} and connect.` })
+                  /* @__PURE__ */ jsxs26("div", { className: "flex-1 min-w-0 flex flex-col gap-2", children: [
+                    /* @__PURE__ */ jsx33("h4", { className: "text-[15px] sm:text-[15.5px] font-semibold text-zinc-900 dark:text-zinc-100", children: isRTL ? "\u0627\u0631\u0628\u0637 \u062D\u0633\u0627\u0628\u0643 \u0641\u064A Nitx" : "Connect your Nitx account" }),
+                    /* @__PURE__ */ jsx33("p", { className: "text-[12.5px] text-zinc-600 dark:text-zinc-400", children: isRTL ? `\u0627\u062A\u0628\u0639 \u0627\u0644\u062E\u0637\u0648\u0627\u062A \u0641\u064A ChatGPT \u0644\u062A\u0633\u062C\u064A\u0644 \u0627\u0644\u062F\u062E\u0648\u0644 \u0625\u0644\u0649 ${platformDisplayName} \u0648\u0627\u0644\u0627\u062A\u0635\u0627\u0644.` : `Follow the prompts in ChatGPT to sign in to ${platformDisplayName} and connect.` })
                   ] })
                 ] }),
-                /* @__PURE__ */ jsxs8("div", { className: "flex items-start gap-3", children: [
+                /* @__PURE__ */ jsxs26("div", { className: "flex items-start gap-3", children: [
                   renderStepBadge(3),
-                  /* @__PURE__ */ jsxs8("div", { className: "flex-1 min-w-0 flex flex-col gap-2", children: [
-                    /* @__PURE__ */ jsx11("h4", { className: "text-[15px] sm:text-[15.5px] font-semibold text-zinc-900 dark:text-zinc-100", children: isRTL ? "\u0627\u0628\u062F\u0623 \u0627\u0644\u0625\u0646\u0634\u0627\u0621 \u0641\u064A ChatGPT" : "Start creating in ChatGPT" }),
-                    /* @__PURE__ */ jsx11("p", { className: "text-[12.5px] text-zinc-600 dark:text-zinc-400", children: isRTL ? `\u0628\u0639\u062F \u0627\u0644\u0627\u062A\u0635\u0627\u0644\u060C \u0627\u0637\u0644\u0628 \u0645\u0646 ChatGPT \u0627\u0644\u0625\u0646\u0634\u0627\u0621 \u0628\u0627\u0633\u062A\u062E\u062F\u0627\u0645 ${platformDisplayName}. \u062C\u0631\u0628 \u0647\u0630\u0627 \u0627\u0644\u0645\u0648\u062C\u0647 \u0645\u0639 \u0635\u0648\u0631\u0629 \u0645\u0646\u062A\u062C.` : `Once connected, ask ChatGPT to create with ${platformDisplayName}. Try this prompt with a product image.` }),
+                  /* @__PURE__ */ jsxs26("div", { className: "flex-1 min-w-0 flex flex-col gap-2", children: [
+                    /* @__PURE__ */ jsx33("h4", { className: "text-[15px] sm:text-[15.5px] font-semibold text-zinc-900 dark:text-zinc-100", children: isRTL ? "\u0627\u0628\u062F\u0623 \u0627\u0644\u0625\u0646\u0634\u0627\u0621 \u0641\u064A ChatGPT" : "Start creating in ChatGPT" }),
+                    /* @__PURE__ */ jsx33("p", { className: "text-[12.5px] text-zinc-600 dark:text-zinc-400", children: isRTL ? `\u0628\u0639\u062F \u0627\u0644\u0627\u062A\u0635\u0627\u0644\u060C \u0627\u0637\u0644\u0628 \u0645\u0646 ChatGPT \u0627\u0644\u0625\u0646\u0634\u0627\u0621 \u0628\u0627\u0633\u062A\u062E\u062F\u0627\u0645 ${platformDisplayName}. \u062C\u0631\u0628 \u0647\u0630\u0627 \u0627\u0644\u0645\u0648\u062C\u0647 \u0645\u0639 \u0635\u0648\u0631\u0629 \u0645\u0646\u062A\u062C.` : `Once connected, ask ChatGPT to create with ${platformDisplayName}. Try this prompt with a product image.` }),
                     renderStarterPromptButton("dark")
                   ] })
                 ] })
               ] }),
-              activeMcpTab === "claude-code" && /* @__PURE__ */ jsxs8(Fragment, { children: [
-                /* @__PURE__ */ jsxs8("div", { className: "flex items-start gap-3", children: [
+              activeMcpTab === "claude-code" && /* @__PURE__ */ jsxs26(Fragment5, { children: [
+                /* @__PURE__ */ jsxs26("div", { className: "flex items-start gap-3", children: [
                   renderStepBadge(1),
-                  /* @__PURE__ */ jsxs8("div", { className: "flex-1 min-w-0 flex flex-col gap-2", children: [
-                    /* @__PURE__ */ jsx11("h4", { className: "text-[15px] sm:text-[15.5px] font-semibold text-zinc-900 dark:text-zinc-100", children: isRTL ? `\u0623\u0636\u0641 ${platformDisplayName}` : `Add ${platformDisplayName}` }),
-                    /* @__PURE__ */ jsx11("p", { className: "text-[12.5px] text-zinc-600 dark:text-zinc-400", children: isRTL ? `\u0634\u063A\u0644 \u0647\u0630\u0627 \u0627\u0644\u0623\u0645\u0631 \u0641\u064A \u0627\u0644\u0637\u0631\u0641\u064A\u0629 \u0644\u0625\u0636\u0627\u0641\u0629 \u062E\u0627\u062F\u0645 MCP \u0627\u0644\u062E\u0627\u0635 \u0628\u0640 ${platformDisplayName}.` : `Run this command in your terminal to add the ${platformDisplayName} MCP server.` }),
+                  /* @__PURE__ */ jsxs26("div", { className: "flex-1 min-w-0 flex flex-col gap-2", children: [
+                    /* @__PURE__ */ jsx33("h4", { className: "text-[15px] sm:text-[15.5px] font-semibold text-zinc-900 dark:text-zinc-100", children: isRTL ? `\u0623\u0636\u0641 ${platformDisplayName}` : `Add ${platformDisplayName}` }),
+                    /* @__PURE__ */ jsx33("p", { className: "text-[12.5px] text-zinc-600 dark:text-zinc-400", children: isRTL ? `\u0634\u063A\u0644 \u0647\u0630\u0627 \u0627\u0644\u0623\u0645\u0631 \u0641\u064A \u0627\u0644\u0637\u0631\u0641\u064A\u0629 \u0644\u0625\u0636\u0627\u0641\u0629 \u062E\u0627\u062F\u0645 MCP \u0627\u0644\u062E\u0627\u0635 \u0628\u0640 ${platformDisplayName}.` : `Run this command in your terminal to add the ${platformDisplayName} MCP server.` }),
                     renderCopyBox("claude-code-cmd", claudeCodeCommand, true)
                   ] })
                 ] }),
-                /* @__PURE__ */ jsxs8("div", { className: "flex items-start gap-3", children: [
+                /* @__PURE__ */ jsxs26("div", { className: "flex items-start gap-3", children: [
                   renderStepBadge(2),
-                  /* @__PURE__ */ jsxs8("div", { className: "flex-1 min-w-0 flex flex-col gap-2", children: [
-                    /* @__PURE__ */ jsx11("h4", { className: "text-[15px] sm:text-[15.5px] font-semibold text-zinc-900 dark:text-zinc-100", children: isRTL ? "\u0627\u062A\u0635\u0644 \u0648\u0627\u0628\u062F\u0623 \u0627\u0644\u0625\u0646\u0634\u0627\u0621" : "Connect and start creating" }),
-                    /* @__PURE__ */ jsx11("p", { className: "text-[12.5px] text-zinc-600 dark:text-zinc-400", children: isRTL ? `\u0634\u063A\u0644 /mcp \u0641\u064A Claude Code \u0648\u0633\u062C\u0644 \u0627\u0644\u062F\u062E\u0648\u0644\u060C \u062B\u0645 \u0627\u0637\u0644\u0628 \u0645\u0646 Claude Code \u0627\u0644\u0625\u0646\u0634\u0627\u0621 \u0628\u0627\u0633\u062A\u062E\u062F\u0627\u0645 ${platformDisplayName}.` : `Run /mcp in Claude Code and sign in, then ask Claude Code to create with ${platformDisplayName}.` })
+                  /* @__PURE__ */ jsxs26("div", { className: "flex-1 min-w-0 flex flex-col gap-2", children: [
+                    /* @__PURE__ */ jsx33("h4", { className: "text-[15px] sm:text-[15.5px] font-semibold text-zinc-900 dark:text-zinc-100", children: isRTL ? "\u0627\u062A\u0635\u0644 \u0648\u0627\u0628\u062F\u0623 \u0627\u0644\u0625\u0646\u0634\u0627\u0621" : "Connect and start creating" }),
+                    /* @__PURE__ */ jsx33("p", { className: "text-[12.5px] text-zinc-600 dark:text-zinc-400", children: isRTL ? `\u0634\u063A\u0644 /mcp \u0641\u064A Claude Code \u0648\u0633\u062C\u0644 \u0627\u0644\u062F\u062E\u0648\u0644\u060C \u062B\u0645 \u0627\u0637\u0644\u0628 \u0645\u0646 Claude Code \u0627\u0644\u0625\u0646\u0634\u0627\u0621 \u0628\u0627\u0633\u062A\u062E\u062F\u0627\u0645 ${platformDisplayName}.` : `Run /mcp in Claude Code and sign in, then ask Claude Code to create with ${platformDisplayName}.` })
                   ] })
                 ] })
               ] }),
-              activeMcpTab === "cursor" && /* @__PURE__ */ jsxs8(Fragment, { children: [
-                /* @__PURE__ */ jsxs8("div", { className: "flex items-start gap-3", children: [
+              activeMcpTab === "cursor" && /* @__PURE__ */ jsxs26(Fragment5, { children: [
+                /* @__PURE__ */ jsxs26("div", { className: "flex items-start gap-3", children: [
                   renderStepBadge(1),
-                  /* @__PURE__ */ jsxs8("div", { className: "flex-1 min-w-0 flex flex-col gap-2", children: [
-                    /* @__PURE__ */ jsx11("h4", { className: "text-[15px] sm:text-[15.5px] font-semibold text-zinc-900 dark:text-zinc-100", children: isRTL ? `\u0623\u0636\u0641 ${platformDisplayName} \u0625\u0644\u0649 \u0625\u0639\u062F\u0627\u062F\u0627\u062A MCP` : `Add ${platformDisplayName} to your MCP config` }),
-                    /* @__PURE__ */ jsx11("p", { className: "text-[12.5px] text-zinc-600 dark:text-zinc-400", children: isRTL ? "\u0623\u0636\u0641 \u0647\u0630\u0627 \u0627\u0644\u0625\u0639\u062F\u0627\u062F \u0641\u064A ~/.cursor/mcp.json \u0623\u0648 \u0645\u0644\u0641 .cursor/mcp.json \u062F\u0627\u062E\u0644 \u0627\u0644\u0645\u0634\u0631\u0648\u0639." : "Drop this into ~/.cursor/mcp.json, or the project's .cursor/mcp.json." }),
+                  /* @__PURE__ */ jsxs26("div", { className: "flex-1 min-w-0 flex flex-col gap-2", children: [
+                    /* @__PURE__ */ jsx33("h4", { className: "text-[15px] sm:text-[15.5px] font-semibold text-zinc-900 dark:text-zinc-100", children: isRTL ? `\u0623\u0636\u0641 ${platformDisplayName} \u0625\u0644\u0649 \u0625\u0639\u062F\u0627\u062F\u0627\u062A MCP` : `Add ${platformDisplayName} to your MCP config` }),
+                    /* @__PURE__ */ jsx33("p", { className: "text-[12.5px] text-zinc-600 dark:text-zinc-400", children: isRTL ? "\u0623\u0636\u0641 \u0647\u0630\u0627 \u0627\u0644\u0625\u0639\u062F\u0627\u062F \u0641\u064A ~/.cursor/mcp.json \u0623\u0648 \u0645\u0644\u0641 .cursor/mcp.json \u062F\u0627\u062E\u0644 \u0627\u0644\u0645\u0634\u0631\u0648\u0639." : "Drop this into ~/.cursor/mcp.json, or the project's .cursor/mcp.json." }),
                     renderCopyBox("cursor-json", cursorConfigJson, true)
                   ] })
                 ] }),
-                /* @__PURE__ */ jsxs8("div", { className: "flex items-start gap-3", children: [
+                /* @__PURE__ */ jsxs26("div", { className: "flex items-start gap-3", children: [
                   renderStepBadge(2),
-                  /* @__PURE__ */ jsxs8("div", { className: "flex-1 min-w-0 flex flex-col gap-2", children: [
-                    /* @__PURE__ */ jsx11("h4", { className: "text-[15px] sm:text-[15.5px] font-semibold text-zinc-900 dark:text-zinc-100", children: isRTL ? "\u0627\u0628\u062F\u0623 \u0627\u0644\u0625\u0646\u0634\u0627\u0621 \u0641\u064A Cursor" : "Start creating in Cursor" }),
-                    /* @__PURE__ */ jsx11("p", { className: "text-[12.5px] text-zinc-600 dark:text-zinc-400", children: isRTL ? `\u064A\u0633\u062C\u0644 Cursor \u0627\u0644\u062F\u062E\u0648\u0644 \u0639\u0628\u0631 \u0627\u0644\u0645\u062A\u0635\u0641\u062D \u0641\u064A \u0627\u0644\u0645\u0631\u0629 \u0627\u0644\u0623\u0648\u0644\u0649 \u0627\u0644\u062A\u064A \u064A\u0633\u062A\u062F\u0639\u064A \u0641\u064A\u0647\u0627 \u0623\u062F\u0627\u0629 ${platformDisplayName}.` : `Cursor signs in through the browser the first time it calls a ${platformDisplayName} tool.` }),
+                  /* @__PURE__ */ jsxs26("div", { className: "flex-1 min-w-0 flex flex-col gap-2", children: [
+                    /* @__PURE__ */ jsx33("h4", { className: "text-[15px] sm:text-[15.5px] font-semibold text-zinc-900 dark:text-zinc-100", children: isRTL ? "\u0627\u0628\u062F\u0623 \u0627\u0644\u0625\u0646\u0634\u0627\u0621 \u0641\u064A Cursor" : "Start creating in Cursor" }),
+                    /* @__PURE__ */ jsx33("p", { className: "text-[12.5px] text-zinc-600 dark:text-zinc-400", children: isRTL ? `\u064A\u0633\u062C\u0644 Cursor \u0627\u0644\u062F\u062E\u0648\u0644 \u0639\u0628\u0631 \u0627\u0644\u0645\u062A\u0635\u0641\u062D \u0641\u064A \u0627\u0644\u0645\u0631\u0629 \u0627\u0644\u0623\u0648\u0644\u0649 \u0627\u0644\u062A\u064A \u064A\u0633\u062A\u062F\u0639\u064A \u0641\u064A\u0647\u0627 \u0623\u062F\u0627\u0629 ${platformDisplayName}.` : `Cursor signs in through the browser the first time it calls a ${platformDisplayName} tool.` }),
                     renderStarterPromptButton("green"),
-                    /* @__PURE__ */ jsx11("p", { className: "text-[12px] text-zinc-500 dark:text-zinc-400", children: isRTL ? "\u0627\u0644\u0635\u0642\u0647 \u0641\u064A \u0645\u062D\u0627\u062F\u062B\u0629 Cursor." : "Paste into Cursor's chat." })
+                    /* @__PURE__ */ jsx33("p", { className: "text-[12px] text-zinc-500 dark:text-zinc-400", children: isRTL ? "\u0627\u0644\u0635\u0642\u0647 \u0641\u064A \u0645\u062D\u0627\u062F\u062B\u0629 Cursor." : "Paste into Cursor's chat." })
                   ] })
                 ] })
               ] }),
-              activeMcpTab === "codex" && /* @__PURE__ */ jsxs8(Fragment, { children: [
-                /* @__PURE__ */ jsxs8("div", { className: "flex items-start gap-3", children: [
+              activeMcpTab === "codex" && /* @__PURE__ */ jsxs26(Fragment5, { children: [
+                /* @__PURE__ */ jsxs26("div", { className: "flex items-start gap-3", children: [
                   renderStepBadge(1),
-                  /* @__PURE__ */ jsxs8("div", { className: "flex-1 min-w-0 flex flex-col gap-2", children: [
-                    /* @__PURE__ */ jsx11("h4", { className: "text-[15px] sm:text-[15.5px] font-semibold text-zinc-900 dark:text-zinc-100", children: isRTL ? `\u0623\u0636\u0641 \u062E\u0627\u062F\u0645 ${platformDisplayName}` : `Add the ${platformDisplayName} server` }),
-                    /* @__PURE__ */ jsx11("p", { className: "text-[12.5px] text-zinc-600 dark:text-zinc-400", children: isRTL ? "\u0623\u0645\u0631\u0627\u0646: \u0623\u0636\u0641 \u0627\u0644\u062E\u0627\u062F\u0645\u060C \u062B\u0645 \u0633\u062C\u0644 \u0627\u0644\u062F\u062E\u0648\u0644 \u0639\u0628\u0631 \u0627\u0644\u0645\u062A\u0635\u0641\u062D." : "Two commands: add the server, then sign in through the browser." }),
+                  /* @__PURE__ */ jsxs26("div", { className: "flex-1 min-w-0 flex flex-col gap-2", children: [
+                    /* @__PURE__ */ jsx33("h4", { className: "text-[15px] sm:text-[15.5px] font-semibold text-zinc-900 dark:text-zinc-100", children: isRTL ? `\u0623\u0636\u0641 \u062E\u0627\u062F\u0645 ${platformDisplayName}` : `Add the ${platformDisplayName} server` }),
+                    /* @__PURE__ */ jsx33("p", { className: "text-[12.5px] text-zinc-600 dark:text-zinc-400", children: isRTL ? "\u0623\u0645\u0631\u0627\u0646: \u0623\u0636\u0641 \u0627\u0644\u062E\u0627\u062F\u0645\u060C \u062B\u0645 \u0633\u062C\u0644 \u0627\u0644\u062F\u062E\u0648\u0644 \u0639\u0628\u0631 \u0627\u0644\u0645\u062A\u0635\u0641\u062D." : "Two commands: add the server, then sign in through the browser." }),
                     renderCopyBox("codex-cmds", codexCommands, true)
                   ] })
                 ] }),
-                /* @__PURE__ */ jsxs8("div", { className: "flex items-start gap-3", children: [
+                /* @__PURE__ */ jsxs26("div", { className: "flex items-start gap-3", children: [
                   renderStepBadge(2),
-                  /* @__PURE__ */ jsxs8("div", { className: "flex-1 min-w-0 flex flex-col gap-2", children: [
-                    /* @__PURE__ */ jsx11("h4", { className: "text-[15px] sm:text-[15.5px] font-semibold text-zinc-900 dark:text-zinc-100", children: isRTL ? "\u0627\u0628\u062F\u0623 \u0627\u0644\u0625\u0646\u0634\u0627\u0621 \u0641\u064A Codex" : "Start creating in Codex" }),
-                    /* @__PURE__ */ jsx11("p", { className: "text-[12.5px] text-zinc-600 dark:text-zinc-400", children: isRTL ? `\u0648\u062C\u0647 Codex \u0625\u0644\u0649 ${platformDisplayName} \u062B\u0645 \u0627\u0637\u0644\u0628 \u0627\u0644\u0645\u0647\u0645\u0629.` : `Point Codex at ${platformDisplayName}, then at the job.` }),
+                  /* @__PURE__ */ jsxs26("div", { className: "flex-1 min-w-0 flex flex-col gap-2", children: [
+                    /* @__PURE__ */ jsx33("h4", { className: "text-[15px] sm:text-[15.5px] font-semibold text-zinc-900 dark:text-zinc-100", children: isRTL ? "\u0627\u0628\u062F\u0623 \u0627\u0644\u0625\u0646\u0634\u0627\u0621 \u0641\u064A Codex" : "Start creating in Codex" }),
+                    /* @__PURE__ */ jsx33("p", { className: "text-[12.5px] text-zinc-600 dark:text-zinc-400", children: isRTL ? `\u0648\u062C\u0647 Codex \u0625\u0644\u0649 ${platformDisplayName} \u062B\u0645 \u0627\u0637\u0644\u0628 \u0627\u0644\u0645\u0647\u0645\u0629.` : `Point Codex at ${platformDisplayName}, then at the job.` }),
                     renderStarterPromptButton("dark"),
-                    /* @__PURE__ */ jsx11("p", { className: "text-[12px] text-zinc-500 dark:text-zinc-400", children: isRTL ? "\u0627\u0644\u0635\u0642\u0647 \u0641\u064A \u0645\u062D\u0627\u062F\u062B\u0629 Codex." : "Paste into Codex's chat." })
+                    /* @__PURE__ */ jsx33("p", { className: "text-[12px] text-zinc-500 dark:text-zinc-400", children: isRTL ? "\u0627\u0644\u0635\u0642\u0647 \u0641\u064A \u0645\u062D\u0627\u062F\u062B\u0629 Codex." : "Paste into Codex's chat." })
                   ] })
                 ] })
               ] }),
-              /* @__PURE__ */ jsx11("div", { children: /* @__PURE__ */ jsx11(
+              /* @__PURE__ */ jsx33("div", { children: /* @__PURE__ */ jsx33(
                 "a",
                 {
                   href: mcpDocsUrl,
@@ -4547,26 +7058,26 @@ codex mcp login ${mcpServerName}`;
           }
         )
       ] }),
-      /* @__PURE__ */ jsxs8("div", { className: "w-full bg-white dark:bg-zinc-900 border border-[#e6e7ec] dark:border-zinc-800/90 rounded-[14px] sm:rounded-[16px] corner-squircle px-5 py-4 shadow-[0_1px_2px_rgba(0,0,0,0.02)] flex flex-col gap-3", children: [
-        /* @__PURE__ */ jsxs8("div", { className: "flex flex-col gap-1", children: [
-          /* @__PURE__ */ jsx11("h4", { className: "text-[15px] sm:text-[16px] font-medium text-zinc-900 dark:text-zinc-100", children: isRTL ? "\u0627\u0644\u062A\u0637\u0628\u064A\u0642\u0627\u062A \u0627\u0644\u0645\u062A\u0635\u0644\u0629" : "Connected apps" }),
-          /* @__PURE__ */ jsx11("p", { className: "text-[12px] sm:text-[13px] text-zinc-500 dark:text-zinc-400", children: connectedMcpApps.length === 0 ? isRTL ? "\u0644\u0627 \u062A\u0648\u062C\u062F \u062A\u0637\u0628\u064A\u0642\u0627\u062A \u0630\u0643\u0627\u0621 \u0627\u0635\u0637\u0646\u0627\u0639\u064A \u0645\u062A\u0635\u0644\u0629 \u0628\u0639\u062F. \u0627\u062A\u0628\u0639 \u0627\u0644\u062E\u0637\u0648\u0627\u062A \u0623\u0639\u0644\u0627\u0647 \u0644\u0631\u0628\u0637 \u062A\u0637\u0628\u064A\u0642." : "No AI apps connected yet. Follow the steps above to connect one." : isRTL ? "\u0627\u0644\u062A\u0637\u0628\u064A\u0642\u0627\u062A \u0627\u0644\u062A\u064A \u064A\u0645\u0643\u0646\u0647\u0627 \u0627\u0644\u0648\u0635\u0648\u0644 \u0625\u0644\u0649 Nitx \u0646\u064A\u0627\u0628\u0629 \u0639\u0646\u0643" : "Apps that can access Nitx on your behalf" })
+      /* @__PURE__ */ jsxs26("div", { className: "w-full bg-white dark:bg-zinc-900 border border-[#e6e7ec] dark:border-zinc-800/90 rounded-[14px] sm:rounded-[16px] corner-squircle px-5 py-4 shadow-[0_1px_2px_rgba(0,0,0,0.02)] flex flex-col gap-3", children: [
+        /* @__PURE__ */ jsxs26("div", { className: "flex flex-col gap-1", children: [
+          /* @__PURE__ */ jsx33("h4", { className: "text-[15px] sm:text-[16px] font-medium text-zinc-900 dark:text-zinc-100", children: isRTL ? "\u0627\u0644\u062A\u0637\u0628\u064A\u0642\u0627\u062A \u0627\u0644\u0645\u062A\u0635\u0644\u0629" : "Connected apps" }),
+          /* @__PURE__ */ jsx33("p", { className: "text-[12px] sm:text-[13px] text-zinc-500 dark:text-zinc-400", children: connectedMcpApps.length === 0 ? isRTL ? "\u0644\u0627 \u062A\u0648\u062C\u062F \u062A\u0637\u0628\u064A\u0642\u0627\u062A \u0630\u0643\u0627\u0621 \u0627\u0635\u0637\u0646\u0627\u0639\u064A \u0645\u062A\u0635\u0644\u0629 \u0628\u0639\u062F. \u0627\u062A\u0628\u0639 \u0627\u0644\u062E\u0637\u0648\u0627\u062A \u0623\u0639\u0644\u0627\u0647 \u0644\u0631\u0628\u0637 \u062A\u0637\u0628\u064A\u0642." : "No AI apps connected yet. Follow the steps above to connect one." : isRTL ? "\u0627\u0644\u062A\u0637\u0628\u064A\u0642\u0627\u062A \u0627\u0644\u062A\u064A \u064A\u0645\u0643\u0646\u0647\u0627 \u0627\u0644\u0648\u0635\u0648\u0644 \u0625\u0644\u0649 Nitx \u0646\u064A\u0627\u0628\u0629 \u0639\u0646\u0643" : "Apps that can access Nitx on your behalf" })
         ] }),
-        connectedMcpApps.length > 0 && /* @__PURE__ */ jsx11("div", { className: "flex flex-col divide-y divide-zinc-200/80 dark:divide-zinc-800/80", children: connectedMcpApps.map((app) => {
+        connectedMcpApps.length > 0 && /* @__PURE__ */ jsx33("div", { className: "flex flex-col divide-y divide-zinc-200/80 dark:divide-zinc-800/80", children: connectedMcpApps.map((app) => {
           const isConnected = app.status !== "disconnected";
           const isDisconnecting = disconnectingAppId === app.id;
           const metaParts = [app.scope, app.lastUsed].filter(Boolean);
-          return /* @__PURE__ */ jsxs8(
+          return /* @__PURE__ */ jsxs26(
             "div",
             {
               className: "py-3 first:pt-1 last:pb-1 flex flex-col sm:flex-row sm:items-center justify-between gap-3",
               children: [
-                /* @__PURE__ */ jsxs8("div", { className: "flex items-center gap-3 min-w-0", children: [
-                  /* @__PURE__ */ jsx11("div", { className: "size-9 rounded-full bg-[#d97757] text-white flex items-center justify-center shrink-0", children: /* @__PURE__ */ jsx11(Sparkles, { className: "size-4" }) }),
-                  /* @__PURE__ */ jsxs8("div", { className: "flex flex-col min-w-0", children: [
-                    /* @__PURE__ */ jsxs8("div", { className: "flex items-center gap-2 flex-wrap", children: [
-                      /* @__PURE__ */ jsx11("span", { className: "text-sm font-medium text-zinc-900 dark:text-zinc-100 truncate", children: app.name }),
-                      /* @__PURE__ */ jsx11(
+                /* @__PURE__ */ jsxs26("div", { className: "flex items-center gap-3 min-w-0", children: [
+                  /* @__PURE__ */ jsx33("div", { className: "size-9 rounded-full bg-[#d97757] text-white flex items-center justify-center shrink-0", children: /* @__PURE__ */ jsx33(Sparkles, { className: "size-4" }) }),
+                  /* @__PURE__ */ jsxs26("div", { className: "flex flex-col min-w-0", children: [
+                    /* @__PURE__ */ jsxs26("div", { className: "flex items-center gap-2 flex-wrap", children: [
+                      /* @__PURE__ */ jsx33("span", { className: "text-sm font-medium text-zinc-900 dark:text-zinc-100 truncate", children: app.name }),
+                      /* @__PURE__ */ jsx33(
                         "span",
                         {
                           className: cn(
@@ -4577,10 +7088,10 @@ codex mcp login ${mcpServerName}`;
                         }
                       )
                     ] }),
-                    metaParts.length > 0 && /* @__PURE__ */ jsx11("span", { className: "text-xs text-zinc-500 dark:text-zinc-400 truncate mt-0.5", children: metaParts.join(" \xB7 ") })
+                    metaParts.length > 0 && /* @__PURE__ */ jsx33("span", { className: "text-xs text-zinc-500 dark:text-zinc-400 truncate mt-0.5", children: metaParts.join(" \xB7 ") })
                   ] })
                 ] }),
-                isConnected && /* @__PURE__ */ jsx11(
+                isConnected && /* @__PURE__ */ jsx33(
                   "button",
                   {
                     type: "button",
@@ -4603,24 +7114,24 @@ codex mcp login ${mcpServerName}`;
       e.currentTarget.scrollIntoView({ block: "nearest", behavior: "smooth" });
     };
     if (isAccountDeleted) {
-      return /* @__PURE__ */ jsxs8(
+      return /* @__PURE__ */ jsxs26(
         "div",
         {
           role: "status",
           "data-testid": "delete-account-done",
           className: "w-full bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800/90 rounded-[16px] sm:rounded-[20px] corner-squircle p-6 flex flex-col items-center gap-3 text-center",
           children: [
-            /* @__PURE__ */ jsx11(CheckCircle2, { className: "size-10 text-emerald-600 dark:text-emerald-400", "aria-hidden": true }),
-            /* @__PURE__ */ jsx11("h3", { className: "text-[15px] sm:text-base font-semibold text-zinc-900 dark:text-zinc-100", children: isRTL ? "\u062A\u0645 \u062D\u0630\u0641 \u062D\u0633\u0627\u0628\u0643" : "Your account has been deleted" }),
-            /* @__PURE__ */ jsxs8("p", { className: "inline-flex items-center gap-2 text-xs sm:text-[13px] text-zinc-600 dark:text-zinc-400", children: [
-              /* @__PURE__ */ jsx11(Loader2, { className: "size-4 animate-spin shrink-0", "aria-hidden": true }),
-              /* @__PURE__ */ jsx11("span", { children: isRTL ? "\u062C\u0627\u0631\u064D \u062A\u0633\u062C\u064A\u0644 \u062E\u0631\u0648\u062C\u0643" : "Signing you out" })
+            /* @__PURE__ */ jsx33(CheckCircle2, { className: "size-10 text-emerald-600 dark:text-emerald-400", "aria-hidden": true }),
+            /* @__PURE__ */ jsx33("h3", { className: "text-[15px] sm:text-base font-semibold text-zinc-900 dark:text-zinc-100", children: isRTL ? "\u062A\u0645 \u062D\u0630\u0641 \u062D\u0633\u0627\u0628\u0643" : "Your account has been deleted" }),
+            /* @__PURE__ */ jsxs26("p", { className: "inline-flex items-center gap-2 text-xs sm:text-[13px] text-zinc-600 dark:text-zinc-400", children: [
+              /* @__PURE__ */ jsx33(Loader23, { className: "size-4 animate-spin shrink-0", "aria-hidden": true }),
+              /* @__PURE__ */ jsx33("span", { children: isRTL ? "\u062C\u0627\u0631\u064D \u062A\u0633\u062C\u064A\u0644 \u062E\u0631\u0648\u062C\u0643" : "Signing you out" })
             ] })
           ]
         }
       );
     }
-    return /* @__PURE__ */ jsxs8(
+    return /* @__PURE__ */ jsxs26(
       "form",
       {
         className: "flex flex-col gap-4",
@@ -4634,27 +7145,27 @@ codex mcp login ${mcpServerName}`;
             deleteAccountError,
             onDeleteAccount && canConfirmDelete ? handleConfirmDeleteAccount : void 0
           ),
-          /* @__PURE__ */ jsxs8("div", { className: "w-full bg-white dark:bg-zinc-900 border border-red-200/90 dark:border-red-900/60 rounded-[16px] sm:rounded-[20px] corner-squircle p-4 sm:p-6 shadow-[0_1px_2px_rgba(0,0,0,0.02)] flex flex-col gap-4", children: [
-            /* @__PURE__ */ jsxs8("div", { className: "flex items-start gap-3", children: [
-              /* @__PURE__ */ jsx11("div", { className: "size-10 rounded-[12px] corner-squircle bg-red-50 dark:bg-red-950/60 text-red-600 dark:text-red-400 flex items-center justify-center shrink-0", children: /* @__PURE__ */ jsx11(AlertTriangle, { className: "size-5" }) }),
-              /* @__PURE__ */ jsxs8("div", { className: "flex flex-col min-w-0", children: [
-                /* @__PURE__ */ jsx11("h3", { className: "text-[15px] sm:text-base font-semibold text-zinc-900 dark:text-zinc-100", children: isRTL ? "\u062A\u0623\u0643\u064A\u062F \u062D\u0630\u0641 \u0627\u0644\u062D\u0633\u0627\u0628" : "Confirm account deletion" }),
-                /* @__PURE__ */ jsx11("p", { className: "text-xs sm:text-[13px] text-zinc-600 dark:text-zinc-400 mt-1", children: isRTL ? "\u064A\u0631\u062C\u0649 \u0645\u0631\u0627\u062C\u0639\u0629 \u0645\u0627 \u0633\u064A\u062D\u062F\u062B \u0642\u0628\u0644 \u0627\u0644\u0645\u062A\u0627\u0628\u0639\u0629. \u0644\u0627 \u064A\u0645\u0643\u0646 \u0627\u0644\u062A\u0631\u0627\u062C\u0639 \u0639\u0646 \u0647\u0630\u0627 \u0627\u0644\u0625\u062C\u0631\u0627\u0621." : "Please review what will happen before continuing. This action cannot be undone." })
+          /* @__PURE__ */ jsxs26("div", { className: "w-full bg-white dark:bg-zinc-900 border border-red-200/90 dark:border-red-900/60 rounded-[16px] sm:rounded-[20px] corner-squircle p-4 sm:p-6 shadow-[0_1px_2px_rgba(0,0,0,0.02)] flex flex-col gap-4", children: [
+            /* @__PURE__ */ jsxs26("div", { className: "flex items-start gap-3", children: [
+              /* @__PURE__ */ jsx33("div", { className: "size-10 rounded-[12px] corner-squircle bg-red-50 dark:bg-red-950/60 text-red-600 dark:text-red-400 flex items-center justify-center shrink-0", children: /* @__PURE__ */ jsx33(AlertTriangle, { className: "size-5" }) }),
+              /* @__PURE__ */ jsxs26("div", { className: "flex flex-col min-w-0", children: [
+                /* @__PURE__ */ jsx33("h3", { className: "text-[15px] sm:text-base font-semibold text-zinc-900 dark:text-zinc-100", children: isRTL ? "\u062A\u0623\u0643\u064A\u062F \u062D\u0630\u0641 \u0627\u0644\u062D\u0633\u0627\u0628" : "Confirm account deletion" }),
+                /* @__PURE__ */ jsx33("p", { className: "text-xs sm:text-[13px] text-zinc-600 dark:text-zinc-400 mt-1", children: isRTL ? "\u064A\u0631\u062C\u0649 \u0645\u0631\u0627\u062C\u0639\u0629 \u0645\u0627 \u0633\u064A\u062D\u062F\u062B \u0642\u0628\u0644 \u0627\u0644\u0645\u062A\u0627\u0628\u0639\u0629. \u0644\u0627 \u064A\u0645\u0643\u0646 \u0627\u0644\u062A\u0631\u0627\u062C\u0639 \u0639\u0646 \u0647\u0630\u0627 \u0627\u0644\u0625\u062C\u0631\u0627\u0621." : "Please review what will happen before continuing. This action cannot be undone." })
               ] })
             ] }),
-            (userName || userEmail) && /* @__PURE__ */ jsxs8("div", { className: "rounded-[12px] corner-squircle bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-200/80 dark:border-zinc-800/80 px-3.5 py-2.5 flex flex-col gap-0.5", children: [
-              userName && /* @__PURE__ */ jsx11("span", { className: "text-xs sm:text-sm font-medium text-zinc-900 dark:text-zinc-100 truncate", children: userName }),
-              userEmail && /* @__PURE__ */ jsx11("span", { className: "text-xs text-zinc-500 dark:text-zinc-400 truncate", children: userEmail })
+            (userName || userEmail) && /* @__PURE__ */ jsxs26("div", { className: "rounded-[12px] corner-squircle bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-200/80 dark:border-zinc-800/80 px-3.5 py-2.5 flex flex-col gap-0.5", children: [
+              userName && /* @__PURE__ */ jsx33("span", { className: "text-xs sm:text-sm font-medium text-zinc-900 dark:text-zinc-100 truncate", children: userName }),
+              userEmail && /* @__PURE__ */ jsx33("span", { className: "text-xs text-zinc-500 dark:text-zinc-400 truncate", children: userEmail })
             ] }),
-            /* @__PURE__ */ jsxs8("ul", { className: "flex flex-col gap-2 text-xs sm:text-[13px] text-zinc-700 dark:text-zinc-300 bg-red-50/60 dark:bg-red-950/25 border border-red-200/60 dark:border-red-900/40 rounded-[12px] corner-squircle p-3.5 list-disc ps-7", children: [
-              /* @__PURE__ */ jsx11("li", { children: isRTL ? "\u064A\u064F\u062D\u0630\u0641 \u062D\u0633\u0627\u0628\u0643 \u0648\u0645\u0644\u0641\u0643 \u0627\u0644\u0634\u062E\u0635\u064A\u060C \u0648\u062A\u0641\u0642\u062F \u0627\u0644\u0648\u0635\u0648\u0644 \u0625\u0644\u0649 \u062C\u0645\u064A\u0639 \u0645\u0646\u062A\u062C\u0627\u062A Nitx." : "Your account and profile are deleted, and you lose access to every Nitx product." }),
-              /* @__PURE__ */ jsx11("li", { children: isRTL ? "\u062A\u064F\u062D\u0630\u0641 \u0643\u0644 \u0645\u0633\u0627\u062D\u0629 \u062A\u0645\u0644\u0643\u0647\u0627\u060C \u0644\u0643 \u0648\u0644\u0623\u0639\u0636\u0627\u0626\u0647\u0627\u060C \u0645\u0639 \u0634\u0627\u0634\u0627\u062A\u0647\u0627 \u0648\u0645\u062D\u062A\u0648\u0627\u0647\u0627 \u0648\u062A\u0635\u0627\u0645\u064A\u0645\u0647\u0627 \u0648\u062C\u0647\u0627\u062A \u0627\u062A\u0635\u0627\u0644\u0647\u0627 \u0648\u062D\u0645\u0644\u0627\u062A\u0647\u0627." : "Every space you own is deleted for you and its members, with its screens, content, designs, contacts and campaigns." }),
-              /* @__PURE__ */ jsx11("li", { children: isRTL ? "\u062A\u064F\u0632\u0627\u0644 \u062A\u0631\u0627\u062E\u064A\u0635\u0643 \u0648\u0627\u0634\u062A\u0631\u0627\u0643\u0627\u062A\u0643 \u0648\u0623\u0631\u0635\u062F\u062A\u0643 \u0648\u0631\u0635\u064A\u062F \u0645\u062D\u0641\u0638\u062A\u0643 \u0648\u0641\u0648\u0627\u062A\u064A\u0631\u0643 \u0648\u0648\u0633\u0627\u0626\u0644 \u0627\u0644\u062F\u0641\u0639 \u0627\u0644\u0645\u062D\u0641\u0648\u0638\u0629. \u0644\u0627 \u062A\u064F\u0633\u062A\u0631\u062F \u0627\u0644\u0623\u0631\u0635\u062F\u0629 \u0627\u0644\u0645\u062A\u0628\u0642\u064A\u0629 \u0648\u0644\u0627 \u0645\u062F\u0629 \u0627\u0644\u0627\u0634\u062A\u0631\u0627\u0643." : "Your licenses, subscriptions, credits, wallet balance, invoices and saved payment methods are removed. Remaining balances and subscription time are not refunded." }),
-              /* @__PURE__ */ jsx11("li", { children: isRTL ? "\u064A\u064F\u0633\u062C\u064E\u0651\u0644 \u062E\u0631\u0648\u062C\u0643 \u0645\u0646 \u062C\u0645\u064A\u0639 \u0627\u0644\u0623\u062C\u0647\u0632\u0629 \u0641\u0648\u0631 \u0627\u0643\u062A\u0645\u0627\u0644 \u0627\u0644\u062D\u0630\u0641." : "You are signed out of every device as soon as deletion completes." })
+            /* @__PURE__ */ jsxs26("ul", { className: "flex flex-col gap-2 text-xs sm:text-[13px] text-zinc-700 dark:text-zinc-300 bg-red-50/60 dark:bg-red-950/25 border border-red-200/60 dark:border-red-900/40 rounded-[12px] corner-squircle p-3.5 list-disc ps-7", children: [
+              /* @__PURE__ */ jsx33("li", { children: isRTL ? "\u064A\u064F\u062D\u0630\u0641 \u062D\u0633\u0627\u0628\u0643 \u0648\u0645\u0644\u0641\u0643 \u0627\u0644\u0634\u062E\u0635\u064A\u060C \u0648\u062A\u0641\u0642\u062F \u0627\u0644\u0648\u0635\u0648\u0644 \u0625\u0644\u0649 \u062C\u0645\u064A\u0639 \u0645\u0646\u062A\u062C\u0627\u062A Nitx." : "Your account and profile are deleted, and you lose access to every Nitx product." }),
+              /* @__PURE__ */ jsx33("li", { children: isRTL ? "\u062A\u064F\u062D\u0630\u0641 \u0643\u0644 \u0645\u0633\u0627\u062D\u0629 \u062A\u0645\u0644\u0643\u0647\u0627\u060C \u0644\u0643 \u0648\u0644\u0623\u0639\u0636\u0627\u0626\u0647\u0627\u060C \u0645\u0639 \u0634\u0627\u0634\u0627\u062A\u0647\u0627 \u0648\u0645\u062D\u062A\u0648\u0627\u0647\u0627 \u0648\u062A\u0635\u0627\u0645\u064A\u0645\u0647\u0627 \u0648\u062C\u0647\u0627\u062A \u0627\u062A\u0635\u0627\u0644\u0647\u0627 \u0648\u062D\u0645\u0644\u0627\u062A\u0647\u0627." : "Every space you own is deleted for you and its members, with its screens, content, designs, contacts and campaigns." }),
+              /* @__PURE__ */ jsx33("li", { children: isRTL ? "\u062A\u064F\u0632\u0627\u0644 \u062A\u0631\u0627\u062E\u064A\u0635\u0643 \u0648\u0627\u0634\u062A\u0631\u0627\u0643\u0627\u062A\u0643 \u0648\u0623\u0631\u0635\u062F\u062A\u0643 \u0648\u0631\u0635\u064A\u062F \u0645\u062D\u0641\u0638\u062A\u0643 \u0648\u0641\u0648\u0627\u062A\u064A\u0631\u0643 \u0648\u0648\u0633\u0627\u0626\u0644 \u0627\u0644\u062F\u0641\u0639 \u0627\u0644\u0645\u062D\u0641\u0648\u0638\u0629. \u0644\u0627 \u062A\u064F\u0633\u062A\u0631\u062F \u0627\u0644\u0623\u0631\u0635\u062F\u0629 \u0627\u0644\u0645\u062A\u0628\u0642\u064A\u0629 \u0648\u0644\u0627 \u0645\u062F\u0629 \u0627\u0644\u0627\u0634\u062A\u0631\u0627\u0643." : "Your licenses, subscriptions, credits, wallet balance, invoices and saved payment methods are removed. Remaining balances and subscription time are not refunded." }),
+              /* @__PURE__ */ jsx33("li", { children: isRTL ? "\u064A\u064F\u0633\u062C\u064E\u0651\u0644 \u062E\u0631\u0648\u062C\u0643 \u0645\u0646 \u062C\u0645\u064A\u0639 \u0627\u0644\u0623\u062C\u0647\u0632\u0629 \u0641\u0648\u0631 \u0627\u0643\u062A\u0645\u0627\u0644 \u0627\u0644\u062D\u0630\u0641." : "You are signed out of every device as soon as deletion completes." })
             ] }),
-            needsDeleteCode && /* @__PURE__ */ jsxs8("div", { className: "flex flex-col gap-2 pt-1", children: [
-              /* @__PURE__ */ jsxs8("div", { className: "flex items-center justify-between gap-2 flex-wrap", children: [
-                /* @__PURE__ */ jsx11(
+            needsDeleteCode && /* @__PURE__ */ jsxs26("div", { className: "flex flex-col gap-2 pt-1", children: [
+              /* @__PURE__ */ jsxs26("div", { className: "flex items-center justify-between gap-2 flex-wrap", children: [
+                /* @__PURE__ */ jsx33(
                   "label",
                   {
                     htmlFor: `${deleteFieldId}-code`,
@@ -4662,7 +7173,7 @@ codex mcp login ${mcpServerName}`;
                     children: isRTL ? "\u0631\u0645\u0632 \u0627\u0644\u062A\u062D\u0642\u0642 \u0639\u0628\u0631 \u0627\u0644\u0628\u0631\u064A\u062F" : "Email verification code"
                   }
                 ),
-                canRequestDeleteCode && /* @__PURE__ */ jsx11(
+                canRequestDeleteCode && /* @__PURE__ */ jsx33(
                   "button",
                   {
                     type: "button",
@@ -4674,7 +7185,7 @@ codex mcp login ${mcpServerName}`;
                   }
                 )
               ] }),
-              /* @__PURE__ */ jsx11(
+              /* @__PURE__ */ jsx33(
                 "input",
                 {
                   id: `${deleteFieldId}-code`,
@@ -4692,8 +7203,8 @@ codex mcp login ${mcpServerName}`;
                 }
               )
             ] }),
-            /* @__PURE__ */ jsxs8("div", { className: "flex flex-col gap-1.5 pt-1", children: [
-              /* @__PURE__ */ jsx11(
+            /* @__PURE__ */ jsxs26("div", { className: "flex flex-col gap-1.5 pt-1", children: [
+              /* @__PURE__ */ jsx33(
                 "label",
                 {
                   htmlFor: `${deleteFieldId}-phrase`,
@@ -4701,7 +7212,7 @@ codex mcp login ${mcpServerName}`;
                   children: isRTL ? '\u0627\u0643\u062A\u0628 "\u062D\u0630\u0641" \u0623\u0648 "DELETE" \u0644\u0644\u062A\u0623\u0643\u064A\u062F' : 'Type "DELETE" to confirm'
                 }
               ),
-              /* @__PURE__ */ jsx11(
+              /* @__PURE__ */ jsx33(
                 "input",
                 {
                   id: `${deleteFieldId}-phrase`,
@@ -4718,7 +7229,7 @@ codex mcp login ${mcpServerName}`;
                   className: "min-h-[44px] px-3 text-base sm:text-sm rounded-[10px] corner-squircle border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
                 }
               ),
-              /* @__PURE__ */ jsx11(
+              /* @__PURE__ */ jsx33(
                 "span",
                 {
                   id: `${deleteFieldId}-hint`,
@@ -4727,8 +7238,8 @@ codex mcp login ${mcpServerName}`;
                 }
               )
             ] }),
-            /* @__PURE__ */ jsxs8("div", { className: "flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5 pt-2", children: [
-              /* @__PURE__ */ jsx11(
+            /* @__PURE__ */ jsxs26("div", { className: "flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5 pt-2", children: [
+              /* @__PURE__ */ jsx33(
                 "button",
                 {
                   type: "button",
@@ -4738,19 +7249,19 @@ codex mcp login ${mcpServerName}`;
                   children: isRTL ? "\u0625\u0644\u063A\u0627\u0621" : "Cancel"
                 }
               ),
-              /* @__PURE__ */ jsx11(
+              /* @__PURE__ */ jsx33(
                 "button",
                 {
                   type: "submit",
                   disabled: !canConfirmDelete,
                   "aria-busy": isDeletingAccount,
                   className: "min-h-[44px] sm:min-h-[40px] px-4 rounded-[10px] corner-squircle bg-red-600 text-white text-sm font-medium hover:bg-red-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2",
-                  children: isDeletingAccount ? /* @__PURE__ */ jsxs8(Fragment, { children: [
-                    /* @__PURE__ */ jsx11(Loader2, { className: "size-4 animate-spin shrink-0" }),
-                    /* @__PURE__ */ jsx11("span", { children: isRTL ? "\u062C\u0627\u0631\u064A \u062D\u0630\u0641 \u0627\u0644\u062D\u0633\u0627\u0628..." : "Deleting account..." })
-                  ] }) : /* @__PURE__ */ jsxs8(Fragment, { children: [
-                    /* @__PURE__ */ jsx11(Trash2, { className: "size-4 shrink-0" }),
-                    /* @__PURE__ */ jsx11("span", { children: isRTL ? "\u062D\u0630\u0641 \u062D\u0633\u0627\u0628\u064A" : "Delete My Account" })
+                  children: isDeletingAccount ? /* @__PURE__ */ jsxs26(Fragment5, { children: [
+                    /* @__PURE__ */ jsx33(Loader23, { className: "size-4 animate-spin shrink-0" }),
+                    /* @__PURE__ */ jsx33("span", { children: isRTL ? "\u062C\u0627\u0631\u064A \u062D\u0630\u0641 \u0627\u0644\u062D\u0633\u0627\u0628..." : "Deleting account..." })
+                  ] }) : /* @__PURE__ */ jsxs26(Fragment5, { children: [
+                    /* @__PURE__ */ jsx33(Trash2, { className: "size-4 shrink-0" }),
+                    /* @__PURE__ */ jsx33("span", { children: isRTL ? "\u062D\u0630\u0641 \u062D\u0633\u0627\u0628\u064A" : "Delete My Account" })
                   ] })
                 }
               )
@@ -4761,8 +7272,8 @@ codex mcp login ${mcpServerName}`;
     );
   };
   const renderMobileSectionList = () => {
-    return /* @__PURE__ */ jsxs8("div", { className: "flex flex-col gap-3 w-full", children: [
-      hasUser && /* @__PURE__ */ jsxs8(
+    return /* @__PURE__ */ jsxs26("div", { className: "flex flex-col gap-3 w-full", children: [
+      hasUser && /* @__PURE__ */ jsxs26(
         "button",
         {
           type: "button",
@@ -4770,58 +7281,105 @@ codex mcp login ${mcpServerName}`;
           "aria-label": isRTL ? `\u0641\u062A\u062D \u0627\u0644\u0645\u0644\u0641 \u0627\u0644\u0634\u062E\u0635\u064A: ${userName || userEmail}` : `Open profile: ${userName || userEmail}`,
           className: "w-full bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800/90 rounded-[16px] corner-squircle p-4 flex items-center justify-between gap-3 active:scale-[0.99] transition-transform cursor-pointer text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600",
           children: [
-            /* @__PURE__ */ jsxs8("div", { className: "flex items-center gap-3 min-w-0", children: [
-              /* @__PURE__ */ jsxs8(Avatar, { className: "size-12 !rounded-[12px] corner-squircle overflow-hidden shrink-0 border border-black/5 dark:border-white/10", children: [
-                userImage && /* @__PURE__ */ jsx11(AvatarImage, { src: userImage, alt: userName, className: "!rounded-[12px]" }),
-                /* @__PURE__ */ jsx11(AvatarFallback, { className: "!rounded-none bg-[#183EC2] text-white font-semibold text-sm flex items-center justify-center", children: initials2 })
+            /* @__PURE__ */ jsxs26("div", { className: "flex items-center gap-3 min-w-0", children: [
+              /* @__PURE__ */ jsxs26(Avatar, { className: "size-12 !rounded-[12px] corner-squircle overflow-hidden shrink-0 border border-black/5 dark:border-white/10", children: [
+                userImage && /* @__PURE__ */ jsx33(AvatarImage, { src: userImage, alt: userName, className: "!rounded-[12px]" }),
+                /* @__PURE__ */ jsx33(AvatarFallback, { className: "!rounded-none bg-[#183EC2] text-white font-semibold text-sm flex items-center justify-center", children: initials2 })
               ] }),
-              /* @__PURE__ */ jsxs8("div", { className: "flex flex-col min-w-0", children: [
-                /* @__PURE__ */ jsx11("span", { className: "text-sm font-semibold text-zinc-900 dark:text-zinc-100 truncate", children: userName }),
-                /* @__PURE__ */ jsx11("span", { className: "text-xs text-zinc-500 dark:text-zinc-400 truncate mt-0.5", children: userEmail })
+              /* @__PURE__ */ jsxs26("div", { className: "flex flex-col min-w-0", children: [
+                /* @__PURE__ */ jsx33("span", { className: "text-sm font-semibold text-zinc-900 dark:text-zinc-100 truncate", children: userName }),
+                /* @__PURE__ */ jsx33("span", { className: "text-xs text-zinc-500 dark:text-zinc-400 truncate mt-0.5", children: userEmail })
               ] })
             ] }),
-            /* @__PURE__ */ jsx11(ChevronRight3, { className: cn("size-5 text-zinc-400 shrink-0", isRTL && "rotate-180") })
+            /* @__PURE__ */ jsx33(ChevronRight3, { className: cn("size-5 text-zinc-400 shrink-0", isRTL && "rotate-180") })
           ]
         }
       ),
-      /* @__PURE__ */ jsx11("div", { className: "w-full bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800/90 rounded-[16px] corner-squircle divide-y divide-zinc-200/80 dark:divide-zinc-800/80 shadow-[0_1px_2px_rgba(0,0,0,0.02)] overflow-hidden", children: sections.map((section) => /* @__PURE__ */ jsxs8(
+      /* @__PURE__ */ jsx33("div", { className: "w-full bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800/90 rounded-[16px] corner-squircle divide-y divide-zinc-200/80 dark:divide-zinc-800/80 shadow-[0_1px_2px_rgba(0,0,0,0.02)] overflow-hidden", children: sections.map((section) => /* @__PURE__ */ jsxs26(
         "button",
         {
           type: "button",
           onClick: () => setActiveSection(section.key),
           className: "w-full p-4 flex items-center justify-between gap-3 hover:bg-zinc-50 dark:hover:bg-zinc-800/50 active:bg-zinc-100 dark:active:bg-zinc-800 transition-colors text-start cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-600",
           children: [
-            /* @__PURE__ */ jsxs8("div", { className: "flex items-center gap-3 min-w-0", children: [
-              /* @__PURE__ */ jsx11("div", { className: "size-9 rounded-[10px] corner-squircle bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center shrink-0", children: section.icon }),
-              /* @__PURE__ */ jsxs8("div", { className: "flex flex-col min-w-0", children: [
-                /* @__PURE__ */ jsx11("span", { className: "text-sm font-medium text-zinc-900 dark:text-zinc-100 truncate", children: isRTL ? section.titleAr : section.title }),
-                /* @__PURE__ */ jsx11("span", { className: "text-xs text-zinc-500 dark:text-zinc-400 truncate mt-0.5", children: isRTL ? section.descriptionAr : section.description })
+            /* @__PURE__ */ jsxs26("div", { className: "flex items-center gap-3 min-w-0", children: [
+              /* @__PURE__ */ jsx33("div", { className: "size-9 rounded-[10px] corner-squircle bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center shrink-0", children: section.icon }),
+              /* @__PURE__ */ jsxs26("div", { className: "flex flex-col min-w-0", children: [
+                /* @__PURE__ */ jsx33("span", { className: "text-sm font-medium text-zinc-900 dark:text-zinc-100 truncate", children: isRTL ? section.titleAr : section.title }),
+                /* @__PURE__ */ jsx33("span", { className: "text-xs text-zinc-500 dark:text-zinc-400 truncate mt-0.5", children: isRTL ? section.descriptionAr : section.description })
               ] })
             ] }),
-            /* @__PURE__ */ jsx11(ChevronRight3, { className: cn("size-4 text-zinc-400 shrink-0", isRTL && "rotate-180") })
+            /* @__PURE__ */ jsx33(ChevronRight3, { className: cn("size-4 text-zinc-400 shrink-0", isRTL && "rotate-180") })
           ]
         },
         section.key
       )) }),
-      shouldShowDeleteAccount && /* @__PURE__ */ jsx11("div", { className: "w-full bg-white dark:bg-zinc-900 border border-red-200/80 dark:border-red-900/50 rounded-[16px] corner-squircle shadow-[0_1px_2px_rgba(0,0,0,0.02)] overflow-hidden", children: /* @__PURE__ */ jsxs8(
+      shouldShowDeleteAccount && /* @__PURE__ */ jsx33("div", { className: "w-full bg-white dark:bg-zinc-900 border border-red-200/80 dark:border-red-900/50 rounded-[16px] corner-squircle shadow-[0_1px_2px_rgba(0,0,0,0.02)] overflow-hidden", children: /* @__PURE__ */ jsxs26(
         "button",
         {
           type: "button",
           onClick: openDeleteFlow,
           className: "w-full p-4 flex items-center justify-between gap-3 hover:bg-red-50/70 dark:hover:bg-red-950/30 active:bg-red-100/70 dark:active:bg-red-950/50 transition-colors text-start cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-red-500",
           children: [
-            /* @__PURE__ */ jsxs8("div", { className: "flex items-center gap-3 min-w-0", children: [
-              /* @__PURE__ */ jsx11("div", { className: "size-9 rounded-[10px] corner-squircle bg-red-50 dark:bg-red-950/60 text-red-600 dark:text-red-400 flex items-center justify-center shrink-0", children: /* @__PURE__ */ jsx11(Trash2, { className: "size-4 shrink-0" }) }),
-              /* @__PURE__ */ jsxs8("div", { className: "flex flex-col min-w-0", children: [
-                /* @__PURE__ */ jsx11("span", { className: "text-sm font-medium text-red-700 dark:text-red-400 truncate", children: isRTL ? "\u062D\u0630\u0641 \u062D\u0633\u0627\u0628\u064A" : "Delete My Account" }),
-                /* @__PURE__ */ jsx11("span", { className: "text-xs text-zinc-500 dark:text-zinc-400 truncate mt-0.5", children: isRTL ? "\u062D\u0630\u0641 \u062D\u0633\u0627\u0628\u0643 \u0648\u0628\u064A\u0627\u0646\u0627\u062A\u0643 \u0646\u0647\u0627\u0626\u064A\u0627" : "Permanently delete your account and data" })
+            /* @__PURE__ */ jsxs26("div", { className: "flex items-center gap-3 min-w-0", children: [
+              /* @__PURE__ */ jsx33("div", { className: "size-9 rounded-[10px] corner-squircle bg-red-50 dark:bg-red-950/60 text-red-600 dark:text-red-400 flex items-center justify-center shrink-0", children: /* @__PURE__ */ jsx33(Trash2, { className: "size-4 shrink-0" }) }),
+              /* @__PURE__ */ jsxs26("div", { className: "flex flex-col min-w-0", children: [
+                /* @__PURE__ */ jsx33("span", { className: "text-sm font-medium text-red-700 dark:text-red-400 truncate", children: isRTL ? "\u062D\u0630\u0641 \u062D\u0633\u0627\u0628\u064A" : "Delete My Account" }),
+                /* @__PURE__ */ jsx33("span", { className: "text-xs text-zinc-500 dark:text-zinc-400 truncate mt-0.5", children: isRTL ? "\u062D\u0630\u0641 \u062D\u0633\u0627\u0628\u0643 \u0648\u0628\u064A\u0627\u0646\u0627\u062A\u0643 \u0646\u0647\u0627\u0626\u064A\u0627" : "Permanently delete your account and data" })
               ] })
             ] }),
-            /* @__PURE__ */ jsx11(ChevronRight3, { className: cn("size-4 text-red-400 shrink-0", isRTL && "rotate-180") })
+            /* @__PURE__ */ jsx33(ChevronRight3, { className: cn("size-4 text-red-400 shrink-0", isRTL && "rotate-180") })
           ]
         }
       ) })
     ] });
+  };
+  const renderSpaceDetail = () => {
+    const statusView = renderSectionStatus("space", hasSettingsSpace);
+    if (statusView) return statusView;
+    if (!hasSettingsSpace || !settingsSpace || !spaceSettings?.api) {
+      return renderEmptyState(
+        isRTL ? "\u0644\u0645 \u064A\u062A\u0645 \u0627\u062E\u062A\u064A\u0627\u0631 \u0645\u0633\u0627\u062D\u0629." : "No space is selected."
+      );
+    }
+    return /* @__PURE__ */ jsx33(
+      MembersAndNumbers_default,
+      {
+        layout: "embedded",
+        spaceId: settingsSpaceId,
+        spaceName: resolveSpaceSettingsName(settingsSpace, savedSpaceName),
+        spaceImage: getSpaceImageUrl(settingsSpace),
+        enableImageUpload: spaceSettings.enableImageUpload,
+        api: spaceSettings.api,
+        currentUserRole: resolveSpaceRole({
+          role: settingsSpace.role,
+          ownerId: settingsSpace.owner_id,
+          userId: spaceSettings.currentUserId
+        }),
+        isOpen: open,
+        onRefreshSpaces: spaceSettings.onRefreshSpaces,
+        onSpaceNameChange: (nextName) => {
+          setSavedSpaceName({
+            spaceId: settingsSpaceId,
+            nameAtSave: settingsSpace.name,
+            name: nextName
+          });
+          spaceSettings.onSpaceChange?.({ ...settingsSpace, name: nextName });
+        },
+        onSpaceImageChange: (nextImage) => {
+          spaceSettings.onSpaceChange?.(
+            withSpaceImage(
+              {
+                ...settingsSpace,
+                name: resolveSpaceSettingsName(settingsSpace, savedSpaceName)
+              },
+              nextImage
+            )
+          );
+        }
+      },
+      settingsSpaceId
+    );
   };
   const renderActiveDetailView = () => {
     if (isDeleteFlowOpen) {
@@ -4832,6 +7390,8 @@ codex mcp login ${mcpServerName}`;
         return renderProfileDetail();
       case "preferences":
         return renderPreferencesDetail();
+      case "space":
+        return renderSpaceDetail();
       case "plan":
         return renderPlanDetail();
       case "mcp":
@@ -4840,7 +7400,7 @@ codex mcp login ${mcpServerName}`;
         return renderProfileDetail();
     }
   };
-  return /* @__PURE__ */ jsx11(
+  return /* @__PURE__ */ jsx33(
     DrawerDialog,
     {
       open,
@@ -4856,8 +7416,8 @@ codex mcp login ${mcpServerName}`;
       bodyClassName: "p-4 sm:p-6 bg-[#FAFAFA] dark:bg-zinc-950 overflow-y-auto max-h-[calc(88dvh-5rem)] pb-[calc(env(safe-area-inset-bottom,0px)+1.5rem)]",
       children: isMobile ? (
         // Mobile View: Either the Section List, or the Selected Detail View with top back navigation
-        /* @__PURE__ */ jsx11("div", { className: "flex flex-col w-full", children: activeSection === null && !isDeleteFlowOpen ? renderMobileSectionList() : /* @__PURE__ */ jsxs8("div", { className: "flex flex-col w-full", children: [
-          /* @__PURE__ */ jsxs8(
+        /* @__PURE__ */ jsx33("div", { className: "flex flex-col w-full", children: activeSection === null && !isDeleteFlowOpen ? renderMobileSectionList() : /* @__PURE__ */ jsxs26("div", { className: "flex flex-col w-full", children: [
+          /* @__PURE__ */ jsxs26(
             "button",
             {
               type: "button",
@@ -4871,8 +7431,8 @@ codex mcp login ${mcpServerName}`;
               disabled: isDeletingAccount,
               className: "flex items-center gap-1.5 text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:text-black dark:hover:text-white mb-3 cursor-pointer self-start disabled:opacity-50",
               children: [
-                /* @__PURE__ */ jsx11(ChevronLeft2, { className: cn("size-4", isRTL && "rotate-180") }),
-                /* @__PURE__ */ jsx11("span", { children: isDeleteFlowOpen && activeSection === "profile" ? isRTL ? "\u0627\u0644\u0631\u062C\u0648\u0639 \u0625\u0644\u0649 \u0627\u0644\u0645\u0644\u0641 \u0648\u0627\u0644\u062D\u0633\u0627\u0628" : "Back to Profile & Account" : isRTL ? "\u0627\u0644\u0631\u062C\u0648\u0639 \u0625\u0644\u0649 \u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0625\u0639\u062F\u0627\u062F\u0627\u062A" : "Back to settings list" })
+                /* @__PURE__ */ jsx33(ChevronLeft2, { className: cn("size-4", isRTL && "rotate-180") }),
+                /* @__PURE__ */ jsx33("span", { children: isDeleteFlowOpen && activeSection === "profile" ? isRTL ? "\u0627\u0644\u0631\u062C\u0648\u0639 \u0625\u0644\u0649 \u0627\u0644\u0645\u0644\u0641 \u0648\u0627\u0644\u062D\u0633\u0627\u0628" : "Back to Profile & Account" : isRTL ? "\u0627\u0644\u0631\u062C\u0648\u0639 \u0625\u0644\u0649 \u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0625\u0639\u062F\u0627\u062F\u0627\u062A" : "Back to settings list" })
               ]
             }
           ),
@@ -4880,34 +7440,51 @@ codex mcp login ${mcpServerName}`;
         ] }) })
       ) : (
         // Desktop View: Two-pane section navigation (Tabs on left, Detail on right)
-        /* @__PURE__ */ jsxs8("div", { className: "flex gap-6 w-full items-start min-h-[420px]", children: [
-          /* @__PURE__ */ jsx11("div", { className: "w-56 shrink-0 flex flex-col gap-1.5 bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800/90 rounded-[18px] corner-squircle p-2 shadow-[0_1px_2px_rgba(0,0,0,0.02)]", children: sections.map((section) => {
-            const isActive = (activeSection || "profile") === section.key;
-            return /* @__PURE__ */ jsxs8(
-              "button",
-              {
-                type: "button",
-                onClick: () => {
-                  resetDeleteFlow();
-                  setActiveSection(section.key);
+        // One height for every section, capped to the viewport: the navigation
+        // stays put and only the active panel scrolls.
+        /* @__PURE__ */ jsxs26(
+          "div",
+          {
+            className: "flex gap-6 w-full items-start h-[min(var(--settings-panel-height),calc(88dvh-8rem))]",
+            style: { "--settings-panel-height": `${SETTINGS_PANEL_HEIGHT_PX}px` },
+            children: [
+              /* @__PURE__ */ jsx33("div", { className: "w-56 shrink-0 max-h-full overflow-y-auto flex flex-col gap-1.5 bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800/90 rounded-[18px] corner-squircle p-2 shadow-[0_1px_2px_rgba(0,0,0,0.02)]", children: sections.map((section) => {
+                const isActive = (activeSection || "profile") === section.key;
+                return /* @__PURE__ */ jsxs26(
+                  "button",
+                  {
+                    type: "button",
+                    onClick: () => {
+                      resetDeleteFlow();
+                      setActiveSection(section.key);
+                    },
+                    className: cn(
+                      "flex items-center gap-3 w-full px-3 py-2.5 rounded-[12px] corner-squircle text-xs sm:text-sm font-medium transition-all text-start cursor-pointer",
+                      isActive ? "bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 font-semibold" : "text-zinc-600 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800/50 hover:text-zinc-900 dark:hover:text-zinc-100"
+                    ),
+                    children: [
+                      /* @__PURE__ */ jsx33("div", { className: cn(
+                        "size-7 rounded-[8px] corner-squircle flex items-center justify-center shrink-0",
+                        isActive ? "bg-white dark:bg-zinc-700 shadow-xs" : "bg-zinc-100 dark:bg-zinc-800"
+                      ), children: section.icon }),
+                      /* @__PURE__ */ jsx33("span", { className: "truncate", children: isRTL ? section.titleAr : section.title })
+                    ]
+                  },
+                  section.key
+                );
+              }) }),
+              /* @__PURE__ */ jsx33(
+                "div",
+                {
+                  "data-settings-panel": "",
+                  className: "flex-1 min-w-0 h-full overflow-y-auto overscroll-contain",
+                  children: renderActiveDetailView()
                 },
-                className: cn(
-                  "flex items-center gap-3 w-full px-3 py-2.5 rounded-[12px] corner-squircle text-xs sm:text-sm font-medium transition-all text-start cursor-pointer",
-                  isActive ? "bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 font-semibold" : "text-zinc-600 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800/50 hover:text-zinc-900 dark:hover:text-zinc-100"
-                ),
-                children: [
-                  /* @__PURE__ */ jsx11("div", { className: cn(
-                    "size-7 rounded-[8px] corner-squircle flex items-center justify-center shrink-0",
-                    isActive ? "bg-white dark:bg-zinc-700 shadow-xs" : "bg-zinc-100 dark:bg-zinc-800"
-                  ), children: section.icon }),
-                  /* @__PURE__ */ jsx11("span", { className: "truncate", children: isRTL ? section.titleAr : section.title })
-                ]
-              },
-              section.key
-            );
-          }) }),
-          /* @__PURE__ */ jsx11("div", { className: "flex-1 min-w-0", children: renderActiveDetailView() })
-        ] })
+                isDeleteFlowOpen ? "delete-account" : activeSection || "profile"
+              )
+            ]
+          }
+        )
       )
     }
   );
@@ -4915,16 +7492,16 @@ codex mcp login ${mcpServerName}`;
 
 // src/components/user-account/account-sheet.tsx
 import * as DialogPrimitive2 from "@radix-ui/react-dialog";
-import { useState as useState4 } from "react";
+import { useState as useState8 } from "react";
 
 // src/components/user-account/nitx-apps-grid.tsx
-import { jsx as jsx12, jsxs as jsxs9 } from "react/jsx-runtime";
+import { jsx as jsx34, jsxs as jsxs27 } from "react/jsx-runtime";
 var NitxAppsGrid = ({ authUser, className, onSelect }) => {
   const { t } = useNitxUiTranslation();
   const products = getNitxProducts(authUser);
-  return /* @__PURE__ */ jsxs9("div", { className: cn("flex w-full flex-col gap-3", className), children: [
-    /* @__PURE__ */ jsx12("p", { className: "ps-1 text-[13px] font-medium leading-4 text-[#73737d] dark:text-zinc-400", children: t("userAccount.nitxApps") }),
-    /* @__PURE__ */ jsx12("div", { className: "grid w-full grid-cols-3 gap-2", children: products.map((product) => /* @__PURE__ */ jsxs9(
+  return /* @__PURE__ */ jsxs27("div", { className: cn("flex w-full flex-col gap-3", className), children: [
+    /* @__PURE__ */ jsx34("p", { className: "ps-1 text-[13px] font-medium leading-4 text-[#73737d] dark:text-zinc-400", children: t("userAccount.nitxApps") }),
+    /* @__PURE__ */ jsx34("div", { className: "grid w-full grid-cols-3 gap-2", children: products.map((product) => /* @__PURE__ */ jsxs27(
       "a",
       {
         id: `account-${product.id}`,
@@ -4935,9 +7512,9 @@ var NitxAppsGrid = ({ authUser, className, onSelect }) => {
         onClick: onSelect,
         className: "flex h-[78px] min-w-0 flex-col items-center justify-center gap-2 rounded-[14px] border border-[#dcdce1] bg-white px-1 outline-none transition-colors hover:bg-zinc-50 focus-visible:ring-2 focus-visible:ring-primary dark:border-zinc-700 dark:bg-zinc-900 dark:hover:bg-zinc-800",
         children: [
-          /* @__PURE__ */ jsx12("img", { src: product.image, alt: "", className: "size-[26px] object-contain dark:hidden" }),
-          /* @__PURE__ */ jsx12("img", { src: product.dark_image, alt: "", className: "hidden size-[26px] object-contain dark:block" }),
-          /* @__PURE__ */ jsx12("span", { className: "max-w-full truncate text-[12px] font-medium leading-none text-[#212121] dark:text-zinc-100", children: product.title })
+          /* @__PURE__ */ jsx34("img", { src: product.image, alt: "", className: "size-[26px] object-contain dark:hidden" }),
+          /* @__PURE__ */ jsx34("img", { src: product.dark_image, alt: "", className: "hidden size-[26px] object-contain dark:block" }),
+          /* @__PURE__ */ jsx34("span", { className: "max-w-full truncate text-[12px] font-medium leading-none text-[#212121] dark:text-zinc-100", children: product.title })
         ]
       },
       product.id
@@ -4946,14 +7523,14 @@ var NitxAppsGrid = ({ authUser, className, onSelect }) => {
 };
 
 // src/components/user-account/account-sheet.tsx
-import { jsx as jsx13, jsxs as jsxs10 } from "react/jsx-runtime";
+import { jsx as jsx35, jsxs as jsxs28 } from "react/jsx-runtime";
 var initials = (name) => name.split(" ").slice(0, 2).map((part) => part?.[0]?.toUpperCase() || "").join("");
-var CloseGlyph = () => /* @__PURE__ */ jsx13("svg", { width: "11", height: "11", viewBox: "0 0 11 11", fill: "none", "aria-hidden": "true", children: /* @__PURE__ */ jsx13("path", { d: "M10 1L1 10M1 1L10 10", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round" }) });
-var ChevronUpGlyph = ({ className }) => /* @__PURE__ */ jsx13("svg", { width: "10", height: "6", viewBox: "0 0 10 6", fill: "none", "aria-hidden": "true", className, children: /* @__PURE__ */ jsx13("path", { d: "M9 5L5 1L1 5", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round" }) });
-var PlusGlyph = () => /* @__PURE__ */ jsx13("svg", { width: "9.375", height: "9.375", viewBox: "0 0 9.375 9.375", fill: "none", "aria-hidden": "true", children: /* @__PURE__ */ jsx13("path", { d: "M4.6875 0.75V8.625M0.75 4.6875H8.625", stroke: "currentColor", strokeWidth: "1.5", strokeLinecap: "round", strokeLinejoin: "round" }) });
-var ChevronRightGlyph = () => /* @__PURE__ */ jsx13("svg", { width: "6.5", height: "11", viewBox: "0 0 6.5 11", fill: "none", "aria-hidden": "true", className: "rtl:-scale-x-100", children: /* @__PURE__ */ jsx13("path", { d: "M1 10L5.5 5.5L1 1", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round" }) });
-var AccountSettingGlyph = () => /* @__PURE__ */ jsxs10("svg", { width: "22", height: "22", viewBox: "0 0 22 22", fill: "none", "aria-hidden": "true", children: [
-  /* @__PURE__ */ jsx13(
+var CloseGlyph = () => /* @__PURE__ */ jsx35("svg", { width: "11", height: "11", viewBox: "0 0 11 11", fill: "none", "aria-hidden": "true", children: /* @__PURE__ */ jsx35("path", { d: "M10 1L1 10M1 1L10 10", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round" }) });
+var ChevronUpGlyph = ({ className }) => /* @__PURE__ */ jsx35("svg", { width: "10", height: "6", viewBox: "0 0 10 6", fill: "none", "aria-hidden": "true", className, children: /* @__PURE__ */ jsx35("path", { d: "M9 5L5 1L1 5", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round" }) });
+var PlusGlyph = () => /* @__PURE__ */ jsx35("svg", { width: "9.375", height: "9.375", viewBox: "0 0 9.375 9.375", fill: "none", "aria-hidden": "true", children: /* @__PURE__ */ jsx35("path", { d: "M4.6875 0.75V8.625M0.75 4.6875H8.625", stroke: "currentColor", strokeWidth: "1.5", strokeLinecap: "round", strokeLinejoin: "round" }) });
+var ChevronRightGlyph = () => /* @__PURE__ */ jsx35("svg", { width: "6.5", height: "11", viewBox: "0 0 6.5 11", fill: "none", "aria-hidden": "true", className: "rtl:-scale-x-100", children: /* @__PURE__ */ jsx35("path", { d: "M1 10L5.5 5.5L1 1", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round" }) });
+var AccountSettingGlyph = () => /* @__PURE__ */ jsxs28("svg", { width: "22", height: "22", viewBox: "0 0 22 22", fill: "none", "aria-hidden": "true", children: [
+  /* @__PURE__ */ jsx35(
     "path",
     {
       d: "M7.79159 15.125C8.432 14.0179 9.62901 13.2731 10.9999 13.2731C12.3709 13.2731 13.5678 14.0179 14.2082 15.125M12.8333 9.16667C12.8333 10.1792 12.0124 11 11 11C9.98743 11 9.16662 10.1792 9.16662 9.16667C9.16662 8.15414 9.98743 7.33333 11 7.33333C12.0124 7.33333 12.8333 8.15414 12.8333 9.16667Z",
@@ -4962,7 +7539,7 @@ var AccountSettingGlyph = () => /* @__PURE__ */ jsxs10("svg", { width: "22", hei
       strokeLinecap: "round"
     }
   ),
-  /* @__PURE__ */ jsx13(
+  /* @__PURE__ */ jsx35(
     "path",
     {
       d: "M20.1667 12.803V9.1971C17.548 9.1971 15.8452 6.35288 17.171 4.09467L13.9956 2.29176C12.6535 4.57788 9.34798 4.57779 8.00583 2.29167L4.8304 4.09458C6.1562 6.35282 4.452 9.1971 1.83333 9.1971V12.803C4.45196 12.803 6.15473 15.6472 4.82895 17.9054L8.00438 19.7083C9.34716 17.4211 12.6542 17.421 13.997 19.7082L17.1725 17.9053C15.8468 15.6471 17.5481 12.803 20.1667 12.803Z",
@@ -4973,8 +7550,8 @@ var AccountSettingGlyph = () => /* @__PURE__ */ jsxs10("svg", { width: "22", hei
     }
   )
 ] });
-var SignOutGlyph = () => /* @__PURE__ */ jsxs10("svg", { width: "20", height: "20", viewBox: "0 0 20 20", fill: "none", "aria-hidden": "true", className: "rtl:-scale-x-100", children: [
-  /* @__PURE__ */ jsx13(
+var SignOutGlyph = () => /* @__PURE__ */ jsxs28("svg", { width: "20", height: "20", viewBox: "0 0 20 20", fill: "none", "aria-hidden": "true", className: "rtl:-scale-x-100", children: [
+  /* @__PURE__ */ jsx35(
     "path",
     {
       d: "M12.5 14.6875C12.4387 16.2307 11.1526 17.5412 9.42967 17.499C9.02883 17.4892 8.53342 17.3495 7.5426 17.07C5.15801 16.3973 3.08796 15.2669 2.5913 12.7346C2.5 12.2692 2.5 11.7453 2.5 10.6977V9.30225C2.5 8.25467 2.5 7.73088 2.5913 7.26538C3.08796 4.73304 5.15801 3.60263 7.5426 2.93003C8.53342 2.65053 9.02883 2.51079 9.42967 2.50099C11.1526 2.45884 12.4387 3.76922 12.5 5.31251",
@@ -4982,7 +7559,7 @@ var SignOutGlyph = () => /* @__PURE__ */ jsxs10("svg", { width: "20", height: "2
       strokeLinecap: "round"
     }
   ),
-  /* @__PURE__ */ jsx13(
+  /* @__PURE__ */ jsx35(
     "path",
     {
       d: "M17.5 10H8.33333M17.5 10C17.5 9.4165 15.8381 8.32627 15.4167 7.91667M17.5 10C17.5 10.5835 15.8381 11.6737 15.4167 12.0833",
@@ -4995,13 +7572,13 @@ var SignOutGlyph = () => /* @__PURE__ */ jsxs10("svg", { width: "20", height: "2
 var CARD = "w-full shrink-0 overflow-hidden rounded-[24px] bg-white dark:bg-zinc-900";
 var DIVIDER = "h-px w-full shrink-0 bg-[#f3f4f6] dark:bg-zinc-800";
 var ROW_FOCUS = "outline-none focus-visible:bg-zinc-50 dark:focus-visible:bg-zinc-800";
-var AccountAvatar = ({ account, className, radius }) => /* @__PURE__ */ jsxs10(Avatar, { className: cn("shrink-0", radius, className), children: [
-  /* @__PURE__ */ jsx13(AvatarImage, { className: cn("object-cover", radius), src: account.imageUrl }),
-  /* @__PURE__ */ jsx13(AvatarFallback, { className: "rounded-none bg-primary text-sm text-white dark:text-zinc-900", children: initials(account.name) })
+var AccountAvatar = ({ account, className, radius }) => /* @__PURE__ */ jsxs28(Avatar, { className: cn("shrink-0", radius, className), children: [
+  /* @__PURE__ */ jsx35(AvatarImage, { className: cn("object-cover", radius), src: account.imageUrl }),
+  /* @__PURE__ */ jsx35(AvatarFallback, { className: "rounded-none bg-primary text-sm text-white dark:text-zinc-900", children: initials(account.name) })
 ] });
-var ActionRow = ({ icon, label, trailing, className }) => /* @__PURE__ */ jsxs10("span", { className: cn("flex h-[50px] w-full items-center gap-[14px] px-[18px]", className), children: [
-  /* @__PURE__ */ jsx13("span", { className: "flex size-9 shrink-0 items-center justify-center", children: icon }),
-  /* @__PURE__ */ jsx13("span", { className: "min-w-0 flex-1 truncate text-start text-[15px] leading-none", children: label }),
+var ActionRow = ({ icon, label, trailing, className }) => /* @__PURE__ */ jsxs28("span", { className: cn("flex h-[50px] w-full items-center gap-[14px] px-[18px]", className), children: [
+  /* @__PURE__ */ jsx35("span", { className: "flex size-9 shrink-0 items-center justify-center", children: icon }),
+  /* @__PURE__ */ jsx35("span", { className: "min-w-0 flex-1 truncate text-start text-[15px] leading-none", children: label }),
   trailing
 ] });
 var AccountSheet = ({
@@ -5017,18 +7594,18 @@ var AccountSheet = ({
   returnFocusRef
 }) => {
   const { t } = useNitxUiTranslation();
-  const [accountsOpen, setAccountsOpen] = useState4(true);
+  const [accountsOpen, setAccountsOpen] = useState8(true);
   const close = () => onOpenChange(false);
-  const manageRow = /* @__PURE__ */ jsx13(
+  const manageRow = /* @__PURE__ */ jsx35(
     ActionRow,
     {
-      icon: /* @__PURE__ */ jsx13(AccountSettingGlyph, {}),
+      icon: /* @__PURE__ */ jsx35(AccountSettingGlyph, {}),
       label: t("userAccount.settings") || "Settings",
-      trailing: /* @__PURE__ */ jsx13("span", { className: "flex size-[18px] shrink-0 items-center justify-center text-[#73737d] dark:text-zinc-400", children: /* @__PURE__ */ jsx13(ChevronRightGlyph, {}) }),
+      trailing: /* @__PURE__ */ jsx35("span", { className: "flex size-[18px] shrink-0 items-center justify-center text-[#73737d] dark:text-zinc-400", children: /* @__PURE__ */ jsx35(ChevronRightGlyph, {}) }),
       className: "text-[#212121] dark:text-zinc-100"
     }
   );
-  return /* @__PURE__ */ jsx13(DialogPrimitive2.Root, { open, onOpenChange, children: /* @__PURE__ */ jsx13(DialogPrimitive2.Portal, { children: /* @__PURE__ */ jsxs10(
+  return /* @__PURE__ */ jsx35(DialogPrimitive2.Root, { open, onOpenChange, children: /* @__PURE__ */ jsx35(DialogPrimitive2.Portal, { children: /* @__PURE__ */ jsxs28(
     DialogPrimitive2.Content,
     {
       "aria-describedby": void 0,
@@ -5045,23 +7622,23 @@ var AccountSheet = ({
       ),
       style: { pointerEvents: "auto" },
       children: [
-        /* @__PURE__ */ jsx13(DialogPrimitive2.Title, { className: "sr-only", children: t("userAccount.title") }),
-        /* @__PURE__ */ jsx13("div", { className: "flex h-11 w-full shrink-0 items-center justify-end", children: /* @__PURE__ */ jsx13(
+        /* @__PURE__ */ jsx35(DialogPrimitive2.Title, { className: "sr-only", children: t("userAccount.title") }),
+        /* @__PURE__ */ jsx35("div", { className: "flex h-11 w-full shrink-0 items-center justify-end", children: /* @__PURE__ */ jsx35(
           DialogPrimitive2.Close,
           {
             "aria-label": t("userAccount.close"),
             className: "flex size-10 items-center justify-center rounded-full bg-white text-[#212121] outline-none focus-visible:ring-2 focus-visible:ring-primary dark:bg-zinc-900 dark:text-zinc-100",
-            children: /* @__PURE__ */ jsx13(CloseGlyph, {})
+            children: /* @__PURE__ */ jsx35(CloseGlyph, {})
           }
         ) }),
-        /* @__PURE__ */ jsxs10("div", { className: cn(CARD, "flex flex-col"), children: [
-          /* @__PURE__ */ jsxs10("div", { className: "flex w-full items-center gap-[14px] p-[18px]", children: [
-            /* @__PURE__ */ jsx13("span", { className: "flex size-[50px] shrink-0 items-center justify-center rounded-[15.625px]", children: /* @__PURE__ */ jsx13(AccountAvatar, { account: current, className: "size-[42.188px]", radius: "rounded-[11.18px]" }) }),
-            /* @__PURE__ */ jsxs10("span", { className: "flex min-w-0 flex-1 flex-col gap-1 text-[#212121] dark:text-zinc-100", children: [
-              /* @__PURE__ */ jsx13("span", { className: "truncate text-[18px] font-semibold leading-[22px]", children: current.name }),
-              /* @__PURE__ */ jsx13("span", { className: "truncate text-[13px] font-light leading-4", children: current.email })
+        /* @__PURE__ */ jsxs28("div", { className: cn(CARD, "flex flex-col"), children: [
+          /* @__PURE__ */ jsxs28("div", { className: "flex w-full items-center gap-[14px] p-[18px]", children: [
+            /* @__PURE__ */ jsx35("span", { className: "flex size-[50px] shrink-0 items-center justify-center rounded-[15.625px]", children: /* @__PURE__ */ jsx35(AccountAvatar, { account: current, className: "size-[42.188px]", radius: "rounded-[11.18px]" }) }),
+            /* @__PURE__ */ jsxs28("span", { className: "flex min-w-0 flex-1 flex-col gap-1 text-[#212121] dark:text-zinc-100", children: [
+              /* @__PURE__ */ jsx35("span", { className: "truncate text-[18px] font-semibold leading-[22px]", children: current.name }),
+              /* @__PURE__ */ jsx35("span", { className: "truncate text-[13px] font-light leading-4", children: current.email })
             ] }),
-            /* @__PURE__ */ jsx13(
+            /* @__PURE__ */ jsx35(
               "button",
               {
                 type: "button",
@@ -5070,7 +7647,7 @@ var AccountSheet = ({
                 "aria-label": t(accountsOpen ? "userAccount.hideAccounts" : "userAccount.showAccounts"),
                 onClick: () => setAccountsOpen((value) => !value),
                 className: "flex size-9 shrink-0 items-center justify-center rounded-full bg-[#f6f6f8] text-[#212121] outline-none focus-visible:ring-2 focus-visible:ring-primary dark:bg-zinc-800 dark:text-zinc-100",
-                children: /* @__PURE__ */ jsx13(
+                children: /* @__PURE__ */ jsx35(
                   ChevronUpGlyph,
                   {
                     className: cn("transition-transform duration-200 motion-reduce:transition-none", !accountsOpen && "rotate-180")
@@ -5079,10 +7656,10 @@ var AccountSheet = ({
               }
             )
           ] }),
-          /* @__PURE__ */ jsxs10("div", { id: "account-sheet-accounts", hidden: !accountsOpen, className: cn("w-full flex-col", accountsOpen && "flex"), children: [
-            others.map((account) => /* @__PURE__ */ jsxs10("div", { className: "flex w-full flex-col", children: [
-              /* @__PURE__ */ jsx13("span", { className: DIVIDER }),
-              /* @__PURE__ */ jsxs10(
+          /* @__PURE__ */ jsxs28("div", { id: "account-sheet-accounts", hidden: !accountsOpen, className: cn("w-full flex-col", accountsOpen && "flex"), children: [
+            others.map((account) => /* @__PURE__ */ jsxs28("div", { className: "flex w-full flex-col", children: [
+              /* @__PURE__ */ jsx35("span", { className: DIVIDER }),
+              /* @__PURE__ */ jsxs28(
                 "a",
                 {
                   href: account.href,
@@ -5091,17 +7668,17 @@ var AccountSheet = ({
                   onClick: close,
                   className: cn("flex h-16 w-full items-center gap-[14px] px-[18px]", ROW_FOCUS),
                   children: [
-                    /* @__PURE__ */ jsx13(AccountAvatar, { account, className: "size-10", radius: "rounded-[10.6px]" }),
-                    /* @__PURE__ */ jsxs10("span", { className: "flex min-w-0 flex-1 flex-col gap-[3px] text-[#212121] dark:text-zinc-100", children: [
-                      /* @__PURE__ */ jsx13("span", { className: "truncate text-[15px] leading-[18px]", children: account.name }),
-                      /* @__PURE__ */ jsx13("span", { className: "truncate text-[12px] font-light leading-[15px]", children: account.email })
+                    /* @__PURE__ */ jsx35(AccountAvatar, { account, className: "size-10", radius: "rounded-[10.6px]" }),
+                    /* @__PURE__ */ jsxs28("span", { className: "flex min-w-0 flex-1 flex-col gap-[3px] text-[#212121] dark:text-zinc-100", children: [
+                      /* @__PURE__ */ jsx35("span", { className: "truncate text-[15px] leading-[18px]", children: account.name }),
+                      /* @__PURE__ */ jsx35("span", { className: "truncate text-[12px] font-light leading-[15px]", children: account.email })
                     ] })
                   ]
                 }
               )
             ] }, account.id)),
-            /* @__PURE__ */ jsx13("span", { className: DIVIDER }),
-            /* @__PURE__ */ jsxs10(
+            /* @__PURE__ */ jsx35("span", { className: DIVIDER }),
+            /* @__PURE__ */ jsxs28(
               "a",
               {
                 href: addAccountHref,
@@ -5110,23 +7687,23 @@ var AccountSheet = ({
                 onClick: close,
                 className: cn("flex h-[60px] w-full items-center gap-[14px] px-[18px] text-[#212121] dark:text-zinc-100", ROW_FOCUS),
                 children: [
-                  /* @__PURE__ */ jsx13("span", { className: "flex size-[30px] shrink-0 items-center justify-center rounded-full bg-[#f6f6f8] dark:bg-zinc-800", children: /* @__PURE__ */ jsx13(PlusGlyph, {}) }),
-                  /* @__PURE__ */ jsx13("span", { className: "min-w-0 flex-1 truncate text-[15px] leading-[18px]", children: t("userAccount.addAnotherAccountRow") })
+                  /* @__PURE__ */ jsx35("span", { className: "flex size-[30px] shrink-0 items-center justify-center rounded-full bg-[#f6f6f8] dark:bg-zinc-800", children: /* @__PURE__ */ jsx35(PlusGlyph, {}) }),
+                  /* @__PURE__ */ jsx35("span", { className: "min-w-0 flex-1 truncate text-[15px] leading-[18px]", children: t("userAccount.addAnotherAccountRow") })
                 ]
               }
             )
           ] })
         ] }),
-        /* @__PURE__ */ jsx13("div", { className: CARD, children: settingsHref ? /* @__PURE__ */ jsx13("a", { href: settingsHref, onClick: onSettingsClick, className: cn("block w-full", ROW_FOCUS), children: manageRow }) : /* @__PURE__ */ jsx13("button", { type: "button", onClick: onSettingsClick, className: cn("block w-full", ROW_FOCUS), children: manageRow }) }),
-        /* @__PURE__ */ jsx13("div", { className: cn(CARD, "p-[14px]"), children: /* @__PURE__ */ jsx13(NitxAppsGrid, { authUser, onSelect: close }) }),
-        /* @__PURE__ */ jsx13("div", { className: CARD, children: /* @__PURE__ */ jsx13("button", { type: "button", onClick: onSignOut, className: cn("block w-full", ROW_FOCUS), children: /* @__PURE__ */ jsx13(ActionRow, { icon: /* @__PURE__ */ jsx13(SignOutGlyph, {}), label: t("userAccount.signOut"), className: "text-[#f44336]" }) }) })
+        /* @__PURE__ */ jsx35("div", { className: CARD, children: settingsHref ? /* @__PURE__ */ jsx35("a", { href: settingsHref, onClick: onSettingsClick, className: cn("block w-full", ROW_FOCUS), children: manageRow }) : /* @__PURE__ */ jsx35("button", { type: "button", onClick: onSettingsClick, className: cn("block w-full", ROW_FOCUS), children: manageRow }) }),
+        /* @__PURE__ */ jsx35("div", { className: cn(CARD, "p-[14px]"), children: /* @__PURE__ */ jsx35(NitxAppsGrid, { authUser, onSelect: close }) }),
+        /* @__PURE__ */ jsx35("div", { className: CARD, children: /* @__PURE__ */ jsx35("button", { type: "button", onClick: onSignOut, className: cn("block w-full", ROW_FOCUS), children: /* @__PURE__ */ jsx35(ActionRow, { icon: /* @__PURE__ */ jsx35(SignOutGlyph, {}), label: t("userAccount.signOut"), className: "text-[#f44336]" }) }) })
       ]
     }
   ) }) });
 };
 
 // src/components/user-account/account.tsx
-import { Fragment as Fragment2, jsx as jsx14, jsxs as jsxs11 } from "react/jsx-runtime";
+import { Fragment as Fragment6, jsx as jsx36, jsxs as jsxs29 } from "react/jsx-runtime";
 var assertAuthCallbackUrl = (value) => {
   if (typeof value !== "string" || value.trim().length === 0) {
     throw new Error(
@@ -5173,16 +7750,16 @@ var UserAccount = ({
   showDeleteAccount
 }) => {
   const { t } = useNitxUiTranslation();
-  const [onOpen, setOnOpen] = useState5(false);
-  const [isMounted, setIsMounted] = useState5(false);
-  const [isMobile, setIsMobile] = useState5(false);
-  const [sheetOpen, setSheetOpen] = useState5(false);
-  const sheetTrigger = useRef(null);
-  const [internalPreferencesOpen, setInternalPreferencesOpen] = useState5(false);
+  const [onOpen, setOnOpen] = useState9(false);
+  const [isMounted, setIsMounted] = useState9(false);
+  const [isMobile, setIsMobile] = useState9(false);
+  const [sheetOpen, setSheetOpen] = useState9(false);
+  const sheetTrigger = useRef3(null);
+  const [internalPreferencesOpen, setInternalPreferencesOpen] = useState9(false);
   const isPreferencesModalOpen = preferencesOpen !== void 0 ? preferencesOpen : internalPreferencesOpen;
   const handlePreferencesOpenChange = onPreferencesOpenChange || setInternalPreferencesOpen;
   const router = useRouter();
-  useEffect4(() => {
+  useEffect8(() => {
     setIsMounted(true);
     const checkMobile = () => {
       setIsMobile(window.innerWidth < 768);
@@ -5225,7 +7802,7 @@ var UserAccount = ({
     imageUrl: resolveAvatarUrl(account.imageUrl, avatarBaseUrl),
     href: accountHref(account)
   });
-  const preferencesModal = /* @__PURE__ */ jsx14(
+  const preferencesModal = /* @__PURE__ */ jsx36(
     AccountPreferencesModal,
     {
       open: isPreferencesModalOpen,
@@ -5250,8 +7827,8 @@ var UserAccount = ({
     }
   );
   if (isMobile) {
-    return /* @__PURE__ */ jsxs11("div", { className: "relative w-full", children: [
-      /* @__PURE__ */ jsx14(
+    return /* @__PURE__ */ jsxs29("div", { className: "relative w-full", children: [
+      /* @__PURE__ */ jsx36(
         "button",
         {
           ref: sheetTrigger,
@@ -5261,13 +7838,13 @@ var UserAccount = ({
           "aria-label": t("userAccount.title"),
           onClick: () => setSheetOpen(true),
           className: "mx-auto block rounded-[10px] outline-none focus-visible:ring-2 focus-visible:ring-primary",
-          children: /* @__PURE__ */ jsxs11(Avatar, { className: "rounded-[10px] size-10 overflow-clip cursor-pointer", children: [
-            /* @__PURE__ */ jsx14(AvatarImage, { src: resolveAvatarUrl(activeAccount?.imageUrl, avatarBaseUrl) }),
-            /* @__PURE__ */ jsx14(AvatarFallback, { className: "rounded-none bg-primary dark:text-zinc-900 text-white ", children: `${activeAccount.name.split(" ").slice(0, 2).map((n) => n?.[0]?.toUpperCase() || "").join("")}` })
+          children: /* @__PURE__ */ jsxs29(Avatar, { className: "rounded-[10px] size-10 overflow-clip cursor-pointer", children: [
+            /* @__PURE__ */ jsx36(AvatarImage, { src: resolveAvatarUrl(activeAccount?.imageUrl, avatarBaseUrl) }),
+            /* @__PURE__ */ jsx36(AvatarFallback, { className: "rounded-none bg-primary dark:text-zinc-900 text-white ", children: `${activeAccount.name.split(" ").slice(0, 2).map((n) => n?.[0]?.toUpperCase() || "").join("")}` })
           ] })
         }
       ),
-      /* @__PURE__ */ jsx14(
+      /* @__PURE__ */ jsx36(
         AccountSheet,
         {
           open: sheetOpen,
@@ -5291,20 +7868,20 @@ var UserAccount = ({
       preferencesModal
     ] });
   }
-  return /* @__PURE__ */ jsxs11("div", { className: "relative w-full", children: [
-    /* @__PURE__ */ jsxs11(DropdownMenu, { onOpenChange: () => setOnOpen(!onOpen), children: [
-      /* @__PURE__ */ jsx14(DropdownMenuTrigger, { asChild: true, children: shouldShowCompact ? /* @__PURE__ */ jsxs11(
+  return /* @__PURE__ */ jsxs29("div", { className: "relative w-full", children: [
+    /* @__PURE__ */ jsxs29(DropdownMenu, { onOpenChange: () => setOnOpen(!onOpen), children: [
+      /* @__PURE__ */ jsx36(DropdownMenuTrigger, { asChild: true, children: shouldShowCompact ? /* @__PURE__ */ jsxs29(
         Avatar,
         {
           className: cn(
             "rounded-[10px] size-10 lg:size-[40px] overflow-clip cursor-pointer mx-auto"
           ),
           children: [
-            /* @__PURE__ */ jsx14(AvatarImage, { src: resolveAvatarUrl(activeAccount?.imageUrl, avatarBaseUrl) }),
-            /* @__PURE__ */ jsx14(AvatarFallback, { className: "rounded-none bg-primary dark:text-zinc-900 text-white ", children: `${activeAccount.name.split(" ").slice(0, 2).map((n) => n?.[0]?.toUpperCase() || "").join("")}` })
+            /* @__PURE__ */ jsx36(AvatarImage, { src: resolveAvatarUrl(activeAccount?.imageUrl, avatarBaseUrl) }),
+            /* @__PURE__ */ jsx36(AvatarFallback, { className: "rounded-none bg-primary dark:text-zinc-900 text-white ", children: `${activeAccount.name.split(" ").slice(0, 2).map((n) => n?.[0]?.toUpperCase() || "").join("")}` })
           ]
         }
-      ) : /* @__PURE__ */ jsxs11(
+      ) : /* @__PURE__ */ jsxs29(
         "div",
         {
           className: cn(
@@ -5312,25 +7889,25 @@ var UserAccount = ({
             onOpen && "border-primary"
           ),
           children: [
-            /* @__PURE__ */ jsxs11(
+            /* @__PURE__ */ jsxs29(
               Avatar,
               {
                 className: cn(
                   "rounded-[10px] corner-squircle size-10 lg:size-12 overflow-clip shrink-0"
                 ),
                 children: [
-                  /* @__PURE__ */ jsx14(AvatarImage, { src: resolveAvatarUrl(activeAccount?.imageUrl, avatarBaseUrl) }),
-                  /* @__PURE__ */ jsx14(AvatarFallback, { className: "rounded-none bg-primary text-white ", children: `${activeAccount.name.split(" ").slice(0, 2).map((n) => n?.[0]?.toUpperCase() || "").join("")}` })
+                  /* @__PURE__ */ jsx36(AvatarImage, { src: resolveAvatarUrl(activeAccount?.imageUrl, avatarBaseUrl) }),
+                  /* @__PURE__ */ jsx36(AvatarFallback, { className: "rounded-none bg-primary text-white ", children: `${activeAccount.name.split(" ").slice(0, 2).map((n) => n?.[0]?.toUpperCase() || "").join("")}` })
                 ]
               }
             ),
-            /* @__PURE__ */ jsxs11("div", { className: "w-full hidden lg:flex items-center gap-2 min-w-0", children: [
-              /* @__PURE__ */ jsxs11("div", { className: "w-full flex flex-col gap-0.5 min-w-0", children: [
-                /* @__PURE__ */ jsx14("span", { className: "text-sm max-w-[80%] truncate ", children: activeAccount.name }),
-                /* @__PURE__ */ jsx14("p", { className: "text-xs max-w-[80%] truncate text-zinc-500 dark:text-zinc-400", children: activeAccount.email })
+            /* @__PURE__ */ jsxs29("div", { className: "w-full hidden lg:flex items-center gap-2 min-w-0", children: [
+              /* @__PURE__ */ jsxs29("div", { className: "w-full flex flex-col gap-0.5 min-w-0", children: [
+                /* @__PURE__ */ jsx36("span", { className: "text-sm max-w-[80%] truncate ", children: activeAccount.name }),
+                /* @__PURE__ */ jsx36("p", { className: "text-xs max-w-[80%] truncate text-zinc-500 dark:text-zinc-400", children: activeAccount.email })
               ] }),
-              /* @__PURE__ */ jsx14("div", { children: /* @__PURE__ */ jsx14(
-                ChevronDown2,
+              /* @__PURE__ */ jsx36("div", { children: /* @__PURE__ */ jsx36(
+                ChevronDown3,
                 {
                   className: cn(
                     "size-4 transition ease-linear duration-300",
@@ -5342,7 +7919,7 @@ var UserAccount = ({
           ]
         }
       ) }),
-      /* @__PURE__ */ jsxs11(
+      /* @__PURE__ */ jsxs29(
         DropdownMenuContent,
         {
           style: {
@@ -5354,35 +7931,35 @@ var UserAccount = ({
           ),
           children: [
             sortedAccounts.map(
-              (account) => account.active ? /* @__PURE__ */ jsxs11(
+              (account) => account.active ? /* @__PURE__ */ jsxs29(
                 DropdownMenuItem,
                 {
                   className: "w-full h-auto p-2 rounded-[12px] corner-squircle flex items-center gap-2.5 hover:bg-zinc-100 dark:hover:bg-zinc-700/60 cursor-pointer transition duration-300",
                   children: [
-                    /* @__PURE__ */ jsxs11(Avatar, { className: "rounded-[8px] corner-squircle size-8 shrink-0", children: [
-                      /* @__PURE__ */ jsx14(
+                    /* @__PURE__ */ jsxs29(Avatar, { className: "rounded-[8px] corner-squircle size-8 shrink-0", children: [
+                      /* @__PURE__ */ jsx36(
                         AvatarImage,
                         {
                           className: "rounded-[8px] size-8 overflow-clip",
                           src: resolveAvatarUrl(account.imageUrl, avatarBaseUrl)
                         }
                       ),
-                      /* @__PURE__ */ jsx14(AvatarFallback, { className: "rounded-none bg-primary text-white text-xs", children: `${account.name.split(" ").slice(0, 2).map((n) => n?.[0]?.toUpperCase() || "").join("")}` })
+                      /* @__PURE__ */ jsx36(AvatarFallback, { className: "rounded-none bg-primary text-white text-xs", children: `${account.name.split(" ").slice(0, 2).map((n) => n?.[0]?.toUpperCase() || "").join("")}` })
                     ] }),
-                    /* @__PURE__ */ jsxs11("div", { className: "w-full flex flex-col gap-0.5 min-w-0", children: [
-                      /* @__PURE__ */ jsx14("span", { className: "text-sm font-medium truncate", children: account.name }),
-                      /* @__PURE__ */ jsx14("p", { className: "text-xs text-zinc-500 dark:text-zinc-400 truncate", children: account.email })
+                    /* @__PURE__ */ jsxs29("div", { className: "w-full flex flex-col gap-0.5 min-w-0", children: [
+                      /* @__PURE__ */ jsx36("span", { className: "text-sm font-medium truncate", children: account.name }),
+                      /* @__PURE__ */ jsx36("p", { className: "text-xs text-zinc-500 dark:text-zinc-400 truncate", children: account.email })
                     ] }),
-                    /* @__PURE__ */ jsx14(BadgeCheck, { className: "w-4 h-4 mr-1 shrink-0 text-white fill-primary" })
+                    /* @__PURE__ */ jsx36(BadgeCheck, { className: "w-4 h-4 mr-1 shrink-0 text-white fill-primary" })
                   ]
                 },
                 account.id
-              ) : /* @__PURE__ */ jsx14(
+              ) : /* @__PURE__ */ jsx36(
                 DropdownMenuItem,
                 {
                   className: "w-full h-auto p-2 rounded-[12px] corner-squircle flex items-center gap-2.5 hover:bg-zinc-100 dark:hover:bg-zinc-700/60 cursor-pointer transition duration-300",
                   asChild: true,
-                  children: /* @__PURE__ */ jsxs11(
+                  children: /* @__PURE__ */ jsxs29(
                     "a",
                     {
                       href: accountHref(account),
@@ -5394,19 +7971,19 @@ var UserAccount = ({
                         width: "100%"
                       },
                       children: [
-                        /* @__PURE__ */ jsxs11(Avatar, { className: "rounded-[8px] corner-squircle size-8 shrink-0", children: [
-                          /* @__PURE__ */ jsx14(
+                        /* @__PURE__ */ jsxs29(Avatar, { className: "rounded-[8px] corner-squircle size-8 shrink-0", children: [
+                          /* @__PURE__ */ jsx36(
                             AvatarImage,
                             {
                               className: "rounded-[8px] size-8 overflow-clip",
                               src: resolveAvatarUrl(account.imageUrl, avatarBaseUrl)
                             }
                           ),
-                          /* @__PURE__ */ jsx14(AvatarFallback, { className: "rounded-none bg-primary text-white text-xs", children: `${account.name.split(" ").slice(0, 2).map((n) => n?.[0]?.toUpperCase() || "").join("")}` })
+                          /* @__PURE__ */ jsx36(AvatarFallback, { className: "rounded-none bg-primary text-white text-xs", children: `${account.name.split(" ").slice(0, 2).map((n) => n?.[0]?.toUpperCase() || "").join("")}` })
                         ] }),
-                        /* @__PURE__ */ jsxs11("div", { className: "w-full flex flex-col gap-0.5 min-w-0", children: [
-                          /* @__PURE__ */ jsx14("span", { className: "text-sm font-medium truncate", children: account.name }),
-                          /* @__PURE__ */ jsx14("p", { className: "text-xs text-zinc-500 dark:text-zinc-400 truncate", children: account.email })
+                        /* @__PURE__ */ jsxs29("div", { className: "w-full flex flex-col gap-0.5 min-w-0", children: [
+                          /* @__PURE__ */ jsx36("span", { className: "text-sm font-medium truncate", children: account.name }),
+                          /* @__PURE__ */ jsx36("p", { className: "text-xs text-zinc-500 dark:text-zinc-400 truncate", children: account.email })
                         ] })
                       ]
                     }
@@ -5415,25 +7992,25 @@ var UserAccount = ({
                 account.id
               )
             ),
-            /* @__PURE__ */ jsx14(
+            /* @__PURE__ */ jsx36(
               DropdownMenuItem,
               {
                 asChild: true,
                 className: "w-full dark:hover:bg-zinc-700/60 hover:bg-zinc-100 rounded-lg py-3 px-4 mb-1 gap-2.5 cursor-pointer text-sm font-normal text-zinc-800 dark:text-zinc-200",
-                children: /* @__PURE__ */ jsxs11(
+                children: /* @__PURE__ */ jsxs29(
                   Link2,
                   {
                     target: "_blank",
                     href: addAccountHref,
                     children: [
-                      /* @__PURE__ */ jsx14(PlusSquare, { className: "w-4 h-4 stroke-[1.5]" }),
-                      /* @__PURE__ */ jsx14("span", { children: t("userAccount.addAnotherAccount") })
+                      /* @__PURE__ */ jsx36(PlusSquare, { className: "w-4 h-4 stroke-[1.5]" }),
+                      /* @__PURE__ */ jsx36("span", { children: t("userAccount.addAnotherAccount") })
                     ]
                   }
                 )
               }
             ),
-            /* @__PURE__ */ jsx14(
+            /* @__PURE__ */ jsx36(
               DropdownMenuItem,
               {
                 onClick: handleSettingsClick,
@@ -5446,24 +8023,24 @@ var UserAccount = ({
                 },
                 className: "w-full dark:hover:bg-zinc-700/60 hover:bg-zinc-100 rounded-lg py-3 px-4 mb-1 gap-2.5 cursor-pointer text-sm font-normal text-zinc-800 dark:text-zinc-200 flex items-center",
                 asChild: !!settingsHref,
-                children: settingsHref ? /* @__PURE__ */ jsxs11(Link2, { href: settingsHref, children: [
-                  /* @__PURE__ */ jsx14(Settings, { className: "w-4 h-4 stroke-[1.5]" }),
-                  /* @__PURE__ */ jsx14("span", { children: t("userAccount.settings") || "Settings" })
-                ] }) : /* @__PURE__ */ jsxs11(Fragment2, { children: [
-                  /* @__PURE__ */ jsx14(Settings, { className: "w-4 h-4 stroke-[1.5]" }),
-                  /* @__PURE__ */ jsx14("span", { children: t("userAccount.settings") || "Settings" })
+                children: settingsHref ? /* @__PURE__ */ jsxs29(Link2, { href: settingsHref, children: [
+                  /* @__PURE__ */ jsx36(Settings, { className: "w-4 h-4 stroke-[1.5]" }),
+                  /* @__PURE__ */ jsx36("span", { children: t("userAccount.settings") || "Settings" })
+                ] }) : /* @__PURE__ */ jsxs29(Fragment6, { children: [
+                  /* @__PURE__ */ jsx36(Settings, { className: "w-4 h-4 stroke-[1.5]" }),
+                  /* @__PURE__ */ jsx36("span", { children: t("userAccount.settings") || "Settings" })
                 ] })
               }
             ),
-            /* @__PURE__ */ jsx14(DropdownMenuSeparator, {}),
-            /* @__PURE__ */ jsxs11(
+            /* @__PURE__ */ jsx36(DropdownMenuSeparator, {}),
+            /* @__PURE__ */ jsxs29(
               DropdownMenuItem,
               {
                 onClick: handleSignOut,
                 className: "w-full flex justify-start py-3 px-4 gap-2.5 items-center transition ease-in-out text-sm rounded-lg text-red-500 hover:bg-zinc-100 dark:hover:bg-zinc-700/60 cursor-pointer",
                 children: [
-                  /* @__PURE__ */ jsx14(LogOut, { className: "w-4 h-4 stroke-[1.5] text-red-500" }),
-                  /* @__PURE__ */ jsx14("span", { className: "text-red-500", children: t("userAccount.signOut") })
+                  /* @__PURE__ */ jsx36(LogOut, { className: "w-4 h-4 stroke-[1.5] text-red-500" }),
+                  /* @__PURE__ */ jsx36("span", { className: "text-red-500", children: t("userAccount.signOut") })
                 ]
               }
             )
@@ -5475,294 +8052,18 @@ var UserAccount = ({
   ] });
 };
 
-// src/components/space-selector/context.tsx
-import {
-  createContext,
-  useContext,
-  useState as useState6,
-  useEffect as useEffect5,
-  useCallback,
-  useMemo as useMemo3
-} from "react";
-
-// src/components/space-selector/lib/space-recent.ts
-var SPACE_RECENT_STORAGE_PREFIX = "nitx_space_last_used_";
-var SPACE_RECENT_EVENT_NAME = "nitx-space-recent-updated";
-function getSpaceIdentifier(space) {
-  if (!space) return "";
-  return space.space_uuid || space.proxyId || space.uuid || "";
-}
-function getRecentSpacesStorageKey(authUser) {
-  const normalized = authUser !== void 0 && authUser !== null && String(authUser).trim() !== "" ? String(authUser).trim() : "default";
-  return `${SPACE_RECENT_STORAGE_PREFIX}${normalized}`;
-}
-function getRecentSpacesMap(authUser) {
-  if (typeof window === "undefined") {
-    return {};
-  }
-  try {
-    const key = getRecentSpacesStorageKey(authUser);
-    const raw = window.localStorage.getItem(key);
-    if (!raw) return {};
-    const parsed = JSON.parse(raw);
-    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
-      return parsed;
-    }
-    return {};
-  } catch {
-    return {};
-  }
-}
-function recordSpaceUsage(spaceOrId, authUser, timestamp = Date.now()) {
-  if (typeof window === "undefined" || !spaceOrId) {
-    return {};
-  }
-  const primaryId = typeof spaceOrId === "string" ? spaceOrId : getSpaceIdentifier(spaceOrId);
-  if (!primaryId) return {};
-  try {
-    const key = getRecentSpacesStorageKey(authUser);
-    const currentMap = getRecentSpacesMap(authUser);
-    const updatedMap = {
-      ...currentMap,
-      [primaryId]: timestamp
-    };
-    if (typeof spaceOrId === "object") {
-      if (spaceOrId.space_uuid) updatedMap[spaceOrId.space_uuid] = timestamp;
-      if (spaceOrId.proxyId) updatedMap[spaceOrId.proxyId] = timestamp;
-      if (spaceOrId.uuid) updatedMap[spaceOrId.uuid] = timestamp;
-    }
-    window.localStorage.setItem(key, JSON.stringify(updatedMap));
-    window.dispatchEvent(
-      new CustomEvent(SPACE_RECENT_EVENT_NAME, {
-        detail: { authUser, spaceId: primaryId, timestamp }
-      })
-    );
-    return updatedMap;
-  } catch {
-    return {};
-  }
-}
-function removeSpaceRecent(spaceOrId, authUser) {
-  if (typeof window === "undefined" || !spaceOrId) {
-    return {};
-  }
-  const idsToRemove = [];
-  if (typeof spaceOrId === "string") {
-    idsToRemove.push(spaceOrId);
-  } else {
-    if (spaceOrId.space_uuid) idsToRemove.push(spaceOrId.space_uuid);
-    if (spaceOrId.proxyId) idsToRemove.push(spaceOrId.proxyId);
-    if (spaceOrId.uuid) idsToRemove.push(spaceOrId.uuid);
-  }
-  try {
-    const key = getRecentSpacesStorageKey(authUser);
-    const currentMap = getRecentSpacesMap(authUser);
-    const updatedMap = { ...currentMap };
-    for (const id of idsToRemove) {
-      delete updatedMap[id];
-    }
-    window.localStorage.setItem(key, JSON.stringify(updatedMap));
-    window.dispatchEvent(
-      new CustomEvent(SPACE_RECENT_EVENT_NAME, {
-        detail: { authUser, spaceId: idsToRemove[0] || "", removed: true }
-      })
-    );
-    return updatedMap;
-  } catch {
-    return {};
-  }
-}
-function getSpaceTimestamp(space, recentMap) {
-  let timestamp = 0;
-  if (space.last_used_at) {
-    if (typeof space.last_used_at === "number" && Number.isFinite(space.last_used_at)) {
-      timestamp = space.last_used_at;
-    } else if (typeof space.last_used_at === "string") {
-      const parsed = new Date(space.last_used_at).getTime();
-      if (Number.isFinite(parsed) && parsed > 0) {
-        timestamp = parsed;
-      }
-    }
-  }
-  const candidateIds = [space.space_uuid, space.proxyId, space.uuid].filter(
-    Boolean
-  );
-  for (const id of candidateIds) {
-    const localTime = recentMap[id];
-    if (typeof localTime === "number" && Number.isFinite(localTime) && localTime > timestamp) {
-      timestamp = localTime;
-    }
-  }
-  return timestamp;
-}
-function isSameSpace(a, b) {
-  if (!a || !b) return false;
-  if (a.space_uuid && b.space_uuid && a.space_uuid === b.space_uuid) return true;
-  if (a.proxyId && b.proxyId && a.proxyId === b.proxyId) return true;
-  if (a.uuid && b.uuid && a.uuid === b.uuid) return true;
-  return false;
-}
-function sortSpacesByLastUsed(spaces, recentMap = {}, activeSpace) {
-  if (!spaces || spaces.length === 0) return [];
-  const indexed = spaces.map((space, originalIndex) => {
-    let timestamp = getSpaceTimestamp(space, recentMap);
-    if (isSameSpace(space, activeSpace) && timestamp === 0) {
-      timestamp = 1;
-    }
-    return {
-      space,
-      originalIndex,
-      timestamp
-    };
-  });
-  indexed.sort((a, b) => {
-    if (a.timestamp > 0 && b.timestamp > 0) {
-      if (b.timestamp !== a.timestamp) {
-        return b.timestamp - a.timestamp;
-      }
-      return a.originalIndex - b.originalIndex;
-    }
-    if (a.timestamp > 0 && b.timestamp === 0) {
-      return -1;
-    }
-    if (b.timestamp > 0 && a.timestamp === 0) {
-      return 1;
-    }
-    return a.originalIndex - b.originalIndex;
-  });
-  return indexed.map((item) => item.space);
-}
-
-// src/components/space-selector/context.tsx
-import { jsx as jsx15 } from "react/jsx-runtime";
-var SpaceSelectorContext = createContext(void 0);
-var useOptionalSpaceSelector = () => {
-  return useContext(SpaceSelectorContext);
-};
-var useSpaceSelector = () => {
-  const context = useOptionalSpaceSelector();
-  if (!context) {
-    throw new Error(
-      "useSpaceSelector must be used within a SpaceSelectorProvider"
-    );
-  }
-  return context;
-};
-var SpaceSelectorProvider = ({
-  children,
-  activeSpace,
-  spaces,
-  onSpaceSelect,
-  onRefreshSpaces,
-  authUser,
-  currentUserId,
-  api,
-  isExpanded = true,
-  className,
-  triggerClassName,
-  enableImageUpload = false,
-  isLoading = false,
-  error = null,
-  onFail = () => {
-  }
-}) => {
-  const [activeModal, setActiveModal] = useState6(null);
-  const [modalProps, setModalProps] = useState6({});
-  const [recentMap, setRecentMap] = useState6(
-    () => getRecentSpacesMap(authUser)
-  );
-  useEffect5(() => {
-    setRecentMap(getRecentSpacesMap(authUser));
-    const handleSync = () => {
-      setRecentMap(getRecentSpacesMap(authUser));
-    };
-    if (typeof window !== "undefined") {
-      window.addEventListener(SPACE_RECENT_EVENT_NAME, handleSync);
-      window.addEventListener("storage", handleSync);
-      return () => {
-        window.removeEventListener(SPACE_RECENT_EVENT_NAME, handleSync);
-        window.removeEventListener("storage", handleSync);
-      };
-    }
-  }, [authUser]);
-  useEffect5(() => {
-    if (activeSpace) {
-      const updated = recordSpaceUsage(activeSpace, authUser);
-      setRecentMap(updated);
-    }
-  }, [activeSpace, authUser]);
-  const handleSpaceSelect = useCallback(
-    (space) => {
-      const updated = recordSpaceUsage(space, authUser);
-      setRecentMap(updated);
-      onSpaceSelect(space);
-    },
-    [authUser, onSpaceSelect]
-  );
-  const sortedSpaces = useMemo3(() => {
-    return sortSpacesByLastUsed(spaces, recentMap, activeSpace);
-  }, [spaces, recentMap, activeSpace]);
-  const setModal = (modal) => {
-    setActiveModal(modal);
-    if (modal === null) setModalProps({});
-  };
-  return /* @__PURE__ */ jsx15(
-    SpaceSelectorContext.Provider,
-    {
-      value: {
-        activeSpace,
-        spaces: sortedSpaces,
-        sortedSpaces,
-        rawSpaces: spaces,
-        isExpanded,
-        className,
-        triggerClassName,
-        setActiveSpace: handleSpaceSelect,
-        refreshSpaces: onRefreshSpaces || (() => {
-        }),
-        recordRecentSpace: (space) => {
-          const updated = recordSpaceUsage(space, authUser);
-          setRecentMap(updated);
-        },
-        activeModal,
-        setModal,
-        modalProps,
-        setModalProps,
-        api,
-        authUser,
-        currentUserId,
-        recentMap,
-        enableImageUpload,
-        isLoading,
-        error,
-        onFail
-      },
-      children
-    }
-  );
-};
-
 // src/components/spaces/SpaceBrowser.tsx
-import { useEffect as useEffect6, useState as useState8 } from "react";
+import { useEffect as useEffect9, useState as useState11 } from "react";
 
 // src/components/space-selector/ui/search-input.tsx
 import { SearchIcon } from "lucide-react";
 
 // src/components/space-selector/ui/input.tsx
-import * as React10 from "react";
-
-// src/components/space-selector/lib/utils.ts
-import { clsx as clsx2 } from "clsx";
-import { twMerge as twMerge2 } from "tailwind-merge";
-function cn2(...inputs) {
-  return twMerge2(clsx2(inputs));
-}
-
-// src/components/space-selector/ui/input.tsx
-import { jsx as jsx16 } from "react/jsx-runtime";
-var Input = React10.forwardRef(
+import * as React15 from "react";
+import { jsx as jsx37 } from "react/jsx-runtime";
+var Input2 = React15.forwardRef(
   ({ className, type, ...props }, ref) => {
-    return /* @__PURE__ */ jsx16(
+    return /* @__PURE__ */ jsx37(
       "input",
       {
         type,
@@ -5776,15 +8077,15 @@ var Input = React10.forwardRef(
     );
   }
 );
-Input.displayName = "Input";
+Input2.displayName = "Input";
 
 // src/components/space-selector/ui/search-input.tsx
-import { jsx as jsx17, jsxs as jsxs12 } from "react/jsx-runtime";
+import { jsx as jsx38, jsxs as jsxs30 } from "react/jsx-runtime";
 var SearchInput = (props) => {
   const { t } = useNitxUiTranslation();
-  return /* @__PURE__ */ jsxs12("div", { className: "relative flex-grow", children: [
-    /* @__PURE__ */ jsx17(
-      Input,
+  return /* @__PURE__ */ jsxs30("div", { className: "relative flex-grow", children: [
+    /* @__PURE__ */ jsx38(
+      Input2,
       {
         type: "search",
         placeholder: props.placeholder ?? t("searchInput.placeholder"),
@@ -5792,7 +8093,7 @@ var SearchInput = (props) => {
         ...props
       }
     ),
-    /* @__PURE__ */ jsx17(SearchIcon, { className: "w-4 h-4 absolute top-1/2 end-4 -translate-y-1/2 text-neutral-400 dark:text-neutral-500" })
+    /* @__PURE__ */ jsx38(SearchIcon, { className: "w-4 h-4 absolute top-1/2 end-4 -translate-y-1/2 text-neutral-400 dark:text-neutral-500" })
   ] });
 };
 var search_input_default = SearchInput;
@@ -5801,9 +8102,9 @@ var search_input_default = SearchInput;
 import { SquarePlusIcon } from "lucide-react";
 
 // src/components/space-selector/ui/card.tsx
-import * as React11 from "react";
-import { jsx as jsx18 } from "react/jsx-runtime";
-var Card = React11.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx18(
+import * as React16 from "react";
+import { jsx as jsx39 } from "react/jsx-runtime";
+var Card = React16.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx39(
   "div",
   {
     ref,
@@ -5815,7 +8116,7 @@ var Card = React11.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ 
   }
 ));
 Card.displayName = "Card";
-var CardHeader = React11.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx18(
+var CardHeader = React16.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx39(
   "div",
   {
     ref,
@@ -5824,7 +8125,7 @@ var CardHeader = React11.forwardRef(({ className, ...props }, ref) => /* @__PURE
   }
 ));
 CardHeader.displayName = "CardHeader";
-var CardTitle = React11.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx18(
+var CardTitle = React16.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx39(
   "div",
   {
     ref,
@@ -5836,7 +8137,7 @@ var CardTitle = React11.forwardRef(({ className, ...props }, ref) => /* @__PURE_
   }
 ));
 CardTitle.displayName = "CardTitle";
-var CardDescription = React11.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx18(
+var CardDescription = React16.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx39(
   "div",
   {
     ref,
@@ -5845,9 +8146,9 @@ var CardDescription = React11.forwardRef(({ className, ...props }, ref) => /* @_
   }
 ));
 CardDescription.displayName = "CardDescription";
-var CardContent = React11.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx18("div", { ref, className: cn2("p-6 pt-0", className), ...props }));
+var CardContent = React16.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx39("div", { ref, className: cn2("p-6 pt-0", className), ...props }));
 CardContent.displayName = "CardContent";
-var CardFooter = React11.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx18(
+var CardFooter = React16.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx39(
   "div",
   {
     ref,
@@ -5861,13 +8162,13 @@ CardFooter.displayName = "CardFooter";
 import { MoreHorizontal, Pen, Trash2 as Trash22, Users2 } from "lucide-react";
 
 // src/components/space-selector/ui/dropdown-menu.tsx
-import * as React12 from "react";
+import * as React17 from "react";
 import * as DropdownMenuPrimitive2 from "@radix-ui/react-dropdown-menu";
-import { Check as Check4, ChevronRight as ChevronRight4, Circle as Circle2 } from "lucide-react";
-import { jsx as jsx19, jsxs as jsxs13 } from "react/jsx-runtime";
+import { Check as Check5, ChevronRight as ChevronRight4, Circle as Circle2 } from "lucide-react";
+import { jsx as jsx40, jsxs as jsxs31 } from "react/jsx-runtime";
 var DropdownMenu2 = DropdownMenuPrimitive2.Root;
 var DropdownMenuTrigger2 = DropdownMenuPrimitive2.Trigger;
-var DropdownMenuSubTrigger2 = React12.forwardRef(({ className, inset, children, ...props }, ref) => /* @__PURE__ */ jsxs13(
+var DropdownMenuSubTrigger2 = React17.forwardRef(({ className, inset, children, ...props }, ref) => /* @__PURE__ */ jsxs31(
   DropdownMenuPrimitive2.SubTrigger,
   {
     ref,
@@ -5879,12 +8180,12 @@ var DropdownMenuSubTrigger2 = React12.forwardRef(({ className, inset, children, 
     ...props,
     children: [
       children,
-      /* @__PURE__ */ jsx19(ChevronRight4, { className: "ml-auto" })
+      /* @__PURE__ */ jsx40(ChevronRight4, { className: "ml-auto" })
     ]
   }
 ));
 DropdownMenuSubTrigger2.displayName = DropdownMenuPrimitive2.SubTrigger.displayName;
-var DropdownMenuSubContent2 = React12.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx19(
+var DropdownMenuSubContent2 = React17.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx40(
   DropdownMenuPrimitive2.SubContent,
   {
     ref,
@@ -5896,7 +8197,7 @@ var DropdownMenuSubContent2 = React12.forwardRef(({ className, ...props }, ref) 
   }
 ));
 DropdownMenuSubContent2.displayName = DropdownMenuPrimitive2.SubContent.displayName;
-var DropdownMenuContent2 = React12.forwardRef(({ className, sideOffset = 4, ...props }, ref) => /* @__PURE__ */ jsx19(DropdownMenuPrimitive2.Portal, { children: /* @__PURE__ */ jsx19(
+var DropdownMenuContent2 = React17.forwardRef(({ className, sideOffset = 4, ...props }, ref) => /* @__PURE__ */ jsx40(DropdownMenuPrimitive2.Portal, { children: /* @__PURE__ */ jsx40(
   DropdownMenuPrimitive2.Content,
   {
     ref,
@@ -5910,7 +8211,7 @@ var DropdownMenuContent2 = React12.forwardRef(({ className, sideOffset = 4, ...p
   }
 ) }));
 DropdownMenuContent2.displayName = DropdownMenuPrimitive2.Content.displayName;
-var DropdownMenuItem2 = React12.forwardRef(({ className, inset, ...props }, ref) => /* @__PURE__ */ jsx19(
+var DropdownMenuItem2 = React17.forwardRef(({ className, inset, ...props }, ref) => /* @__PURE__ */ jsx40(
   DropdownMenuPrimitive2.Item,
   {
     ref,
@@ -5923,7 +8224,7 @@ var DropdownMenuItem2 = React12.forwardRef(({ className, inset, ...props }, ref)
   }
 ));
 DropdownMenuItem2.displayName = DropdownMenuPrimitive2.Item.displayName;
-var DropdownMenuCheckboxItem2 = React12.forwardRef(({ className, children, checked, ...props }, ref) => /* @__PURE__ */ jsxs13(
+var DropdownMenuCheckboxItem2 = React17.forwardRef(({ className, children, checked, ...props }, ref) => /* @__PURE__ */ jsxs31(
   DropdownMenuPrimitive2.CheckboxItem,
   {
     ref,
@@ -5934,13 +8235,13 @@ var DropdownMenuCheckboxItem2 = React12.forwardRef(({ className, children, check
     checked,
     ...props,
     children: [
-      /* @__PURE__ */ jsx19("span", { className: "absolute left-2 flex h-3.5 w-3.5 items-center justify-center", children: /* @__PURE__ */ jsx19(DropdownMenuPrimitive2.ItemIndicator, { children: /* @__PURE__ */ jsx19(Check4, { className: "h-4 w-4" }) }) }),
+      /* @__PURE__ */ jsx40("span", { className: "absolute left-2 flex h-3.5 w-3.5 items-center justify-center", children: /* @__PURE__ */ jsx40(DropdownMenuPrimitive2.ItemIndicator, { children: /* @__PURE__ */ jsx40(Check5, { className: "h-4 w-4" }) }) }),
       children
     ]
   }
 ));
 DropdownMenuCheckboxItem2.displayName = DropdownMenuPrimitive2.CheckboxItem.displayName;
-var DropdownMenuRadioItem2 = React12.forwardRef(({ className, children, ...props }, ref) => /* @__PURE__ */ jsxs13(
+var DropdownMenuRadioItem2 = React17.forwardRef(({ className, children, ...props }, ref) => /* @__PURE__ */ jsxs31(
   DropdownMenuPrimitive2.RadioItem,
   {
     ref,
@@ -5950,13 +8251,13 @@ var DropdownMenuRadioItem2 = React12.forwardRef(({ className, children, ...props
     ),
     ...props,
     children: [
-      /* @__PURE__ */ jsx19("span", { className: "absolute left-2 flex h-3.5 w-3.5 items-center justify-center", children: /* @__PURE__ */ jsx19(DropdownMenuPrimitive2.ItemIndicator, { children: /* @__PURE__ */ jsx19(Circle2, { className: "h-2 w-2 fill-current" }) }) }),
+      /* @__PURE__ */ jsx40("span", { className: "absolute left-2 flex h-3.5 w-3.5 items-center justify-center", children: /* @__PURE__ */ jsx40(DropdownMenuPrimitive2.ItemIndicator, { children: /* @__PURE__ */ jsx40(Circle2, { className: "h-2 w-2 fill-current" }) }) }),
       children
     ]
   }
 ));
 DropdownMenuRadioItem2.displayName = DropdownMenuPrimitive2.RadioItem.displayName;
-var DropdownMenuLabel2 = React12.forwardRef(({ className, inset, ...props }, ref) => /* @__PURE__ */ jsx19(
+var DropdownMenuLabel2 = React17.forwardRef(({ className, inset, ...props }, ref) => /* @__PURE__ */ jsx40(
   DropdownMenuPrimitive2.Label,
   {
     ref,
@@ -5969,7 +8270,7 @@ var DropdownMenuLabel2 = React12.forwardRef(({ className, inset, ...props }, ref
   }
 ));
 DropdownMenuLabel2.displayName = DropdownMenuPrimitive2.Label.displayName;
-var DropdownMenuSeparator2 = React12.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx19(
+var DropdownMenuSeparator2 = React17.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx40(
   DropdownMenuPrimitive2.Separator,
   {
     ref,
@@ -5985,7 +8286,7 @@ var DropdownMenuShortcut2 = ({
   className,
   ...props
 }) => {
-  return /* @__PURE__ */ jsx19(
+  return /* @__PURE__ */ jsx40(
     "span",
     {
       className: cn("ml-auto text-xs tracking-widest opacity-60", className),
@@ -5996,202 +8297,24 @@ var DropdownMenuShortcut2 = ({
 DropdownMenuShortcut2.displayName = "DropdownMenuShortcut";
 
 // src/components/space-selector/components/SpaceCard.tsx
-import { useState as useState7 } from "react";
-import { toast as toast2 } from "sonner";
-
-// src/components/space-selector/components/SpaceAvatar.tsx
-import { useMemo as useMemo4 } from "react";
-import { Building2 } from "lucide-react";
-
-// src/components/space-selector/lib/space-avatar-utils.ts
-var getSpaceImageUrl = (space, overrideUrl) => {
-  if (overrideUrl) return overrideUrl;
-  if (!space) return void 0;
-  return space.avatar || space.image || space.image_url || space.icon || void 0;
-};
-var getSpaceInitials = (name) => {
-  if (!name) return "SP";
-  const trimmed = name.trim();
-  if (!trimmed) return "SP";
-  const words = trimmed.split(/\s+/).filter(Boolean);
-  if (words.length >= 2) {
-    return (words[0][0] + words[1][0]).toUpperCase();
-  }
-  return trimmed.slice(0, 2).toUpperCase();
-};
-
-// src/components/space-selector/components/SpaceAvatar.tsx
-import { jsx as jsx20, jsxs as jsxs14 } from "react/jsx-runtime";
-var sizeClasses = {
-  xs: "size-4 rounded-sm corner-squircle",
-  sm: "size-6 rounded-md corner-squircle",
-  md: "size-10 lg:size-[50px] rounded-lg corner-squircle",
-  lg: "w-[70px] h-[70px] rounded-2xl corner-squircle",
-  xl: "w-[72px] h-[72px] rounded-2xl corner-squircle",
-  custom: ""
-};
-var SpaceAvatar = ({
-  space,
-  name,
-  spaceName,
-  imageUrl,
-  className,
-  imageClassName,
-  fallbackClassName,
-  size = "md",
-  fallbackType = "initials"
-}) => {
-  const effectiveName = name || spaceName || space?.name || "";
-  const effectiveImageUrl = useMemo4(
-    () => getSpaceImageUrl(space, imageUrl),
-    [space, imageUrl]
-  );
-  const initials2 = useMemo4(() => getSpaceInitials(effectiveName), [effectiveName]);
-  const sizeClass = sizeClasses[size];
-  return /* @__PURE__ */ jsxs14(
-    Avatar,
-    {
-      className: cn2(
-        "relative shrink-0 overflow-hidden select-none flex items-center justify-center font-semibold tracking-tight",
-        fallbackType === "cardBuilding" ? "bg-[#007AFF1A] shadow-none" : "shadow-sm bg-neutral-900 text-white dark:bg-secondary dark:text-white",
-        sizeClass,
-        className
-      ),
-      children: [
-        effectiveImageUrl ? /* @__PURE__ */ jsx20(
-          AvatarImage,
-          {
-            src: effectiveImageUrl,
-            alt: effectiveName || "Space",
-            className: cn2("h-full w-full object-cover", imageClassName)
-          }
-        ) : null,
-        /* @__PURE__ */ jsx20(
-          AvatarFallback,
-          {
-            className: cn2(
-              "h-full w-full flex items-center justify-center !rounded-none font-semibold",
-              fallbackType === "cardBuilding" ? "bg-transparent text-primary" : "bg-neutral-900 text-white dark:bg-secondary dark:text-white",
-              fallbackClassName
-            ),
-            children: fallbackType === "initials" ? /* @__PURE__ */ jsx20("span", { children: initials2 }) : fallbackType === "icon" ? /* @__PURE__ */ jsx20(Building2, { className: "w-1/2 h-1/2 stroke-[1.8] text-white" }) : /* @__PURE__ */ jsxs14(
-              "svg",
-              {
-                xmlns: "http://www.w3.org/2000/svg",
-                width: "55",
-                height: "55",
-                viewBox: "0 0 55 55",
-                fill: "none",
-                className: "w-full h-full",
-                children: [
-                  /* @__PURE__ */ jsx20("rect", { width: "55", height: "55", rx: "13", fill: "#007AFF", fillOpacity: "0.1" }),
-                  /* @__PURE__ */ jsx20(
-                    "path",
-                    {
-                      d: "M32.6371 26.7579L32.7808 26.279L32.7808 26.279L32.6371 26.7579ZM23.3335 24.7502C23.0574 24.7502 22.8335 24.974 22.8335 25.2502C22.8335 25.5263 23.0574 25.7502 23.3335 25.7502V24.7502ZM26.0835 25.7502C26.3596 25.7502 26.5835 25.5263 26.5835 25.2502C26.5835 24.974 26.3596 24.7502 26.0835 24.7502V25.7502ZM23.3335 28.4168C23.0574 28.4168 22.8335 28.6407 22.8335 28.9168C22.8335 29.193 23.0574 29.4168 23.3335 29.4168V28.4168ZM26.0835 29.4168C26.3596 29.4168 26.5835 29.193 26.5835 28.9168C26.5835 28.6407 26.3596 28.4168 26.0835 28.4168V29.4168ZM22.6853 32.852L22.3318 32.4984L22.3318 32.4984L22.6853 32.852ZM17.8335 36.6668C17.5574 36.6668 17.3335 36.8907 17.3335 37.1668C17.3335 37.443 17.5574 37.6668 17.8335 37.6668V36.6668ZM36.1668 37.6668C36.443 37.6668 36.6668 37.443 36.6668 37.1668C36.6668 36.8907 36.443 36.6668 36.1668 36.6668V37.6668ZM18.2502 37.1668C18.2502 37.443 18.474 37.6668 18.7502 37.6668C19.0263 37.6668 19.2502 37.443 19.2502 37.1668H18.2502ZM19.4754 19.1344L19.1661 18.7415L19.1661 18.7415L19.4754 19.1344ZM23.4046 19.4934L23.2652 19.9736L23.2652 19.9736L23.4046 19.4934ZM27.9879 20.8238L28.1273 20.3436L28.1273 20.3436L27.9879 20.8238ZM30.294 21.8948L29.8904 22.1899L29.8904 22.19L30.294 21.8948ZM30.1668 37.1668C30.1668 37.443 30.3907 37.6668 30.6668 37.6668C30.943 37.6668 31.1668 37.443 31.1668 37.1668H30.1668ZM30.6668 26.1668L30.5232 26.6457L32.4934 27.2368L32.6371 26.7579L32.7808 26.279L30.8105 25.6879L30.6668 26.1668ZM32.6371 26.7579L32.4934 27.2368C33.1341 27.429 33.5733 27.5616 33.9005 27.7028C34.2156 27.8387 34.3769 27.9626 34.4866 28.11L34.8877 27.8115L35.2889 27.513C35.036 27.1733 34.7015 26.9592 34.2966 26.7846C33.9037 26.6151 33.3989 26.4644 32.7808 26.279L32.6371 26.7579ZM34.8877 27.8115L34.4866 28.11C34.5962 28.2573 34.6685 28.4475 34.7082 28.7884C34.7494 29.1423 34.7502 29.6011 34.7502 30.2699H35.2502H35.7502C35.7502 29.6246 35.7509 29.0978 35.7015 28.6728C35.6506 28.2348 35.5417 27.8528 35.2889 27.513L34.8877 27.8115ZM35.2502 30.2699H34.7502V37.1668H35.2502H35.7502V30.2699H35.2502ZM23.3335 25.2502V25.7502H26.0835V25.2502V24.7502H23.3335V25.2502ZM23.3335 28.9168V29.4168H26.0835V28.9168V28.4168H23.3335V28.9168ZM27.0002 37.1668H27.5002V34.4168H27.0002H26.5002V37.1668H27.0002ZM27.0002 34.4168H27.5002C27.5002 33.9989 27.5012 33.6351 27.4621 33.3444C27.4211 33.0393 27.3279 32.7411 27.0852 32.4984L26.7317 32.852L26.3781 33.2055C26.404 33.2314 26.445 33.2835 26.4711 33.4776C26.4991 33.6862 26.5002 33.9706 26.5002 34.4168H27.0002ZM26.7317 32.852L27.0852 32.4984C26.8426 32.2558 26.5443 32.1625 26.2393 32.1215C25.9486 32.0824 25.5848 32.0835 25.1668 32.0835V32.5835V33.0835C25.6131 33.0835 25.8975 33.0846 26.106 33.1126C26.3002 33.1387 26.3523 33.1797 26.3781 33.2055L26.7317 32.852ZM25.1668 32.5835V32.0835H24.2502V32.5835V33.0835H25.1668V32.5835ZM24.2502 32.5835V32.0835C23.8322 32.0835 23.4684 32.0824 23.1777 32.1215C22.8726 32.1625 22.5744 32.2558 22.3318 32.4984L22.6853 32.852L23.0389 33.2055C23.0647 33.1797 23.1168 33.1387 23.311 33.1126C23.5195 33.0846 23.8039 33.0835 24.2502 33.0835V32.5835ZM22.6853 32.852L22.3318 32.4984C22.0891 32.7411 21.9959 33.0393 21.9548 33.3444C21.9158 33.6351 21.9168 33.9989 21.9168 34.4168H22.4168H22.9168C22.9168 33.9706 22.9179 33.6862 22.9459 33.4776C22.972 33.2835 23.013 33.2314 23.0389 33.2055L22.6853 32.852ZM22.4168 34.4168H21.9168V37.1668H22.4168H22.9168V34.4168H22.4168ZM17.8335 37.1668V37.6668H36.1668V37.1668V36.6668H17.8335V37.1668ZM18.7502 37.1668H19.2502V23.1576H18.7502H18.2502V37.1668H18.7502ZM18.7502 23.1576H19.2502C19.2502 21.9915 19.2513 21.1703 19.336 20.5665C19.4192 19.9724 19.5705 19.6959 19.7847 19.5272L19.4754 19.1344L19.1661 18.7415C18.6551 19.1438 18.4437 19.7282 18.3457 20.4276C18.249 21.1173 18.2502 22.0222 18.2502 23.1576H18.7502ZM19.4754 19.1344L19.7847 19.5272C19.9944 19.3621 20.2806 19.2874 20.8446 19.3629C21.4232 19.4403 22.1813 19.659 23.2652 19.9736L23.4046 19.4934L23.5439 19.0132C22.4918 18.7078 21.6481 18.4615 20.9773 18.3717C20.2921 18.28 19.6816 18.3357 19.1661 18.7415L19.4754 19.1344ZM23.4046 19.4934L23.2652 19.9736L27.8485 21.304L27.9879 20.8238L28.1273 20.3436L23.5439 19.0132L23.4046 19.4934ZM27.9879 20.8238L27.8485 21.304C28.5047 21.4944 28.9538 21.6257 29.2884 21.7684C29.6096 21.9053 29.7758 22.0332 29.8904 22.1899L30.294 21.8948L30.6977 21.5998C30.4395 21.2466 30.0971 21.0261 29.6806 20.8485C29.2775 20.6766 28.76 20.5273 28.1273 20.3436L27.9879 20.8238ZM30.294 21.8948L29.8904 22.19C30.0062 22.3483 30.0821 22.5538 30.1234 22.9181C30.1661 23.2944 30.1668 23.7821 30.1668 24.488H30.6668H31.1668C31.1668 23.8051 31.1676 23.2511 31.117 22.8055C31.0652 22.3479 30.9546 21.9512 30.6976 21.5997L30.294 21.8948ZM30.6668 24.488H30.1668V37.1668H30.6668H31.1668V24.488H30.6668Z",
-                      fill: "#007AFF"
-                    }
-                  )
-                ]
-              }
-            )
-          }
-        )
-      ]
-    }
-  );
-};
-var SpaceAvatar_default = SpaceAvatar;
-
-// src/components/spaces/member-role-config.ts
-import {
-  EyeIcon,
-  PencilEdit01Icon,
-  Shield01Icon,
-  User02Icon
-} from "@hugeicons/core-free-icons";
-var MEMBER_ROLE_DEFINITIONS = {
-  viewer: {
-    value: "viewer",
-    labelKey: "roles.viewer",
-    descriptionKey: "membersManager.roles.viewer.description",
-    shortDescriptionKey: "membersManager.roles.viewer.shortDescription",
-    triggerIcon: User02Icon,
-    menuIcon: EyeIcon
-  },
-  editor: {
-    value: "editor",
-    labelKey: "roles.editor",
-    descriptionKey: "membersManager.roles.editor.description",
-    shortDescriptionKey: "membersManager.roles.editor.shortDescription",
-    triggerIcon: PencilEdit01Icon,
-    menuIcon: PencilEdit01Icon
-  },
-  manager: {
-    value: "manager",
-    labelKey: "roles.manager",
-    descriptionKey: "membersManager.roles.manager.description",
-    shortDescriptionKey: "membersManager.roles.manager.shortDescription",
-    triggerIcon: Shield01Icon,
-    menuIcon: Shield01Icon
-  },
-  owner: {
-    value: "owner",
-    labelKey: "roles.owner",
-    descriptionKey: "membersManager.roles.owner.description",
-    shortDescriptionKey: "membersManager.roles.owner.shortDescription",
-    triggerIcon: Shield01Icon,
-    menuIcon: Shield01Icon
-  }
-};
-var DEFAULT_MEMBER_ROLE_OPTIONS = [
-  "viewer",
-  "editor",
-  "manager"
-];
-var getMemberRoleDefinition = (role) => MEMBER_ROLE_DEFINITIONS[role];
-var getMemberRoleDefinitions = (roles = DEFAULT_MEMBER_ROLE_OPTIONS) => roles.map((role) => getMemberRoleDefinition(role));
-var MEMBER_ROLES = ["owner", "manager", "editor", "viewer"];
-function toMemberRole(value) {
-  if (typeof value !== "string") return void 0;
-  const role = value.trim().toLowerCase();
-  return MEMBER_ROLES.includes(role) ? role : void 0;
-}
-function canManageSpace(role) {
-  if (role === void 0) return true;
-  return toMemberRole(role) === "owner";
-}
-var sameId = (a, b) => typeof a === "string" && typeof b === "string" && a.trim() !== "" && a.trim().toLowerCase() === b.trim().toLowerCase();
-function resolveSpaceRole({
-  role,
-  ownerId,
-  userId
-}) {
-  if (typeof userId !== "string" || userId.trim() === "") return void 0;
-  if (sameId(ownerId, userId)) return "owner";
-  const memberRole = toMemberRole(role);
-  if (!memberRole) return null;
-  if (memberRole === "owner") return typeof ownerId === "string" && ownerId.trim() ? null : "owner";
-  return memberRole;
-}
-
-// src/components/space-selector/components/SpaceCard.tsx
-import { Fragment as Fragment3, jsx as jsx21, jsxs as jsxs15 } from "react/jsx-runtime";
+import { useState as useState10 } from "react";
+import { toast as toast5 } from "sonner";
+import { Fragment as Fragment7, jsx as jsx41, jsxs as jsxs32 } from "react/jsx-runtime";
 var SpaceCardSkeleton = () => {
-  return /* @__PURE__ */ jsxs15(Card, { className: "shadow-none bg-neutral-50 border-[.5px] border-neutral-200 p-3 w-full lg:w-auto min-w-72 flex gap-4 dark:bg-neutral-900 dark:border-neutral-800", children: [
-    /* @__PURE__ */ jsxs15("div", { className: "w-full flex-1 flex gap-4 items-center", children: [
-      /* @__PURE__ */ jsx21(Skeleton, { className: "w-10 h-10 lg:w-[50px] lg:h-[50px] rounded-lg shrink-0" }),
-      /* @__PURE__ */ jsxs15("div", { className: "flex flex-col gap-2 w-full", children: [
-        /* @__PURE__ */ jsx21(Skeleton, { className: "h-3.5 w-32 rounded" }),
-        /* @__PURE__ */ jsx21(Skeleton, { className: "h-3 w-20 rounded" })
+  return /* @__PURE__ */ jsxs32(Card, { className: "shadow-none bg-neutral-50 border-[.5px] border-neutral-200 p-3 w-full lg:w-auto min-w-72 flex gap-4 dark:bg-neutral-900 dark:border-neutral-800", children: [
+    /* @__PURE__ */ jsxs32("div", { className: "w-full flex-1 flex gap-4 items-center", children: [
+      /* @__PURE__ */ jsx41(Skeleton, { className: "w-10 h-10 lg:w-[50px] lg:h-[50px] rounded-lg shrink-0" }),
+      /* @__PURE__ */ jsxs32("div", { className: "flex flex-col gap-2 w-full", children: [
+        /* @__PURE__ */ jsx41(Skeleton, { className: "h-3.5 w-32 rounded" }),
+        /* @__PURE__ */ jsx41(Skeleton, { className: "h-3 w-20 rounded" })
       ] })
     ] }),
-    /* @__PURE__ */ jsx21(Skeleton, { className: "size-10 rounded-sm shrink-0" })
+    /* @__PURE__ */ jsx41(Skeleton, { className: "size-10 rounded-sm shrink-0" })
   ] });
 };
 var SpaceCard = ({ id, name, members, className, imageUrl }) => {
   const { t } = useNitxUiTranslation();
-  const [isLoading, setIsLoading] = useState7(false);
+  const [isLoading, setIsLoading] = useState10(false);
   const {
     setModal,
     setModalProps: setProps,
@@ -6218,16 +8341,16 @@ var SpaceCard = ({ id, name, members, className, imageUrl }) => {
     try {
       await api.deleteSpace(id);
       removeSpaceRecent(id, authUser);
-      toast2.success(t("spaceCard.spaceDeletedSuccessfully", { name }));
+      toast5.success(t("spaceCard.spaceDeletedSuccessfully", { name }));
       refreshSpaces();
     } catch (error) {
       console.error("Error deleting space:", error);
-      toast2.error(t("spaceCard.errorDeletingSpace"));
+      toast5.error(t("spaceCard.errorDeletingSpace"));
     } finally {
       setIsLoading(false);
     }
   };
-  return /* @__PURE__ */ jsxs15(
+  return /* @__PURE__ */ jsxs32(
     Card,
     {
       className: cn2(
@@ -6235,8 +8358,8 @@ var SpaceCard = ({ id, name, members, className, imageUrl }) => {
         className
       ),
       children: [
-        /* @__PURE__ */ jsxs15("div", { className: "w-full flex-1 flex gap-4 items-center", children: [
-          /* @__PURE__ */ jsx21(
+        /* @__PURE__ */ jsxs32("div", { className: "w-full flex-1 flex gap-4 items-center", children: [
+          /* @__PURE__ */ jsx41(
             SpaceAvatar_default,
             {
               name,
@@ -6245,9 +8368,9 @@ var SpaceCard = ({ id, name, members, className, imageUrl }) => {
               fallbackType: "cardBuilding"
             }
           ),
-          /* @__PURE__ */ jsxs15("div", { className: "flex flex-col w-full", children: [
-            /* @__PURE__ */ jsx21("p", { className: "text-sm max-w-[10rem] truncate", children: name }),
-            /* @__PURE__ */ jsxs15(
+          /* @__PURE__ */ jsxs32("div", { className: "flex flex-col w-full", children: [
+            /* @__PURE__ */ jsx41("p", { className: "text-sm max-w-[10rem] truncate", children: name }),
+            /* @__PURE__ */ jsxs32(
               "h2",
               {
                 className: cn2(
@@ -6262,8 +8385,8 @@ var SpaceCard = ({ id, name, members, className, imageUrl }) => {
             )
           ] })
         ] }),
-        /* @__PURE__ */ jsxs15(DropdownMenu2, { modal: false, children: [
-          /* @__PURE__ */ jsx21(DropdownMenuTrigger2, { asChild: true, children: /* @__PURE__ */ jsx21(
+        /* @__PURE__ */ jsxs32(DropdownMenu2, { modal: false, children: [
+          /* @__PURE__ */ jsx41(DropdownMenuTrigger2, { asChild: true, children: /* @__PURE__ */ jsx41(
             "button",
             {
               className: "size-10 hover:bg-neutral-200/40 text-neutral-700 flex items-center justify-center rounded-sm dark:hover:bg-neutral-800 dark:text-neutral-200",
@@ -6271,11 +8394,11 @@ var SpaceCard = ({ id, name, members, className, imageUrl }) => {
                 e.stopPropagation();
                 e.preventDefault();
               },
-              children: /* @__PURE__ */ jsx21(MoreHorizontal, { className: "size-4" })
+              children: /* @__PURE__ */ jsx41(MoreHorizontal, { className: "size-4" })
             }
           ) }),
-          /* @__PURE__ */ jsxs15(DropdownMenuContent2, { children: [
-            canManage ? /* @__PURE__ */ jsxs15(
+          /* @__PURE__ */ jsxs32(DropdownMenuContent2, { children: [
+            canManage ? /* @__PURE__ */ jsxs32(
               DropdownMenuItem2,
               {
                 onClick: (e) => {
@@ -6291,12 +8414,12 @@ var SpaceCard = ({ id, name, members, className, imageUrl }) => {
                 },
                 className: "flex items-center",
                 children: [
-                  /* @__PURE__ */ jsx21(Pen, { className: "w-4 h-4 mr-1" }),
+                  /* @__PURE__ */ jsx41(Pen, { className: "w-4 h-4 mr-1" }),
                   t("spaceCard.rename")
                 ]
               }
             ) : null,
-            /* @__PURE__ */ jsxs15(
+            /* @__PURE__ */ jsxs32(
               DropdownMenuItem2,
               {
                 onClick: (e) => {
@@ -6311,14 +8434,14 @@ var SpaceCard = ({ id, name, members, className, imageUrl }) => {
                 },
                 className: "flex items-center",
                 children: [
-                  /* @__PURE__ */ jsx21(Users2, { className: "w-4 h-4 mr-1" }),
+                  /* @__PURE__ */ jsx41(Users2, { className: "w-4 h-4 mr-1" }),
                   t("spaceCard.manageMembers")
                 ]
               }
             ),
-            canManage ? /* @__PURE__ */ jsxs15(Fragment3, { children: [
-              /* @__PURE__ */ jsx21(DropdownMenuSeparator2, {}),
-              /* @__PURE__ */ jsxs15(
+            canManage ? /* @__PURE__ */ jsxs32(Fragment7, { children: [
+              /* @__PURE__ */ jsx41(DropdownMenuSeparator2, {}),
+              /* @__PURE__ */ jsxs32(
                 DropdownMenuItem2,
                 {
                   onClick: (e) => {
@@ -6335,7 +8458,7 @@ var SpaceCard = ({ id, name, members, className, imageUrl }) => {
                   disabled: isLoading,
                   className: "flex items-center text-red-500",
                   children: [
-                    /* @__PURE__ */ jsx21(Trash22, { className: "w-4 h-4 mr-1" }),
+                    /* @__PURE__ */ jsx41(Trash22, { className: "w-4 h-4 mr-1" }),
                     t("spaceCard.remove")
                   ]
                 }
@@ -6350,7 +8473,7 @@ var SpaceCard = ({ id, name, members, className, imageUrl }) => {
 var SpaceCard_default = SpaceCard;
 
 // src/components/space-selector/components/EmptyList.tsx
-import { jsx as jsx22, jsxs as jsxs16 } from "react/jsx-runtime";
+import { jsx as jsx42, jsxs as jsxs33 } from "react/jsx-runtime";
 var EmptyList = ({
   title,
   description,
@@ -6360,99 +8483,27 @@ var EmptyList = ({
   const { t } = useNitxUiTranslation();
   const defaultTitle = title || t("emptyList.noItemsFound");
   const defaultDescription = description || t("emptyList.defaultDescription");
-  return /* @__PURE__ */ jsxs16("div", { className: "w-full h-full flex flex-col items-center justify-center gap-5", children: [
-    /* @__PURE__ */ jsx22(
+  return /* @__PURE__ */ jsxs33("div", { className: "w-full h-full flex flex-col items-center justify-center gap-5", children: [
+    /* @__PURE__ */ jsx42(
       "img",
       {
         src: "/illustrations/empty-spaces.svg",
         alt: t("emptyList.imageAlt")
       }
     ),
-    /* @__PURE__ */ jsx22("p", { className: "text-lg font-semibold text-center text-neutral-900 dark:text-neutral-50", children: defaultTitle }),
-    /* @__PURE__ */ jsx22("p", { className: "text-neutral-600 dark:text-neutral-400 text-sm max-w-[499px] text-center", children: defaultDescription })
+    /* @__PURE__ */ jsx42("p", { className: "text-lg font-semibold text-center text-neutral-900 dark:text-neutral-50", children: defaultTitle }),
+    /* @__PURE__ */ jsx42("p", { className: "text-neutral-600 dark:text-neutral-400 text-sm max-w-[499px] text-center", children: defaultDescription })
   ] });
 };
 var EmptyList_default = EmptyList;
 
-// src/components/ui/error-state.tsx
-import { jsx as jsx23, jsxs as jsxs17 } from "react/jsx-runtime";
-var ErrorState = ({
-  message,
-  title,
-  onRetry,
-  retryLabel
-}) => {
-  const { t } = useNitxUiTranslation();
-  const resolvedTitle = title ?? t("errorState.title");
-  const resolvedRetryLabel = retryLabel ?? t("buttons.tryAgain");
-  return /* @__PURE__ */ jsxs17("div", { className: "w-full flex flex-col items-center justify-center gap-5 py-14 px-6", children: [
-    /* @__PURE__ */ jsx23("span", { className: "flex h-14 w-14 items-center justify-center rounded-2xl bg-muted/60", children: /* @__PURE__ */ jsxs17(
-      "svg",
-      {
-        xmlns: "http://www.w3.org/2000/svg",
-        className: "h-7 w-7 text-muted-foreground",
-        viewBox: "0 0 24 24",
-        fill: "none",
-        stroke: "currentColor",
-        strokeWidth: 1.5,
-        strokeLinecap: "round",
-        strokeLinejoin: "round",
-        children: [
-          /* @__PURE__ */ jsx23("path", { d: "M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" }),
-          /* @__PURE__ */ jsx23("line", { x1: "2", y1: "2", x2: "22", y2: "22" })
-        ]
-      }
-    ) }),
-    /* @__PURE__ */ jsxs17("div", { className: "flex flex-col items-center gap-1.5 text-center max-w-[260px]", children: [
-      /* @__PURE__ */ jsx23("p", { className: "text-sm font-medium text-foreground/80", children: resolvedTitle }),
-      /* @__PURE__ */ jsx23("p", { className: "text-xs text-muted-foreground leading-relaxed", children: message })
-    ] }),
-    onRetry && /* @__PURE__ */ jsxs17(
-      "button",
-      {
-        onClick: onRetry,
-        className: cn([
-          "group inline-flex items-center gap-2 rounded-lg px-4 py-2",
-          "border border-border bg-background",
-          "text-xs font-medium text-foreground/70",
-          "transition-all duration-150 ease-out",
-          "hover:bg-muted hover:text-foreground",
-          "active:scale-[0.97]",
-          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
-        ]),
-        children: [
-          /* @__PURE__ */ jsxs17(
-            "svg",
-            {
-              xmlns: "http://www.w3.org/2000/svg",
-              className: "h-3.5 w-3.5 transition-transform duration-300 group-hover:-rotate-180",
-              viewBox: "0 0 24 24",
-              fill: "none",
-              stroke: "currentColor",
-              strokeWidth: 2,
-              strokeLinecap: "round",
-              strokeLinejoin: "round",
-              children: [
-                /* @__PURE__ */ jsx23("path", { d: "M1 4v6h6" }),
-                /* @__PURE__ */ jsx23("path", { d: "M3.51 15a9 9 0 1 0 .49-3.41" })
-              ]
-            }
-          ),
-          resolvedRetryLabel
-        ]
-      }
-    )
-  ] });
-};
-var error_state_default = ErrorState;
-
 // src/components/spaces/SpaceBrowser.tsx
-import { jsx as jsx24, jsxs as jsxs18 } from "react/jsx-runtime";
+import { jsx as jsx43, jsxs as jsxs34 } from "react/jsx-runtime";
 function renderSearchBar(searchStyle, isLoading, error, onSearch, onNewSpace, t) {
   const shouldShow = isLoading || !isLoading && true;
   if (!shouldShow) return null;
-  return /* @__PURE__ */ jsxs18("div", { className: cn(["flex gap-3 items-center", searchStyle]), children: [
-    /* @__PURE__ */ jsx24(
+  return /* @__PURE__ */ jsxs34("div", { className: cn(["flex gap-3 items-center", searchStyle]), children: [
+    /* @__PURE__ */ jsx43(
       search_input_default,
       {
         onChange: (e) => onSearch(e.target.value),
@@ -6460,17 +8511,17 @@ function renderSearchBar(searchStyle, isLoading, error, onSearch, onNewSpace, t)
         disabled: isLoading || error != null
       }
     ),
-    /* @__PURE__ */ jsxs18(Button, { onClick: onNewSpace, size: "lg", disabled: isLoading, className: "bg-primary text-white dark:hover:bg-primary/90", children: [
-      /* @__PURE__ */ jsx24(SquarePlusIcon, { className: "stroke-[1.8] mr-2" }),
+    /* @__PURE__ */ jsxs34(Button, { onClick: onNewSpace, size: "lg", disabled: isLoading, className: "bg-primary text-white dark:hover:bg-primary/90", children: [
+      /* @__PURE__ */ jsx43(SquarePlusIcon, { className: "stroke-[1.8] mr-2" }),
       t("browseSpacesModal.newSpace")
     ] })
   ] });
 }
 function renderSpaceListSkeleton(spacesContainerStyle, spaceCardStyle) {
-  return /* @__PURE__ */ jsx24("div", { className: cn(["grid grid-cols-1 md:grid-cols-3 gap-3 max-h-[50vh] overflow-y-auto", spacesContainerStyle]), children: Array.from({ length: 12 }).map((_, i) => /* @__PURE__ */ jsx24("div", { className: cn(["cursor-pointer", spaceCardStyle]), children: /* @__PURE__ */ jsx24(SpaceCardSkeleton, {}) }, i)) });
+  return /* @__PURE__ */ jsx43("div", { className: cn(["grid grid-cols-1 md:grid-cols-3 gap-3 max-h-[50vh] overflow-y-auto", spacesContainerStyle]), children: Array.from({ length: 12 }).map((_, i) => /* @__PURE__ */ jsx43("div", { className: cn(["cursor-pointer", spaceCardStyle]), children: /* @__PURE__ */ jsx43(SpaceCardSkeleton, {}) }, i)) });
 }
 function renderEmptySpaces(t) {
-  return /* @__PURE__ */ jsx24("div", { className: "py-10 px-3", children: /* @__PURE__ */ jsx24(
+  return /* @__PURE__ */ jsx43("div", { className: "py-10 px-3", children: /* @__PURE__ */ jsx43(
     EmptyList_default,
     {
       title: t("browseSpacesModal.emptyTitle"),
@@ -6479,7 +8530,7 @@ function renderEmptySpaces(t) {
   ) });
 }
 function renderNoSearchResults(t) {
-  return /* @__PURE__ */ jsx24("div", { className: "py-10 px-3", children: /* @__PURE__ */ jsx24(
+  return /* @__PURE__ */ jsx43("div", { className: "py-10 px-3", children: /* @__PURE__ */ jsx43(
     EmptyList_default,
     {
       title: t("browseSpacesModal.emptyTitle"),
@@ -6488,12 +8539,12 @@ function renderNoSearchResults(t) {
   ) });
 }
 function renderSpaceList(filteredSpaces, spacesContainerStyle, spaceCardStyle, onSelect) {
-  return /* @__PURE__ */ jsx24("div", { className: cn(["grid grid-cols-1 md:grid-cols-3 gap-3 max-h-[50vh] overflow-y-auto", spacesContainerStyle]), children: filteredSpaces.map((space) => /* @__PURE__ */ jsx24(
+  return /* @__PURE__ */ jsx43("div", { className: cn(["grid grid-cols-1 md:grid-cols-3 gap-3 max-h-[50vh] overflow-y-auto", spacesContainerStyle]), children: filteredSpaces.map((space) => /* @__PURE__ */ jsx43(
     "div",
     {
       onClick: () => onSelect(space),
       className: cn(["cursor-pointer", spaceCardStyle]),
-      children: /* @__PURE__ */ jsx24(
+      children: /* @__PURE__ */ jsx43(
         SpaceCard_default,
         {
           id: space.space_uuid,
@@ -6535,8 +8586,8 @@ var SpaceBrowser = (props) => {
   const { className, internalContainerStyle, searchStyle, spacesContainerStyle, spaceCardStyle } = browserClassNames ?? {};
   const { t } = useNitxUiTranslation();
   const { spaces, setModal, setActiveSpace } = useSpaceSelector();
-  const [filteredSpaces, setFilteredSpaces] = useState8(spaces);
-  useEffect6(() => {
+  const [filteredSpaces, setFilteredSpaces] = useState11(spaces);
+  useEffect9(() => {
     setFilteredSpaces(spaces);
   }, [spaces]);
   const handleSearch = (searchTerm) => {
@@ -6549,7 +8600,7 @@ var SpaceBrowser = (props) => {
   };
   const renderContent = () => {
     if (error) {
-      return /* @__PURE__ */ jsx24(
+      return /* @__PURE__ */ jsx43(
         error_state_default,
         {
           title: t("browseSpacesModal.errorTitle"),
@@ -6565,7 +8616,7 @@ var SpaceBrowser = (props) => {
     return renderSpaceList(filteredSpaces, spacesContainerStyle, spaceCardStyle, handleSelectSpace);
   };
   const showSearchBar = isLoading || !isLoading && spaces.length > 0;
-  return /* @__PURE__ */ jsx24("div", { className: cn(["w-full h-full flex flex-col gap-5 relative pb-8 pt-1 overflow-hidden", className]), children: /* @__PURE__ */ jsxs18("div", { className: cn(["px-3 lg:px-7 flex flex-col gap-3 lg:gap-9", internalContainerStyle]), children: [
+  return /* @__PURE__ */ jsx43("div", { className: cn(["w-full h-full flex flex-col gap-5 relative pb-8 pt-1 overflow-hidden", className]), children: /* @__PURE__ */ jsxs34("div", { className: cn(["px-3 lg:px-7 flex flex-col gap-3 lg:gap-9", internalContainerStyle]), children: [
     showSearchBar && renderSearchBar(searchStyle, isLoading, error, handleSearch, () => setModal("newSpace"), t),
     renderContent()
   ] }) });
@@ -6573,12 +8624,12 @@ var SpaceBrowser = (props) => {
 var SpaceBrowser_default = SpaceBrowser;
 
 // src/components/space-selector/components/modals/BrowseSpaceModal.tsx
-import { jsx as jsx25 } from "react/jsx-runtime";
+import { jsx as jsx44 } from "react/jsx-runtime";
 var BrowseSpaceModal = () => {
   const { t } = useNitxUiTranslation();
   const { activeModal, setModal } = useSpaceSelector();
   if (activeModal !== "browseSpace") return null;
-  return /* @__PURE__ */ jsx25(
+  return /* @__PURE__ */ jsx44(
     DrawerDialog,
     {
       size: "2xl",
@@ -6586,21 +8637,21 @@ var BrowseSpaceModal = () => {
       onClose: () => setModal(null),
       title: t("browseSpacesModal.title"),
       className: "p-0 overflow-hidden bg-neutral-50 dark:bg-black",
-      children: /* @__PURE__ */ jsx25(SpaceBrowser_default, {})
+      children: /* @__PURE__ */ jsx44(SpaceBrowser_default, {})
     }
   );
 };
 var BrowseSpaceModal_default = BrowseSpaceModal;
 
 // src/components/space-selector/components/modals/NewSpaceModal.tsx
-import { useEffect as useEffect8, useState as useState10 } from "react";
+import { useEffect as useEffect10, useState as useState12 } from "react";
 
 // src/components/space-selector/ui/button.tsx
-import * as React15 from "react";
+import * as React19 from "react";
 import { Slot as Slot2 } from "@radix-ui/react-slot";
-import { cva as cva2 } from "class-variance-authority";
-import { jsx as jsx26 } from "react/jsx-runtime";
-var buttonVariants2 = cva2(
+import { cva as cva3 } from "class-variance-authority";
+import { jsx as jsx45 } from "react/jsx-runtime";
+var buttonVariants2 = cva3(
   "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
@@ -6626,10 +8677,10 @@ var buttonVariants2 = cva2(
     }
   }
 );
-var Button2 = React15.forwardRef(
+var Button2 = React19.forwardRef(
   ({ className, variant, size, asChild = false, ...props }, ref) => {
     const Comp = asChild ? Slot2 : "button";
-    return /* @__PURE__ */ jsx26(
+    return /* @__PURE__ */ jsx45(
       Comp,
       {
         className: cn2(buttonVariants2({ variant, size, className })),
@@ -6642,225 +8693,26 @@ var Button2 = React15.forwardRef(
 Button2.displayName = "Button";
 
 // src/components/space-selector/ui/label.tsx
-import * as React16 from "react";
-import * as LabelPrimitive from "@radix-ui/react-label";
-import { cva as cva3 } from "class-variance-authority";
-import { jsx as jsx27 } from "react/jsx-runtime";
-var labelVariants = cva3(
+import * as React20 from "react";
+import * as LabelPrimitive2 from "@radix-ui/react-label";
+import { cva as cva4 } from "class-variance-authority";
+import { jsx as jsx46 } from "react/jsx-runtime";
+var labelVariants2 = cva4(
   "text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
 );
-var Label4 = React16.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx27(
-  LabelPrimitive.Root,
+var Label5 = React20.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx46(
+  LabelPrimitive2.Root,
   {
     ref,
-    className: cn2(labelVariants(), className),
+    className: cn2(labelVariants2(), className),
     ...props
   }
 ));
-Label4.displayName = LabelPrimitive.Root.displayName;
+Label5.displayName = LabelPrimitive2.Root.displayName;
 
 // src/components/space-selector/components/modals/NewSpaceModal.tsx
-import { toast as toast4 } from "sonner";
-
-// src/components/space-selector/components/SpaceAvatarUpload.tsx
-import { useRef as useRef2, useState as useState9, useCallback as useCallback2, useEffect as useEffect7 } from "react";
-import { Camera, ImagePlus, X as X2 } from "lucide-react";
-import { toast as toast3 } from "sonner";
-import { jsx as jsx28, jsxs as jsxs19 } from "react/jsx-runtime";
-var MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024;
-var ALLOWED_MIME_TYPES = [
-  "image/jpeg",
-  "image/png",
-  "image/webp"
-];
-var SpaceAvatarUpload = ({
-  currentImageUrl,
-  spaceName,
-  onImageChange,
-  disabled = false,
-  className,
-  size = "xl",
-  showRemoveButton = true
-}) => {
-  const { t } = useNitxUiTranslation();
-  const fileInputRef = useRef2(null);
-  const createdUrlRef = useRef2(null);
-  const [previewUrl, setPreviewUrl] = useState9(
-    currentImageUrl || null
-  );
-  const [isDragging, setIsDragging] = useState9(false);
-  const cleanupCreatedUrl = useCallback2(() => {
-    if (createdUrlRef.current && createdUrlRef.current.startsWith("blob:")) {
-      URL.revokeObjectURL(createdUrlRef.current);
-      createdUrlRef.current = null;
-    }
-  }, []);
-  useEffect7(() => {
-    setPreviewUrl(currentImageUrl || null);
-  }, [currentImageUrl]);
-  useEffect7(() => {
-    return () => {
-      cleanupCreatedUrl();
-    };
-  }, [cleanupCreatedUrl]);
-  const validateAndProcessFile = useCallback2(
-    (file) => {
-      if (!ALLOWED_MIME_TYPES.includes(file.type)) {
-        toast3.error(t("spaceAvatar.invalidType"));
-        return false;
-      }
-      if (file.size > MAX_FILE_SIZE_BYTES) {
-        toast3.error(t("spaceAvatar.fileTooLarge"));
-        return false;
-      }
-      try {
-        cleanupCreatedUrl();
-        const objectUrl = URL.createObjectURL(file);
-        createdUrlRef.current = objectUrl;
-        setPreviewUrl(objectUrl);
-        onImageChange(file, objectUrl);
-        return true;
-      } catch {
-        toast3.error(t("spaceAvatar.uploadError"));
-        return false;
-      }
-    },
-    [cleanupCreatedUrl, onImageChange, t]
-  );
-  const handleFileChange = (e) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      validateAndProcessFile(file);
-    }
-    if (fileInputRef.current) {
-      fileInputRef.current.value = "";
-    }
-  };
-  const handleDrop = (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setIsDragging(false);
-    if (disabled) return;
-    const file = e.dataTransfer.files?.[0];
-    if (file) {
-      validateAndProcessFile(file);
-    }
-  };
-  const handleDragOver = (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (!disabled) {
-      setIsDragging(true);
-    }
-  };
-  const handleDragLeave = (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setIsDragging(false);
-  };
-  const handleClick = () => {
-    if (disabled) return;
-    fileInputRef.current?.click();
-  };
-  const handleRemove = (e) => {
-    e.stopPropagation();
-    e.preventDefault();
-    cleanupCreatedUrl();
-    setPreviewUrl(null);
-    if (fileInputRef.current) {
-      fileInputRef.current.value = "";
-    }
-    onImageChange(null, null);
-  };
-  const hasImage = Boolean(previewUrl);
-  const dimensionClasses = size === "md" ? "w-12 h-12" : size === "lg" ? "w-[70px] h-[70px]" : "w-[72px] h-[72px]";
-  return /* @__PURE__ */ jsxs19("div", { className: cn2("flex flex-col items-start gap-2", className), children: [
-    /* @__PURE__ */ jsxs19("div", { className: "relative group", children: [
-      /* @__PURE__ */ jsxs19(
-        "div",
-        {
-          role: "button",
-          tabIndex: disabled ? -1 : 0,
-          "aria-label": hasImage ? t("spaceAvatar.changeImage") : t("spaceAvatar.uploadImage"),
-          onClick: handleClick,
-          onKeyDown: (e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              handleClick();
-            }
-          },
-          onDrop: handleDrop,
-          onDragOver: handleDragOver,
-          onDragLeave: handleDragLeave,
-          className: cn2(
-            dimensionClasses,
-            "relative shrink-0 rounded-2xl corner-squircle overflow-hidden cursor-pointer select-none transition-all duration-200 outline-none",
-            "border border-transparent focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
-            isDragging && "ring-2 ring-primary ring-offset-2 scale-105",
-            disabled && "cursor-not-allowed opacity-60"
-          ),
-          children: [
-            /* @__PURE__ */ jsx28(
-              SpaceAvatar,
-              {
-                imageUrl: previewUrl,
-                name: spaceName,
-                size,
-                className: "w-full h-full rounded-none"
-              }
-            ),
-            /* @__PURE__ */ jsx28(
-              "div",
-              {
-                className: cn2(
-                  "absolute inset-0 bg-black/50 backdrop-blur-[1px] flex flex-col items-center justify-center text-white opacity-0 transition-opacity duration-200",
-                  !disabled && "group-hover:opacity-100",
-                  isDragging && "opacity-100"
-                ),
-                children: hasImage ? /* @__PURE__ */ jsx28(Camera, { className: "w-5 h-5 stroke-[1.8]" }) : /* @__PURE__ */ jsx28(ImagePlus, { className: "w-5 h-5 stroke-[1.8]" })
-              }
-            )
-          ]
-        }
-      ),
-      !disabled && /* @__PURE__ */ jsx28(
-        "span",
-        {
-          "aria-hidden": "true",
-          className: "pointer-events-none absolute -bottom-1 -end-1 size-5 rounded-full bg-white text-neutral-700 dark:bg-neutral-900 dark:text-neutral-200 border border-neutral-200 dark:border-neutral-700 flex items-center justify-center shadow-xs z-10 group-hover:opacity-0 transition-opacity duration-200",
-          children: hasImage ? /* @__PURE__ */ jsx28(Camera, { className: "size-3 stroke-[2]" }) : /* @__PURE__ */ jsx28(ImagePlus, { className: "size-3 stroke-[2]" })
-        }
-      ),
-      hasImage && !disabled && showRemoveButton && /* @__PURE__ */ jsx28(
-        "button",
-        {
-          type: "button",
-          onClick: handleRemove,
-          title: t("spaceAvatar.removeImage"),
-          "aria-label": t("spaceAvatar.removeImage"),
-          className: "absolute -top-1.5 -end-1.5 size-5 rounded-full bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 border border-white dark:border-neutral-900 flex items-center justify-center shadow-md hover:scale-110 active:scale-95 transition-transform cursor-pointer z-10",
-          children: /* @__PURE__ */ jsx28(X2, { className: "size-3 stroke-[2.5]" })
-        }
-      )
-    ] }),
-    /* @__PURE__ */ jsx28(
-      "input",
-      {
-        ref: fileInputRef,
-        type: "file",
-        accept: ALLOWED_MIME_TYPES.join(","),
-        onChange: handleFileChange,
-        disabled,
-        className: "hidden",
-        "aria-hidden": "true"
-      }
-    )
-  ] });
-};
-var SpaceAvatarUpload_default = SpaceAvatarUpload;
-
-// src/components/space-selector/components/modals/NewSpaceModal.tsx
-import { jsx as jsx29, jsxs as jsxs20 } from "react/jsx-runtime";
+import { toast as toast6 } from "sonner";
+import { jsx as jsx47, jsxs as jsxs35 } from "react/jsx-runtime";
 var NewSpaceModal = () => {
   const { t } = useNitxUiTranslation();
   const {
@@ -6872,12 +8724,12 @@ var NewSpaceModal = () => {
     refreshSpaces,
     enableImageUpload
   } = useSpaceSelector();
-  const [name, setName] = useState10("");
-  const [imageFile, setImageFile] = useState10(null);
-  const [imagePreview, setImagePreview] = useState10(null);
-  const [isLoading, setIsLoading] = useState10(false);
+  const [name, setName] = useState12("");
+  const [imageFile, setImageFile] = useState12(null);
+  const [imagePreview, setImagePreview] = useState12(null);
+  const [isLoading, setIsLoading] = useState12(false);
   const isModalOpen = activeModal === "newSpace";
-  useEffect8(() => {
+  useEffect10(() => {
     if (!isModalOpen) {
       if (imagePreview && imagePreview.startsWith("blob:")) {
         URL.revokeObjectURL(imagePreview);
@@ -6908,36 +8760,36 @@ var NewSpaceModal = () => {
       }
       refreshSpaces();
       setActiveSpace(spaceData);
-      toast4.success(t("newSpaceModal.spaceCreatedSuccessfully"));
+      toast6.success(t("newSpaceModal.spaceCreatedSuccessfully"));
       setName("");
       setImageFile(null);
       setImagePreview(null);
       setModal(null);
     } catch {
-      toast4.error(t("newSpaceModal.failedToCreateSpace"));
+      toast6.error(t("newSpaceModal.failedToCreateSpace"));
     } finally {
       setIsLoading(false);
     }
   };
-  return /* @__PURE__ */ jsx29(
+  return /* @__PURE__ */ jsx47(
     DrawerDialog,
     {
       open: isModalOpen,
       onClose: () => setModal(null),
       className: "p-0 overflow-hidden bg-neutral-50 dark:bg-black",
-      children: /* @__PURE__ */ jsxs20("div", { className: "w-full flex flex-col p-6", children: [
-        /* @__PURE__ */ jsxs20("div", { className: "flex flex-col mb-4 gap-2", children: [
-          /* @__PURE__ */ jsx29("h2", { className: "text-xl font-semibold text-neutral-900 dark:text-neutral-50", children: t("newSpaceModal.title") }),
-          /* @__PURE__ */ jsx29("p", { className: "text-sm text-neutral-500 dark:text-neutral-400", children: t("newSpaceModal.description") })
+      children: /* @__PURE__ */ jsxs35("div", { className: "w-full flex flex-col p-6", children: [
+        /* @__PURE__ */ jsxs35("div", { className: "flex flex-col mb-4 gap-2", children: [
+          /* @__PURE__ */ jsx47("h2", { className: "text-xl font-semibold text-neutral-900 dark:text-neutral-50", children: t("newSpaceModal.title") }),
+          /* @__PURE__ */ jsx47("p", { className: "text-sm text-neutral-500 dark:text-neutral-400", children: t("newSpaceModal.description") })
         ] }),
-        /* @__PURE__ */ jsxs20(
+        /* @__PURE__ */ jsxs35(
           "form",
           {
             className: "flex flex-col flex-1 justify-between gap-6",
             onSubmit: handleCreateSpace,
             children: [
-              enableImageUpload ? /* @__PURE__ */ jsx29("div", { className: "flex flex-col gap-4 rounded-2xl border border-neutral-200 bg-neutral-100/60 p-4 dark:border-neutral-800 dark:bg-neutral-950/40", children: /* @__PURE__ */ jsxs20("div", { className: "flex flex-col items-start gap-3 sm:flex-row sm:gap-4", children: [
-                /* @__PURE__ */ jsx29(
+              enableImageUpload ? /* @__PURE__ */ jsx47("div", { className: "flex flex-col gap-4 rounded-2xl border border-neutral-200 bg-neutral-100/60 p-4 dark:border-neutral-800 dark:bg-neutral-950/40", children: /* @__PURE__ */ jsxs35("div", { className: "flex flex-col items-start gap-3 sm:flex-row sm:gap-4", children: [
+                /* @__PURE__ */ jsx47(
                   SpaceAvatarUpload_default,
                   {
                     spaceName: name,
@@ -6950,10 +8802,10 @@ var NewSpaceModal = () => {
                     size: "xl"
                   }
                 ),
-                /* @__PURE__ */ jsxs20("div", { className: "grid flex-1 items-center gap-1.5", children: [
-                  /* @__PURE__ */ jsx29(Label4, { htmlFor: "name", className: "text-sm font-medium text-neutral-700 dark:text-neutral-200", children: t("newSpaceModal.typeName") }),
-                  /* @__PURE__ */ jsx29(
-                    Input,
+                /* @__PURE__ */ jsxs35("div", { className: "grid flex-1 items-center gap-1.5", children: [
+                  /* @__PURE__ */ jsx47(Label5, { htmlFor: "name", className: "text-sm font-medium text-neutral-700 dark:text-neutral-200", children: t("newSpaceModal.typeName") }),
+                  /* @__PURE__ */ jsx47(
+                    Input2,
                     {
                       id: "name",
                       placeholder: t("newSpaceModal.spaceNamePlaceholder"),
@@ -6963,10 +8815,10 @@ var NewSpaceModal = () => {
                     }
                   )
                 ] })
-              ] }) }) : /* @__PURE__ */ jsx29("div", { className: "flex flex-col gap-5", children: /* @__PURE__ */ jsxs20("div", { className: "flex flex-col gap-3 mt-2", children: [
-                /* @__PURE__ */ jsx29(Label4, { htmlFor: "name", children: t("newSpaceModal.typeName") }),
-                /* @__PURE__ */ jsx29(
-                  Input,
+              ] }) }) : /* @__PURE__ */ jsx47("div", { className: "flex flex-col gap-5", children: /* @__PURE__ */ jsxs35("div", { className: "flex flex-col gap-3 mt-2", children: [
+                /* @__PURE__ */ jsx47(Label5, { htmlFor: "name", children: t("newSpaceModal.typeName") }),
+                /* @__PURE__ */ jsx47(
+                  Input2,
                   {
                     id: "name",
                     placeholder: t("newSpaceModal.spaceNamePlaceholder"),
@@ -6976,8 +8828,8 @@ var NewSpaceModal = () => {
                   }
                 )
               ] }) }),
-              /* @__PURE__ */ jsxs20("div", { className: "flex justify-end gap-3", children: [
-                /* @__PURE__ */ jsx29(
+              /* @__PURE__ */ jsxs35("div", { className: "flex justify-end gap-3", children: [
+                /* @__PURE__ */ jsx47(
                   Button2,
                   {
                     type: "button",
@@ -6987,7 +8839,7 @@ var NewSpaceModal = () => {
                     children: t("newSpaceModal.cancel")
                   }
                 ),
-                /* @__PURE__ */ jsx29(
+                /* @__PURE__ */ jsx47(
                   Button2,
                   {
                     type: "submit",
@@ -7009,1704 +8861,6 @@ var NewSpaceModal_default = NewSpaceModal;
 
 // src/components/space-selector/components/modals/MembersAndNumbersModal.tsx
 import { useMemo as useMemo6 } from "react";
-
-// src/components/spaces/MembersAndNumbers.tsx
-import { useEffect as useEffect10, useRef as useRef3, useState as useState12 } from "react";
-import { HugeiconsIcon as HugeiconsIcon6 } from "@hugeicons/react";
-import { Key01Icon, Tv01Icon } from "@hugeicons/core-free-icons";
-import { toast as toast6 } from "sonner";
-
-// src/components/spaces/MembersManager.tsx
-import { useEffect as useEffect9, useMemo as useMemo5, useState as useState11 } from "react";
-import { HugeiconsIcon as HugeiconsIcon2 } from "@hugeicons/react";
-import {
-  Tick02Icon,
-  UserAdd01Icon
-} from "@hugeicons/core-free-icons";
-
-// src/components/ui/label.tsx
-import * as React19 from "react";
-import * as LabelPrimitive2 from "@radix-ui/react-label";
-import { cva as cva4 } from "class-variance-authority";
-import { jsx as jsx30 } from "react/jsx-runtime";
-var labelVariants2 = cva4(
-  "text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-);
-var Label5 = React19.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx30(
-  LabelPrimitive2.Root,
-  {
-    ref,
-    className: cn(labelVariants2(), className),
-    ...props
-  }
-));
-Label5.displayName = LabelPrimitive2.Root.displayName;
-
-// src/components/spaces/MembersManager.tsx
-import { Loader2 as Loader22, X as X3 } from "lucide-react";
-
-// node_modules/.pnpm/uuid@11.1.1/node_modules/uuid/dist/esm/stringify.js
-var byteToHex = [];
-for (let i = 0; i < 256; ++i) {
-  byteToHex.push((i + 256).toString(16).slice(1));
-}
-function unsafeStringify(arr, offset = 0) {
-  return (byteToHex[arr[offset + 0]] + byteToHex[arr[offset + 1]] + byteToHex[arr[offset + 2]] + byteToHex[arr[offset + 3]] + "-" + byteToHex[arr[offset + 4]] + byteToHex[arr[offset + 5]] + "-" + byteToHex[arr[offset + 6]] + byteToHex[arr[offset + 7]] + "-" + byteToHex[arr[offset + 8]] + byteToHex[arr[offset + 9]] + "-" + byteToHex[arr[offset + 10]] + byteToHex[arr[offset + 11]] + byteToHex[arr[offset + 12]] + byteToHex[arr[offset + 13]] + byteToHex[arr[offset + 14]] + byteToHex[arr[offset + 15]]).toLowerCase();
-}
-
-// node_modules/.pnpm/uuid@11.1.1/node_modules/uuid/dist/esm/rng.js
-import { randomFillSync } from "crypto";
-var rnds8Pool = new Uint8Array(256);
-var poolPtr = rnds8Pool.length;
-function rng() {
-  if (poolPtr > rnds8Pool.length - 16) {
-    randomFillSync(rnds8Pool);
-    poolPtr = 0;
-  }
-  return rnds8Pool.slice(poolPtr, poolPtr += 16);
-}
-
-// node_modules/.pnpm/uuid@11.1.1/node_modules/uuid/dist/esm/native.js
-import { randomUUID } from "crypto";
-var native_default = { randomUUID };
-
-// node_modules/.pnpm/uuid@11.1.1/node_modules/uuid/dist/esm/v4.js
-function v4(options, buf, offset) {
-  if (native_default.randomUUID && !buf && !options) {
-    return native_default.randomUUID();
-  }
-  options = options || {};
-  const rnds = options.random ?? options.rng?.() ?? rng();
-  if (rnds.length < 16) {
-    throw new Error("Random bytes length must be >= 16");
-  }
-  rnds[6] = rnds[6] & 15 | 64;
-  rnds[8] = rnds[8] & 63 | 128;
-  if (buf) {
-    offset = offset || 0;
-    if (offset < 0 || offset + 16 > buf.length) {
-      throw new RangeError(`UUID byte range ${offset}:${offset + 15} is out of buffer bounds`);
-    }
-    for (let i = 0; i < 16; ++i) {
-      buf[offset + i] = rnds[i];
-    }
-    return buf;
-  }
-  return unsafeStringify(rnds);
-}
-var v4_default = v4;
-
-// src/components/spaces/MembersManager.tsx
-import { toast as toast5 } from "sonner";
-
-// src/components/spaces/MemberRoleSelect.tsx
-import { HugeiconsIcon } from "@hugeicons/react";
-import { Check as Check5, ChevronDown as ChevronDown3 } from "lucide-react";
-import { jsx as jsx31, jsxs as jsxs21 } from "react/jsx-runtime";
-var MemberRoleSelect = ({
-  value,
-  onValueChange,
-  options,
-  disabled = false,
-  modal = true,
-  variant = "detailed",
-  className,
-  triggerClassName,
-  contentClassName
-}) => {
-  const { t } = useNitxUiTranslation();
-  const selectedRole = getMemberRoleDefinition(value);
-  const availableRoles = [
-    ...options ?? DEFAULT_MEMBER_ROLE_OPTIONS,
-    ...options?.includes(value) ? [] : [value]
-  ];
-  const roleOptions = getMemberRoleDefinitions(
-    Array.from(new Set(availableRoles))
-  );
-  const isCompact = variant === "compact";
-  return /* @__PURE__ */ jsx31("div", { className, children: /* @__PURE__ */ jsxs21(DropdownMenu, { modal, children: [
-    /* @__PURE__ */ jsx31(DropdownMenuTrigger, { asChild: true, children: /* @__PURE__ */ jsxs21(
-      "button",
-      {
-        type: "button",
-        disabled,
-        "aria-label": `${t("membersManager.selectRole")}: ${t(selectedRole.labelKey)}`,
-        className: cn(
-          "flex w-full cursor-pointer items-center justify-between outline-none transition-colors disabled:pointer-events-none",
-          isCompact ? "h-8 min-w-[120px] gap-2 rounded-md bg-transparent px-2 text-sm font-normal text-neutral-700 hover:bg-neutral-100 disabled:cursor-default disabled:opacity-100 dark:text-neutral-200 dark:hover:bg-neutral-800" : "min-h-20 rounded-xl border border-neutral-200 bg-neutral-50 px-4 py-4 text-start hover:border-primary/50 hover:bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-900 dark:hover:bg-neutral-800",
-          triggerClassName
-        ),
-        children: [
-          isCompact ? /* @__PURE__ */ jsx31("span", { className: "truncate", children: t(selectedRole.labelKey) }) : /* @__PURE__ */ jsxs21("div", { className: "flex w-full items-center gap-4", children: [
-            /* @__PURE__ */ jsx31("div", { className: "flex items-start justify-start", children: /* @__PURE__ */ jsx31("div", { className: "h-5 w-5 text-gray-600 dark:text-neutral-300", children: /* @__PURE__ */ jsx31(
-              HugeiconsIcon,
-              {
-                icon: selectedRole.triggerIcon,
-                className: "h-full w-full"
-              }
-            ) }) }),
-            /* @__PURE__ */ jsxs21("div", { className: "flex flex-1 flex-col gap-0.5 text-start", children: [
-              /* @__PURE__ */ jsx31("span", { className: "font-medium text-sm text-neutral-700 dark:text-neutral-200", children: t(selectedRole.labelKey) }),
-              /* @__PURE__ */ jsx31("span", { className: "line-clamp-2 text-xs font-medium text-neutral-500 dark:text-neutral-400", children: t(selectedRole.descriptionKey) })
-            ] })
-          ] }),
-          !disabled ? /* @__PURE__ */ jsx31(ChevronDown3, { className: "ms-2 h-4 w-4 shrink-0 text-neutral-500 dark:text-neutral-400" }) : null
-        ]
-      }
-    ) }),
-    /* @__PURE__ */ jsxs21(
-      DropdownMenuContent,
-      {
-        align: "start",
-        sideOffset: 8,
-        style: { pointerEvents: "auto" },
-        className: cn(
-          "z-[100001] rounded-[22px] border border-neutral-200 bg-white p-0 shadow-[0_24px_48px_rgba(15,23,42,0.14)] dark:border-neutral-800 dark:bg-neutral-950 dark:shadow-none",
-          isCompact ? "w-[min(320px,calc(100vw-2rem))]" : "w-[var(--radix-dropdown-menu-trigger-width)] max-w-[calc(100vw-2rem)]",
-          contentClassName
-        ),
-        children: [
-          /* @__PURE__ */ jsx31("div", { className: "px-4 pt-4 pb-2 text-start text-sm font-medium text-neutral-500 dark:text-neutral-400", children: t("membersManager.selectRole") }),
-          /* @__PURE__ */ jsx31("div", { className: "pb-2", children: roleOptions.map((roleOption) => /* @__PURE__ */ jsxs21(
-            DropdownMenuItem,
-            {
-              onSelect: () => onValueChange(roleOption.value),
-              className: "relative flex cursor-pointer items-start gap-3 px-4 py-3 focus:bg-neutral-100 dark:focus:bg-neutral-900",
-              children: [
-                /* @__PURE__ */ jsx31("div", { className: "mt-1 h-4 w-4 shrink-0 text-neutral-600 dark:text-neutral-300", children: /* @__PURE__ */ jsx31(
-                  HugeiconsIcon,
-                  {
-                    icon: roleOption.menuIcon,
-                    className: "h-full w-full"
-                  }
-                ) }),
-                /* @__PURE__ */ jsxs21("div", { className: "flex min-w-0 flex-1 flex-col gap-1 pe-8 text-start", children: [
-                  /* @__PURE__ */ jsx31("span", { className: "text-base font-medium text-neutral-900 dark:text-neutral-100", children: t(roleOption.labelKey) }),
-                  /* @__PURE__ */ jsx31("span", { className: "text-sm leading-6 text-neutral-500 dark:text-neutral-400", children: t(roleOption.descriptionKey) })
-                ] }),
-                value === roleOption.value ? /* @__PURE__ */ jsx31("div", { className: "absolute end-4 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full bg-primary text-white", children: /* @__PURE__ */ jsx31(Check5, { className: "h-3.5 w-3.5" }) }) : null
-              ]
-            },
-            roleOption.value
-          )) })
-        ]
-      }
-    )
-  ] }) });
-};
-var MemberRoleSelect_default = MemberRoleSelect;
-
-// src/components/spaces/MembersManager.tsx
-import { jsx as jsx32, jsxs as jsxs22 } from "react/jsx-runtime";
-var MembersManager = ({
-  spaceId,
-  api: apiProp,
-  initialEmail,
-  initialRole,
-  existingMemberEmails,
-  onSuccess,
-  onCancel
-}) => {
-  const { t } = useNitxUiTranslation();
-  const spaceSelector = useOptionalSpaceSelector();
-  const api = apiProp ?? spaceSelector?.api;
-  const [email, setEmail] = useState11("");
-  const [pendingEmails, setPendingEmails] = useState11([]);
-  const [pendingRole, setPendingRole] = useState11(
-    initialRole ?? "viewer"
-  );
-  const [isLoading, setIsLoading] = useState11(false);
-  const [isSuccess, setIsSuccess] = useState11(false);
-  const [emailError, setEmailError] = useState11(null);
-  const [fetchedMemberEmails, setFetchedMemberEmails] = useState11([]);
-  const fetchMembers = api?.fetchMembers;
-  useEffect9(() => {
-    if (existingMemberEmails || !spaceId || !fetchMembers) return;
-    let cancelled = false;
-    fetchMembers(spaceId).then((members) => {
-      if (!cancelled) {
-        setFetchedMemberEmails((members ?? []).map((member) => member.email));
-      }
-    }).catch(() => {
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [existingMemberEmails, fetchMembers, spaceId]);
-  const memberEmails = useMemo5(
-    () => new Set(
-      (existingMemberEmails ?? fetchedMemberEmails).map(
-        (memberEmail) => memberEmail.trim().toLowerCase()
-      )
-    ),
-    [existingMemberEmails, fetchedMemberEmails]
-  );
-  const isExistingMember = (candidate) => memberEmails.has(candidate.trim().toLowerCase());
-  useEffect9(() => {
-    if (initialEmail) {
-      setEmail(initialEmail);
-      setPendingEmails([{ id: v4_default(), email: initialEmail }]);
-    }
-    if (initialRole) {
-      setPendingRole(initialRole);
-    }
-  }, [initialEmail, initialRole]);
-  if (!spaceId || !api?.inviteMembers) return null;
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  const addEmailToList = (emailToAdd) => {
-    const cleanEmail = emailToAdd.trim().replace(/,$/, "");
-    if (cleanEmail && emailRegex.test(cleanEmail) && isExistingMember(cleanEmail)) {
-      setEmailError(t("membersManager.alreadyMember", { email: cleanEmail }));
-      return false;
-    }
-    if (cleanEmail && emailRegex.test(cleanEmail)) {
-      setEmailError(null);
-      setPendingEmails((prev) => {
-        if (prev.some((p) => p.email === cleanEmail)) return prev;
-        return [...prev, { id: v4_default(), email: cleanEmail }];
-      });
-      setEmail("");
-      return true;
-    }
-    return false;
-  };
-  const handleEmailKeyDown = (e) => {
-    if ((e.key === "Enter" || e.key === "Tab" || e.key === ",") && email.trim()) {
-      e.preventDefault();
-      addEmailToList(email);
-    }
-  };
-  const handleEmailBlur = () => {
-    addEmailToList(email);
-  };
-  const removeEmail = (idToRemove) => {
-    setPendingEmails((prev) => prev.filter((item) => item.id !== idToRemove));
-  };
-  const handleFormSubmit = async (e) => {
-    e.preventDefault();
-    if (email.trim()) {
-      addEmailToList(email);
-    }
-    const currentEmailValue = email.trim();
-    let emailsToSubmit = pendingEmails.map((p) => p.email);
-    if (currentEmailValue && emailRegex.test(currentEmailValue) && !emailsToSubmit.includes(currentEmailValue)) {
-      emailsToSubmit.push(currentEmailValue);
-    }
-    const alreadyMember = emailsToSubmit.find(isExistingMember);
-    if (alreadyMember) {
-      setEmailError(t("membersManager.alreadyMember", { email: alreadyMember }));
-      setPendingEmails((prev) => prev.filter((item) => !isExistingMember(item.email)));
-      return;
-    }
-    if (emailsToSubmit.length === 0) return;
-    setIsLoading(true);
-    try {
-      await api.inviteMembers(spaceId, emailsToSubmit, pendingRole);
-      setIsSuccess(true);
-      onSuccess?.();
-    } catch (error) {
-      console.error("INVITATION_ERROR:", error);
-      toast5.error(
-        isPermissionDenied(error) ? t("permissionErrors.action") : getServerErrorMessage(error) ?? t("manageMembersModal.wrong")
-      );
-    } finally {
-      setIsLoading(false);
-    }
-  };
-  const handleReset = () => {
-    setPendingEmails([]);
-    setEmail("");
-    setPendingRole(initialRole ?? "viewer");
-    setIsSuccess(false);
-    setEmailError(null);
-  };
-  if (isSuccess) {
-    return /* @__PURE__ */ jsxs22("div", { className: "flex flex-col items-center justify-center py-6 gap-4 text-center", children: [
-      /* @__PURE__ */ jsx32("div", { className: "w-12 h-12 bg-primary rounded-full flex items-center justify-center text-white mb-2 shadow-sm animate-in zoom-in-50 duration-300", children: /* @__PURE__ */ jsx32(HugeiconsIcon2, { icon: Tick02Icon, className: "w-6 h-6" }) }),
-      /* @__PURE__ */ jsx32("h2", { className: "text-xl font-bold text-neutral-900 dark:text-neutral-50", children: t("membersManager.successTitle") }),
-      /* @__PURE__ */ jsx32("p", { className: "text-sm text-neutral-500 max-w-[250px] dark:text-neutral-400", children: t("membersManager.successDescription") }),
-      /* @__PURE__ */ jsx32(
-        Button,
-        {
-          variant: "default",
-          className: "bg-primary hover:bg-primary/90 text-white min-w-[200px] mt-6 rounded-lg h-11 dark:hover:bg-primary/90",
-          onClick: handleReset,
-          children: t("membersManager.done")
-        }
-      )
-    ] });
-  }
-  const isInputValidEmail = email.trim() && emailRegex.test(email.trim());
-  const isButtonDisabled = isLoading || pendingEmails.length === 0 && !isInputValidEmail;
-  return /* @__PURE__ */ jsxs22("div", { className: "w-full flex flex-col", children: [
-    /* @__PURE__ */ jsxs22("div", { className: "flex flex-col items-center gap-3 p-6", children: [
-      /* @__PURE__ */ jsx32("div", { className: "flex h-14 w-14 items-center justify-center rounded-2xl bg-primary dark:bg-secondary", children: /* @__PURE__ */ jsx32(HugeiconsIcon2, { icon: UserAdd01Icon, className: "h-8 w-8 text-primary !dark:text-white" }) }),
-      /* @__PURE__ */ jsx32("h2", { className: "text-2xl font-medium text-neutral-900 dark:text-neutral-50", children: t("membersManager.title") }),
-      /* @__PURE__ */ jsx32("p", { className: "text-center text-sm text-neutral-600 max-w-sm leading-relaxed dark:text-neutral-400", children: t("membersManager.description") })
-    ] }),
-    /* @__PURE__ */ jsxs22(
-      "form",
-      {
-        onSubmit: handleFormSubmit,
-        className: "flex flex-col gap-6 p-6",
-        children: [
-          /* @__PURE__ */ jsxs22("div", { className: "flex flex-wrap items-center gap-2 min-h-[50px] p-2.5 border border-neutral-200 rounded-xl focus-within:ring-2 focus-within:ring-primary/20 focus-within:border-primary transition-all bg-neutral-50 sticky top-0 dark:border-neutral-700 dark:bg-neutral-900", children: [
-            pendingEmails.map((item) => /* @__PURE__ */ jsxs22(
-              "div",
-              {
-                className: "bg-primary text-white text-sm pl-3 pr-1 py-1 rounded-full flex items-center gap-1 animate-in fade-in zoom-in-95 duration-200 dark:hover:bg-primary/90",
-                children: [
-                  /* @__PURE__ */ jsx32("span", { children: item.email }),
-                  /* @__PURE__ */ jsx32(
-                    "button",
-                    {
-                      type: "button",
-                      onClick: () => removeEmail(item.id),
-                      className: "p-1 hover:bg-white/20 rounded-full transition-colors",
-                      children: /* @__PURE__ */ jsx32(X3, { className: "w-3 h-3" })
-                    }
-                  )
-                ]
-              },
-              item.id
-            )),
-            /* @__PURE__ */ jsx32(
-              "input",
-              {
-                value: email,
-                onChange: (e) => {
-                  setEmail(e.target.value);
-                  setEmailError(null);
-                },
-                onKeyDown: handleEmailKeyDown,
-                onBlur: handleEmailBlur,
-                placeholder: pendingEmails.length === 0 ? t("membersManager.emailPlaceholder") : "",
-                "aria-invalid": emailError ? true : void 0,
-                "aria-describedby": emailError ? "members-manager-email-error" : void 0,
-                className: "flex-1 border-0 focus:ring-0 outline-none text-sm min-w-[150px] bg-transparent placeholder:text-neutral-400 h-8 dark:text-neutral-50 dark:placeholder:text-neutral-500"
-              }
-            )
-          ] }),
-          emailError ? /* @__PURE__ */ jsx32(
-            "p",
-            {
-              id: "members-manager-email-error",
-              role: "alert",
-              className: "-mt-4 text-sm text-red-600 dark:text-red-400",
-              children: emailError
-            }
-          ) : null,
-          /* @__PURE__ */ jsxs22("div", { className: "flex flex-col gap-2", children: [
-            /* @__PURE__ */ jsx32(Label5, { className: "text-sm font-medium text-neutral-600 dark:text-neutral-300", children: t("membersManager.selectRole") }),
-            /* @__PURE__ */ jsx32(
-              MemberRoleSelect_default,
-              {
-                value: pendingRole,
-                onValueChange: setPendingRole,
-                variant: "detailed"
-              }
-            )
-          ] }),
-          /* @__PURE__ */ jsxs22("div", { className: "flex flex-col gap-3 mt-4", children: [
-            /* @__PURE__ */ jsxs22(
-              Button,
-              {
-                type: "submit",
-                disabled: isButtonDisabled,
-                className: "w-full h-12 bg-primary hover:bg-primary/90 text-white font-semibold text-base rounded-xl transition-all shadow-sm shadow-primary/20 disabled:opacity-50 dark:hover:bg-primary/90",
-                children: [
-                  isLoading ? /* @__PURE__ */ jsx32(Loader22, { className: "w-5 h-5 animate-spin mr-2" }) : null,
-                  isLoading ? t("membersManager.sendingInvites") : t("membersManager.sendInvite")
-                ]
-              }
-            ),
-            onCancel && /* @__PURE__ */ jsx32(
-              Button,
-              {
-                type: "button",
-                variant: "ghost",
-                onClick: onCancel,
-                className: "w-full h-12 text-neutral-500 font-normal hover:bg-neutral-100 hover:text-neutral-900 rounded-xl h-11 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-50",
-                children: t("membersManager.cancel")
-              }
-            )
-          ] })
-        ]
-      }
-    )
-  ] });
-};
-var MembersManager_default = MembersManager;
-
-// src/components/space-selector/components/modals/ManageMembersModal.tsx
-import { jsx as jsx33 } from "react/jsx-runtime";
-var ManageMembersModal = ({
-  isOpen,
-  onClose,
-  spaceId: spaceIdProp,
-  api: apiProp,
-  initialEmail,
-  initialRole,
-  onSuccess
-}) => {
-  const spaceSelector = useOptionalSpaceSelector();
-  const activeModal = spaceSelector?.activeModal;
-  const modalProps = spaceSelector?.modalProps;
-  const setModal = spaceSelector?.setModal;
-  const api = apiProp ?? spaceSelector?.api;
-  const effectiveOpen = isOpen || activeModal === "manageMembers";
-  const spaceId = spaceIdProp ?? modalProps?.manageSpaceMembers?.spaceId;
-  const editEmail = initialEmail ?? modalProps?.manageMembersProps?.initialEmail;
-  const editRole = initialRole ?? modalProps?.manageMembersProps?.initialRole;
-  const handleClose = onClose ?? (() => setModal?.(null));
-  const handleSuccess = onSuccess ?? (() => setModal?.("membersAndNumbers"));
-  const canRenderManager = Boolean(spaceId && api?.inviteMembers);
-  return /* @__PURE__ */ jsx33(
-    DrawerDialog,
-    {
-      open: effectiveOpen,
-      onClose: handleClose,
-      className: "sm:max-w-[500px] p-0 overflow-hidden z-[10011] bg-neutral-50 dark:bg-black",
-      overlayClassName: "z-[10010]",
-      drawerClassName: "z-[10011]",
-      children: effectiveOpen && canRenderManager ? /* @__PURE__ */ jsx33(
-        MembersManager_default,
-        {
-          spaceId,
-          api,
-          initialEmail: editEmail,
-          initialRole: editRole,
-          onSuccess: handleSuccess,
-          onCancel: handleClose
-        }
-      ) : null
-    }
-  );
-};
-var ManageMembersModal_default = ManageMembersModal;
-
-// src/components/spaces/MembersAndNumbersParts/constants.ts
-var getSharedTableColumns = (t) => [
-  { label: t("membersAndNumbers.table.columns.person") },
-  { label: t("membersAndNumbers.table.columns.roles") },
-  {
-    label: t("membersAndNumbers.table.columns.actions"),
-    className: "text-right"
-  }
-];
-var TABLE_CONTAINER_CLASS = "w-full bg-neutral-50 border border-neutral-200 rounded-lg overflow-hidden dark:bg-neutral-900 dark:border-neutral-800";
-var TABLE_HEADER_CLASS = "hidden sm:grid grid-cols-[1fr_200px_100px] gap-4 px-4 py-3 bg-neutral-50/50 border-b border-neutral-200 text-xs font-semibold text-neutral-500 dark:bg-zinc-800 dark:border-neutral-800 dark:text-neutral-400";
-var TABLE_ROW_CLASS = "relative flex flex-col sm:grid sm:grid-cols-[1fr_200px_100px] gap-4 items-start sm:items-center p-4 border-b border-neutral-200 last:border-0 hover:bg-neutral-100 transition-colors dark:border-neutral-800 dark:hover:bg-neutral-800";
-var TABLE_ROLE_CELL_CLASS = "h-8 px-2 text-sm font-normal text-neutral-700 capitalize flex items-center justify-start w-24 dark:text-neutral-200";
-var MEMBER_PAGE_SIZE_OPTIONS = [5, 10, 20, 50];
-var INVITATION_PAGE_SIZE_OPTIONS = [5, 10, 20, 50];
-var getSectionDescription = (t) => t("membersAndNumbers.sectionDescription");
-var MEMBER_ROLE_OPTIONS = [...DEFAULT_MEMBER_ROLE_OPTIONS];
-var getFallbackText = (value) => value.trim().slice(0, 2).toUpperCase();
-
-// src/components/spaces/MembersAndNumbersParts/CancelInvitationDialog.tsx
-import { jsx as jsx34, jsxs as jsxs23 } from "react/jsx-runtime";
-var CancelInvitationDialog = ({
-  invitation,
-  onOpenChange,
-  onConfirm
-}) => {
-  const { t } = useNitxUiTranslation();
-  if (!invitation) return null;
-  return /* @__PURE__ */ jsx34(Dialog, { open: !!invitation, onOpenChange, children: /* @__PURE__ */ jsxs23(
-    DialogContent,
-    {
-      overlayClassName: "z-[10010]",
-      className: "sm:max-w-[400px] p-6 flex flex-col items-center text-center gap-4 z-[10010] border-none shadow-none bg-neutral-50 text-neutral-900 dark:bg-neutral-900 dark:text-neutral-50",
-      children: [
-        /* @__PURE__ */ jsx34("div", { className: "w-12 h-12 bg-red-50 text-red-500 rounded-lg flex items-center justify-center mb-1 font-bold text-lg", children: getFallbackText(invitation.email) }),
-        /* @__PURE__ */ jsxs23("div", { className: "flex flex-col gap-1", children: [
-          /* @__PURE__ */ jsx34("h3", { className: "text-lg font-semibold text-neutral-900 dark:text-neutral-50", children: t("cancelInvitationDialog.title", { email: invitation.email }) }),
-          /* @__PURE__ */ jsx34("p", { className: "text-sm text-neutral-500 max-w-[300px] mx-auto leading-relaxed dark:text-neutral-400", children: t("cancelInvitationDialog.description") })
-        ] }),
-        /* @__PURE__ */ jsxs23("div", { className: "flex flex-col w-full gap-2 mt-2", children: [
-          /* @__PURE__ */ jsx34(
-            Button,
-            {
-              onClick: onConfirm,
-              className: "w-full bg-red-500 hover:bg-red-600 text-white font-medium rounded-lg h-11",
-              children: t("cancelInvitationDialog.confirm")
-            }
-          ),
-          /* @__PURE__ */ jsx34(
-            Button,
-            {
-              variant: "ghost",
-              onClick: () => onOpenChange(false),
-              className: "w-full text-neutral-600 font-normal hover:bg-neutral-100 rounded-lg h-11 dark:text-neutral-300 dark:hover:bg-neutral-800",
-              children: t("cancelInvitationDialog.cancel")
-            }
-          )
-        ] })
-      ]
-    }
-  ) });
-};
-var CancelInvitationDialog_default = CancelInvitationDialog;
-
-// src/components/spaces/MembersAndNumbersParts/DataTableShell.tsx
-import { jsx as jsx35, jsxs as jsxs24 } from "react/jsx-runtime";
-var DataTableShell = ({
-  columns,
-  children,
-  emptyState,
-  hasRows = true,
-  className
-}) => {
-  return /* @__PURE__ */ jsxs24("div", { className: cn(TABLE_CONTAINER_CLASS, className), children: [
-    /* @__PURE__ */ jsx35("div", { className: TABLE_HEADER_CLASS, children: columns.map((column) => /* @__PURE__ */ jsx35("div", { className: column.className, children: column.label }, column.label)) }),
-    hasRows ? children : emptyState
-  ] });
-};
-var DataTableShell_default = DataTableShell;
-
-// src/components/spaces/MembersAndNumbersParts/InvitationsTable.tsx
-import { MoreVertical } from "lucide-react";
-import { HugeiconsIcon as HugeiconsIcon3 } from "@hugeicons/react";
-import {
-  Cancel01Icon,
-  Copy02Icon,
-  Link01Icon,
-  Refresh01Icon
-} from "@hugeicons/core-free-icons";
-
-// src/components/spaces/MembersAndNumbersParts/TablePagination.tsx
-import { jsx as jsx36, jsxs as jsxs25 } from "react/jsx-runtime";
-var TablePagination = ({
-  currentPage,
-  rowsPerPage,
-  totalItems,
-  totalPages,
-  pageSizeOptions,
-  onPageChange,
-  onRowsPerPageChange
-}) => {
-  const { t } = useNitxUiTranslation();
-  if (totalItems === 0) return null;
-  const safeTotalPages = totalPages || 1;
-  const startItem = (currentPage - 1) * rowsPerPage + 1;
-  const endItem = Math.min(currentPage * rowsPerPage, totalItems);
-  return /* @__PURE__ */ jsxs25("div", { className: "flex items-center justify-between px-2 text-xs text-neutral-500 mt-2 dark:text-neutral-400", children: [
-    /* @__PURE__ */ jsxs25("div", { className: "flex items-center gap-2", children: [
-      /* @__PURE__ */ jsx36(
-        "select",
-        {
-          className: "border border-neutral-200 rounded p-1 bg-neutral-50 focus:outline-none focus:border-primary dark:border-neutral-700 dark:bg-neutral-900",
-          value: rowsPerPage,
-          onChange: (event) => onRowsPerPageChange(Number(event.target.value)),
-          children: pageSizeOptions.map((option) => /* @__PURE__ */ jsx36("option", { value: option, children: option }, option))
-        }
-      ),
-      /* @__PURE__ */ jsx36("span", { children: t("membersAndNumbers.table.rowsPerPage") })
-    ] }),
-    /* @__PURE__ */ jsxs25("div", { className: "flex items-center gap-4", children: [
-      /* @__PURE__ */ jsx36("span", { children: t("membersAndNumbers.table.range", {
-        start: startItem,
-        end: endItem,
-        total: totalItems
-      }) }),
-      /* @__PURE__ */ jsxs25("div", { className: "flex items-center gap-1", children: [
-        /* @__PURE__ */ jsxs25(
-          Button,
-          {
-            variant: "ghost",
-            size: "icon",
-            className: "h-6 w-6",
-            disabled: currentPage === 1,
-            onClick: () => onPageChange(Math.max(1, currentPage - 1)),
-            children: [
-              /* @__PURE__ */ jsx36("span", { className: "sr-only", children: t("membersAndNumbers.table.previous") }),
-              "\u2039"
-            ]
-          }
-        ),
-        /* @__PURE__ */ jsx36("span", { className: "text-neutral-900 font-medium dark:text-neutral-50", children: t("membersAndNumbers.table.pageCount", {
-          current: currentPage,
-          total: safeTotalPages
-        }) }),
-        /* @__PURE__ */ jsxs25(
-          Button,
-          {
-            variant: "ghost",
-            size: "icon",
-            className: "h-6 w-6",
-            disabled: currentPage >= safeTotalPages,
-            onClick: () => onPageChange(Math.min(safeTotalPages, currentPage + 1)),
-            children: [
-              /* @__PURE__ */ jsx36("span", { className: "sr-only", children: t("membersAndNumbers.table.next") }),
-              "\u203A"
-            ]
-          }
-        )
-      ] })
-    ] })
-  ] });
-};
-var TablePagination_default = TablePagination;
-
-// src/components/spaces/MembersAndNumbersParts/TablePersonCell.tsx
-import { jsx as jsx37, jsxs as jsxs26 } from "react/jsx-runtime";
-var TablePersonCell = ({
-  title,
-  subtitle,
-  fallbackValue,
-  avatarSrc
-}) => {
-  return /* @__PURE__ */ jsxs26("div", { className: "flex items-center gap-3", children: [
-    /* @__PURE__ */ jsxs26(Avatar, { className: "size-10 h-12 w-12 rounded-full", children: [
-      /* @__PURE__ */ jsx37(AvatarImage, { src: avatarSrc }),
-      /* @__PURE__ */ jsx37(AvatarFallback, { className: "bg-primary/10 dark:bg-primary/20 text-primary text-sm rounded-full font-semibold", children: getFallbackText(fallbackValue) })
-    ] }),
-    /* @__PURE__ */ jsxs26("div", { className: "flex flex-col", children: [
-      /* @__PURE__ */ jsx37("span", { className: "text-sm font-medium text-neutral-900 dark:text-neutral-50", children: title }),
-      /* @__PURE__ */ jsx37("span", { className: "text-xs text-neutral-500 dark:text-neutral-400", children: subtitle })
-    ] })
-  ] });
-};
-var TablePersonCell_default = TablePersonCell;
-
-// src/components/spaces/MembersAndNumbersParts/InvitationsTable.tsx
-import { Fragment as Fragment4, jsx as jsx38, jsxs as jsxs27 } from "react/jsx-runtime";
-var InvitationRowActions = ({
-  invite,
-  onResend,
-  onCopyEmail,
-  onCopyInviteLink,
-  onRevoke,
-  canManage
-}) => {
-  const { t } = useNitxUiTranslation();
-  return /* @__PURE__ */ jsx38("div", { className: "absolute right-2 top-2 sm:static flex justify-end", children: /* @__PURE__ */ jsxs27(DropdownMenu, { modal: false, children: [
-    /* @__PURE__ */ jsx38(DropdownMenuTrigger, { asChild: true, children: /* @__PURE__ */ jsx38(
-      Button,
-      {
-        variant: "ghost",
-        size: "icon",
-        className: "h-8 w-8 hover:bg-neutral-100 dark:hover:bg-neutral-800",
-        children: /* @__PURE__ */ jsx38(MoreVertical, { className: "w-4 h-4 text-neutral-500 dark:text-neutral-400" })
-      }
-    ) }),
-    /* @__PURE__ */ jsxs27(DropdownMenuContent, { align: "end", className: "w-[200px] p-2 z-[10005]", children: [
-      canManage ? /* @__PURE__ */ jsxs27(
-        DropdownMenuItem,
-        {
-          className: "gap-2 cursor-pointer py-2.5",
-          onClick: () => onResend(invite.id),
-          children: [
-            /* @__PURE__ */ jsx38("div", { className: "w-4 h-4 flex items-center justify-center", children: /* @__PURE__ */ jsx38(HugeiconsIcon3, { icon: Refresh01Icon }) }),
-            /* @__PURE__ */ jsx38("span", { children: t("membersAndNumbers.table.actions.resendInvitation") })
-          ]
-        }
-      ) : null,
-      /* @__PURE__ */ jsxs27(
-        DropdownMenuItem,
-        {
-          className: "gap-2 cursor-pointer py-2.5",
-          onClick: () => onCopyEmail(invite.email),
-          children: [
-            /* @__PURE__ */ jsx38("div", { className: "w-4 h-4 flex items-center justify-center", children: /* @__PURE__ */ jsx38(HugeiconsIcon3, { icon: Copy02Icon }) }),
-            /* @__PURE__ */ jsx38("span", { children: t("membersAndNumbers.table.actions.copyEmail") })
-          ]
-        }
-      ),
-      canManage ? /* @__PURE__ */ jsxs27(Fragment4, { children: [
-        /* @__PURE__ */ jsxs27(
-          DropdownMenuItem,
-          {
-            className: "gap-2 cursor-pointer py-2.5",
-            onClick: () => onCopyInviteLink(invite),
-            children: [
-              /* @__PURE__ */ jsx38("div", { className: "w-4 h-4 flex items-center justify-center", children: /* @__PURE__ */ jsx38(HugeiconsIcon3, { icon: Link01Icon }) }),
-              /* @__PURE__ */ jsx38("span", { children: t("membersAndNumbers.table.actions.copyInviteLink") })
-            ]
-          }
-        ),
-        /* @__PURE__ */ jsxs27(
-          DropdownMenuItem,
-          {
-            className: "gap-2 cursor-pointer py-2.5 text-red-600 focus:text-red-600 focus:bg-red-50",
-            onClick: () => onRevoke(invite),
-            children: [
-              /* @__PURE__ */ jsx38("div", { className: "w-4 h-4 flex items-center justify-center", children: /* @__PURE__ */ jsx38(HugeiconsIcon3, { icon: Cancel01Icon }) }),
-              /* @__PURE__ */ jsx38("span", { children: t("membersAndNumbers.table.actions.cancelInvitation") })
-            ]
-          }
-        )
-      ] }) : null
-    ] })
-  ] }) });
-};
-var InvitationsTable = ({
-  items,
-  totalItems,
-  currentPage,
-  rowsPerPage,
-  totalPages,
-  onPageChange,
-  onRowsPerPageChange,
-  onResend,
-  onCopyEmail,
-  onCopyInviteLink,
-  onRevoke,
-  canManage = true
-}) => {
-  const { t } = useNitxUiTranslation();
-  const columns = getSharedTableColumns(t);
-  const sectionDescription = getSectionDescription(t);
-  if (totalItems === 0) return null;
-  return /* @__PURE__ */ jsxs27("div", { className: "flex flex-col gap-4", children: [
-    /* @__PURE__ */ jsx38("h3", { className: "text-base font-semibold", children: t("membersAndNumbers.pendingInvitesCount", { count: totalItems }) }),
-    /* @__PURE__ */ jsx38("p", { className: "text-sm text-neutral-500 -mt-3 dark:text-neutral-400", children: sectionDescription }),
-    /* @__PURE__ */ jsx38(DataTableShell_default, { columns, children: items.map((invite) => /* @__PURE__ */ jsxs27("div", { className: TABLE_ROW_CLASS, children: [
-      /* @__PURE__ */ jsx38(
-        TablePersonCell_default,
-        {
-          title: t("membersAndNumbers.table.pendingMemberTitle"),
-          subtitle: invite.email,
-          fallbackValue: invite.email
-        }
-      ),
-      /* @__PURE__ */ jsx38("div", { className: "ml-14 sm:ml-0", children: /* @__PURE__ */ jsx38("div", { className: TABLE_ROLE_CELL_CLASS, children: t(`roles.${invite.role}`) }) }),
-      /* @__PURE__ */ jsx38(
-        InvitationRowActions,
-        {
-          invite,
-          onResend,
-          onCopyEmail,
-          onCopyInviteLink,
-          onRevoke,
-          canManage
-        }
-      )
-    ] }, invite.id)) }),
-    /* @__PURE__ */ jsx38(
-      TablePagination_default,
-      {
-        currentPage,
-        rowsPerPage,
-        totalItems,
-        totalPages,
-        pageSizeOptions: INVITATION_PAGE_SIZE_OPTIONS,
-        onPageChange,
-        onRowsPerPageChange
-      }
-    )
-  ] });
-};
-var InvitationsTable_default = InvitationsTable;
-
-// src/components/spaces/MembersAndNumbersParts/MembersAndNumbersLayout.tsx
-import { UserPlus } from "lucide-react";
-import { HugeiconsIcon as HugeiconsIcon4 } from "@hugeicons/react";
-import { Settings01Icon } from "@hugeicons/core-free-icons";
-import { jsx as jsx39, jsxs as jsxs28 } from "react/jsx-runtime";
-var MembersAndNumbersLayout = ({
-  activeTab,
-  onTabChange,
-  spaceName,
-  membersLabel,
-  settingsLabel,
-  membersContent,
-  settingsContent
-}) => {
-  const { t } = useNitxUiTranslation();
-  return /* @__PURE__ */ jsxs28("div", { className: "flex flex-col sm:flex-row w-full h-full min-h-0 overflow-hidden bg-neutral-50 dark:bg-black", children: [
-    /* @__PURE__ */ jsxs28("div", { className: "w-full sm:w-64 bg-neutral-50 border-b sm:border-b-0 sm:border-r border-neutral-200 p-4 flex flex-col gap-2 shrink-0 dark:bg-neutral-900 dark:border-neutral-800", children: [
-      /* @__PURE__ */ jsx39("h3", { className: "text-sm font-semibold px-4 py-2 hidden sm:block truncate", children: spaceName || t("membersAndNumbers.spaceFallback") }),
-      /* @__PURE__ */ jsxs28("div", { className: "flex flex-row sm:flex-col gap-2 overflow-x-auto no-scrollbar w-full", children: [
-        /* @__PURE__ */ jsxs28(
-          "button",
-          {
-            onClick: () => onTabChange("members"),
-            className: cn(
-              "flex items-center gap-3 px-4 py-3 rounded-md text-sm font-medium transition-colors whitespace-nowrap flex-1 sm:w-full justify-center sm:justify-start",
-              activeTab === "members" ? "bg-primary text-white dark:hover:bg-primary/90" : "text-neutral-600 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800"
-            ),
-            children: [
-              /* @__PURE__ */ jsx39("div", { className: "w-5 h-5 flex items-center justify-center", children: /* @__PURE__ */ jsx39(UserPlus, { className: "w-4 h-4" }) }),
-              membersLabel
-            ]
-          }
-        ),
-        /* @__PURE__ */ jsxs28(
-          "button",
-          {
-            onClick: () => onTabChange("settings"),
-            className: cn(
-              "flex items-center gap-3 px-4 py-3 rounded-md text-sm font-medium transition-colors whitespace-nowrap flex-1 sm:w-full justify-center sm:justify-start",
-              activeTab === "settings" ? "bg-primary text-white shadow-sm dark:hover:bg-primary/90" : "text-neutral-600 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800"
-            ),
-            children: [
-              /* @__PURE__ */ jsx39("div", { className: "w-5 h-5 flex items-center justify-center", children: /* @__PURE__ */ jsx39(HugeiconsIcon4, { icon: Settings01Icon }) }),
-              settingsLabel
-            ]
-          }
-        )
-      ] })
-    ] }),
-    /* @__PURE__ */ jsx39("div", { className: "flex-1 min-h-0 w-full", children: activeTab === "members" ? membersContent : settingsContent })
-  ] });
-};
-var MembersAndNumbersLayout_default = MembersAndNumbersLayout;
-
-// src/components/spaces/MembersAndNumbersParts/MembersLoadingState.tsx
-import { jsx as jsx40, jsxs as jsxs29 } from "react/jsx-runtime";
-var LoadingTableCard = ({ rowCount }) => {
-  return /* @__PURE__ */ jsxs29("div", { className: "border border-neutral-200 rounded-lg overflow-hidden dark:border-neutral-800", children: [
-    /* @__PURE__ */ jsx40("div", { className: "bg-neutral-50/50 p-4 border-b border-neutral-200 hidden sm:block dark:bg-neutral-900/40 dark:border-neutral-800", children: /* @__PURE__ */ jsxs29("div", { className: "grid grid-cols-[1fr_200px_100px] gap-4", children: [
-      /* @__PURE__ */ jsx40(Skeleton, { className: "h-4 w-20" }),
-      /* @__PURE__ */ jsx40(Skeleton, { className: "h-4 w-20" }),
-      /* @__PURE__ */ jsx40(Skeleton, { className: "h-4 w-10 ml-auto" })
-    ] }) }),
-    Array.from({ length: rowCount }).map((_, index) => /* @__PURE__ */ jsx40(
-      "div",
-      {
-        className: "p-4 border-b border-neutral-200 last:border-0 relative dark:border-neutral-800",
-        children: /* @__PURE__ */ jsxs29("div", { className: "flex flex-col sm:grid sm:grid-cols-[1fr_200px_100px] gap-4 items-start sm:items-center", children: [
-          /* @__PURE__ */ jsxs29("div", { className: "flex items-center gap-3 w-full", children: [
-            /* @__PURE__ */ jsx40(Skeleton, { className: "w-8 h-8 rounded-md" }),
-            /* @__PURE__ */ jsxs29("div", { className: "flex flex-col gap-1 flex-1", children: [
-              /* @__PURE__ */ jsx40(Skeleton, { className: "h-4 w-32" }),
-              /* @__PURE__ */ jsx40(Skeleton, { className: "h-3 w-48" })
-            ] })
-          ] }),
-          /* @__PURE__ */ jsx40(Skeleton, { className: "h-8 w-20 ml-11 sm:ml-0" }),
-          /* @__PURE__ */ jsx40(Skeleton, { className: "h-8 w-8 absolute right-4 top-4 sm:static sm:ml-auto" })
-        ] })
-      },
-      index
-    ))
-  ] });
-};
-var MembersLoadingState = () => {
-  return /* @__PURE__ */ jsxs29("div", { className: "flex flex-col gap-6", children: [
-    /* @__PURE__ */ jsx40("div", { className: "flex justify-between items-center", children: /* @__PURE__ */ jsx40(Skeleton, { className: "h-8 w-32" }) }),
-    /* @__PURE__ */ jsx40(LoadingTableCard, { rowCount: 1 }),
-    /* @__PURE__ */ jsxs29("div", { className: "flex flex-col gap-4 mt-4", children: [
-      /* @__PURE__ */ jsxs29("div", { className: "flex justify-between", children: [
-        /* @__PURE__ */ jsx40(Skeleton, { className: "h-10 w-64" }),
-        /* @__PURE__ */ jsx40(Skeleton, { className: "h-10 w-32" })
-      ] }),
-      /* @__PURE__ */ jsx40(LoadingTableCard, { rowCount: 5 })
-    ] })
-  ] });
-};
-var MembersLoadingState_default = MembersLoadingState;
-
-// src/components/spaces/MembersAndNumbersParts/MembersTable.tsx
-import { Search, UserPlus as UserPlus2 } from "lucide-react";
-import { MoreVertical as MoreVertical2 } from "lucide-react";
-import { HugeiconsIcon as HugeiconsIcon5 } from "@hugeicons/react";
-import { Copy02Icon as Copy02Icon2 } from "@hugeicons/core-free-icons";
-
-// src/components/ui/input.tsx
-import * as React21 from "react";
-import { jsx as jsx41 } from "react/jsx-runtime";
-var Input2 = React21.forwardRef(
-  ({ className, type, ...props }, ref) => {
-    return /* @__PURE__ */ jsx41(
-      "input",
-      {
-        type,
-        className: cn(
-          "flex h-12 w-full text-zinc-800 dark:text-zinc-300 rounded-[10px] border border-input bg-background px-3 py-3 text-base ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm",
-          className
-        ),
-        ref,
-        ...props
-      }
-    );
-  }
-);
-Input2.displayName = "Input";
-
-// src/components/spaces/MembersAndNumbersParts/MembersTable.tsx
-import { Fragment as Fragment5, jsx as jsx42, jsxs as jsxs30 } from "react/jsx-runtime";
-var MemberRowActions = ({
-  member,
-  onCopyEmail,
-  onRemove,
-  canRemove
-}) => {
-  const { t } = useNitxUiTranslation();
-  return /* @__PURE__ */ jsx42("div", { className: "absolute right-2 top-2 sm:static flex justify-end", children: /* @__PURE__ */ jsxs30(DropdownMenu, { modal: false, children: [
-    /* @__PURE__ */ jsx42(DropdownMenuTrigger, { asChild: true, children: /* @__PURE__ */ jsx42(
-      Button,
-      {
-        variant: "ghost",
-        size: "icon",
-        className: "h-8 w-8 hover:bg-neutral-100 dark:hover:bg-neutral-800",
-        children: /* @__PURE__ */ jsx42(MoreVertical2, { className: "w-4 h-4 text-neutral-500 dark:text-neutral-400" })
-      }
-    ) }),
-    /* @__PURE__ */ jsxs30(DropdownMenuContent, { align: "end", className: "w-[200px] p-2 z-[10005]", children: [
-      /* @__PURE__ */ jsxs30(
-        DropdownMenuItem,
-        {
-          className: "gap-2 cursor-pointer py-2.5",
-          onClick: () => onCopyEmail(member.email),
-          children: [
-            /* @__PURE__ */ jsx42("div", { className: "w-4 h-4 flex items-center justify-center", children: /* @__PURE__ */ jsx42(HugeiconsIcon5, { icon: Copy02Icon2 }) }),
-            /* @__PURE__ */ jsx42("span", { children: t("membersAndNumbers.table.actions.copyEmail") })
-          ]
-        }
-      ),
-      canRemove ? /* @__PURE__ */ jsxs30(
-        DropdownMenuItem,
-        {
-          className: "gap-2 cursor-pointer py-2.5 text-red-600 dark:text-red-500 focus:text-red-600 focus:bg-red-50",
-          onClick: () => onRemove(member),
-          children: [
-            /* @__PURE__ */ jsx42("div", { className: "w-4 h-4 flex items-center justify-center", children: /* @__PURE__ */ jsx42(
-              "svg",
-              {
-                xmlns: "http://www.w3.org/2000/svg",
-                width: "13",
-                height: "14",
-                viewBox: "0 0 13 14",
-                fill: "none",
-                children: /* @__PURE__ */ jsx42(
-                  "path",
-                  {
-                    d: "M0.879331 6.34768L1.91868 9.13184C2.40271 10.4285 2.64476 11.0768 3.03998 11.5211C3.64442 12.2004 4.51484 12.5977 5.43492 12.6144C6.03661 12.6252 6.69948 12.39 8.02521 11.9195C8.72048 11.6728 9.06812 11.5494 9.36568 11.3651C9.81966 11.0838 10.1948 10.6965 10.4573 10.2381C10.6294 9.93764 10.7365 9.59162 10.9505 8.89957L11.8938 5.85011C12.0388 5.38158 11.8408 4.87587 11.4125 4.62071C10.8528 4.28722 10.1217 4.5027 9.84555 5.08255L9.21565 6.40503L7.44206 1.65401C7.25756 1.15976 6.69705 0.904925 6.19011 1.08482C5.68317 1.26471 5.42185 1.81121 5.60635 2.30545M5.60635 2.30545L5.16087 1.11223C4.97636 0.617985 4.41585 0.363153 3.90898 0.543045C3.40204 0.722931 3.14065 1.26943 3.32515 1.76368L3.77057 2.95689M5.60635 2.30545L6.60857 4.99019M3.77057 2.95689C3.58607 2.46265 3.02556 2.20781 2.51868 2.3877C2.01174 2.56759 1.75035 3.11409 1.93485 3.60833L2.38027 4.80155M3.77057 2.95689L4.77286 5.64162M2.38027 4.80155C2.19577 4.3073 1.63526 4.05247 1.12839 4.23236C0.621447 4.41225 0.360058 4.95875 0.544559 5.453L1.10137 6.94451M2.38027 4.80155L2.93708 6.2931",
-                    stroke: "#F44336",
-                    strokeWidth: "0.97035",
-                    strokeLinecap: "round",
-                    strokeLinejoin: "round"
-                  }
-                )
-              }
-            ) }),
-            /* @__PURE__ */ jsx42("span", { children: t("membersAndNumbers.table.actions.removeFromSpace") })
-          ]
-        }
-      ) : null
-    ] })
-  ] }) });
-};
-var MembersEmptyState = ({
-  title,
-  description,
-  inviteLabel,
-  onInvite
-}) => {
-  return /* @__PURE__ */ jsxs30("div", { className: "flex flex-col items-center justify-center py-10 min-h-[300px]", children: [
-    /* @__PURE__ */ jsxs30("div", { className: "flex flex-col items-center gap-2 mb-4 opacity-50", children: [
-      /* @__PURE__ */ jsx42("div", { className: "w-16 h-8 bg-primary/10 rounded-md mb-[-10px] z-0 mx-auto" }),
-      /* @__PURE__ */ jsx42("div", { className: "w-20 h-10 bg-primary/10 rounded-md mb-[-15px] z-10 mx-auto border-2 border-white dark:border-neutral-800" }),
-      /* @__PURE__ */ jsxs30("div", { className: "w-24 h-12 bg-neutral-50 border border-neutral-200 shadow-sm rounded-md z-20 flex items-center gap-2 px-2 dark:bg-neutral-900 dark:border-neutral-700", children: [
-        /* @__PURE__ */ jsx42("div", { className: "w-6 h-6 bg-neutral-200 rounded-full dark:bg-neutral-700" }),
-        /* @__PURE__ */ jsx42("div", { className: "h-2 w-10 bg-neutral-200 rounded-full dark:bg-neutral-700" })
-      ] })
-    ] }),
-    /* @__PURE__ */ jsx42("h3", { className: "text-lg font-semibold mt-4", children: title }),
-    onInvite ? /* @__PURE__ */ jsxs30(Fragment5, { children: [
-      /* @__PURE__ */ jsx42("p", { className: "text-sm text-neutral-500 text-center max-w-sm mt-2 dark:text-neutral-400", children: description }),
-      /* @__PURE__ */ jsxs30(
-        Button,
-        {
-          className: "mt-6 bg-primary hover:bg-primary/90 dark:hover:bg-primary/90 text-white rounded-md px-8 !h-12",
-          onClick: onInvite,
-          children: [
-            /* @__PURE__ */ jsx42(UserPlus2, { className: "w-4 h-4 mr-2" }),
-            inviteLabel
-          ]
-        }
-      )
-    ] }) : null
-  ] });
-};
-var MembersTable = ({
-  items,
-  memberCount,
-  totalItems,
-  showEmptyState,
-  searchQuery,
-  inviteLabel,
-  emptyTitle,
-  emptyDescription,
-  currentPage,
-  rowsPerPage,
-  totalPages,
-  onSearchQueryChange,
-  onPageChange,
-  onRowsPerPageChange,
-  onOpenInviteModal,
-  onRoleChange,
-  onCopyEmail,
-  onRemove,
-  canManage = true
-}) => {
-  const { t } = useNitxUiTranslation();
-  const columns = getSharedTableColumns(t);
-  const sectionDescription = getSectionDescription(t);
-  if (showEmptyState) {
-    return /* @__PURE__ */ jsx42(
-      MembersEmptyState,
-      {
-        title: emptyTitle,
-        description: emptyDescription,
-        inviteLabel,
-        onInvite: canManage ? onOpenInviteModal : void 0
-      }
-    );
-  }
-  return /* @__PURE__ */ jsxs30("div", { className: "flex flex-col gap-4 mt-2", children: [
-    /* @__PURE__ */ jsx42("div", { className: "flex items-center justify-between", children: /* @__PURE__ */ jsxs30("div", { className: "flex flex-col", children: [
-      /* @__PURE__ */ jsx42("h3", { className: "text-base font-semibold", children: t("membersAndNumbers.membersCount", { count: memberCount }) }),
-      canManage ? /* @__PURE__ */ jsx42("p", { className: "text-sm text-neutral-500 dark:text-neutral-400", children: sectionDescription }) : null
-    ] }) }),
-    /* @__PURE__ */ jsxs30("div", { className: "flex flex-col sm:flex-row items-stretch sm:items-center gap-2 mb-2", children: [
-      /* @__PURE__ */ jsxs30("div", { className: "relative flex-1", children: [
-        /* @__PURE__ */ jsx42(Search, { className: "absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400 dark:text-neutral-500" }),
-        /* @__PURE__ */ jsx42(
-          Input2,
-          {
-            placeholder: t("membersAndNumbers.table.searchPlaceholder"),
-            className: "pl-9 !h-12 bg-neutral-50 border-neutral-200 rounded-sm text-sm dark:bg-neutral-900 dark:border-neutral-700",
-            value: searchQuery,
-            onChange: (event) => onSearchQueryChange(event.target.value)
-          }
-        )
-      ] }),
-      canManage ? /* @__PURE__ */ jsxs30(
-        Button,
-        {
-          className: "bg-primary hover:bg-primary/90 dark:hover:bg-primary/90 text-white px-4 rounded-sm !h-12",
-          onClick: onOpenInviteModal,
-          children: [
-            /* @__PURE__ */ jsx42(UserPlus2, { className: "w-4 h-4 mr-2" }),
-            inviteLabel
-          ]
-        }
-      ) : null
-    ] }),
-    /* @__PURE__ */ jsx42(
-      DataTableShell_default,
-      {
-        columns,
-        hasRows: items.length > 0,
-        emptyState: /* @__PURE__ */ jsx42("div", { className: "p-8 text-center text-neutral-500 text-sm dark:text-neutral-400", children: t("membersAndNumbers.table.noMembersFound", { query: searchQuery }) }),
-        children: items.map((member) => /* @__PURE__ */ jsxs30("div", { className: TABLE_ROW_CLASS, children: [
-          /* @__PURE__ */ jsx42(
-            TablePersonCell_default,
-            {
-              title: member.name,
-              subtitle: member.email,
-              fallbackValue: member.name,
-              avatarSrc: member.image || member.imageURL
-            }
-          ),
-          /* @__PURE__ */ jsx42("div", { className: "ml-14 sm:ml-0", children: canManage ? /* @__PURE__ */ jsx42(
-            MemberRoleSelect_default,
-            {
-              value: member.role,
-              onValueChange: (role) => onRoleChange(member.id, role),
-              options: member.role === "owner" ? ["owner"] : DEFAULT_MEMBER_ROLE_OPTIONS,
-              disabled: member.role === "owner",
-              variant: "compact",
-              modal: false,
-              triggerClassName: "w-auto max-w-full",
-              contentClassName: "z-[10005]"
-            }
-          ) : /* @__PURE__ */ jsx42("div", { className: TABLE_ROLE_CELL_CLASS, children: t(`roles.${member.role}`) }) }),
-          /* @__PURE__ */ jsx42(
-            MemberRowActions,
-            {
-              member,
-              onCopyEmail,
-              onRemove,
-              canRemove: canManage
-            }
-          )
-        ] }, member.id))
-      }
-    ),
-    /* @__PURE__ */ jsx42(
-      TablePagination_default,
-      {
-        currentPage,
-        rowsPerPage,
-        totalItems,
-        totalPages,
-        pageSizeOptions: MEMBER_PAGE_SIZE_OPTIONS,
-        onPageChange,
-        onRowsPerPageChange
-      }
-    )
-  ] });
-};
-var MembersTable_default = MembersTable;
-
-// src/components/spaces/MembersAndNumbersParts/StatsCards.tsx
-import { jsx as jsx43, jsxs as jsxs31 } from "react/jsx-runtime";
-var StatCard = ({ label, value, icon }) => {
-  return /* @__PURE__ */ jsxs31("div", { className: "flex items-center gap-4 p-4 bg-white border border-neutral-200 rounded-xl shadow-sm dark:bg-card dark:border-zinc-600", children: [
-    /* @__PURE__ */ jsxs31(Avatar, { className: "size-10 h-12 w-12 rounded-full", children: [
-      /* @__PURE__ */ jsx43(AvatarImage, { src: "" }),
-      /* @__PURE__ */ jsx43(AvatarFallback, { className: "bg-primary/10 dark:bg-primary/20 text-primary text-sm rounded-full font-semibold", children: icon })
-    ] }),
-    /* @__PURE__ */ jsxs31("div", { className: "flex flex-col", children: [
-      /* @__PURE__ */ jsx43("span", { className: "text-lg font-semibold text-neutral-900 dark:text-neutral-50", children: value }),
-      /* @__PURE__ */ jsx43("span", { className: "text-xs text-neutral-500 font-medium dark:text-neutral-400", children: label })
-    ] })
-  ] });
-};
-var StatsCards = ({ items }) => {
-  return /* @__PURE__ */ jsx43("div", { className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-2", children: items.map((item) => /* @__PURE__ */ jsx43(StatCard, { ...item }, item.label)) });
-};
-var StatsCards_default = StatsCards;
-
-// src/components/spaces/MembersAndNumbersParts/MembersTabContent.tsx
-import { Fragment as Fragment6, jsx as jsx44, jsxs as jsxs32 } from "react/jsx-runtime";
-var MembersTabContent = ({
-  title,
-  stats,
-  loading,
-  pendingInvitesContent,
-  membersContent
-}) => {
-  return /* @__PURE__ */ jsxs32("div", { className: "flex-1 h-full min-h-0 flex flex-col gap-6 p-4 sm:p-6 sm:pb-10 overflow-y-auto pb-20", children: [
-    /* @__PURE__ */ jsx44("div", { className: "flex justify-between items-center", children: /* @__PURE__ */ jsx44("h2", { className: "text-xl font-semibold capitalize mt-4", children: title }) }),
-    /* @__PURE__ */ jsx44(StatsCards_default, { items: stats }),
-    loading ? /* @__PURE__ */ jsx44(MembersLoadingState_default, {}) : /* @__PURE__ */ jsxs32(Fragment6, { children: [
-      pendingInvitesContent,
-      membersContent
-    ] })
-  ] });
-};
-var MembersTabContent_default = MembersTabContent;
-
-// src/components/spaces/MembersAndNumbersParts/RemoveMemberDialog.tsx
-import { jsx as jsx45, jsxs as jsxs33 } from "react/jsx-runtime";
-var RemoveMemberDialog = ({
-  member,
-  onOpenChange,
-  onConfirm
-}) => {
-  const { t } = useNitxUiTranslation();
-  if (!member) return null;
-  return /* @__PURE__ */ jsx45(Dialog, { open: !!member, onOpenChange, children: /* @__PURE__ */ jsxs33(
-    DialogContent,
-    {
-      overlayClassName: "z-[10010]",
-      className: "sm:max-w-[400px] p-6 flex flex-col items-center text-center gap-4 z-[10010] border-none shadow-none bg-neutral-50 text-neutral-900 dark:bg-neutral-900 dark:text-neutral-50",
-      children: [
-        /* @__PURE__ */ jsx45("div", { className: "w-12 h-12 bg-red-50 text-red-500 rounded-lg flex items-center justify-center mb-1 font-bold text-lg", children: getFallbackText(member.name) }),
-        /* @__PURE__ */ jsxs33("div", { className: "flex flex-col gap-1", children: [
-          /* @__PURE__ */ jsx45("h3", { className: "text-lg font-semibold text-neutral-900 dark:text-neutral-50", children: t("removeMemberDialog.title", { email: member.email }) }),
-          /* @__PURE__ */ jsx45("p", { className: "text-sm text-neutral-500 max-w-[300px] mx-auto leading-relaxed dark:text-neutral-400", children: t("removeMemberDialog.description") })
-        ] }),
-        /* @__PURE__ */ jsxs33("div", { className: "flex flex-col w-full gap-2 mt-2", children: [
-          /* @__PURE__ */ jsx45(
-            Button,
-            {
-              onClick: onConfirm,
-              className: "w-full bg-red-500 hover:bg-red-600 text-white font-medium rounded-lg h-11",
-              children: t("removeMemberDialog.confirm")
-            }
-          ),
-          /* @__PURE__ */ jsx45(
-            Button,
-            {
-              variant: "ghost",
-              onClick: () => onOpenChange(false),
-              className: "w-full text-neutral-600 font-normal hover:bg-neutral-100 rounded-lg h-11 dark:text-neutral-300 dark:hover:bg-neutral-800",
-              children: t("removeMemberDialog.cancel")
-            }
-          )
-        ] })
-      ]
-    }
-  ) });
-};
-var RemoveMemberDialog_default = RemoveMemberDialog;
-
-// src/components/spaces/MembersAndNumbersParts/SettingsTabContent.tsx
-import { Loader2 as Loader23 } from "lucide-react";
-import { jsx as jsx46, jsxs as jsxs34 } from "react/jsx-runtime";
-var SettingsTabContent = ({
-  title,
-  spaceName,
-  currentImageUrl,
-  enableImageUpload,
-  isSaving,
-  onSpaceNameChange,
-  onImageChange,
-  onSave,
-  canEdit = true
-}) => {
-  const { t } = useNitxUiTranslation();
-  return /* @__PURE__ */ jsxs34("div", { className: "flex-1 h-full min-h-0 flex flex-col gap-6 p-4 sm:p-8 overflow-y-auto pb-20", children: [
-    /* @__PURE__ */ jsx46("h2", { className: "text-xl font-semibold capitalize mt-4", children: title }),
-    /* @__PURE__ */ jsxs34("div", { className: "flex flex-1 flex-col gap-4", children: [
-      /* @__PURE__ */ jsxs34("div", { className: "flex flex-col sm:flex-row items-start gap-3 sm:gap-4", children: [
-        enableImageUpload && canEdit ? /* @__PURE__ */ jsx46(
-          SpaceAvatarUpload_default,
-          {
-            spaceName,
-            currentImageUrl,
-            onImageChange: onImageChange || (() => {
-            }),
-            disabled: isSaving,
-            size: "lg"
-          }
-        ) : /* @__PURE__ */ jsx46(
-          SpaceAvatar_default,
-          {
-            spaceName,
-            imageUrl: currentImageUrl,
-            size: "lg"
-          }
-        ),
-        /* @__PURE__ */ jsxs34("div", { className: "grid flex-1 items-center gap-1.5", children: [
-          /* @__PURE__ */ jsx46(
-            Label5,
-            {
-              htmlFor: "spaceName",
-              className: "text-sm font-medium text-neutral-700 dark:text-neutral-200",
-              children: t("renameSpaceModal.spaceNameLabel")
-            }
-          ),
-          /* @__PURE__ */ jsx46(
-            Input2,
-            {
-              type: "text",
-              id: "spaceName",
-              placeholder: t("renameSpaceModal.spaceNamePlaceholder"),
-              value: spaceName,
-              onChange: (event) => onSpaceNameChange(event.target.value),
-              readOnly: !canEdit,
-              "aria-describedby": canEdit ? void 0 : "space-settings-owner-only",
-              className: "bg-neutral-50 dark:bg-card dark:text-neutral-50"
-            }
-          ),
-          canEdit ? null : /* @__PURE__ */ jsx46(
-            "p",
-            {
-              id: "space-settings-owner-only",
-              className: "text-sm text-neutral-500 dark:text-neutral-400",
-              children: t("membersAndNumbers.settingsOwnerOnly")
-            }
-          )
-        ] })
-      ] }),
-      canEdit ? /* @__PURE__ */ jsx46("div", { className: "pt-4", children: /* @__PURE__ */ jsx46(
-        Button,
-        {
-          onClick: onSave,
-          disabled: isSaving || !spaceName.trim(),
-          className: "bg-primary h-11 hover:bg-primary dark:hover:bg-primary/90 text-white min-w-[120px]",
-          children: isSaving ? /* @__PURE__ */ jsx46(Loader23, { className: "w-4 h-4 animate-spin" }) : t("renameSpaceModal.saveChanges")
-        }
-      ) }) : null
-    ] })
-  ] });
-};
-var SettingsTabContent_default = SettingsTabContent;
-
-// src/components/spaces/load-members.ts
-async function loadMembersAndInvitations(api, spaceId, { canManage }) {
-  const invitationsRequest = canManage ? api.fetchInvitations(spaceId).catch((error) => {
-    console.error("Failed to fetch invitations", error);
-    return [];
-  }) : Promise.resolve([]);
-  const [members, invitations] = await Promise.all([
-    api.fetchMembers(spaceId),
-    invitationsRequest
-  ]);
-  return { members: members || [], invitations: invitations || [] };
-}
-function createLatestLoad() {
-  let latest = 0;
-  return {
-    start: () => ++latest,
-    isLatest: (load) => load === latest
-  };
-}
-
-// src/components/spaces/MembersAndNumbers.tsx
-import { Fragment as Fragment7, jsx as jsx47, jsxs as jsxs35 } from "react/jsx-runtime";
-var MembersAndNumbers = ({
-  spaceId,
-  spaceName,
-  spaceImage,
-  enableImageUpload,
-  api,
-  isOpen = true,
-  onRefreshSpaces,
-  onSpaceNameChange,
-  onSpaceImageChange,
-  currentUserRole
-}) => {
-  const { t } = useNitxUiTranslation();
-  const canManage = canManageSpace(currentUserRole);
-  const [activeTab, setActiveTab] = useState12("members");
-  const [licenseCount, setLicenseCount] = useState12(0);
-  const [screensCount, setScreensCount] = useState12(0);
-  const [members, setMembers] = useState12([]);
-  const [invitations, setInvitations] = useState12([]);
-  const [loading, setLoading] = useState12(false);
-  const [membersStatus, setMembersStatus] = useState12("pending");
-  const [searchQuery, setSearchQuery] = useState12("");
-  const [memberToRemove, setMemberToRemove] = useState12(null);
-  const [invitationToCancel, setInvitationToCancel] = useState12(
-    null
-  );
-  const [currentPage, setCurrentPage] = useState12(1);
-  const [rowsPerPage, setRowsPerPage] = useState12(5);
-  const [invitesCurrentPage, setInvitesCurrentPage] = useState12(1);
-  const [invitesRowsPerPage, setInvitesRowsPerPage] = useState12(5);
-  const [settingsSpaceName, setSettingsSpaceName] = useState12("");
-  const [selectedImageFile, setSelectedImageFile] = useState12(null);
-  const [settingsSpaceImage, setSettingsSpaceImage] = useState12(
-    spaceImage || null
-  );
-  const [imageRemoved, setImageRemoved] = useState12(false);
-  const [savingSettings, setSavingSettings] = useState12(false);
-  const [showInviteModal, setShowInviteModal] = useState12(false);
-  useEffect10(() => {
-    if (spaceName) {
-      setSettingsSpaceName(spaceName);
-    }
-  }, [spaceName]);
-  useEffect10(() => {
-    setSettingsSpaceImage(spaceImage || null);
-    setSelectedImageFile(null);
-    setImageRemoved(false);
-  }, [spaceImage]);
-  useEffect10(() => {
-    return () => {
-      if (settingsSpaceImage && settingsSpaceImage.startsWith("blob:")) {
-        URL.revokeObjectURL(settingsSpaceImage);
-      }
-    };
-  }, [settingsSpaceImage]);
-  const latestLoad = useRef3(createLatestLoad()).current;
-  const fetchData = async () => {
-    if (!spaceId || !api) return;
-    const load = latestLoad.start();
-    setLoading(true);
-    try {
-      const { members: membersData, invitations: invitationsData } = await loadMembersAndInvitations(api, spaceId, { canManage });
-      if (!latestLoad.isLatest(load)) return;
-      setMembers(membersData);
-      setInvitations(invitationsData);
-      setMembersStatus("ready");
-      if (api.fetchStats) {
-        const stats2 = await api.fetchStats();
-        if (!latestLoad.isLatest(load)) return;
-        setScreensCount(stats2.screens);
-        setLicenseCount(stats2.licenses);
-      }
-    } catch (error) {
-      if (latestLoad.isLatest(load)) {
-        console.error("Failed to fetch data", error);
-        setMembersStatus("failed");
-      }
-    } finally {
-      if (latestLoad.isLatest(load)) setLoading(false);
-    }
-  };
-  useEffect10(() => {
-    if (isOpen && spaceId) {
-      fetchData();
-    }
-  }, [api, isOpen, spaceId, canManage]);
-  if (!isOpen || !spaceId || !api) return null;
-  const filteredMembers = members.filter(
-    (member) => member.name.toLowerCase().includes(searchQuery.toLowerCase()) || member.email.toLowerCase().includes(searchQuery.toLowerCase())
-  );
-  const totalPages = Math.ceil(filteredMembers.length / rowsPerPage);
-  const paginatedMembers = filteredMembers.slice(
-    (currentPage - 1) * rowsPerPage,
-    currentPage * rowsPerPage
-  );
-  const totalInvitePages = Math.ceil(invitations.length / invitesRowsPerPage);
-  const paginatedInvitations = invitations.slice(
-    (invitesCurrentPage - 1) * invitesRowsPerPage,
-    invitesCurrentPage * invitesRowsPerPage
-  );
-  const handleImageChange = (file, previewUrl) => {
-    if (settingsSpaceImage && settingsSpaceImage.startsWith("blob:") && settingsSpaceImage !== previewUrl) {
-      URL.revokeObjectURL(settingsSpaceImage);
-    }
-    setSelectedImageFile(file);
-    setSettingsSpaceImage(previewUrl);
-    setImageRemoved(file === null && previewUrl === null);
-  };
-  const handleUpdateSpace = async () => {
-    const nextSpaceName = settingsSpaceName.trim();
-    if (!spaceId || !nextSpaceName || !api) return;
-    setSavingSettings(true);
-    try {
-      const imageParam = enableImageUpload ? selectedImageFile ? selectedImageFile : imageRemoved ? null : void 0 : void 0;
-      await api.renameSpace(spaceId, nextSpaceName, imageParam);
-      await onRefreshSpaces?.();
-      onSpaceNameChange?.(nextSpaceName);
-      setSettingsSpaceName(nextSpaceName);
-      if (enableImageUpload) {
-        if (settingsSpaceImage && !settingsSpaceImage.startsWith("blob:")) {
-          onSpaceImageChange?.(settingsSpaceImage);
-        } else if (imageRemoved) {
-          onSpaceImageChange?.(void 0);
-        }
-      }
-      if (settingsSpaceImage && settingsSpaceImage.startsWith("blob:")) {
-        URL.revokeObjectURL(settingsSpaceImage);
-      }
-      toast6.success(t("membersAndNumbers.toasts.spaceNameUpdated"));
-    } catch (error) {
-      const renameErrorMessage = isPermissionDenied(error) ? t("permissionErrors.action") : error?.response?.data?.errors?.name?.[0] ?? error?.response?.data?.message ?? t("membersAndNumbers.toasts.failedToUpdateSpaceName");
-      toast6.error(renameErrorMessage);
-    } finally {
-      setSavingSettings(false);
-    }
-  };
-  const handleRolesUpdate = async (memberId, newRole) => {
-    try {
-      const member = members.find((entry) => entry.id === memberId);
-      if (!member) return;
-      setMembers(
-        (prev) => prev.map(
-          (entry) => entry.id === memberId ? { ...entry, role: newRole } : entry
-        )
-      );
-      await api.updateMemberRole(spaceId, memberId, newRole, member.email);
-      toast6.success(t("manageMembersModal.role_success"));
-    } catch (error) {
-      toast6.error(
-        describeActionError(error, t("manageMembersModal.error"), t("permissionErrors.action"))
-      );
-      fetchData();
-    }
-  };
-  const confirmCancelInvitation = async () => {
-    if (!invitationToCancel) return;
-    try {
-      setInvitations(
-        (prev) => prev.filter((invite) => invite.id !== invitationToCancel.id)
-      );
-      await api.revokeInvitation(spaceId, invitationToCancel.id);
-      toast6.success(t("membersAndNumbers.toasts.invitationCancelled"));
-      setInvitationToCancel(null);
-    } catch (error) {
-      toast6.error(
-        describeActionError(
-          error,
-          t("membersAndNumbers.toasts.failedToCancelInvitation"),
-          t("permissionErrors.action")
-        )
-      );
-      fetchData();
-    }
-  };
-  const handleCopyEmail = (email) => {
-    navigator.clipboard.writeText(email);
-    toast6.success(t("membersAndNumbers.toasts.emailCopied"));
-  };
-  const confirmRemoveMember = async () => {
-    if (!memberToRemove) return;
-    try {
-      setMembers((prev) => prev.filter((member) => member.id !== memberToRemove.id));
-      await api.removeMember(spaceId, memberToRemove.id);
-      toast6.success(t("manageMembersModal.removed"));
-      setMemberToRemove(null);
-    } catch (error) {
-      toast6.error(
-        describeActionError(error, t("manageMembersModal.error_remove"), t("permissionErrors.action"))
-      );
-      fetchData();
-    }
-  };
-  const handleResendInvitation = async (id) => {
-    try {
-      await api.resendInvitation(spaceId, id);
-      toast6.success(t("membersAndNumbers.toasts.invitationResent"));
-    } catch (error) {
-      toast6.error(
-        describeActionError(
-          error,
-          t("membersAndNumbers.toasts.failedToResendInvitation"),
-          t("permissionErrors.action")
-        )
-      );
-    }
-  };
-  const handleCopyInviteLink = async (invite) => {
-    try {
-      const link = await api.getInviteLink(spaceId, invite.id);
-      if (!link) {
-        toast6.error(t("membersAndNumbers.toasts.failedToGetInviteLink"));
-        return;
-      }
-      await navigator.clipboard.writeText(link);
-      toast6.success(t("membersAndNumbers.toasts.inviteLinkCopied"));
-    } catch (error) {
-      console.error(error);
-      toast6.error(
-        describeActionError(
-          error,
-          t("membersAndNumbers.toasts.failedToGetInviteLink"),
-          t("permissionErrors.action")
-        )
-      );
-    }
-  };
-  const stats = [
-    {
-      label: t("membersAndNumbers.stats.totalScreens"),
-      value: screensCount,
-      icon: /* @__PURE__ */ jsx47(HugeiconsIcon6, { icon: Tv01Icon, className: "w-5 h-5" })
-    },
-    {
-      label: t("membersAndNumbers.stats.totalLicenses"),
-      value: licenseCount,
-      icon: /* @__PURE__ */ jsx47(HugeiconsIcon6, { icon: Key01Icon, className: "w-5 h-5" })
-    },
-    {
-      label: t("membersAndNumbers.stats.totalActiveLicenses"),
-      value: null,
-      icon: /* @__PURE__ */ jsx47(HugeiconsIcon6, { icon: Key01Icon, className: "w-5 h-5" })
-    },
-    {
-      label: t("membersAndNumbers.stats.unusedLicenses"),
-      value: null,
-      icon: /* @__PURE__ */ jsx47(HugeiconsIcon6, { icon: Key01Icon, className: "w-5 h-5" })
-    }
-  ];
-  const pendingInvitesContent = invitations.length > 0 ? /* @__PURE__ */ jsx47(
-    InvitationsTable_default,
-    {
-      items: paginatedInvitations,
-      totalItems: invitations.length,
-      currentPage: invitesCurrentPage,
-      rowsPerPage: invitesRowsPerPage,
-      totalPages: totalInvitePages,
-      onPageChange: setInvitesCurrentPage,
-      onRowsPerPageChange: (nextRowsPerPage) => {
-        setInvitesRowsPerPage(nextRowsPerPage);
-        setInvitesCurrentPage(1);
-      },
-      onResend: handleResendInvitation,
-      onCopyEmail: handleCopyEmail,
-      onCopyInviteLink: handleCopyInviteLink,
-      onRevoke: setInvitationToCancel,
-      canManage
-    }
-  ) : null;
-  const membersContent = membersStatus === "failed" ? /* @__PURE__ */ jsx47(
-    error_state_default,
-    {
-      message: t("membersAndNumbers.loadMembersFailed"),
-      onRetry: fetchData
-    }
-  ) : /* @__PURE__ */ jsx47(
-    MembersTable_default,
-    {
-      items: paginatedMembers,
-      memberCount: members.length,
-      totalItems: filteredMembers.length,
-      showEmptyState: members.length === 0 && invitations.length === 0,
-      searchQuery,
-      inviteLabel: t("manageMembersModal.invite"),
-      emptyTitle: t("manageMembersModal.noMembersYet"),
-      emptyDescription: t("manageMembersModal.inviteTeammatesDescription"),
-      currentPage,
-      rowsPerPage,
-      totalPages,
-      onSearchQueryChange: setSearchQuery,
-      onPageChange: setCurrentPage,
-      onRowsPerPageChange: (nextRowsPerPage) => {
-        setRowsPerPage(nextRowsPerPage);
-        setCurrentPage(1);
-      },
-      onOpenInviteModal: () => setShowInviteModal(true),
-      onRoleChange: handleRolesUpdate,
-      onCopyEmail: handleCopyEmail,
-      onRemove: setMemberToRemove,
-      canManage
-    }
-  );
-  return /* @__PURE__ */ jsxs35(Fragment7, { children: [
-    /* @__PURE__ */ jsx47("div", { className: "h-full min-h-0 overflow-hidden", children: /* @__PURE__ */ jsx47(
-      MembersAndNumbersLayout_default,
-      {
-        activeTab,
-        onTabChange: setActiveTab,
-        spaceName,
-        membersLabel: t("manageMembersModal.title"),
-        settingsLabel: t("manageMembersModal.settings"),
-        membersContent: /* @__PURE__ */ jsx47(
-          MembersTabContent_default,
-          {
-            title: t("manageMembersModal.title"),
-            stats,
-            loading: loading || membersStatus === "pending",
-            pendingInvitesContent: membersStatus === "failed" ? null : pendingInvitesContent,
-            membersContent
-          }
-        ),
-        settingsContent: /* @__PURE__ */ jsx47(
-          SettingsTabContent_default,
-          {
-            title: t("manageMembersModal.settings"),
-            spaceName: settingsSpaceName,
-            currentImageUrl: settingsSpaceImage,
-            enableImageUpload,
-            isSaving: savingSettings,
-            onSpaceNameChange: setSettingsSpaceName,
-            onImageChange: handleImageChange,
-            onSave: handleUpdateSpace,
-            canEdit: canManage
-          }
-        )
-      }
-    ) }),
-    /* @__PURE__ */ jsx47(
-      RemoveMemberDialog_default,
-      {
-        member: memberToRemove,
-        onOpenChange: (open) => {
-          if (!open) {
-            setMemberToRemove(null);
-          }
-        },
-        onConfirm: confirmRemoveMember
-      }
-    ),
-    /* @__PURE__ */ jsx47(
-      CancelInvitationDialog_default,
-      {
-        invitation: invitationToCancel,
-        onOpenChange: (open) => {
-          if (!open) {
-            setInvitationToCancel(null);
-          }
-        },
-        onConfirm: confirmCancelInvitation
-      }
-    ),
-    /* @__PURE__ */ jsx47(
-      ManageMembersModal_default,
-      {
-        isOpen: showInviteModal,
-        onClose: () => setShowInviteModal(false),
-        spaceId,
-        api,
-        onSuccess: fetchData
-      }
-    )
-  ] });
-};
-var MembersAndNumbers_default = MembersAndNumbers;
-
-// src/components/space-selector/components/modals/MembersAndNumbersModal.tsx
 import { jsx as jsx48 } from "react/jsx-runtime";
 var MembersAndNumbersModal = () => {
   const {
@@ -8976,7 +9130,7 @@ var RenameSpaceFormState = ({
       ),
       /* @__PURE__ */ jsxs38("div", { className: "grid flex-1 items-center gap-1.5", children: [
         /* @__PURE__ */ jsx51(
-          Label4,
+          Label5,
           {
             htmlFor: "rename-space-name",
             className: "text-sm font-medium text-neutral-700 dark:text-neutral-200",
@@ -8984,7 +9138,7 @@ var RenameSpaceFormState = ({
           }
         ),
         /* @__PURE__ */ jsx51(
-          Input,
+          Input2,
           {
             id: "rename-space-name",
             type: "text",
@@ -9242,7 +9396,7 @@ var RenameSpaceModal_default = RenameSpaceModal;
 // src/components/space-selector/components/SpaceSelectorContent.tsx
 import { useState as useState14 } from "react";
 import {
-  Building2 as Building22,
+  Building2 as Building23,
   CheckCircle,
   ChevronDown as ChevronDown4,
   SquareArrowOutUpRight,
@@ -9310,7 +9464,7 @@ var SpaceSelectorContent = () => {
                 size: "sm",
                 className: "size-6 xl:size-7 rounded-[6px]"
               }
-            ) : /* @__PURE__ */ jsx53(Building22, { className: "w-4 h-4 xl:w-5 xl:h-5 text-zinc-600 dark:text-zinc-300 stroke-[1.8] shrink-0" }) }),
+            ) : /* @__PURE__ */ jsx53(Building23, { className: "w-4 h-4 xl:w-5 xl:h-5 text-zinc-600 dark:text-zinc-300 stroke-[1.8] shrink-0" }) }),
             /* @__PURE__ */ jsx53("div", { className: "flex flex-col justify-center min-w-0 flex-1", children: /* @__PURE__ */ jsxs39("div", { className: "text-sm xl:text-base w-full max-w-40 capitalize truncate", children: [
               /* @__PURE__ */ jsx53("p", { children: activeSpace?.name }),
               !activeSpace?.name && /* @__PURE__ */ jsx53(Skeleton2, { className: "h-4 w-3/4 bg-gray-300/80" })
@@ -9332,7 +9486,7 @@ var SpaceSelectorContent = () => {
             size: "sm",
             className: "size-7 rounded-[8px]"
           }
-        ) : /* @__PURE__ */ jsx53(Building22, { className: "w-5 h-5 text-zinc-600 dark:text-zinc-300 stroke-[1.8]" }) })
+        ) : /* @__PURE__ */ jsx53(Building23, { className: "w-5 h-5 text-zinc-600 dark:text-zinc-300 stroke-[1.8]" }) })
       }
     ) }),
     /* @__PURE__ */ jsxs39(
@@ -9369,7 +9523,7 @@ var SpaceSelectorContent = () => {
                       size: "xs",
                       className: "size-5 rounded-[4px] shrink-0 text-[10px]"
                     }
-                  ) : /* @__PURE__ */ jsx53(Building22, { className: "w-4 h-4 stroke-[1.5] shrink-0" }),
+                  ) : /* @__PURE__ */ jsx53(Building23, { className: "w-4 h-4 stroke-[1.5] shrink-0" }),
                   /* @__PURE__ */ jsx53("p", { className: "max-w-[8rem] truncate", children: option.name }),
                   isSelected && /* @__PURE__ */ jsx53(CheckCircle, { className: "ms-auto w-4 h-4 stroke-primary" })
                 ]
@@ -11864,7 +12018,7 @@ var AssetsHeader = ({
     /* @__PURE__ */ jsxs47("div", { className: "w-full flex items-center gap-2 sm:gap-3", children: [
       /* @__PURE__ */ jsxs47("div", { className: "relative flex-grow min-w-0", children: [
         /* @__PURE__ */ jsx65(
-          Input2,
+          Input,
           {
             type: "search",
             placeholder: t("assets.assetsHeader.searchPlaceholder"),
@@ -12404,7 +12558,7 @@ var FolderCard = React33.forwardRef(
         }
       ),
       isRenaming ? /* @__PURE__ */ jsx66(
-        Input2,
+        Input,
         {
           ref: inputRef,
           value: newTitle,
@@ -12638,7 +12792,7 @@ var FolderCard = React33.forwardRef(
             }
           ),
           isRenaming ? /* @__PURE__ */ jsx66(
-            Input2,
+            Input,
             {
               ref: inputRef,
               value: newTitle,
@@ -13128,7 +13282,7 @@ var AssetCard = ({
             ),
             /* @__PURE__ */ jsx68("div", { className: "relative size-6 shrink-0 rounded-[6px] overflow-hidden bg-zinc-100 dark:bg-zinc-800", children: renderMedia("list") }),
             isRenaming ? /* @__PURE__ */ jsx68(
-              Input2,
+              Input,
               {
                 ref: inputRef,
                 value: newTitle,
@@ -13230,7 +13384,7 @@ var AssetCard = ({
                   children: [
                     !allowSelect && /* @__PURE__ */ jsx68("span", { className: "size-7 shrink-0 rounded-full bg-black/45 backdrop-blur-md border border-white/10 flex items-center justify-center shadow-sm", children: renderTypeIcon() }),
                     isRenaming ? /* @__PURE__ */ jsx68(
-                      Input2,
+                      Input,
                       {
                         ref: inputRef,
                         value: newTitle,
@@ -14170,7 +14324,7 @@ var MoveModal = ({
       )
     ] }, index)) }),
     /* @__PURE__ */ jsx74("div", { className: "mb-2", children: /* @__PURE__ */ jsx74(
-      Input2,
+      Input,
       {
         placeholder: t("assets.folderModal.searchFoldersPlaceholder"),
         value: search,
@@ -14267,7 +14421,7 @@ var CreateFolderModal = ({ open, onClose }) => {
       children: [
         /* @__PURE__ */ jsxs55("div", { className: "mb-4", children: [
           /* @__PURE__ */ jsx75(
-            Input2,
+            Input,
             {
               placeholder: t("assets.createFolderModal.folderNamePlaceholder"),
               value: folderName || "",
@@ -14486,9 +14640,9 @@ var NewLinkModal = ({ open, onClose }) => {
             className: "h-full min-h-[350px] flex flex-col gap-4",
             children: [
               /* @__PURE__ */ jsxs56("div", { children: [
-                /* @__PURE__ */ jsx78(Label5, { htmlFor: "link-url", children: t("assets.newLinkModal.url") }),
+                /* @__PURE__ */ jsx78(Label3, { htmlFor: "link-url", children: t("assets.newLinkModal.url") }),
                 /* @__PURE__ */ jsx78(
-                  Input2,
+                  Input,
                   {
                     id: "link-url",
                     type: "url",
@@ -14511,7 +14665,7 @@ var NewLinkModal = ({ open, onClose }) => {
                     }
                   ),
                   /* @__PURE__ */ jsx78(
-                    Label5,
+                    Label3,
                     {
                       htmlFor: "show-qr",
                       className: "cursor-pointer text-base font-medium text-foreground",
@@ -14521,7 +14675,7 @@ var NewLinkModal = ({ open, onClose }) => {
                 ] }),
                 showQr && /* @__PURE__ */ jsxs56("div", { className: "flex items-center justify-between gap-3 ml-6 rtl:ml-0 rtl:mr-6", children: [
                   /* @__PURE__ */ jsx78(
-                    Label5,
+                    Label3,
                     {
                       htmlFor: "qr-position",
                       className: "text-sm font-normal text-muted-foreground",
@@ -15587,9 +15741,9 @@ var LinkEditor = (props) => {
   const previewUrl = ensureProtocol(url);
   return /* @__PURE__ */ jsxs59("div", { className: "flex flex-col lg:flex-row w-full h-full", children: [
     /* @__PURE__ */ jsxs59("div", { className: "w-full lg:w-5/12 p-6 flex flex-col gap-3 mt-4", children: [
-      /* @__PURE__ */ jsx83(Label5, { children: t("assets.linkEditPage.url") }),
+      /* @__PURE__ */ jsx83(Label3, { children: t("assets.linkEditPage.url") }),
       /* @__PURE__ */ jsx83(
-        Input2,
+        Input,
         {
           value: url,
           onChange: (e) => setUrl(e.target.value),
@@ -15601,7 +15755,7 @@ var LinkEditor = (props) => {
         /* @__PURE__ */ jsx83(Switch, { checked: showQR, onCheckedChange: (v) => setShowQR(!!v) })
       ] }),
       showQR && /* @__PURE__ */ jsxs59("div", { className: "w-full flex flex-col mt-4 gap-3", children: [
-        /* @__PURE__ */ jsx83(Label5, { className: "text-sm", children: t("assets.linkEditPage.qrPosition") }),
+        /* @__PURE__ */ jsx83(Label3, { className: "text-sm", children: t("assets.linkEditPage.qrPosition") }),
         /* @__PURE__ */ jsxs59(Select, { value: qrPosition, onValueChange: (v) => setQrPosition(v), children: [
           /* @__PURE__ */ jsx83(SelectTrigger, { className: "w-full", children: /* @__PURE__ */ jsx83(
             SelectValue,
@@ -17518,8 +17672,8 @@ export {
   error_state_default as ErrorState,
   FloatingBar,
   GlobalSearchProvider,
-  Input2 as Input,
-  Label5 as Label,
+  Input,
+  Label3 as Label,
   LinkEditor_default as LinkEditor,
   MembersAndNumbers_default as MembersAndNumbers,
   MembersManager_default as MembersManager,
