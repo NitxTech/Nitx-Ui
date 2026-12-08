@@ -2540,7 +2540,6 @@ var ProductSwitcher = ({
 };
 
 // src/components/user-account/account.tsx
-import { useRouter } from "next/navigation";
 import { BadgeCheck, ChevronDown as ChevronDown3, LogOut, PlusSquare, Settings } from "lucide-react";
 import { useEffect as useEffect8, useRef as useRef3, useState as useState9 } from "react";
 import Link2 from "next/link";
@@ -3453,7 +3452,7 @@ Label3.displayName = LabelPrimitive.Root.displayName;
 // src/components/spaces/MembersManager.tsx
 import { Loader2, X as X2 } from "lucide-react";
 
-// node_modules/.pnpm/uuid@11.1.1/node_modules/uuid/dist/esm/stringify.js
+// node_modules/uuid/dist/esm/stringify.js
 var byteToHex = [];
 for (let i = 0; i < 256; ++i) {
   byteToHex.push((i + 256).toString(16).slice(1));
@@ -3462,7 +3461,7 @@ function unsafeStringify(arr, offset = 0) {
   return (byteToHex[arr[offset + 0]] + byteToHex[arr[offset + 1]] + byteToHex[arr[offset + 2]] + byteToHex[arr[offset + 3]] + "-" + byteToHex[arr[offset + 4]] + byteToHex[arr[offset + 5]] + "-" + byteToHex[arr[offset + 6]] + byteToHex[arr[offset + 7]] + "-" + byteToHex[arr[offset + 8]] + byteToHex[arr[offset + 9]] + "-" + byteToHex[arr[offset + 10]] + byteToHex[arr[offset + 11]] + byteToHex[arr[offset + 12]] + byteToHex[arr[offset + 13]] + byteToHex[arr[offset + 14]] + byteToHex[arr[offset + 15]]).toLowerCase();
 }
 
-// node_modules/.pnpm/uuid@11.1.1/node_modules/uuid/dist/esm/rng.js
+// node_modules/uuid/dist/esm/rng.js
 import { randomFillSync } from "crypto";
 var rnds8Pool = new Uint8Array(256);
 var poolPtr = rnds8Pool.length;
@@ -3474,11 +3473,11 @@ function rng() {
   return rnds8Pool.slice(poolPtr, poolPtr += 16);
 }
 
-// node_modules/.pnpm/uuid@11.1.1/node_modules/uuid/dist/esm/native.js
+// node_modules/uuid/dist/esm/native.js
 import { randomUUID } from "crypto";
 var native_default = { randomUUID };
 
-// node_modules/.pnpm/uuid@11.1.1/node_modules/uuid/dist/esm/v4.js
+// node_modules/uuid/dist/esm/v4.js
 function v4(options, buf, offset) {
   if (native_default.randomUUID && !buf && !options) {
     return native_default.randomUUID();
@@ -7758,7 +7757,6 @@ var UserAccount = ({
   const [internalPreferencesOpen, setInternalPreferencesOpen] = useState9(false);
   const isPreferencesModalOpen = preferencesOpen !== void 0 ? preferencesOpen : internalPreferencesOpen;
   const handlePreferencesOpenChange = onPreferencesOpenChange || setInternalPreferencesOpen;
-  const router = useRouter();
   useEffect8(() => {
     setIsMounted(true);
     const checkMobile = () => {
@@ -7774,8 +7772,8 @@ var UserAccount = ({
     (a, b) => (b.active ? 1 : 0) - (a.active ? 1 : 0)
   );
   const activeAccount = sortedAccounts?.find((account) => account.active) || sortedAccounts[0];
-  const handleSignOut = async () => {
-    router.replace(
+  const handleSignOut = () => {
+    window.location.replace(
       `${process.env.NEXT_PUBLIC_AUTH_URL}/signout?session=${auth_user}`
     );
   };

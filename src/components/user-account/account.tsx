@@ -1,7 +1,6 @@
 "use client";
 
 import { cn } from "../../lib/utils";
-import { useRouter } from "next/navigation";
 import { BadgeCheck, ChevronDown, LogOut, PlusSquare, Settings } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
@@ -154,8 +153,6 @@ export const UserAccount = ({
   const handlePreferencesOpenChange =
     onPreferencesOpenChange || setInternalPreferencesOpen;
 
-  const router = useRouter();
-
   useEffect(() => {
     setIsMounted(true);
 
@@ -185,8 +182,12 @@ export const UserAccount = ({
   const activeAccount =
     sortedAccounts?.find((account) => account.active) || sortedAccounts[0];
 
-  const handleSignOut = async () => {
-    router.replace(
+  // A plain browser navigation, not the Next.js router. The Nitx mobile apps
+  // stop this navigation to open the phone's account settings instead; the
+  // router then counts it as still under way and ignores every later request
+  // for the same address, so a second tap on Sign out did nothing.
+  const handleSignOut = () => {
+    window.location.replace(
       `${process.env.NEXT_PUBLIC_AUTH_URL}/signout?session=${auth_user}`
     );
   };
