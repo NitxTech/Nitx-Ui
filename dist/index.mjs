@@ -10654,6 +10654,17 @@ var UploadModal = ({
 };
 var UploadModal_default = UploadModal;
 
+// src/components/assets/lib/folder-id.ts
+var withFolderUuidId = (folder) => {
+  if (!folder || typeof folder !== "object") return folder;
+  const key = folder.uuid || folder.id;
+  return {
+    ...folder,
+    id: key === void 0 || key === null ? folder.id : String(key),
+    ...Array.isArray(folder.children) ? { children: folder.children.map((child) => withFolderUuidId(child)) } : {}
+  };
+};
+
 // src/components/content-browser/lib/create-api.ts
 var createContentBrowserApi = (client) => ({
   fetchAssets: async (folderId) => {
@@ -10661,7 +10672,8 @@ var createContentBrowserApi = (client) => ({
     const { data } = await client.get("/api/assets-and-folders", { params });
     return {
       assets: data.data?.assets ?? [],
-      folders: data.data?.folders ?? []
+      // The id is always the folder's uuid (see withFolderUuidId).
+      folders: (data.data?.folders ?? []).map(withFolderUuidId)
     };
   },
   fetchLayouts: async () => {
@@ -10750,9 +10762,9 @@ function useAssetsMenuDismiss() {
 // src/components/assets/lib/create-api.ts
 var unwrap = (res) => res?.data?.data ?? res?.data ?? {};
 var normalizeFolder = (folder) => ({
-  ...folder,
+  ...withFolderUuidId(folder ?? {}),
   assets_count: folder?.assets_count ?? 0,
-  children: folder?.children ?? []
+  children: (folder?.children ?? []).map(normalizeFolder)
 });
 function createAssetsApi(client) {
   return {
