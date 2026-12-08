@@ -13483,6 +13483,19 @@ import {
   ZoomOut as ZoomOut2
 } from "lucide-react";
 
+// src/components/assets/lib/fit-picture.ts
+function fitPicture(natural, room) {
+  if (!(natural.width > 0 && natural.height > 0) || !(room.width > 0 && room.height > 0)) {
+    return null;
+  }
+  const scale = Math.min(
+    1,
+    room.width / natural.width,
+    room.height / natural.height
+  );
+  return { width: natural.width * scale, height: natural.height * scale };
+}
+
 // src/components/assets/components/DocumentPreview.tsx
 import React36 from "react";
 import {
@@ -13836,6 +13849,7 @@ import { jsx as jsx70, jsxs as jsxs51 } from "react/jsx-runtime";
 var ZOOM_STEP2 = 0.25;
 var ZOOM_MIN2 = 0.5;
 var ZOOM_MAX2 = 3;
+var CHECKERBOARD = "bg-white [background-image:conic-gradient(theme(colors.neutral.200)_25%,transparent_0_50%,theme(colors.neutral.200)_0_75%,transparent_0)] [background-size:16px_16px]";
 var ZoomPill = ({
   zoom,
   onZoom
@@ -13890,8 +13904,24 @@ var AssetsPreview = ({
   const { images } = useAssetsConfig();
   const [zoom, setZoom] = React37.useState(1);
   const strip = React37.useRef(null);
+  const stage = React37.useRef(null);
+  const [room, setRoom] = React37.useState(null);
+  const [natural, setNatural] = React37.useState(null);
   const canZoom = previewAsset.type === "image";
   React37.useEffect(() => setZoom(1), [previewIndex]);
+  React37.useEffect(() => {
+    const element = stage.current;
+    if (!element || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(([entry]) => {
+      if (!entry) return;
+      const { width, height } = entry.contentRect;
+      setRoom(
+        (current) => current?.width === width && current?.height === height ? current : { width, height }
+      );
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
   React37.useEffect(() => {
     const current = strip.current?.querySelector(
       `[data-preview-thumb="${previewIndex}"]`
@@ -13930,13 +13960,23 @@ var AssetsPreview = ({
   };
   const renderMedia = () => {
     if (previewAsset.type === "image") {
+      const src = previewAsset.image.compressed_path;
+      const fitted = natural && natural.src === src && room ? fitPicture(natural, room) : null;
       return /* @__PURE__ */ jsx70(
         "img",
         {
-          src: previewAsset.image.compressed_path,
+          src,
           alt: previewAsset.name,
-          style: { transform: `scale(${zoom})` },
-          className: "max-w-full max-h-full object-contain origin-center transition-transform duration-150"
+          onLoad: (event) => setNatural({
+            src,
+            width: event.currentTarget.naturalWidth,
+            height: event.currentTarget.naturalHeight
+          }),
+          style: {
+            transform: `scale(${zoom})`,
+            ...fitted && { width: fitted.width, height: fitted.height }
+          },
+          className: `origin-center transition-transform duration-150 ${fitted ? `block shrink-0 ${CHECKERBOARD}` : "max-w-full max-h-full object-contain"}`
         }
       );
     }
@@ -14043,7 +14083,14 @@ var AssetsPreview = ({
               children: /* @__PURE__ */ jsx70(ChevronLeft5, { className: "h-6 w-6 rtl:rotate-180" })
             }
           ),
-          /* @__PURE__ */ jsx70("div", { className: "flex items-center justify-center w-full h-full max-h-[80vh] px-4 lg:px-24", children: renderMedia() }),
+          /* @__PURE__ */ jsx70(
+            "div",
+            {
+              ref: stage,
+              className: "flex items-center justify-center w-full h-full max-h-[80vh] px-4 lg:px-24",
+              children: renderMedia()
+            }
+          ),
           /* @__PURE__ */ jsx70(
             "button",
             {

@@ -17,6 +17,7 @@ import { useNitxUiTranslation } from "../../../i18n/nitxuilib";
 import { useAssetsConfig } from "../context";
 import type { Asset } from "../types";
 import type { AssetsTab } from "../hooks/use-assets-store";
+import { fitPicture, type PictureSize } from "../lib/fit-picture";
 import DocumentPreview from "./DocumentPreview";
 
 interface AssetsPreviewProps {
@@ -33,6 +34,15 @@ interface AssetsPreviewProps {
 const ZOOM_STEP = 0.25;
 const ZOOM_MIN = 0.5;
 const ZOOM_MAX = 3;
+
+/**
+ * White and light gray squares behind a picture, so its transparent and
+ * see-through pixels look the same whatever sits behind the preview. The
+ * squares are the picture box's own background: zoom scales them with the
+ * pixels, and they start at the picture's corner.
+ */
+const CHECKERBOARD =
+  "bg-white [background-image:conic-gradient(theme(colors.neutral.200)_25%,transparent_0_50%,theme(colors.neutral.200)_0_75%,transparent_0)] [background-size:16px_16px]";
 
 /** Zoom in, reset and zoom out for pictures. */
 const ZoomPill = ({
@@ -90,10 +100,33 @@ const AssetsPreview: React.FC<AssetsPreviewProps> = ({
   const { images } = useAssetsConfig();
   const [zoom, setZoom] = React.useState(1);
   const strip = React.useRef<HTMLDivElement>(null);
+  const stage = React.useRef<HTMLDivElement>(null);
+  const [room, setRoom] = React.useState<PictureSize | null>(null);
+  const [natural, setNatural] = React.useState<
+    (PictureSize & { src?: string }) | null
+  >(null);
   const canZoom = previewAsset.type === "image";
 
   // Each file opens at its own size.
   React.useEffect(() => setZoom(1), [previewIndex]);
+
+  // The room a picture has to show in: the stage's content box, kept
+  // current as the window changes size.
+  React.useEffect(() => {
+    const element = stage.current;
+    if (!element || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(([entry]) => {
+      if (!entry) return;
+      const { width, height } = entry.contentRect;
+      setRoom((current) =>
+        current?.width === width && current?.height === height
+          ? current
+          : { width, height }
+      );
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
 
   // The strip keeps the current file in view as the arrows move through it.
   React.useEffect(() => {
@@ -142,12 +175,35 @@ const AssetsPreview: React.FC<AssetsPreviewProps> = ({
 
   const renderMedia = () => {
     if (previewAsset.type === "image") {
+      const src = previewAsset.image.compressed_path;
+      // Once the picture has loaded, its box takes the picture's own shape,
+      // so the checkerboard shows only through transparent pixels and never
+      // in empty space beside the picture. Until then (or if it fails to
+      // load) the picture lays out as before, with no checkerboard.
+      const fitted =
+        natural && natural.src === src && room
+          ? fitPicture(natural, room)
+          : null;
       return (
         <img
-          src={previewAsset.image.compressed_path}
+          src={src}
           alt={previewAsset.name}
-          style={{ transform: `scale(${zoom})` }}
-          className="max-w-full max-h-full object-contain origin-center transition-transform duration-150"
+          onLoad={(event) =>
+            setNatural({
+              src,
+              width: event.currentTarget.naturalWidth,
+              height: event.currentTarget.naturalHeight,
+            })
+          }
+          style={{
+            transform: `scale(${zoom})`,
+            ...(fitted && { width: fitted.width, height: fitted.height }),
+          }}
+          className={`origin-center transition-transform duration-150 ${
+            fitted
+              ? `block shrink-0 ${CHECKERBOARD}`
+              : "max-w-full max-h-full object-contain"
+          }`}
         />
       );
     }
@@ -270,7 +326,10 @@ const AssetsPreview: React.FC<AssetsPreviewProps> = ({
             <ChevronLeft className="h-6 w-6 rtl:rotate-180" />
           </button>
 
-          <div className="flex items-center justify-center w-full h-full max-h-[80vh] px-4 lg:px-24">
+          <div
+            ref={stage}
+            className="flex items-center justify-center w-full h-full max-h-[80vh] px-4 lg:px-24"
+          >
             {renderMedia()}
           </div>
 
