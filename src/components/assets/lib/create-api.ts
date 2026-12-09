@@ -6,6 +6,7 @@ import type {
   LinkDetail,
   LinkInput,
 } from "../types";
+import { withFolderUuidId } from "./folder-id";
 
 // Expects an axios-like instance (get/post/put/delete returning
 // { data: { data: ... } }) that already carries the consumer's
@@ -21,11 +22,12 @@ type AxiosLike = {
 const unwrap = (res: any) => res?.data?.data ?? res?.data ?? {};
 
 // Different products' backends drift slightly in what folder objects carry;
-// normalize the union of the shapes seen in signage and studio.
+// normalize the union of the shapes seen in signage and studio. The id is
+// always the uuid (see withFolderUuidId).
 const normalizeFolder = (folder: any): Folder => ({
-  ...folder,
+  ...withFolderUuidId(folder ?? {}),
   assets_count: folder?.assets_count ?? 0,
-  children: folder?.children ?? [],
+  children: (folder?.children ?? []).map(normalizeFolder),
 });
 
 export function createAssetsApi(client: AxiosLike): AssetsApi {
