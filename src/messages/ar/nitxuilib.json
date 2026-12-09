@@ -925,7 +925,60 @@
       "processingUploads": "جارٍ معالجة الملفات...",
       "filesWillAppear": "ستظهر ملفاتك بعد قليل",
       "uploadFailed": "فشل الرفع",
-      "pleaseTryAgain": "يرجى المحاولة مرة أخرى"
+      "pleaseTryAgain": "يرجى المحاولة مرة أخرى",
+      "destination": "الرفع إلى {{folder}}",
+      "destinationSelected": "الرفع إلى المجلد المحدد",
+      "rootFolder": "الأصول",
+      "unnamedFile": "ملف بدون اسم",
+      "sources": {
+        "label": "الرفع من",
+        "device": "جهازي",
+        "googleDrive": "Google Drive",
+        "dropbox": "Dropbox"
+      },
+      "dropTitle": "اسحب الملفات وأفلتها هنا",
+      "dropActive": "أفلت الملفات لرفعها",
+      "browse": "تصفح الملفات",
+      "allowed": "المسموح: {{types}}. حتى {{size}} لكل ملف.",
+      "queueTitle": "الملفات المرفوعة",
+      "queueSummary": "تم رفع {{done}} من {{total}}",
+      "queueFailed": "فشل {{count}}",
+      "status": {
+        "waiting": "في الانتظار",
+        "uploading": "جارٍ الرفع، {{percent}}%",
+        "paused": "متوقف مؤقتًا عند {{percent}}%",
+        "done": "تم الرفع",
+        "failed": "فشل الرفع. حاول مرة أخرى."
+      },
+      "actions": {
+        "retry": "إعادة محاولة {{name}}",
+        "retryAll": "إعادة محاولة الفاشلة",
+        "pause": "إيقاف {{name}} مؤقتًا",
+        "resume": "متابعة {{name}}",
+        "cancel": "إلغاء {{name}}",
+        "remove": "إزالة {{name}}",
+        "done": "تم"
+      },
+      "rejected": {
+        "too_large": "لم تتم إضافة {{name}}. حجمه أكبر من {{size}}.",
+        "type": "لم تتم إضافة {{name}}. هذا النوع من الملفات غير مسموح.",
+        "other": "لم تتم إضافة {{name}}.",
+        "dismiss": "إخفاء الرسالة عن {{name}}"
+      },
+      "remote": {
+        "connectTitle": "ربط {{provider}}",
+        "connectBody": "سجّل الدخول لاختيار ملفات من {{provider}}. ستُفتح نافذة لتسجيل الدخول.",
+        "connect": "ربط {{provider}}",
+        "loading": "جارٍ التحميل...",
+        "empty": "هذا المجلد فارغ.",
+        "logout": "تسجيل الخروج",
+        "breadcrumbs": "مجلدات {{provider}}",
+        "notAllowed": "غير مسموح",
+        "selected": "تم تحديد {{count}}",
+        "clear": "مسح",
+        "add": "إضافة إلى الرفع",
+        "selectionRefused": "لا يمكن إضافة هذا التحديد. اختر ملفات أقل أو أصغر."
+      }
     },
     "createFolderModal": {
       "title": "إنشاء مجلد جديد",

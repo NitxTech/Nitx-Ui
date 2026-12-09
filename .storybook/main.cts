@@ -24,6 +24,18 @@ const config: StorybookConfig = {
 
   docs: {},
 
+  // package.json lists only dist/styles.css under "sideEffects", so webpack
+  // drops the preview's import of src/styles.css and every story renders
+  // without Tailwind. Mark the source stylesheet as having side effects here,
+  // for Storybook only.
+  webpackFinal: async (webpackConfig) => {
+    webpackConfig.module?.rules?.push({
+      test: /src[\\/]styles\.css$/,
+      sideEffects: true,
+    });
+    return webpackConfig;
+  },
+
   // Expose NEXT_PUBLIC_* values from .env to stories as process.env.
   // Storybook's env option does this itself. Don't add a webpack
   // DefinePlugin from the standalone "webpack" package in webpackFinal:

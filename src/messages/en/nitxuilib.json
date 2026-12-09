@@ -923,7 +923,60 @@
       "processingUploads": "Processing uploads...",
       "filesWillAppear": "Your files will appear in a moment",
       "uploadFailed": "Upload failed",
-      "pleaseTryAgain": "Please try again"
+      "pleaseTryAgain": "Please try again",
+      "destination": "Uploading to {{folder}}",
+      "destinationSelected": "Uploading to the selected folder",
+      "rootFolder": "Assets",
+      "unnamedFile": "Unnamed file",
+      "sources": {
+        "label": "Upload from",
+        "device": "My device",
+        "googleDrive": "Google Drive",
+        "dropbox": "Dropbox"
+      },
+      "dropTitle": "Drag and drop files here",
+      "dropActive": "Drop the files to upload them",
+      "browse": "Browse files",
+      "allowed": "Allowed: {{types}}. Up to {{size}} per file.",
+      "queueTitle": "Uploads",
+      "queueSummary": "{{done}} of {{total}} uploaded",
+      "queueFailed": "{{count}} failed",
+      "status": {
+        "waiting": "Waiting",
+        "uploading": "Uploading, {{percent}}%",
+        "paused": "Paused at {{percent}}%",
+        "done": "Uploaded",
+        "failed": "Upload failed. Try again."
+      },
+      "actions": {
+        "retry": "Retry {{name}}",
+        "retryAll": "Retry failed",
+        "pause": "Pause {{name}}",
+        "resume": "Resume {{name}}",
+        "cancel": "Cancel {{name}}",
+        "remove": "Remove {{name}}",
+        "done": "Done"
+      },
+      "rejected": {
+        "too_large": "{{name}} was not added. It is larger than {{size}}.",
+        "type": "{{name}} was not added. This file type is not allowed.",
+        "other": "{{name}} was not added.",
+        "dismiss": "Dismiss the message about {{name}}"
+      },
+      "remote": {
+        "connectTitle": "Connect {{provider}}",
+        "connectBody": "Sign in to choose files from {{provider}}. A sign-in window will open.",
+        "connect": "Connect {{provider}}",
+        "loading": "Loading...",
+        "empty": "This folder is empty.",
+        "logout": "Log out",
+        "breadcrumbs": "{{provider}} folders",
+        "notAllowed": "Not allowed",
+        "selected": "{{count}} selected",
+        "clear": "Clear",
+        "add": "Add to upload",
+        "selectionRefused": "This selection can't be added. Choose fewer or smaller files."
+      }
     },
     "createFolderModal": {
       "title": "Create New Folder",
