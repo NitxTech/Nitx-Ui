@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Key01Icon, Tv01Icon } from "@hugeicons/core-free-icons";
 import { toast } from "sonner";
@@ -28,7 +28,7 @@ import {
 } from "./MembersAndNumbersParts";
 import { useNitxUiTranslation } from "../../i18n/nitxuilib";
 import { describeActionError, isPermissionDenied } from "../../lib/api-errors";
-import { canManageSpace } from "./member-role-config";
+import { canManageSpace, withSpaceOwner } from "./member-role-config";
 import { createLatestLoad, loadMembersAndInvitations } from "./load-members";
 import ErrorState from "../ui/error-state";
 
@@ -52,6 +52,12 @@ export interface MembersAndNumbersProps {
    */
   currentUserRole?: string | null;
   /**
+   * The space's owner_id. The member with this id is shown as Owner with a
+   * locked role, whatever role the server stores for them. Leave it out to
+   * show the stored roles, as before.
+   */
+  ownerId?: string | null;
+  /**
    * "tabs" (default) is the full-height Members and Settings layout of the
    * space selector's modal. "embedded" stacks the space's image and name above
    * the members, sized to its content, for a host panel that scrolls on its
@@ -71,6 +77,7 @@ const MembersAndNumbers = ({
   onSpaceNameChange,
   onSpaceImageChange,
   currentUserRole,
+  ownerId,
   layout = "tabs",
 }: MembersAndNumbersProps) => {
   const { t } = useNitxUiTranslation();
@@ -79,7 +86,11 @@ const MembersAndNumbers = ({
   const [activeTab, setActiveTab] = useState<MembersAndNumbersTab>("members");
   const [licenseCount, setLicenseCount] = useState(0);
   const [screensCount, setScreensCount] = useState(0);
-  const [members, setMembers] = useState<Member[]>([]);
+  const [loadedMembers, setMembers] = useState<Member[]>([]);
+  const members = useMemo(
+    () => withSpaceOwner(loadedMembers, ownerId),
+    [loadedMembers, ownerId],
+  );
   const [invitations, setInvitations] = useState<Invitation[]>([]);
   const [loading, setLoading] = useState(false);
   // "No members yet" only after the members request succeeds; an error with
@@ -242,7 +253,8 @@ const MembersAndNumbers = ({
   const handleRolesUpdate = async (memberId: string, newRole: MemberRole) => {
     try {
       const member = members.find((entry) => entry.id === memberId);
-      if (!member) return;
+      // The owner's role is locked.
+      if (!member || member.role === "owner") return;
 
       setMembers((prev) =>
         prev.map((entry) =>

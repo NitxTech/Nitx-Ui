@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { canManageSpace, resolveSpaceRole, toMemberRole } from "../member-role-config.ts";
+import { canManageSpace, resolveSpaceRole, toMemberRole, withSpaceOwner } from "../member-role-config.ts";
 import { createLatestLoad, loadMembersAndInvitations } from "../load-members.ts";
 
 const rootDir = process.cwd();
@@ -209,5 +209,32 @@ test("the owner-only note exists in English and Arabic, without dashes", () => {
     const note = messages.membersAndNumbers?.settingsOwnerOnly ?? "";
     assert.ok(note, `${lang}: membersAndNumbers.settingsOwnerOnly`);
     assert.ok(!/[–—]/.test(note), `${lang}: dash in settingsOwnerOnly`);
+  }
+});
+
+test("the member owner_id names is listed as Owner, whatever role is stored", () => {
+  const stored = [
+    { id: USER, name: "Ada", email: "ada@example.com", role: "manager" },
+    { id: OTHER, name: "Bo", email: "bo@example.com", role: "editor" },
+  ];
+  const listed = withSpaceOwner(stored, ` ${USER.toUpperCase()} `);
+  assert.equal(listed[0].role, "owner");
+  assert.equal(listed[1].role, "editor");
+  // The loaded members are not changed.
+  assert.equal(stored[0].role, "manager");
+  // No owner_id, or nobody it names: the stored roles show as before.
+  assert.equal(withSpaceOwner(stored, undefined), stored);
+  assert.equal(withSpaceOwner(stored, "  "), stored);
+  assert.deepEqual(withSpaceOwner(stored, "someone-else"), stored);
+});
+
+test("the owner's row has a locked role in both places that show Members & Numbers", () => {
+  const table = readSource(`${PARTS}/MembersTable.tsx`);
+  assert.match(table, /disabled=\{member\.role === "owner"\}/);
+  for (const file of [
+    "src/components/space-selector/components/modals/MembersAndNumbersModal.tsx",
+    "src/components/user-account/account-preferences-modal.tsx",
+  ]) {
+    assert.match(readSource(file), /ownerId=\{\w+\??\.owner_id\}/, file);
   }
 });
