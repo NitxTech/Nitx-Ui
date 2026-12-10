@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { format } from "date-fns";
 import {
   Check,
+  ArrowLeft,
   ChevronRight,
   Film,
   FolderOpen,
@@ -26,6 +27,8 @@ import { Button } from "../../space-selector/ui/button";
 import SearchInput from "../../space-selector/ui/search-input";
 import { Skeleton } from "../../space-selector/ui/skeleton";
 import { cn } from "../../space-selector/lib/utils";
+import { togglePickedAsset } from "../lib/picker-assets";
+import AssetsPickerTab from "./AssetsPickerTab";
 import { ChannelSolidPlayIcon } from "../icons/ChannelSolidPlayIcon";
 import {
   AddContentModalProps,
@@ -205,7 +208,11 @@ const AddContentModal = ({
   const focusCurrentCrumb = useRef(false);
 
   // Selections
-  const [selectedAssets, setSelectedAssets] = useState<string[]>([]);
+  // The chosen assets themselves, not only their ids: a choice made in one
+  // folder is still returned after another folder is opened.
+  const [pickedAssets, setPickedAssets] = useState<Asset[]>([]);
+  const selectedAssets = pickedAssets.map((a) => a.uuid);
+  const setSelectedAssets = (_none: []) => setPickedAssets([]);
   const [selectedLayout, setSelectedLayout] = useState<string | null>(null);
   const [selectedSequences, setSelectedSequences] = useState<string[]>([]);
   const [selectedChannel, setSelectedChannel] = useState<string | null>(null);
@@ -326,8 +333,6 @@ const AddContentModal = ({
 
   const term = searchTerm.toLowerCase();
 
-  const filteredAssets = assets.filter((a) => a.name.toLowerCase().includes(term));
-  const filteredFolders = folders.filter((f) => f.name.toLowerCase().includes(term));
   const filteredLayouts = layouts.filter((l) => l.name.toLowerCase().includes(term));
   const filteredSequences = sequences.filter((s) => s.name.toLowerCase().includes(term));
   const filteredChannels = channels.filter((c) => c.name.toLowerCase().includes(term));
@@ -372,11 +377,8 @@ const AddContentModal = ({
     setSelectedCanvasAssets([]);
   };
 
-  const toggleAssetSelection = (uuid: string) => {
-    setSelectedAssets((prev) => {
-      if (prev.includes(uuid)) return prev.filter((id) => id !== uuid);
-      return singleSelect ? [uuid] : [...prev, uuid];
-    });
+  const toggleAssetSelection = (asset: Asset) => {
+    setPickedAssets((prev) => togglePickedAsset(prev, asset, singleSelect));
     setSelectedLayout(null);
   };
 
@@ -449,8 +451,7 @@ const AddContentModal = ({
     }
 
     if (selectedAssets.length > 0) {
-      const items = assets.filter((a) => selectedAssets.includes(a.uuid));
-      if (items.length > 0) onSelect(items as ContentItem[]);
+      onSelect(pickedAssets as ContentItem[]);
     } else if (selectedLayout) {
       const layout = layouts.find((l) => l.uuid === selectedLayout);
       if (layout)
@@ -491,7 +492,20 @@ const AddContentModal = ({
   // A render function, not a component, so the breadcrumb buttons keep their
   // DOM nodes (and focus) across renders.
   const renderBreadcrumbs = () => (
-    <div className="flex items-center gap-1 text-sm text-gray-600 dark:text-zinc-400 mb-3 px-1">
+    <div className="flex flex-wrap items-center gap-1 text-sm text-gray-600 dark:text-zinc-400 px-1">
+      {currentPath.length > 1 && (
+        <button
+          type="button"
+          onClick={() => handlePathClick(currentPath.length - 2)}
+          className={cn(
+            "me-1 flex h-7 items-center gap-1 rounded-[8px] border border-zinc-200 px-2 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-100 dark:border-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-800",
+            FOCUS_RING,
+          )}
+        >
+          <ArrowLeft aria-hidden="true" className="size-3.5 rtl:rotate-180" />
+          {t("addContentModal.back")}
+        </button>
+      )}
       <Home className="size-4" aria-hidden="true" />
       {currentPath.map((pathItem, index) => {
         const isCurrent = index === currentPath.length - 1;
@@ -609,7 +623,7 @@ const AddContentModal = ({
     <SelectableCard
       key={asset.uuid}
       selected={selectedAssets.includes(asset.uuid)}
-      onToggle={() => toggleAssetSelection(asset.uuid)}
+      onToggle={() => toggleAssetSelection(asset)}
       title={asset.name}
     >
       {renderAssetThumbnail(asset)}
@@ -619,35 +633,6 @@ const AddContentModal = ({
         </span>
       </CardText>
     </SelectableCard>
-  );
-
-  const renderFolderCard = (folder: Folder) => (
-    <button
-      type="button"
-      key={folder.id}
-      title={folder.name}
-      onClick={() => handleFolderClick(folder)}
-      className={cn(
-        CARD_BASE,
-        FOCUS_RING,
-        "border-[#ECEFF1] dark:border-zinc-800 hover:border-primary/40",
-      )}
-    >
-      <span className="w-[110px] h-[86px] flex-shrink-0 flex items-center justify-center bg-sky-100">
-        <FolderOpen aria-hidden="true" className="text-sky-600 size-8" />
-      </span>
-      <span className="flex-1 min-w-0 ps-3 pe-3 py-2 text-start">
-        <span
-          dir="auto"
-          className="block text-sm font-medium truncate text-left rtl:text-right"
-        >
-          {folder.name}
-        </span>
-        <span className="block text-xs text-gray-600 dark:text-zinc-300">
-          {folder.assets_count || 0} {t("addContentModal.items")}
-        </span>
-      </span>
-    </button>
   );
 
   const renderLayoutCard = (layout: LayoutType) => (
@@ -719,81 +704,25 @@ const AddContentModal = ({
 
   const renderTabContent = () => {
     switch (activeTab) {
-      case "Assets": {
-        // The breadcrumbs stay first in every state, so they keep focus and
-        // the publisher can go back up a level after a failed load.
-        if (isLoadingAssets) {
-          return (
-            <div className="space-y-4">
-              {renderBreadcrumbs()}
-              <div>
-                <Skeleton className="h-5 w-16 mb-2" />
-                <SkeletonGrid count={3} />
-              </div>
-              <div>
-                <Skeleton className="h-5 w-12 mb-2" />
-                <SkeletonGrid count={6} />
-              </div>
-            </div>
-          );
-        }
-        if (loadErrors.assets) {
-          return (
-            <div className="space-y-4">
-              {renderBreadcrumbs()}
-              {renderLoadError("assets")}
-            </div>
-          );
-        }
-        const hasContent = filteredAssets.length > 0 || filteredFolders.length > 0;
+      case "Assets":
+        // The breadcrumbs stay in every state, so they keep focus and the
+        // publisher can go back up a level after a failed load.
         return (
-          <div className="space-y-4">
-            {renderBreadcrumbs()}
-            {hasContent ? (
-              <>
-                {filteredFolders.length > 0 && (
-                  <div>
-                    <h3 className="text-sm font-medium text-gray-700 dark:text-zinc-300 mb-2">
-                      {t("addContentModal.folders")}
-                    </h3>
-                    <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-3 gap-4">
-                      {filteredFolders.map((f, i) => (
-                        <div
-                          key={f.id}
-                          className="animate-in fade-in slide-in-from-bottom-4 duration-200"
-                          style={{ animationDelay: `${i * 30}ms` }}
-                        >
-                          {renderFolderCard(f)}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-                {filteredAssets.length > 0 && (
-                  <div>
-                    <h3 className="text-sm font-medium text-gray-700 dark:text-zinc-300 mb-2">
-                      {t("addContentModal.assets")}
-                    </h3>
-                    <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-3 gap-4 py-2">
-                      {filteredAssets.map((a, i) => (
-                        <div
-                          key={a.uuid}
-                          className="animate-in fade-in slide-in-from-bottom-4 duration-200"
-                          style={{ animationDelay: `${i * 30}ms` }}
-                        >
-                          {renderAssetCard(a)}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </>
-            ) : (
-              renderEmptyState()
-            )}
-          </div>
+          <AssetsPickerTab
+            assets={assets}
+            folders={folders}
+            searchTerm={searchTerm}
+            isLoading={isLoadingAssets}
+            hasError={!!loadErrors.assets}
+            selected={selectedAssets}
+            onToggleAsset={toggleAssetSelection}
+            onOpenFolder={handleFolderClick}
+            breadcrumbs={renderBreadcrumbs()}
+            emptyState={renderEmptyState()}
+            errorState={renderLoadError("assets")}
+            hideLinkFilter={effectiveTabs.includes("Links")}
+          />
         );
-      }
 
       case "Links":
         if (isLoadingAssets) return <SkeletonGrid count={6} />;

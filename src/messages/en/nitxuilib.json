@@ -683,6 +683,7 @@
   "remove": "Remove",
   "cancel": "Cancel",
   "addContentModal": {
+    "back": "Back",
     "title": "Browse",
     "allAssets": "All Assets",
     "assets": "Assets",

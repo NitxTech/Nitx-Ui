@@ -683,6 +683,7 @@
   "remove": "إزالة",
   "cancel": "إلغاء",
   "addContentModal": {
+    "back": "رجوع",
     "title": "استعراض",
     "allAssets": "جميع الأصول",
     "assets": "الأصول",
