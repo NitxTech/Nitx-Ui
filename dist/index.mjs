@@ -690,6 +690,7 @@ var nitxuilib_default = {
   remove: "\u0625\u0632\u0627\u0644\u0629",
   cancel: "\u0625\u0644\u063A\u0627\u0621",
   addContentModal: {
+    back: "\u0631\u062C\u0648\u0639",
     title: "\u0627\u0633\u062A\u0639\u0631\u0627\u0636",
     allAssets: "\u062C\u0645\u064A\u0639 \u0627\u0644\u0623\u0635\u0648\u0644",
     assets: "\u0627\u0644\u0623\u0635\u0648\u0644",
@@ -932,7 +933,60 @@ var nitxuilib_default = {
       processingUploads: "\u062C\u0627\u0631\u064D \u0645\u0639\u0627\u0644\u062C\u0629 \u0627\u0644\u0645\u0644\u0641\u0627\u062A...",
       filesWillAppear: "\u0633\u062A\u0638\u0647\u0631 \u0645\u0644\u0641\u0627\u062A\u0643 \u0628\u0639\u062F \u0642\u0644\u064A\u0644",
       uploadFailed: "\u0641\u0634\u0644 \u0627\u0644\u0631\u0641\u0639",
-      pleaseTryAgain: "\u064A\u0631\u062C\u0649 \u0627\u0644\u0645\u062D\u0627\u0648\u0644\u0629 \u0645\u0631\u0629 \u0623\u062E\u0631\u0649"
+      pleaseTryAgain: "\u064A\u0631\u062C\u0649 \u0627\u0644\u0645\u062D\u0627\u0648\u0644\u0629 \u0645\u0631\u0629 \u0623\u062E\u0631\u0649",
+      destination: "\u0627\u0644\u0631\u0641\u0639 \u0625\u0644\u0649 {{folder}}",
+      destinationSelected: "\u0627\u0644\u0631\u0641\u0639 \u0625\u0644\u0649 \u0627\u0644\u0645\u062C\u0644\u062F \u0627\u0644\u0645\u062D\u062F\u062F",
+      rootFolder: "\u0627\u0644\u0623\u0635\u0648\u0644",
+      unnamedFile: "\u0645\u0644\u0641 \u0628\u062F\u0648\u0646 \u0627\u0633\u0645",
+      sources: {
+        label: "\u0627\u0644\u0631\u0641\u0639 \u0645\u0646",
+        device: "\u062C\u0647\u0627\u0632\u064A",
+        googleDrive: "Google Drive",
+        dropbox: "Dropbox"
+      },
+      dropTitle: "\u0627\u0633\u062D\u0628 \u0627\u0644\u0645\u0644\u0641\u0627\u062A \u0648\u0623\u0641\u0644\u062A\u0647\u0627 \u0647\u0646\u0627",
+      dropActive: "\u0623\u0641\u0644\u062A \u0627\u0644\u0645\u0644\u0641\u0627\u062A \u0644\u0631\u0641\u0639\u0647\u0627",
+      browse: "\u062A\u0635\u0641\u062D \u0627\u0644\u0645\u0644\u0641\u0627\u062A",
+      allowed: "\u0627\u0644\u0645\u0633\u0645\u0648\u062D: {{types}}. \u062D\u062A\u0649 {{size}} \u0644\u0643\u0644 \u0645\u0644\u0641.",
+      queueTitle: "\u0627\u0644\u0645\u0644\u0641\u0627\u062A \u0627\u0644\u0645\u0631\u0641\u0648\u0639\u0629",
+      queueSummary: "\u062A\u0645 \u0631\u0641\u0639 {{done}} \u0645\u0646 {{total}}",
+      queueFailed: "\u0641\u0634\u0644 {{count}}",
+      status: {
+        waiting: "\u0641\u064A \u0627\u0644\u0627\u0646\u062A\u0638\u0627\u0631",
+        uploading: "\u062C\u0627\u0631\u064D \u0627\u0644\u0631\u0641\u0639\u060C {{percent}}%",
+        paused: "\u0645\u062A\u0648\u0642\u0641 \u0645\u0624\u0642\u062A\u064B\u0627 \u0639\u0646\u062F {{percent}}%",
+        done: "\u062A\u0645 \u0627\u0644\u0631\u0641\u0639",
+        failed: "\u0641\u0634\u0644 \u0627\u0644\u0631\u0641\u0639. \u062D\u0627\u0648\u0644 \u0645\u0631\u0629 \u0623\u062E\u0631\u0649."
+      },
+      actions: {
+        retry: "\u0625\u0639\u0627\u062F\u0629 \u0645\u062D\u0627\u0648\u0644\u0629 {{name}}",
+        retryAll: "\u0625\u0639\u0627\u062F\u0629 \u0645\u062D\u0627\u0648\u0644\u0629 \u0627\u0644\u0641\u0627\u0634\u0644\u0629",
+        pause: "\u0625\u064A\u0642\u0627\u0641 {{name}} \u0645\u0624\u0642\u062A\u064B\u0627",
+        resume: "\u0645\u062A\u0627\u0628\u0639\u0629 {{name}}",
+        cancel: "\u0625\u0644\u063A\u0627\u0621 {{name}}",
+        remove: "\u0625\u0632\u0627\u0644\u0629 {{name}}",
+        done: "\u062A\u0645"
+      },
+      rejected: {
+        too_large: "\u0644\u0645 \u062A\u062A\u0645 \u0625\u0636\u0627\u0641\u0629 {{name}}. \u062D\u062C\u0645\u0647 \u0623\u0643\u0628\u0631 \u0645\u0646 {{size}}.",
+        type: "\u0644\u0645 \u062A\u062A\u0645 \u0625\u0636\u0627\u0641\u0629 {{name}}. \u0647\u0630\u0627 \u0627\u0644\u0646\u0648\u0639 \u0645\u0646 \u0627\u0644\u0645\u0644\u0641\u0627\u062A \u063A\u064A\u0631 \u0645\u0633\u0645\u0648\u062D.",
+        other: "\u0644\u0645 \u062A\u062A\u0645 \u0625\u0636\u0627\u0641\u0629 {{name}}.",
+        dismiss: "\u0625\u062E\u0641\u0627\u0621 \u0627\u0644\u0631\u0633\u0627\u0644\u0629 \u0639\u0646 {{name}}"
+      },
+      remote: {
+        connectTitle: "\u0631\u0628\u0637 {{provider}}",
+        connectBody: "\u0633\u062C\u0651\u0644 \u0627\u0644\u062F\u062E\u0648\u0644 \u0644\u0627\u062E\u062A\u064A\u0627\u0631 \u0645\u0644\u0641\u0627\u062A \u0645\u0646 {{provider}}. \u0633\u062A\u064F\u0641\u062A\u062D \u0646\u0627\u0641\u0630\u0629 \u0644\u062A\u0633\u062C\u064A\u0644 \u0627\u0644\u062F\u062E\u0648\u0644.",
+        connect: "\u0631\u0628\u0637 {{provider}}",
+        loading: "\u062C\u0627\u0631\u064D \u0627\u0644\u062A\u062D\u0645\u064A\u0644...",
+        empty: "\u0647\u0630\u0627 \u0627\u0644\u0645\u062C\u0644\u062F \u0641\u0627\u0631\u063A.",
+        logout: "\u062A\u0633\u062C\u064A\u0644 \u0627\u0644\u062E\u0631\u0648\u062C",
+        breadcrumbs: "\u0645\u062C\u0644\u062F\u0627\u062A {{provider}}",
+        notAllowed: "\u063A\u064A\u0631 \u0645\u0633\u0645\u0648\u062D",
+        selected: "\u062A\u0645 \u062A\u062D\u062F\u064A\u062F {{count}}",
+        clear: "\u0645\u0633\u062D",
+        add: "\u0625\u0636\u0627\u0641\u0629 \u0625\u0644\u0649 \u0627\u0644\u0631\u0641\u0639",
+        selectionRefused: "\u0644\u0627 \u064A\u0645\u0643\u0646 \u0625\u0636\u0627\u0641\u0629 \u0647\u0630\u0627 \u0627\u0644\u062A\u062D\u062F\u064A\u062F. \u0627\u062E\u062A\u0631 \u0645\u0644\u0641\u0627\u062A \u0623\u0642\u0644 \u0623\u0648 \u0623\u0635\u063A\u0631."
+      }
     },
     createFolderModal: {
       title: "\u0625\u0646\u0634\u0627\u0621 \u0645\u062C\u0644\u062F \u062C\u062F\u064A\u062F",
@@ -1745,6 +1799,7 @@ var nitxuilib_default2 = {
   remove: "Remove",
   cancel: "Cancel",
   addContentModal: {
+    back: "Back",
     title: "Browse",
     allAssets: "All Assets",
     assets: "Assets",
@@ -1985,7 +2040,60 @@ var nitxuilib_default2 = {
       processingUploads: "Processing uploads...",
       filesWillAppear: "Your files will appear in a moment",
       uploadFailed: "Upload failed",
-      pleaseTryAgain: "Please try again"
+      pleaseTryAgain: "Please try again",
+      destination: "Uploading to {{folder}}",
+      destinationSelected: "Uploading to the selected folder",
+      rootFolder: "Assets",
+      unnamedFile: "Unnamed file",
+      sources: {
+        label: "Upload from",
+        device: "My device",
+        googleDrive: "Google Drive",
+        dropbox: "Dropbox"
+      },
+      dropTitle: "Drag and drop files here",
+      dropActive: "Drop the files to upload them",
+      browse: "Browse files",
+      allowed: "Allowed: {{types}}. Up to {{size}} per file.",
+      queueTitle: "Uploads",
+      queueSummary: "{{done}} of {{total}} uploaded",
+      queueFailed: "{{count}} failed",
+      status: {
+        waiting: "Waiting",
+        uploading: "Uploading, {{percent}}%",
+        paused: "Paused at {{percent}}%",
+        done: "Uploaded",
+        failed: "Upload failed. Try again."
+      },
+      actions: {
+        retry: "Retry {{name}}",
+        retryAll: "Retry failed",
+        pause: "Pause {{name}}",
+        resume: "Resume {{name}}",
+        cancel: "Cancel {{name}}",
+        remove: "Remove {{name}}",
+        done: "Done"
+      },
+      rejected: {
+        too_large: "{{name}} was not added. It is larger than {{size}}.",
+        type: "{{name}} was not added. This file type is not allowed.",
+        other: "{{name}} was not added.",
+        dismiss: "Dismiss the message about {{name}}"
+      },
+      remote: {
+        connectTitle: "Connect {{provider}}",
+        connectBody: "Sign in to choose files from {{provider}}. A sign-in window will open.",
+        connect: "Connect {{provider}}",
+        loading: "Loading...",
+        empty: "This folder is empty.",
+        logout: "Log out",
+        breadcrumbs: "{{provider}} folders",
+        notAllowed: "Not allowed",
+        selected: "{{count}} selected",
+        clear: "Clear",
+        add: "Add to upload",
+        selectionRefused: "This selection can't be added. Choose fewer or smaller files."
+      }
     },
     createFolderModal: {
       title: "Create New Folder",
@@ -2545,7 +2653,7 @@ import { useEffect as useEffect8, useRef as useRef3, useState as useState9 } fro
 import Link2 from "next/link";
 
 // src/components/user-account/account-preferences-modal.tsx
-import { useState as useState7, useEffect as useEffect7, useId as useId2, useMemo as useMemo5 } from "react";
+import { useState as useState7, useEffect as useEffect7, useId as useId2, useMemo as useMemo6 } from "react";
 import { useParams } from "next/navigation";
 
 // src/components/ui/drawer-dialog.tsx
@@ -3151,7 +3259,7 @@ function Skeleton({
 }
 
 // src/components/spaces/MembersAndNumbers.tsx
-import { useEffect as useEffect6, useId, useRef as useRef2, useState as useState6 } from "react";
+import { useEffect as useEffect6, useId, useMemo as useMemo5, useRef as useRef2, useState as useState6 } from "react";
 import { HugeiconsIcon as HugeiconsIcon6 } from "@hugeicons/react";
 import { Key01Icon, Tv01Icon } from "@hugeicons/core-free-icons";
 import { toast as toast3 } from "sonner";
@@ -3580,6 +3688,12 @@ function resolveSpaceRole({
   if (!memberRole) return null;
   if (memberRole === "owner") return typeof ownerId === "string" && ownerId.trim() ? null : "owner";
   return memberRole;
+}
+function withSpaceOwner(members, ownerId) {
+  if (typeof ownerId !== "string" || ownerId.trim() === "") return members;
+  return members.map(
+    (member) => sameId(member.id, ownerId) && member.role !== "owner" ? { ...member, role: "owner" } : member
+  );
 }
 
 // src/components/spaces/MemberRoleSelect.tsx
@@ -5221,6 +5335,7 @@ var MembersAndNumbers = ({
   onSpaceNameChange,
   onSpaceImageChange,
   currentUserRole,
+  ownerId,
   layout = "tabs"
 }) => {
   const { t } = useNitxUiTranslation();
@@ -5228,7 +5343,11 @@ var MembersAndNumbers = ({
   const [activeTab, setActiveTab] = useState6("members");
   const [licenseCount, setLicenseCount] = useState6(0);
   const [screensCount, setScreensCount] = useState6(0);
-  const [members, setMembers] = useState6([]);
+  const [loadedMembers, setMembers] = useState6([]);
+  const members = useMemo5(
+    () => withSpaceOwner(loadedMembers, ownerId),
+    [loadedMembers, ownerId]
+  );
   const [invitations, setInvitations] = useState6([]);
   const [loading, setLoading] = useState6(false);
   const [membersStatus, setMembersStatus] = useState6("pending");
@@ -5353,7 +5472,7 @@ var MembersAndNumbers = ({
   const handleRolesUpdate = async (memberId, newRole) => {
     try {
       const member = members.find((entry) => entry.id === memberId);
-      if (!member) return;
+      if (!member || member.role === "owner") return;
       setMembers(
         (prev) => prev.map(
           (entry) => entry.id === memberId ? { ...entry, role: newRole } : entry
@@ -6290,7 +6409,7 @@ function AccountPreferencesModal({
   const shouldShowSpace = Boolean(
     spaceSettings && (hasSettingsSpace || sectionStatus?.space)
   );
-  const sections = useMemo5(() => {
+  const sections = useMemo6(() => {
     const list = [
       {
         key: "profile",
@@ -6341,7 +6460,7 @@ function AccountPreferencesModal({
     }
     return list;
   }, [shouldShowPlan, shouldShowSpace, showMcp, platformDisplayName]);
-  const modalTitle = useMemo5(() => {
+  const modalTitle = useMemo6(() => {
     if (isMobile) {
       if (isDeleteFlowOpen) {
         return isRTL ? "\u062D\u0630\u0641 \u062D\u0633\u0627\u0628\u064A" : "Delete My Account";
@@ -7355,6 +7474,7 @@ codex mcp login ${mcpServerName}`;
           ownerId: settingsSpace.owner_id,
           userId: spaceSettings.currentUserId
         }),
+        ownerId: settingsSpace.owner_id,
         isOpen: open,
         onRefreshSpaces: spaceSettings.onRefreshSpaces,
         onSpaceNameChange: (nextName) => {
@@ -8858,7 +8978,7 @@ var NewSpaceModal = () => {
 var NewSpaceModal_default = NewSpaceModal;
 
 // src/components/space-selector/components/modals/MembersAndNumbersModal.tsx
-import { useMemo as useMemo6 } from "react";
+import { useMemo as useMemo7 } from "react";
 import { jsx as jsx48 } from "react/jsx-runtime";
 var MembersAndNumbersModal = () => {
   const {
@@ -8875,7 +8995,7 @@ var MembersAndNumbersModal = () => {
     currentUserId
   } = useSpaceSelector();
   const spaceId = props?.manageSpaceMembers?.spaceId;
-  const targetSpace = useMemo6(() => {
+  const targetSpace = useMemo7(() => {
     if (!spaceId) return void 0;
     return spaces.find(
       (s) => s.space_uuid === spaceId || s.proxyId === spaceId || s.uuid === spaceId
@@ -8904,6 +9024,7 @@ var MembersAndNumbersModal = () => {
             ownerId: targetSpace?.owner_id,
             userId: currentUserId
           }),
+          ownerId: targetSpace?.owner_id,
           isOpen: modal === "membersAndNumbers",
           onRefreshSpaces: refreshSpaces,
           onSpaceNameChange: (nextSpaceName) => {
@@ -9088,7 +9209,7 @@ var DeleteConfirmationModal = () => {
 var DeleteConfirmationModal_default = DeleteConfirmationModal;
 
 // src/components/space-selector/components/modals/RenameSpaceModal.tsx
-import { useEffect as useEffect11, useMemo as useMemo7, useState as useState13 } from "react";
+import { useEffect as useEffect11, useMemo as useMemo8, useState as useState13 } from "react";
 import { Check as Check6, Loader2 as Loader25, RefreshCw as RefreshCw2, TriangleAlert } from "lucide-react";
 import { Fragment as Fragment8, jsx as jsx51, jsxs as jsxs38 } from "react/jsx-runtime";
 var RenameSpaceFormState = ({
@@ -9255,13 +9376,13 @@ var RenameSpaceModal = () => {
   } = useSpaceSelector();
   const renameProps = modalProps?.renameSpaceModalProps;
   const isOpen = activeModal === "renameSpace" && !!renameProps?.spaceId;
-  const targetSpace = useMemo7(() => {
+  const targetSpace = useMemo8(() => {
     if (!renameProps?.spaceId) return void 0;
     return spaces.find(
       (s) => s.space_uuid === renameProps.spaceId || s.proxyId === renameProps.spaceId || s.uuid === renameProps.spaceId
     );
   }, [spaces, renameProps?.spaceId]);
-  const initialImageUrl = useMemo7(
+  const initialImageUrl = useMemo8(
     () => getSpaceImageUrl(targetSpace),
     [targetSpace]
   );
@@ -9305,7 +9426,7 @@ var RenameSpaceModal = () => {
       }
     };
   }, [currentImageUrl]);
-  const logoName = useMemo7(() => draftName.trim() || initialName || "Space", [
+  const logoName = useMemo8(() => draftName.trim() || initialName || "Space", [
     draftName,
     initialName
   ]);
@@ -9687,11 +9808,12 @@ var createSpaceSelectorApi = (client) => {
 };
 
 // src/components/content-browser/components/AddContentModal.tsx
-import React27, { useEffect as useEffect12, useRef as useRef4, useState as useState15 } from "react";
+import React33, { useEffect as useEffect17, useRef as useRef6, useState as useState19 } from "react";
 import { format } from "date-fns";
 import {
-  Check as Check7,
-  ChevronRight as ChevronRight5,
+  Check as Check10,
+  ArrowLeft,
+  ChevronRight as ChevronRight6,
   Film,
   FolderOpen,
   Grid2x2,
@@ -9731,989 +9853,172 @@ var SequenceDuration = ({
   );
 };
 
-// src/components/content-browser/icons/ChannelSolidPlayIcon.tsx
-import { jsx as jsx56, jsxs as jsxs42 } from "react/jsx-runtime";
-var ChannelSolidPlayIcon = ({
-  playColor = "#4B53FB",
-  baseColor = "currentColor",
-  ...props
-}) => /* @__PURE__ */ jsxs42(
-  "svg",
-  {
-    xmlns: "http://www.w3.org/2000/svg",
-    width: "23",
-    height: "23",
-    viewBox: "0 0 23 23",
-    fill: "none",
-    ...props,
-    children: [
-      /* @__PURE__ */ jsxs42("g", { clipPath: "url(#clip0_555_3719)", children: [
-        /* @__PURE__ */ jsx56(
-          "path",
-          {
-            d: "M13.0845 5.54507C14.8355 5.54506 16.2223 5.54505 17.3077 5.68681C18.4248 5.8327 19.329 6.14009 20.042 6.83274C20.755 7.5254 21.0714 8.4037 21.2217 9.48884C21.3675 10.5433 21.3675 11.8905 21.3675 13.5914V13.6959C21.3675 15.3969 21.3675 16.7441 21.2217 17.7985C21.0714 18.8837 20.755 19.762 20.042 20.4546C19.329 21.1473 18.4248 21.4547 17.3077 21.6005C16.2223 21.7423 14.8355 21.7423 13.0846 21.7423H9.16587C7.41491 21.7423 6.02798 21.7423 4.94258 21.6005C3.82552 21.4547 2.92139 21.1473 2.20836 20.4546C1.49533 19.762 1.1789 18.8837 1.02871 17.7985C0.882784 16.7441 0.882794 15.3968 0.882813 13.6959V13.5915C0.882794 11.8905 0.882784 10.5433 1.02871 9.48884C1.1789 8.4037 1.49533 7.5254 2.20836 6.83274C2.92139 6.14009 3.82552 5.8327 4.94258 5.68681C6.02799 5.54505 7.41489 5.54506 9.16585 5.54507H13.0845Z",
-            fill: baseColor
-          }
-        ),
-        /* @__PURE__ */ jsx56(
-          "path",
-          {
-            fillRule: "evenodd",
-            clipRule: "evenodd",
-            d: "M14.263 1.53664C14.635 1.16456 15.2383 1.16456 15.6104 1.53664C15.9824 1.90872 15.9824 2.51198 15.6104 2.88406L11.7993 6.69517C11.4272 7.06726 10.8239 7.06726 10.4519 6.69517L7.59351 3.83684C7.22143 3.46476 7.22143 2.8615 7.59351 2.48941C7.9656 2.11733 8.56886 2.11733 8.94095 2.48941L11.1256 4.67403L14.263 1.53664Z",
-            fill: baseColor
-          }
-        ),
-        /* @__PURE__ */ jsx56(
-          "path",
-          {
-            d: "M9.0498 11.431C9.05004 11.3046 9.08394 11.1805 9.14803 11.0715C9.21211 10.9626 9.30406 10.8726 9.41442 10.811C9.52478 10.7493 9.64957 10.7182 9.77596 10.7207C9.90236 10.7233 10.0258 10.7595 10.1336 10.8255L13.6107 12.9598C13.7143 13.0235 13.7999 13.1127 13.8593 13.2188C13.9186 13.325 13.9498 13.4446 13.9498 13.5662C13.9498 13.6879 13.9186 13.8075 13.8593 13.9136C13.7999 14.0198 13.7143 14.109 13.6107 14.1727L10.1336 16.3079C10.0256 16.3741 9.90204 16.4102 9.77549 16.4127C9.64894 16.4152 9.52401 16.3839 9.41359 16.322C9.30317 16.2601 9.21125 16.1699 9.14731 16.0607C9.08336 15.9514 9.0497 15.8271 9.0498 15.7005V11.431Z",
-            fill: playColor
-          }
-        )
-      ] }),
-      /* @__PURE__ */ jsx56("defs", { children: /* @__PURE__ */ jsx56("clipPath", { id: "clip0_555_3719", children: /* @__PURE__ */ jsx56(
-        "rect",
-        {
-          width: "22.8667",
-          height: "22.8667",
-          fill: "white",
-          transform: "translate(0.0664062 0.0667152)"
-        }
-      ) }) })
-    ]
-  }
-);
-
-// src/components/content-browser/components/AddContentModal.tsx
-import { Fragment as Fragment10, jsx as jsx57, jsxs as jsxs43 } from "react/jsx-runtime";
-var ALL_TABS = ["Assets", "Links", "Apps", "Sequences", "Layout", "Channels", "Canvas"];
-var SkeletonCard = () => /* @__PURE__ */ jsxs43("div", { className: "relative flex items-center rounded-md border overflow-hidden shadow border-[#ECEFF1] animate-pulse", children: [
-  /* @__PURE__ */ jsx57(Skeleton2, { className: "w-[110px] h-[86px] flex-shrink-0 rounded-none" }),
-  /* @__PURE__ */ jsxs43("div", { className: "pl-3 space-y-2", children: [
-    /* @__PURE__ */ jsx57(Skeleton2, { className: "h-4 w-20" }),
-    /* @__PURE__ */ jsx57(Skeleton2, { className: "h-3 w-16" })
-  ] })
-] });
-var SkeletonGrid = ({ count = 6 }) => /* @__PURE__ */ jsx57("div", { className: "grid grid-cols-1 md:grid-cols-3 lg:grid-cols-3 gap-4 py-2", children: Array.from({ length: count }).map((_, i) => /* @__PURE__ */ jsx57(SkeletonCard, {}, i)) });
-var FOCUS_RING = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background";
-var CARD_BASE = "relative w-full cursor-pointer flex items-center rounded-md border overflow-hidden shadow text-start transition-colors";
-var SelectionIndicator = ({ selected }) => /* @__PURE__ */ jsx57(
-  "span",
-  {
-    "aria-hidden": "true",
-    className: cn2(
-      "w-5 h-5 rounded-full flex absolute end-4 items-center justify-center",
-      selected ? "bg-primary" : "bg-white dark:bg-card border border-gray-300 dark:border-zinc-700"
-    ),
-    children: selected && /* @__PURE__ */ jsx57(Check7, { className: "w-3 h-3 text-white" })
-  }
-);
-var SelectableCard = ({
-  selected,
-  onToggle,
-  title,
-  className,
-  style,
-  children
-}) => /* @__PURE__ */ jsxs43(
-  "button",
-  {
-    type: "button",
-    "aria-pressed": selected,
-    title,
-    onClick: onToggle,
-    style,
-    className: cn2(
-      CARD_BASE,
-      FOCUS_RING,
-      selected ? "border-primary bg-primary/5 dark:bg-primary/20" : "border-[#ECEFF1] dark:border-zinc-800 hover:border-primary/40",
-      className
-    ),
-    children: [
-      children,
-      /* @__PURE__ */ jsx57(SelectionIndicator, { selected })
-    ]
-  }
-);
-var CardText = ({ name, children }) => /* @__PURE__ */ jsxs43("span", { className: "flex-1 min-w-0 ps-3 pe-10 py-2 text-start", children: [
-  /* @__PURE__ */ jsx57("span", { dir: "auto", className: "block text-sm font-medium truncate text-left rtl:text-right", children: name }),
-  children
-] });
-var documentsImages = {
+// src/components/content-browser/lib/picker-assets.ts
+var PICKER_TYPE_FILTERS = ["all", "media", "document", "link"];
+function matchesTypeFilter(type, filter) {
+  if (filter === "all") return true;
+  if (filter === "media") return type === "image" || type === "video";
+  return type === filter;
+}
+function filterPickerAssets(assets, filter, searchTerm) {
+  const term = searchTerm.trim().toLowerCase();
+  return assets.filter(
+    (asset) => matchesTypeFilter(asset.type, filter) && (!term || asset.name.toLowerCase().includes(term))
+  );
+}
+function filterPickerFolders(folders, filter, searchTerm) {
+  if (filter !== "all") return [];
+  const term = searchTerm.trim().toLowerCase();
+  return term ? folders.filter((folder) => folder.name.toLowerCase().includes(term)) : folders;
+}
+var DOCUMENT_IMAGES = {
   "application/pdf": "/pdf.svg",
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "/doc.svg"
 };
-var AddContentModal = ({
-  open,
-  onClose,
-  onSelect,
-  api,
-  spaceUuid,
-  allowedTabs = ALL_TABS,
-  onUploadClick,
-  singleSelect = false,
-  emptyAction
-}) => {
-  const { t } = useNitxUiTranslation();
-  const [activeTab, setActiveTab] = useState15("Assets");
-  const [searchTerm, setSearchTerm] = useState15("");
-  const [currentPath, setCurrentPath] = useState15([
-    { id: null, label: t("addContentModal.allAssets") }
-  ]);
-  const [currentFolderId, setCurrentFolderId] = useState15(null);
-  const [assets, setAssets] = useState15([]);
-  const [folders, setFolders] = useState15([]);
-  const [layouts, setLayouts] = useState15([]);
-  const [sequences, setSequences] = useState15([]);
-  const [channels, setChannels] = useState15([]);
-  const [apps, setApps] = useState15([]);
-  const [appInstances, setAppInstances] = useState15([]);
-  const [canvasAssets, setCanvasAssets] = useState15([]);
-  const [isLoadingAssets, setIsLoadingAssets] = useState15(false);
-  const [isLoadingLayouts, setIsLoadingLayouts] = useState15(false);
-  const [isLoadingSequences, setIsLoadingSequences] = useState15(false);
-  const [isLoadingChannels, setIsLoadingChannels] = useState15(false);
-  const [isLoadingApps, setIsLoadingApps] = useState15(false);
-  const [isLoadingCanvas, setIsLoadingCanvas] = useState15(false);
-  const [loadErrors, setLoadErrors] = useState15({});
-  const [reloadKeys, setReloadKeys] = useState15({
-    assets: 0,
-    layouts: 0,
-    sequences: 0,
-    channels: 0,
-    apps: 0,
-    canvas: 0
-  });
-  const retry = (resource) => setReloadKeys((prev) => ({ ...prev, [resource]: prev[resource] + 1 }));
-  const currentCrumbRef = useRef4(null);
-  const focusCurrentCrumb = useRef4(false);
-  const [selectedAssets, setSelectedAssets] = useState15([]);
-  const [selectedLayout, setSelectedLayout] = useState15(null);
-  const [selectedSequences, setSelectedSequences] = useState15([]);
-  const [selectedChannel, setSelectedChannel] = useState15(null);
-  const [selectedAppInstances, setSelectedAppInstances] = useState15([]);
-  const [selectedCanvasAssets, setSelectedCanvasAssets] = useState15([]);
-  const effectiveTabs = ALL_TABS.filter((t2) => allowedTabs.includes(t2));
-  const firstTab = effectiveTabs[0] ?? "Assets";
-  useEffect12(() => {
-    if (!open) return;
-    setActiveTab(firstTab);
-    setSearchTerm("");
-    setCurrentPath([{ id: null, label: t("addContentModal.allAssets") }]);
-    setCurrentFolderId(null);
-    setSelectedAssets([]);
-    setSelectedLayout(null);
-    setSelectedSequences([]);
-    setSelectedChannel(null);
-    setSelectedAppInstances([]);
-    setSelectedCanvasAssets([]);
-  }, [open]);
-  const load = (resource, setLoading, fetcher, onData) => {
-    let active = true;
-    setLoading(true);
-    setLoadErrors((prev) => ({ ...prev, [resource]: false }));
-    fetcher().then((data) => {
-      if (active) onData(data);
-    }).catch((error) => {
-      console.error(error);
-      if (active) setLoadErrors((prev) => ({ ...prev, [resource]: true }));
-    }).finally(() => {
-      if (active) setLoading(false);
-    });
-    return () => {
-      active = false;
-    };
-  };
-  useEffect12(() => {
-    if (!open) return;
-    return load(
-      "assets",
-      setIsLoadingAssets,
-      () => api.fetchAssets(currentFolderId),
-      ({ assets: assets2, folders: folders2 }) => {
-        setAssets(assets2);
-        setFolders(folders2);
-      }
-    );
-  }, [open, currentFolderId, api, reloadKeys.assets]);
-  useEffect12(() => {
-    if (!open || !effectiveTabs.includes("Layout")) return;
-    return load("layouts", setIsLoadingLayouts, () => api.fetchLayouts(), setLayouts);
-  }, [open, reloadKeys.layouts]);
-  useEffect12(() => {
-    if (!open || !effectiveTabs.includes("Sequences")) return;
-    return load("sequences", setIsLoadingSequences, () => api.fetchSequences(), setSequences);
-  }, [open, reloadKeys.sequences]);
-  useEffect12(() => {
-    if (!open || !effectiveTabs.includes("Channels")) return;
-    return load("channels", setIsLoadingChannels, () => api.fetchChannels(), setChannels);
-  }, [open, reloadKeys.channels]);
-  useEffect12(() => {
-    if (!open || !effectiveTabs.includes("Apps")) return;
-    return load(
-      "apps",
-      setIsLoadingApps,
-      async () => {
-        const fetchedApps = await api.fetchApps(spaceUuid);
-        const instances = await Promise.all(
-          fetchedApps.map((app) => api.fetchAppInstances(spaceUuid, app.id))
-        );
-        return { fetchedApps, instances: instances.flat() };
-      },
-      ({ fetchedApps, instances }) => {
-        setApps(fetchedApps);
-        setAppInstances(instances);
-      }
-    );
-  }, [open, spaceUuid, reloadKeys.apps]);
-  useEffect12(() => {
-    if (!open || !effectiveTabs.includes("Canvas")) return;
-    return load("canvas", setIsLoadingCanvas, () => api.fetchCanvasAssets(), setCanvasAssets);
-  }, [open, reloadKeys.canvas]);
-  useEffect12(() => {
-    if (!focusCurrentCrumb.current) return;
-    focusCurrentCrumb.current = false;
-    currentCrumbRef.current?.focus();
-  }, [currentPath]);
-  const term = searchTerm.toLowerCase();
-  const filteredAssets = assets.filter((a) => a.name.toLowerCase().includes(term));
-  const filteredFolders = folders.filter((f) => f.name.toLowerCase().includes(term));
-  const filteredLayouts = layouts.filter((l) => l.name.toLowerCase().includes(term));
-  const filteredSequences = sequences.filter((s) => s.name.toLowerCase().includes(term));
-  const filteredChannels = channels.filter((c) => c.name.toLowerCase().includes(term));
-  const filteredLinkAssets = assets.filter(
-    (a) => a.type === "link" && a.name.toLowerCase().includes(term)
-  );
-  const filteredAppInstances = appInstances.filter(
-    (i) => (i.name || "").toLowerCase().includes(term) || (i.app_name || "").toLowerCase().includes(term)
-  );
-  const filteredCanvasAssets = canvasAssets.filter(
-    (c) => (c.name || "").toLowerCase().includes(term)
-  );
-  const formatDate = (dateString) => format(new Date(dateString), "MMM d, yyyy");
-  const handleFolderClick = (folder) => {
-    focusCurrentCrumb.current = true;
-    setCurrentPath((prev) => [...prev, { id: folder.id, label: folder.name }]);
-    setCurrentFolderId(folder.id);
-  };
-  const handlePathClick = (index) => {
-    focusCurrentCrumb.current = true;
-    const newPath = currentPath.slice(0, index + 1);
-    setCurrentPath(newPath);
-    setCurrentFolderId(newPath[newPath.length - 1].id);
-  };
-  const handleActiveTab = (tab) => {
-    setActiveTab(tab);
-    if (tab !== "Assets") {
-      setCurrentPath([{ id: null, label: t("addContentModal.allAssets") }]);
-      setCurrentFolderId(null);
-    }
-    setSelectedAssets([]);
-    setSelectedLayout(null);
-    setSelectedSequences([]);
-    setSelectedChannel(null);
-    setSelectedCanvasAssets([]);
-  };
-  const toggleAssetSelection = (uuid) => {
-    setSelectedAssets((prev) => {
-      if (prev.includes(uuid)) return prev.filter((id) => id !== uuid);
-      return singleSelect ? [uuid] : [...prev, uuid];
-    });
-    setSelectedLayout(null);
-  };
-  const toggleCanvasSelection = (uuid) => {
-    setSelectedCanvasAssets((prev) => {
-      if (prev.includes(uuid)) return prev.filter((id) => id !== uuid);
-      return singleSelect ? [uuid] : [...prev, uuid];
-    });
-  };
-  const toggleLayoutSelection = (uuid) => {
-    setSelectedLayout((prev) => prev === uuid ? null : uuid);
-    setSelectedAssets([]);
-    setSelectedSequences([]);
-    setSelectedChannel(null);
-  };
-  const toggleSequenceSelection = (id) => {
-    setSelectedSequences((prev) => {
-      if (prev.includes(id)) return prev.filter((seqId) => seqId !== id);
-      return singleSelect ? [id] : [...prev, id];
-    });
-    setSelectedAssets([]);
-    setSelectedLayout(null);
-    setSelectedChannel(null);
-  };
-  const toggleChannelSelection = (id) => {
-    setSelectedChannel((prev) => prev === id ? null : id);
-    setSelectedAssets([]);
-    setSelectedLayout(null);
-    setSelectedSequences([]);
-  };
-  const handleAddContent = () => {
-    if (selectedAppInstances.length > 0) {
-      const selected = appInstances.filter(
-        (i) => selectedAppInstances.includes(i.id)
-      );
-      const items = selected.map((inst) => ({
-        type: "app",
-        screenable_type: "app",
-        screenable_id: inst.raw?.asset?.id || inst.id,
-        uuid: inst.id,
-        name: inst.name,
-        instanceId: inst.id,
-        app_id: inst.app_id,
-        app: inst.raw,
-        is_ready: true,
-        duration: { hours: "00", minutes: "01", seconds: "00" },
-        created_at: inst.raw?.created_at || (/* @__PURE__ */ new Date()).toISOString(),
-        updated_at: inst.raw?.updated_at || (/* @__PURE__ */ new Date()).toISOString()
-      }));
-      onSelect(items);
-      onClose();
-      return;
-    }
-    if (selectedCanvasAssets.length > 0) {
-      const selected = canvasAssets.filter(
-        (c) => selectedCanvasAssets.includes(c.uuid)
-      );
-      const items = selected.map((canvas) => ({
-        ...canvas,
-        screenable_type: "asset"
-      }));
-      onSelect(items);
-      onClose();
-      return;
-    }
-    if (selectedAssets.length > 0) {
-      const items = assets.filter((a) => selectedAssets.includes(a.uuid));
-      if (items.length > 0) onSelect(items);
-    } else if (selectedLayout) {
-      const layout = layouts.find((l) => l.uuid === selectedLayout);
-      if (layout)
-        onSelect([
-          { ...layout, type: "layout", screenable_type: "layout" }
-        ]);
-    } else if (selectedSequences.length > 0) {
-      const items = sequences.filter((s) => selectedSequences.includes(s.id));
-      if (items.length > 0) {
-        onSelect(
-          items.map(
-            (sequence) => ({ ...sequence, type: "sequence", screenable_type: "sequence" })
-          )
-        );
-      }
-    } else if (selectedChannel) {
-      const channel = channels.find((c) => c.id === selectedChannel);
-      if (channel)
-        onSelect([
-          { ...channel, type: "channel", screenable_type: "channel" }
-        ]);
-    }
-    onClose();
-  };
-  const hasSelection = selectedAssets.length > 0 || selectedAppInstances.length > 0 || selectedCanvasAssets.length > 0 || !!selectedLayout || selectedSequences.length > 0 || !!selectedChannel;
-  const renderBreadcrumbs = () => /* @__PURE__ */ jsxs43("div", { className: "flex items-center gap-1 text-sm text-gray-600 dark:text-zinc-400 mb-3 px-1", children: [
-    /* @__PURE__ */ jsx57(Home, { className: "size-4", "aria-hidden": "true" }),
-    currentPath.map((pathItem, index) => {
-      const isCurrent = index === currentPath.length - 1;
-      return /* @__PURE__ */ jsxs43(React27.Fragment, { children: [
-        /* @__PURE__ */ jsx57(
-          "button",
-          {
-            type: "button",
-            ref: isCurrent ? currentCrumbRef : void 0,
-            "aria-current": isCurrent ? "location" : void 0,
-            onClick: () => handlePathClick(index),
-            className: cn2(
-              "rounded-sm hover:text-blue-600 dark:hover:text-blue-400 transition-colors",
-              FOCUS_RING,
-              isCurrent ? "text-gray-900 dark:text-zinc-100 font-medium" : "text-gray-500 dark:text-zinc-400"
-            ),
-            children: pathItem.label
-          }
-        ),
-        index < currentPath.length - 1 && /* @__PURE__ */ jsx57(
-          ChevronRight5,
-          {
-            "aria-hidden": "true",
-            className: "size-3 text-gray-400 dark:text-zinc-500 rtl:rotate-180"
-          }
-        )
-      ] }, index);
-    })
-  ] });
-  const renderEmptyState = () => /* @__PURE__ */ jsxs43("div", { className: "flex flex-col items-center justify-center gap-3 h-40 text-sm text-center", children: [
-    /* @__PURE__ */ jsx57("p", { className: "text-gray-500 dark:text-zinc-400", children: t("addContentModal.noItems") }),
-    emptyAction && /* @__PURE__ */ jsx57(Button2, { type: "button", size: "sm", variant: "outline", onClick: emptyAction.onClick, children: emptyAction.label })
-  ] });
-  const renderLoadError = (resource) => /* @__PURE__ */ jsxs43(
-    "div",
-    {
-      role: "alert",
-      className: "flex flex-col items-center justify-center gap-3 h-40 text-sm text-center",
-      children: [
-        /* @__PURE__ */ jsx57("p", { className: "text-gray-700 dark:text-zinc-300", children: t("addContentModal.loadFailed") }),
-        /* @__PURE__ */ jsx57(Button2, { type: "button", size: "sm", variant: "outline", onClick: () => retry(resource), children: t("addContentModal.retry") })
-      ]
-    }
-  );
-  const renderAssetThumbnail = (asset) => /* @__PURE__ */ jsxs43("span", { className: "block w-[110px] h-[86px] flex-shrink-0 relative", children: [
-    asset.type === "image" && /* @__PURE__ */ jsx57(
-      "img",
-      {
-        src: asset.is_ready ? asset.image?.thumbnail_path : "/clock.svg",
-        alt: "",
-        className: cn2(
-          "object-cover object-center h-full w-[110px]",
-          !asset.is_ready && "bg-amber-50 p-10"
-        )
-      }
-    ),
-    asset.type === "link" && /* @__PURE__ */ jsx57(
-      "img",
-      {
-        src: asset.is_ready ? asset.link?.thumbnail_url || "/link-fallback.svg" : "/link-fallback.svg",
-        alt: "",
-        className: "w-full object-cover inset-0 shrink-0"
-      }
-    ),
-    asset.type === "video" && /* @__PURE__ */ jsxs43(Fragment10, { children: [
-      /* @__PURE__ */ jsx57(
-        "img",
-        {
-          src: asset.is_ready ? asset.video?.thumbnail_path : "/clock.svg",
-          alt: "",
-          className: cn2(
-            "object-cover object-center h-full w-[110px]",
-            !asset.is_ready && "bg-amber-50 p-20"
-          )
-        }
-      ),
-      asset.is_ready && /* @__PURE__ */ jsx57("span", { className: "absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2", children: /* @__PURE__ */ jsx57("img", { src: "/video-play.svg", alt: "" }) })
-    ] }),
-    asset.type === "document" && /* @__PURE__ */ jsx57(
-      "img",
-      {
-        src: asset.is_ready ? documentsImages[asset.document?.mime_type ?? ""] ?? "/doc.svg" : "/clock.svg",
-        alt: "",
-        className: cn2(
-          "object-cover object-center h-full w-[110px]",
-          !asset.is_ready && "bg-amber-50"
-        )
-      }
-    )
-  ] });
-  const renderAssetCard = (asset) => /* @__PURE__ */ jsxs43(
-    SelectableCard,
-    {
-      selected: selectedAssets.includes(asset.uuid),
-      onToggle: () => toggleAssetSelection(asset.uuid),
-      title: asset.name,
-      children: [
-        renderAssetThumbnail(asset),
-        /* @__PURE__ */ jsx57(CardText, { name: asset.name, children: /* @__PURE__ */ jsxs43("span", { className: "block text-xs text-gray-600 dark:text-zinc-300", children: [
-          t("addContentModal.upload"),
-          " ",
-          formatDate(asset.created_at)
-        ] }) })
-      ]
-    },
-    asset.uuid
-  );
-  const renderFolderCard = (folder) => /* @__PURE__ */ jsxs43(
-    "button",
-    {
-      type: "button",
-      title: folder.name,
-      onClick: () => handleFolderClick(folder),
-      className: cn2(
-        CARD_BASE,
-        FOCUS_RING,
-        "border-[#ECEFF1] dark:border-zinc-800 hover:border-primary/40"
-      ),
-      children: [
-        /* @__PURE__ */ jsx57("span", { className: "w-[110px] h-[86px] flex-shrink-0 flex items-center justify-center bg-sky-100", children: /* @__PURE__ */ jsx57(FolderOpen, { "aria-hidden": "true", className: "text-sky-600 size-8" }) }),
-        /* @__PURE__ */ jsxs43("span", { className: "flex-1 min-w-0 ps-3 pe-3 py-2 text-start", children: [
-          /* @__PURE__ */ jsx57(
-            "span",
-            {
-              dir: "auto",
-              className: "block text-sm font-medium truncate text-left rtl:text-right",
-              children: folder.name
-            }
-          ),
-          /* @__PURE__ */ jsxs43("span", { className: "block text-xs text-gray-600 dark:text-zinc-300", children: [
-            folder.assets_count || 0,
-            " ",
-            t("addContentModal.items")
-          ] })
-        ] })
-      ]
-    },
-    folder.id
-  );
-  const renderLayoutCard = (layout) => /* @__PURE__ */ jsxs43(
-    SelectableCard,
-    {
-      selected: selectedLayout === layout.uuid,
-      onToggle: () => toggleLayoutSelection(layout.uuid),
-      title: layout.name,
-      children: [
-        /* @__PURE__ */ jsx57("span", { className: "w-[110px] h-[86px] flex-shrink-0 flex items-center justify-center bg-[#FEBC2E]", children: /* @__PURE__ */ jsx57(Layout, { "aria-hidden": "true", className: "fill-white text-[#FEBC2E] size-8" }) }),
-        /* @__PURE__ */ jsx57(CardText, { name: layout.name })
-      ]
-    },
-    layout.uuid
-  );
-  const renderSequenceCard = (sequence) => /* @__PURE__ */ jsxs43(
-    SelectableCard,
-    {
-      selected: selectedSequences.includes(sequence.id),
-      onToggle: () => toggleSequenceSelection(sequence.id),
-      title: sequence.name,
-      children: [
-        /* @__PURE__ */ jsx57("span", { className: "w-[110px] h-[86px] flex-shrink-0 flex items-center justify-center bg-[#00C4CC]", children: /* @__PURE__ */ jsx57(Film, { "aria-hidden": "true", className: "text-white size-8" }) }),
-        /* @__PURE__ */ jsx57(CardText, { name: sequence.name, children: /* @__PURE__ */ jsx57("span", { className: "block", children: /* @__PURE__ */ jsx57(
-          SequenceDuration,
-          {
-            seconds: sequence.total_duration,
-            className: "text-xs text-gray-600 dark:text-zinc-300"
-          }
-        ) }) })
-      ]
-    },
-    sequence.id
-  );
-  const renderChannelCard = (channel) => /* @__PURE__ */ jsxs43(
-    SelectableCard,
-    {
-      selected: selectedChannel === channel.id,
-      onToggle: () => toggleChannelSelection(channel.id),
-      title: channel.name,
-      children: [
-        /* @__PURE__ */ jsx57("span", { className: "w-[110px] h-[86px] flex-shrink-0 flex items-center justify-center bg-[#575DFC]", children: /* @__PURE__ */ jsx57(ChannelSolidPlayIcon, { baseColor: "white", playColor: "#4B53FB" }) }),
-        /* @__PURE__ */ jsx57(CardText, { name: channel.name, children: /* @__PURE__ */ jsx57("span", { className: "block text-xs text-gray-600 dark:text-zinc-300", children: channel.isPublished ? t("addContentModal.published") : t("addContentModal.draft") }) })
-      ]
-    },
-    channel.id
-  );
-  const renderGrid = (children) => /* @__PURE__ */ jsx57("div", { className: "grid grid-cols-1 md:grid-cols-3 lg:grid-cols-3 gap-4 py-2", children: children.map((child, i) => /* @__PURE__ */ jsx57(
-    "div",
-    {
-      className: "animate-in fade-in slide-in-from-bottom-4 duration-200",
-      style: { animationDelay: `${i * 30}ms` },
-      children: child
-    },
-    i
-  )) });
-  const renderTabContent = () => {
-    switch (activeTab) {
-      case "Assets": {
-        if (isLoadingAssets) {
-          return /* @__PURE__ */ jsxs43("div", { className: "space-y-4", children: [
-            renderBreadcrumbs(),
-            /* @__PURE__ */ jsxs43("div", { children: [
-              /* @__PURE__ */ jsx57(Skeleton2, { className: "h-5 w-16 mb-2" }),
-              /* @__PURE__ */ jsx57(SkeletonGrid, { count: 3 })
-            ] }),
-            /* @__PURE__ */ jsxs43("div", { children: [
-              /* @__PURE__ */ jsx57(Skeleton2, { className: "h-5 w-12 mb-2" }),
-              /* @__PURE__ */ jsx57(SkeletonGrid, { count: 6 })
-            ] })
-          ] });
-        }
-        if (loadErrors.assets) {
-          return /* @__PURE__ */ jsxs43("div", { className: "space-y-4", children: [
-            renderBreadcrumbs(),
-            renderLoadError("assets")
-          ] });
-        }
-        const hasContent = filteredAssets.length > 0 || filteredFolders.length > 0;
-        return /* @__PURE__ */ jsxs43("div", { className: "space-y-4", children: [
-          renderBreadcrumbs(),
-          hasContent ? /* @__PURE__ */ jsxs43(Fragment10, { children: [
-            filteredFolders.length > 0 && /* @__PURE__ */ jsxs43("div", { children: [
-              /* @__PURE__ */ jsx57("h3", { className: "text-sm font-medium text-gray-700 dark:text-zinc-300 mb-2", children: t("addContentModal.folders") }),
-              /* @__PURE__ */ jsx57("div", { className: "grid grid-cols-1 md:grid-cols-3 lg:grid-cols-3 gap-4", children: filteredFolders.map((f, i) => /* @__PURE__ */ jsx57(
-                "div",
-                {
-                  className: "animate-in fade-in slide-in-from-bottom-4 duration-200",
-                  style: { animationDelay: `${i * 30}ms` },
-                  children: renderFolderCard(f)
-                },
-                f.id
-              )) })
-            ] }),
-            filteredAssets.length > 0 && /* @__PURE__ */ jsxs43("div", { children: [
-              /* @__PURE__ */ jsx57("h3", { className: "text-sm font-medium text-gray-700 dark:text-zinc-300 mb-2", children: t("addContentModal.assets") }),
-              /* @__PURE__ */ jsx57("div", { className: "grid grid-cols-1 md:grid-cols-3 lg:grid-cols-3 gap-4 py-2", children: filteredAssets.map((a, i) => /* @__PURE__ */ jsx57(
-                "div",
-                {
-                  className: "animate-in fade-in slide-in-from-bottom-4 duration-200",
-                  style: { animationDelay: `${i * 30}ms` },
-                  children: renderAssetCard(a)
-                },
-                a.uuid
-              )) })
-            ] })
-          ] }) : renderEmptyState()
-        ] });
-      }
-      case "Links":
-        if (isLoadingAssets) return /* @__PURE__ */ jsx57(SkeletonGrid, { count: 6 });
-        if (loadErrors.assets) return renderLoadError("assets");
-        return filteredLinkAssets.length > 0 ? renderGrid(filteredLinkAssets.map((a) => renderAssetCard(a))) : renderEmptyState();
-      case "Apps":
-        if (isLoadingApps) return /* @__PURE__ */ jsx57(SkeletonGrid, { count: 6 });
-        if (loadErrors.apps) return renderLoadError("apps");
-        return filteredAppInstances.length > 0 ? /* @__PURE__ */ jsxs43("div", { children: [
-          /* @__PURE__ */ jsx57("h3", { className: "text-sm font-medium text-gray-700 dark:text-zinc-300 mb-2", children: t("addContentModal.apps") }),
-          /* @__PURE__ */ jsx57("div", { className: "grid grid-cols-1 md:grid-cols-3 lg:grid-cols-3 gap-4 py-2", children: filteredAppInstances.map((inst, index) => /* @__PURE__ */ jsxs43(
-            SelectableCard,
-            {
-              selected: selectedAppInstances.includes(inst.id),
-              onToggle: () => setSelectedAppInstances(
-                (prev) => prev.includes(inst.id) ? prev.filter((id) => id !== inst.id) : [...prev, inst.id]
-              ),
-              title: inst.name,
-              className: "animate-in fade-in slide-in-from-bottom-4 duration-200",
-              style: { animationDelay: `${index * 30}ms` },
-              children: [
-                /* @__PURE__ */ jsx57("span", { className: "w-[86px] h-[86px] flex-shrink-0 flex items-center justify-center bg-gray-50 dark:bg-card", children: inst.app_icon_url ? /* @__PURE__ */ jsx57("img", { src: inst.app_icon_url, alt: "", className: "w-10 h-10" }) : /* @__PURE__ */ jsx57(
-                  "span",
-                  {
-                    "aria-hidden": "true",
-                    className: "w-10 h-10 rounded bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 flex items-center justify-center text-sm font-semibold",
-                    children: (inst.app_name || "A").charAt(0)
-                  }
-                ) }),
-                /* @__PURE__ */ jsx57(CardText, { name: inst.name, children: /* @__PURE__ */ jsx57("span", { dir: "auto", className: "block text-xs text-gray-600 dark:text-zinc-300 truncate text-left rtl:text-right", children: inst.app_name }) })
-              ]
-            },
-            inst.id
-          )) })
-        ] }) : renderEmptyState();
-      case "Sequences":
-        if (isLoadingSequences) return /* @__PURE__ */ jsx57(SkeletonGrid, { count: 6 });
-        if (loadErrors.sequences) return renderLoadError("sequences");
-        return filteredSequences.length > 0 ? renderGrid(filteredSequences.map((s) => renderSequenceCard(s))) : renderEmptyState();
-      case "Channels":
-        if (isLoadingChannels) return /* @__PURE__ */ jsx57(SkeletonGrid, { count: 6 });
-        if (loadErrors.channels) return renderLoadError("channels");
-        return filteredChannels.length > 0 ? renderGrid(filteredChannels.map((c) => renderChannelCard(c))) : renderEmptyState();
-      case "Layout":
-        if (isLoadingLayouts) return /* @__PURE__ */ jsx57(SkeletonGrid, { count: 6 });
-        if (loadErrors.layouts) return renderLoadError("layouts");
-        return filteredLayouts.length > 0 ? renderGrid(filteredLayouts.map((l) => renderLayoutCard(l))) : renderEmptyState();
-      case "Canvas":
-        if (isLoadingCanvas) return /* @__PURE__ */ jsx57(SkeletonGrid, { count: 6 });
-        if (loadErrors.canvas) return renderLoadError("canvas");
-        return filteredCanvasAssets.length > 0 ? /* @__PURE__ */ jsxs43("div", { children: [
-          /* @__PURE__ */ jsx57("h3", { className: "text-sm font-medium text-gray-700 dark:text-zinc-300 mb-2", children: t("addContentModal.canvas") }),
-          /* @__PURE__ */ jsx57("div", { className: "grid grid-cols-1 md:grid-cols-3 lg:grid-cols-3 gap-4 py-2", children: filteredCanvasAssets.map((canvas, index) => /* @__PURE__ */ jsxs43(
-            SelectableCard,
-            {
-              selected: selectedCanvasAssets.includes(canvas.uuid),
-              onToggle: () => toggleCanvasSelection(canvas.uuid),
-              title: canvas.name,
-              className: "animate-in fade-in slide-in-from-bottom-4 duration-200",
-              style: { animationDelay: `${index * 30}ms` },
-              children: [
-                /* @__PURE__ */ jsx57("span", { className: "w-[110px] h-[86px] flex-shrink-0 flex items-center justify-center bg-[#7C3AED]", children: /* @__PURE__ */ jsx57(Monitor, { "aria-hidden": "true", className: "text-white size-8" }) }),
-                /* @__PURE__ */ jsx57(CardText, { name: canvas.name, children: /* @__PURE__ */ jsxs43("span", { className: "block text-xs text-gray-600 dark:text-zinc-300", children: [
-                  t("addContentModal.upload"),
-                  " ",
-                  format(new Date(canvas.created_at), "MMM d, yyyy")
-                ] }) })
-              ]
-            },
-            canvas.uuid
-          )) })
-        ] }) : renderEmptyState();
-      default:
-        return null;
-    }
-  };
-  const tabConfig = {
-    Assets: { label: t("addContentModal.assets"), icon: FolderOpen },
-    Links: { label: t("addContentModal.links"), icon: Link3 },
-    Apps: { label: t("addContentModal.apps"), icon: Grid2X2Plus },
-    Sequences: { label: t("addContentModal.sequences"), icon: TvMinimalPlay },
-    Channels: { label: t("addContentModal.channels"), icon: Tv },
-    Layout: { label: t("addContentModal.layout"), icon: Grid2x2 },
-    Canvas: { label: t("addContentModal.canvas"), icon: Monitor }
-  };
-  return /* @__PURE__ */ jsx57(DrawerDialog, { size: "2xl", open, onClose, children: /* @__PURE__ */ jsxs43("div", { className: "flex flex-col h-[90vh]", children: [
-    /* @__PURE__ */ jsx57("div", { className: "px-3 lg:px-5 -mt-5 flex-shrink-0", children: /* @__PURE__ */ jsx57("p", { className: "font-semibold text-start", children: t("addContentModal.title") }) }),
-    /* @__PURE__ */ jsx57("div", { className: "w-full px-3 lg:px-5 flex-shrink-0 mt-5", children: /* @__PURE__ */ jsx57("div", { className: "flex border-b dark:border-zinc-800 w-full overflow-x-auto", children: effectiveTabs.map((tabId) => {
-      const { label, icon: Icon2 } = tabConfig[tabId];
-      return /* @__PURE__ */ jsxs43(
-        Button2,
-        {
-          size: "sm",
-          variant: "ghost",
-          className: cn2(
-            "rounded-none font-light gap-2",
-            activeTab === tabId ? "border-b-2 border-b-black text-black dark:border-b-white dark:text-white" : "text-gray-700 dark:text-zinc-300"
-          ),
-          onClick: () => handleActiveTab(tabId),
-          children: [
-            /* @__PURE__ */ jsx57(Icon2, { className: "stroke-[1.8]" }),
-            label
-          ]
-        },
-        tabId
-      );
-    }) }) }),
-    /* @__PURE__ */ jsxs43("div", { className: "px-3 lg:px-5 flex flex-col gap-3 flex-1 min-h-0", children: [
-      /* @__PURE__ */ jsxs43("div", { className: "flex gap-3 items-center flex-shrink-0 pt-5", children: [
-        /* @__PURE__ */ jsx57(search_input_default, { onChange: (e) => setSearchTerm(e.target.value) }),
-        onUploadClick && /* @__PURE__ */ jsxs43(
-          Button2,
-          {
-            type: "button",
-            size: "lg",
-            onClick: onUploadClick,
-            className: "shrink-0",
-            children: [
-              /* @__PURE__ */ jsx57("span", { className: "w-5 h-5 me-2 flex items-center justify-center border-[1px] border-gray-200 dark:border-zinc-700 rounded-[4px]", children: /* @__PURE__ */ jsx57(Plus, { className: "stroke-[1.8]" }) }),
-              t("addContentModal.upload")
-            ]
-          }
-        )
-      ] }),
-      /* @__PURE__ */ jsx57("div", { className: "flex-1 overflow-y-auto min-h-0 -mx-1 px-1", children: renderTabContent() }),
-      /* @__PURE__ */ jsxs43("div", { className: "flex justify-between items-center gap-4 py-5 flex-shrink-0 border-t dark:border-zinc-800", children: [
-        /* @__PURE__ */ jsxs43("div", { className: "text-sm text-gray-600 dark:text-zinc-400 text-start", children: [
-          selectedAssets.length > 0 && /* @__PURE__ */ jsxs43("span", { children: [
-            selectedAssets.length,
-            " ",
-            selectedAssets.length > 1 ? t("addContentModal.assetsSelectedPlural") : t("addContentModal.assetsSelected")
-          ] }),
-          selectedAppInstances.length > 0 && /* @__PURE__ */ jsxs43("span", { children: [
-            selectedAppInstances.length,
-            " ",
-            selectedAppInstances.length > 1 ? t("addContentModal.appsSelectedPlural") : t("addContentModal.appsSelected")
-          ] }),
-          selectedCanvasAssets.length > 0 && /* @__PURE__ */ jsxs43("span", { children: [
-            selectedCanvasAssets.length,
-            " ",
-            selectedCanvasAssets.length > 1 ? t("addContentModal.canvasSelectedPlural") : t("addContentModal.canvasSelected")
-          ] }),
-          selectedLayout && /* @__PURE__ */ jsx57("span", { children: t("addContentModal.layoutSelected") }),
-          selectedSequences.length > 0 && /* @__PURE__ */ jsx57("span", { children: t("addContentModal.sequenceSelected") }),
-          selectedChannel && /* @__PURE__ */ jsx57("span", { children: t("addContentModal.channelSelected") })
-        ] }),
-        /* @__PURE__ */ jsxs43("div", { className: "flex gap-4", children: [
-          /* @__PURE__ */ jsx57(
-            Button2,
-            {
-              variant: "outline",
-              className: "shadow-none",
-              onClick: () => {
-                setSelectedAssets([]);
-                setSelectedAppInstances([]);
-                setSelectedCanvasAssets([]);
-                setSelectedLayout(null);
-                setSelectedSequences([]);
-                setSelectedChannel(null);
-                onClose();
-              },
-              children: t("addContentModal.cancel")
-            }
-          ),
-          /* @__PURE__ */ jsx57(
-            Button2,
-            {
-              type: "button",
-              disabled: !hasSelection,
-              onClick: handleAddContent,
-              className: "disabled:cursor-not-allowed",
-              children: `${t("addContentModal.add")}${selectedAssets.length > 1 ? ` (${selectedAssets.length})` : ""}`
-            }
-          )
-        ] })
-      ] })
-    ] })
-  ] }) });
-};
-var AddContentModal_default = AddContentModal;
-
-// src/components/content-browser/components/UploadModal.tsx
-import { useEffect as useEffect13, useState as useState16 } from "react";
-import Uppy from "@uppy/core";
-import Tus from "@uppy/tus";
-import Dashboard from "@uppy/react/dashboard";
-import Dropbox from "@uppy/dropbox";
-import GoogleDrive from "@uppy/google-drive";
-import { toast as toast7 } from "sonner";
-import { jsx as jsx58 } from "react/jsx-runtime";
-function createUppy(uploadEndpoint, accessToken, spaceUuid, currentFolderUuid, companionUrl, onComplete, onCloseModal, translations) {
-  return new Uppy({
-    autoProceed: true,
-    allowMultipleUploadBatches: true,
-    restrictions: {
-      maxFileSize: 1 * 1024 * 1024 * 1024,
-      allowedFileTypes: [
-        "image/png",
-        "image/jpeg",
-        "image/jpg",
-        "image/gif",
-        "video/mp4",
-        "video/quicktime",
-        "application/pdf",
-        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-        "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-      ]
-    }
-  }).use(Dropbox, { companionUrl }).use(GoogleDrive, { companionUrl }).use(Tus, {
-    endpoint: uploadEndpoint,
-    chunkSize: 5 * 1024 * 1024,
-    headers: {
-      authorization: `Bearer ${accessToken}`,
-      "X-Space-Uuid": spaceUuid,
-      "X-Folder-Uuid": currentFolderUuid
-    },
-    removeFingerprintOnSuccess: true,
-    retryDelays: [0, 1e3, 3e3, 5e3],
-    allowedMetaFields: true
-  }).on("upload-success", (file) => {
-    toast7.success(`${file?.name || "File"} ${translations.fileUploadedSuccessfully}`);
-  }).on("complete", (result2) => {
-    if ((result2.successful || []).length > 0) {
-      toast7.loading(translations.processingUploads, {
-        id: "upload-processing",
-        description: translations.filesWillAppear
-      });
-    }
-    onComplete();
-    onCloseModal();
-    setTimeout(() => toast7.dismiss("upload-processing"), 2e3);
-  }).on("error", (error) => {
-    if (isPermissionDenied(error)) {
-      toast7.error(translations.noUploadPermission, { id: "upload-permission-denied" });
-      return;
-    }
-    toast7.error(translations.uploadFailed, {
-      description: error?.message || translations.pleaseTryAgain
-    });
-  });
-}
-var UploadModal = ({
-  open,
-  onClose,
-  uploadEndpoint,
-  accessToken,
-  spaceUuid,
-  currentFolderUuid,
-  companionUrl = "http://localhost:3020",
-  onUploadComplete
-}) => {
-  const { t } = useNitxUiTranslation();
-  const [uppy, setUppy] = useState16(null);
-  useEffect13(() => {
-    if (!open && uppy) {
-      try {
-        uppy.clear();
-      } catch {
-      }
-      try {
-        uppy.close?.();
-      } catch {
-      }
-      uppy.cancelAll();
-      setUppy(null);
-    }
-  }, [open, uppy]);
-  useEffect13(() => {
-    if (!open) return;
-    setUppy(
-      createUppy(
-        uploadEndpoint,
-        accessToken,
-        spaceUuid,
-        currentFolderUuid || "root",
-        companionUrl,
-        () => onUploadComplete?.(),
-        onClose,
-        {
-          fileUploadedSuccessfully: t("uploadModal.fileUploadedSuccessfully"),
-          processingUploads: t("uploadModal.processingUploads"),
-          filesWillAppear: t("uploadModal.filesWillAppear"),
-          uploadFailed: t("uploadModal.uploadFailed"),
-          pleaseTryAgain: t("uploadModal.pleaseTryAgain"),
-          noUploadPermission: t("permissionErrors.upload")
-        }
-      )
-    );
-  }, [open, uploadEndpoint, accessToken, spaceUuid, currentFolderUuid, companionUrl]);
-  return /* @__PURE__ */ jsx58(DrawerDialog, { size: "lg", open, onClose, title: t("uploadModal.title"), children: /* @__PURE__ */ jsx58("div", { className: "w-full h-full flex flex-col gap-3 lg:gap-5 relative overflow-hidden", children: /* @__PURE__ */ jsx58("div", { className: "p-3 !pt-2 lg:p-7 flex flex-col gap-3 lg:gap-5", children: uppy && /* @__PURE__ */ jsx58(Dashboard, { uppy, proudlyDisplayPoweredByUppy: false }) }) }) });
-};
-var UploadModal_default = UploadModal;
-
-// src/components/assets/lib/folder-id.ts
-var withFolderUuidId = (folder) => {
-  if (!folder || typeof folder !== "object") return folder;
-  const key = folder.uuid || folder.id;
-  return {
-    ...folder,
-    id: key === void 0 || key === null ? folder.id : String(key),
-    ...Array.isArray(folder.children) ? { children: folder.children.map((child) => withFolderUuidId(child)) } : {}
-  };
-};
-
-// src/components/content-browser/lib/create-api.ts
-var createContentBrowserApi = (client) => ({
-  fetchAssets: async (folderId) => {
-    const params = folderId ? { folder_uuid: folderId } : {};
-    const { data } = await client.get("/api/assets-and-folders", { params });
-    return {
-      assets: data.data?.assets ?? [],
-      // The id is always the folder's uuid (see withFolderUuidId).
-      folders: (data.data?.folders ?? []).map(withFolderUuidId)
-    };
-  },
-  fetchLayouts: async () => {
-    const { data } = await client.get("/api/layouts");
-    return data.data ?? [];
-  },
-  fetchSequences: async () => {
-    const { data } = await client.get("/api/sequences");
-    return data.data ?? [];
-  },
-  fetchChannels: async () => {
-    const { data } = await client.get("/api/channels");
-    return data.data ?? [];
-  },
-  fetchApps: async (spaceUuid) => {
-    const { data } = await client.get("/api/apps", {
-      headers: { "X-Space-Uuid": spaceUuid }
-    });
-    return data.data ?? [];
-  },
-  fetchAppInstances: async (spaceUuid, appId) => {
-    const { data } = await client.get(`/api/apps/${appId}`, {
-      headers: { "X-Space-Uuid": spaceUuid }
-    });
-    return data.data ?? [];
-  },
-  fetchCanvasAssets: async () => {
-    const { data } = await client.get("/api/canvases");
-    const canvases = data.data ?? [];
-    return canvases.map((canvas) => ({
-      ...canvas,
-      type: "canvas",
-      is_ready: true
-    }));
+function getPickerThumbnail(asset) {
+  const kind = asset.type;
+  if (!asset.is_ready && kind !== "link") return { src: "", kind, processing: true };
+  switch (kind) {
+    case "image":
+      return { src: asset.image?.thumbnail_path ?? "", kind, processing: false };
+    case "video":
+      return { src: asset.video?.thumbnail_path ?? "", kind, processing: false };
+    case "link":
+      return { src: asset.link?.thumbnail_url ?? "", kind, processing: false };
+    case "document":
+    default:
+      return {
+        src: DOCUMENT_IMAGES[asset.document?.mime_type ?? ""] ?? "",
+        kind: "document",
+        processing: false
+      };
   }
-});
+}
+function getPickerSizeLabel(asset) {
+  const size = asset.type === "image" && asset.image?.size || asset.type === "video" && asset.video?.size || asset.type === "document" && asset.document?.size || "";
+  return typeof size === "string" ? size : "";
+}
+function togglePickedAsset(picked, asset, singleSelect) {
+  if (picked.some((item) => item.uuid === asset.uuid)) {
+    return picked.filter((item) => item.uuid !== asset.uuid);
+  }
+  return singleSelect ? [asset] : [...picked, asset];
+}
+
+// src/components/content-browser/components/AssetsPickerTab.tsx
+import { useMemo as useMemo11, useState as useState18 } from "react";
+import {
+  AlignJustify,
+  Check as Check9,
+  ChevronDown as ChevronDown5,
+  ChevronRight as ChevronRight5,
+  Clock as Clock2,
+  Folder as FolderIcon2,
+  LayoutGrid,
+  Play as Play3
+} from "lucide-react";
+
+// src/components/assets/components/AssetThumbnail.tsx
+import { useEffect as useEffect12, useState as useState15 } from "react";
+import { FileText, Globe as Globe2, ImageOff, Play } from "lucide-react";
+import { jsx as jsx56 } from "react/jsx-runtime";
+var FALLBACK_ICON = {
+  image: ImageOff,
+  video: Play,
+  document: FileText,
+  link: Globe2
+};
+var AssetThumbnail = ({
+  src,
+  alt,
+  kind,
+  className,
+  fallbackClassName,
+  iconClassName,
+  inline = false
+}) => {
+  const [failed, setFailed] = useState15(false);
+  useEffect12(() => {
+    setFailed(false);
+  }, [src]);
+  if (!src || failed) {
+    const Icon2 = FALLBACK_ICON[kind];
+    const Tile = inline ? "span" : "div";
+    return /* @__PURE__ */ jsx56(
+      Tile,
+      {
+        role: "img",
+        "aria-label": alt,
+        className: cn(
+          "flex size-full items-center justify-center",
+          "bg-gradient-to-br from-zinc-100 to-zinc-200 text-zinc-400",
+          "dark:from-zinc-800 dark:to-zinc-900 dark:text-zinc-500",
+          fallbackClassName
+        ),
+        children: /* @__PURE__ */ jsx56(
+          Icon2,
+          {
+            className: cn("size-6 stroke-[1.5]", iconClassName),
+            "aria-hidden": true
+          }
+        )
+      }
+    );
+  }
+  return /* @__PURE__ */ jsx56(
+    "img",
+    {
+      src,
+      alt,
+      loading: "lazy",
+      decoding: "async",
+      draggable: false,
+      onError: () => setFailed(true),
+      className
+    }
+  );
+};
+var AssetThumbnail_default = AssetThumbnail;
+
+// src/components/assets/components/AssetCard.tsx
+import { useState as useState17, useRef as useRef5, useEffect as useEffect16, useCallback as useCallback4 } from "react";
+import {
+  Check as Check8,
+  Download as Download2,
+  EllipsisVertical as EllipsisVertical2,
+  FileText as FileText2,
+  Globe as Globe3,
+  Image as ImageIcon,
+  Play as Play2,
+  Trash2 as Trash25
+} from "lucide-react";
+
+// src/components/ui/tooltip.tsx
+import * as React28 from "react";
+import * as TooltipPrimitive from "@radix-ui/react-tooltip";
+import { jsx as jsx57 } from "react/jsx-runtime";
+var TooltipProvider = TooltipPrimitive.Provider;
+var Tooltip = TooltipPrimitive.Root;
+var TooltipTrigger = TooltipPrimitive.Trigger;
+var TooltipContent = React28.forwardRef(({ className, sideOffset = 4, ...props }, ref) => /* @__PURE__ */ jsx57(TooltipPrimitive.Portal, { children: /* @__PURE__ */ jsx57(
+  TooltipPrimitive.Content,
+  {
+    ref,
+    sideOffset,
+    className: cn(
+      "z-[9999] overflow-hidden rounded-md bg-[#0000FF] dark:bg-[#0000FF] px-3 py-1.5 text-xs font-medium text-white dark:text-white shadow-md animate-in fade-in-0 zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
+      className
+    ),
+    ...props
+  }
+) }));
+TooltipContent.displayName = TooltipPrimitive.Content.displayName;
 
 // src/components/assets/context.tsx
-import * as React28 from "react";
+import * as React29 from "react";
 
 // src/components/assets/hooks/use-assets-store.ts
-import { useEffect as useEffect14 } from "react";
+import { useEffect as useEffect13 } from "react";
 import { create } from "zustand";
 var ROOT_PATH = [{ id: null, label: "Root" }];
 var useAssetsStore = create((set) => ({
@@ -10743,7 +10048,7 @@ var useAssetsStore = create((set) => ({
 function useAssetsMenuDismiss() {
   const openMenuId = useAssetsStore((s) => s.openMenuId);
   const setOpenMenuId = useAssetsStore((s) => s.setOpenMenuId);
-  useEffect14(() => {
+  useEffect13(() => {
     if (!openMenuId) return;
     const handlePointerDown = (event) => {
       const target = event.target;
@@ -10756,6 +10061,17 @@ function useAssetsMenuDismiss() {
     return () => document.removeEventListener("pointerdown", handlePointerDown, true);
   }, [openMenuId, setOpenMenuId]);
 }
+
+// src/components/assets/lib/folder-id.ts
+var withFolderUuidId = (folder) => {
+  if (!folder || typeof folder !== "object") return folder;
+  const key = folder.uuid || folder.id;
+  return {
+    ...folder,
+    id: key === void 0 || key === null ? folder.id : String(key),
+    ...Array.isArray(folder.children) ? { children: folder.children.map((child) => withFolderUuidId(child)) } : {}
+  };
+};
 
 // src/components/assets/lib/create-api.ts
 var unwrap = (res) => res?.data?.data ?? res?.data ?? {};
@@ -10852,7 +10168,7 @@ var DEFAULT_ASSET_IMAGES = {
 };
 
 // src/components/assets/context.tsx
-import { jsx as jsx59 } from "react/jsx-runtime";
+import { jsx as jsx58 } from "react/jsx-runtime";
 var DEFAULT_FLAGS = {
   folders: true,
   links: false,
@@ -10860,7 +10176,7 @@ var DEFAULT_FLAGS = {
   dragDrop: false,
   upload: true
 };
-var AssetsContext = React28.createContext(null);
+var AssetsContext = React29.createContext(null);
 function AssetsProvider({
   client,
   api,
@@ -10876,15 +10192,15 @@ function AssetsProvider({
   const { i18n } = useNitxUiTranslation();
   const language = i18n?.resolvedLanguage ?? i18n?.language;
   const reset = useAssetsStore((s) => s.reset);
-  React28.useEffect(() => {
+  React29.useEffect(() => {
     reset();
   }, [spaceUuid, reset]);
-  const resolvedApi = React28.useMemo(() => {
+  const resolvedApi = React29.useMemo(() => {
     if (api) return api;
     if (client) return createAssetsApi(client);
     throw new Error("AssetsProvider requires either an `api` or a `client`.");
   }, [api, client]);
-  const resolvedUpload = React28.useMemo(() => {
+  const resolvedUpload = React29.useMemo(() => {
     if (!upload?.getAccessToken) return void 0;
     return {
       endpoint: upload.endpoint ?? `${process.env.NEXT_PUBLIC_API_URL}/api/tus`,
@@ -10894,7 +10210,7 @@ function AssetsProvider({
       allowedFileTypes: upload.allowedFileTypes
     };
   }, [upload]);
-  const value = React28.useMemo(
+  const value = React29.useMemo(
     () => ({
       api: resolvedApi,
       spaceUuid,
@@ -10917,18 +10233,135 @@ function AssetsProvider({
       language
     ]
   );
-  return /* @__PURE__ */ jsx59(AssetsContext.Provider, { value, children });
+  return /* @__PURE__ */ jsx58(AssetsContext.Provider, { value, children });
 }
 function useAssetsConfig() {
-  const context = React28.useContext(AssetsContext);
+  const context = React29.useContext(AssetsContext);
   if (!context) {
     throw new Error("useAssetsConfig must be used within an <AssetsProvider>");
   }
   return context;
 }
 function useOptionalAssetsConfig() {
-  return React28.useContext(AssetsContext);
+  return React29.useContext(AssetsContext);
 }
+
+// src/components/assets/lib/folder-card-styles.ts
+import { useInsertionEffect } from "react";
+var STYLE_ID = "nitxui-folder-card-styles";
+var TAB = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 132 34'%3E%3Cpath d='M0 34V12C0 5.3726 5.3726 0 12 0H94.4161C97.5875 0 100.63 1.2555 102.879 3.492L116.109 16.6519C118.358 18.8885 121.4 20.144 124.572 20.144H132V34Z'/%3E%3C/svg%3E")`;
+var MASK_LAYERS = `${TAB},
+    linear-gradient(#000, #000),
+    linear-gradient(#000, #000),
+    radial-gradient(circle at 0 100%, #000 calc(var(--corner) - 0.5px), transparent var(--corner))`;
+var MASK_SIZES = `8.25rem 2.125rem,
+    calc(100% - var(--corner) + 1px) 100%,
+    var(--corner) 100%,
+    var(--corner) var(--corner)`;
+var MASK_POSITIONS = `0 0,
+    0 var(--tab-drop),
+    100% calc(var(--tab-drop) + var(--corner) - 1px),
+    100% var(--tab-drop)`;
+var FOLDER_CARD_CSS = `
+.nitxui-folder-front {
+  --tab-drop: 1.259rem;
+  --corner: 0.75rem;
+  border-radius: var(--corner);
+  transform-origin: 50% 100%;
+  -webkit-mask-image: ${MASK_LAYERS};
+  mask-image: ${MASK_LAYERS};
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: ${MASK_SIZES};
+  mask-size: ${MASK_SIZES};
+  -webkit-mask-position: ${MASK_POSITIONS};
+  mask-position: ${MASK_POSITIONS};
+}
+.nitxui-folder-card {
+  --nitxui-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@supports (transition-timing-function: linear(0, 1)) {
+  .nitxui-folder-card {
+    --nitxui-spring: linear(0, 0.024, 0.088, 0.179, 0.287, 0.402, 0.519, 0.63, 0.732, 0.823, 0.901, 0.965, 1.015, 1.053, 1.08, 1.097, 1.105, 1.107, 1.103, 1.095, 1.085, 1.073, 1.061, 1.048, 1.037, 1.026, 1.017, 1.009, 1.002, 0.997, 0.993, 0.991, 0.989, 0.989, 0.989, 0.989, 0.99, 0.991, 0.993, 0.994, 0.995, 0.996, 0.997, 0.998, 1);
+  }
+}
+.nitxui-folder-file {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transform: translate(var(--dx), var(--dy)) rotate(var(--r)) scale(0.92);
+  opacity: 0;
+  transition:
+    transform 340ms cubic-bezier(0.55, 0, 0.8, 0.3) var(--leave),
+    opacity 120ms linear calc(var(--leave) + 220ms);
+}
+.nitxui-folder-sheen {
+  transform: translateX(-140%) skewX(-18deg);
+}
+.nitxui-folder-card:focus-visible .nitxui-folder-file,
+.nitxui-folder-card:has([data-state="open"]) .nitxui-folder-file {
+  transform: none;
+  opacity: 1;
+  transition:
+    transform 900ms var(--nitxui-spring) var(--enter),
+    opacity 140ms linear var(--enter);
+}
+.nitxui-folder-card:focus-visible .nitxui-folder-sheen {
+  transform: translateX(290%) skewX(-18deg);
+  transition: transform 1100ms cubic-bezier(0.3, 0, 0.2, 1) 120ms;
+}
+@media (hover: hover) {
+  .nitxui-folder-card:hover .nitxui-folder-file {
+    transform: none;
+    opacity: 1;
+    transition:
+      transform 900ms var(--nitxui-spring) var(--enter),
+      opacity 140ms linear var(--enter);
+  }
+  .nitxui-folder-card:hover .nitxui-folder-sheen {
+    transform: translateX(290%) skewX(-18deg);
+    transition: transform 1100ms cubic-bezier(0.3, 0, 0.2, 1) 120ms;
+  }
+}
+@keyframes nitxui-folder-sweep {
+  0% { transform: translateX(-140%) skewX(-18deg); }
+  70%, 100% { transform: translateX(290%) skewX(-18deg); }
+}
+.nitxui-skeleton-sheen {
+  transform: translateX(-140%) skewX(-18deg);
+  animation: nitxui-folder-sweep 1.8s cubic-bezier(0.3, 0, 0.2, 1) var(--nitxui-sweep-delay, 0ms) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nitxui-folder-card .nitxui-folder-file {
+    transform: none;
+    transition: opacity 150ms linear;
+  }
+  .nitxui-folder-card .nitxui-folder-sheen,
+  .nitxui-skeleton-sheen {
+    display: none;
+  }
+}
+`;
+function useFolderCardStyles() {
+  useInsertionEffect(() => {
+    if (typeof document === "undefined") return;
+    if (document.getElementById(STYLE_ID)) return;
+    const style = document.createElement("style");
+    style.id = STYLE_ID;
+    style.textContent = FOLDER_CARD_CSS;
+    document.head.appendChild(style);
+  }, []);
+}
+
+// src/components/assets/components/FolderCard.tsx
+import React30, { useState as useState16, useRef as useRef4, useEffect as useEffect15, useCallback as useCallback3 } from "react";
+import {
+  Check as Check7,
+  Download,
+  EllipsisVertical,
+  FilePenLine,
+  Folder as FolderIcon,
+  Trash2 as Trash24
+} from "lucide-react";
 
 // src/components/assets/lib/card-styles.ts
 var assetCardIconButtonClass = [
@@ -10956,6 +10389,2292 @@ function formatAddedDate(value) {
   const mm = String(date.getMonth() + 1).padStart(2, "0");
   return `${dd}/${mm}/${date.getFullYear()}`;
 }
+
+// src/components/assets/components/FolderCard.tsx
+import { jsx as jsx59, jsxs as jsxs42 } from "react/jsx-runtime";
+var MoveIcon = /* @__PURE__ */ jsxs42(
+  "svg",
+  {
+    xmlns: "http://www.w3.org/2000/svg",
+    width: "18",
+    height: "19",
+    viewBox: "0 0 18 19",
+    fill: "none",
+    children: [
+      /* @__PURE__ */ jsx59(
+        "path",
+        {
+          d: "M1.5 9.0498V5.26212C1.5 4.60022 1.5 4.26927 1.55201 3.99359C1.78098 2.78004 2.73023 1.83078 3.94379 1.60182C4.21946 1.5498 4.55041 1.5498 5.21231 1.5498C5.50232 1.5498 5.64732 1.5498 5.78668 1.56284C6.38749 1.61902 6.95739 1.85508 7.42196 2.24019C7.52971 2.32952 7.63224 2.43205 7.83731 2.63712L8.25 3.04981C8.86183 3.66164 9.16775 3.96756 9.53409 4.17137C9.73533 4.28334 9.94879 4.37176 10.1703 4.43489C10.5734 4.5498 11.0061 4.5498 11.8713 4.5498H12.1516C14.1258 4.5498 15.113 4.5498 15.7546 5.1269C15.8136 5.17999 15.8698 5.23616 15.9229 5.29518C16.5 5.93682 16.5 6.92396 16.5 8.89823V10.5498C16.5 13.3782 16.5 14.7924 15.6213 15.6711C14.7426 16.5498 13.3284 16.5498 10.5 16.5498H7.5C4.67157 16.5498 3.25736 16.5498 2.37868 15.6711C1.88879 15.1812 1.67203 14.5249 1.57612 13.5498",
+          stroke: "currentColor",
+          strokeWidth: "1.1",
+          strokeLinecap: "round"
+        }
+      ),
+      /* @__PURE__ */ jsx59(
+        "path",
+        {
+          d: "M1.5 11.2998C6.33274 11.2998 4.91726 11.2998 9.75 11.2998M9.75 11.2998L6.65625 9.0498M9.75 11.2998L6.65625 13.5498",
+          stroke: "currentColor",
+          strokeWidth: "1.1",
+          strokeLinecap: "round",
+          strokeLinejoin: "round"
+        }
+      )
+    ]
+  }
+);
+var fileStyle = (dx, dy, turn, order) => ({
+  "--dx": `${dx}px`,
+  "--dy": `${dy}px`,
+  "--r": `${turn}deg`,
+  "--enter": `${order * 45}ms`,
+  "--leave": `${(3 - order) * 35}ms`
+});
+var FolderFiles = () => /* @__PURE__ */ jsxs42(
+  "svg",
+  {
+    viewBox: "0 0 246 110",
+    fill: "none",
+    "aria-hidden": true,
+    className: "pointer-events-none absolute start-1/2 top-0 h-auto w-full max-w-[15.375rem] -translate-x-1/2 overflow-visible rtl:translate-x-1/2",
+    children: [
+      /* @__PURE__ */ jsxs42("g", { className: "nitxui-folder-file", style: fileStyle(3.8, 67.8, 5.8, 0), children: [
+        /* @__PURE__ */ jsx59("path", { d: "M27.9493 42.5543C27.3916 37.0597 31.3937 32.1533 36.8883 31.5956L46.5179 30.6182C46.7288 30.5968 46.938 30.6146 47.1416 30.6732C49.9141 31.4685 70.9016 37.4888 80.2675 40.1755C80.9228 40.3634 81.3917 40.9296 81.4605 41.6076L85.7224 83.5968C86.2801 89.0916 82.2781 93.9978 76.7833 94.5555L43.6203 97.9215C38.1257 98.4792 33.2194 94.4772 32.6617 88.9824L27.9493 42.5543Z", fill: "#10B981" }),
+        /* @__PURE__ */ jsx59("path", { d: "M46.8408 30.6169C46.9423 30.6263 47.0427 30.6451 47.1421 30.6736C49.9146 31.4689 70.9021 37.4893 80.268 40.176C80.5865 40.2673 80.8611 40.4481 81.0671 40.6878L73.6824 47.5282C71.1013 49.9191 67.1065 49.8927 64.5573 47.468L46.8408 30.6169Z", fill: "#B4FFE6" }),
+        /* @__PURE__ */ jsx59("path", { d: "M48.0751 55.9975L61.0087 54.6847C62.3823 54.5453 63.6089 55.5459 63.7483 56.9195L64.8591 67.8633C64.9985 69.2369 63.998 70.4635 62.6243 70.603L49.6908 71.9157C48.3171 72.0551 47.0905 71.0546 46.9511 69.6809L45.8403 58.7372C45.7009 57.3635 46.7015 56.1369 48.0751 55.9975Z M46.1938 62.2193L64.1018 60.4016M46.6987 67.1937L64.6067 65.3761M52.0547 55.5936L53.6703 71.5118", stroke: "white", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round" })
+      ] }),
+      /* @__PURE__ */ jsxs42("g", { className: "nitxui-folder-file", style: fileStyle(0.6, 71.4, 0.8, 1), children: [
+        /* @__PURE__ */ jsx59("path", { d: "M73.968 37.8103C73.8913 32.288 78.3058 27.7491 83.8281 27.6724L93.5062 27.538C93.7183 27.535 93.925 27.571 94.1228 27.647C96.8154 28.681 117.198 36.5076 126.294 40.0004C126.931 40.2446 127.349 40.8495 127.358 41.531L127.944 83.7319C128.021 89.2543 123.606 93.7931 118.084 93.8698L84.7538 94.3326C79.2315 94.4093 74.6926 89.9949 74.6159 84.4724L73.968 37.8103Z", fill: "#EE4C2C" }),
+        /* @__PURE__ */ jsx59("path", { d: "M93.8281 27.5648C93.9284 27.5829 94.0268 27.6104 94.1233 27.6475C96.8159 28.6814 117.199 36.508 126.295 40.0008C126.604 40.1196 126.862 40.3236 127.046 40.5803L119.094 46.7511C116.314 48.9079 112.337 48.5335 110.009 45.8958L93.8281 27.5648Z", fill: "#F6A595" }),
+        /* @__PURE__ */ jsx59("path", { d: "M94.2644 52.0488L105.263 51.896C106.644 51.8769 107.779 52.9805 107.798 54.3611L107.978 67.3598C107.998 68.7404 106.894 69.8751 105.513 69.8943L94.5143 70.047C93.1338 70.0662 91.999 68.9626 91.9799 67.582L91.7994 54.5833C91.7802 53.2027 92.8838 52.068 94.2644 52.0488Z M95.834 57.0274L103.833 56.9163M95.8895 61.027L103.889 60.9159M95.9451 65.0266L100.945 64.9572", stroke: "white", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round" })
+      ] }),
+      /* @__PURE__ */ jsxs42("g", { className: "nitxui-folder-file", style: fileStyle(-3.8, 75.5, -5.2, 2), children: [
+        /* @__PURE__ */ jsx59("path", { d: "M120.485 36.8075C120.985 31.3075 125.85 27.2549 131.35 27.7558L140.99 28.6338C141.201 28.6531 141.403 28.7105 141.591 28.8068C144.161 30.1165 163.614 40.0308 172.295 44.4552C172.903 44.7647 173.255 45.41 173.193 46.0887L169.365 88.1196C168.864 93.6199 163.999 97.6723 158.499 97.1713L125.303 94.1477C119.803 93.6467 115.75 88.782 116.251 83.2818L120.485 36.8075Z", fill: "#FF8C00" }),
+        /* @__PURE__ */ jsx59("path", { d: "M141.307 28.694C141.404 28.7226 141.499 28.7602 141.592 28.8071C144.161 30.1168 163.615 40.0312 172.296 44.4556C172.591 44.6061 172.826 44.836 172.982 45.1105L164.428 50.4162C161.438 52.2707 157.522 51.4826 155.482 48.616L141.307 28.694Z", fill: "#FFC57F" }),
+        /* @__PURE__ */ jsx59("path", { d: "M153.321 63.4996C152.87 68.4497 148.492 72.097 143.542 71.6462C138.592 71.1953 134.945 66.817 135.396 61.8669C135.846 56.9168 140.225 53.2695 145.175 53.7204C150.125 54.1712 153.772 58.5496 153.321 63.4996Z", stroke: "white", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round" }),
+        /* @__PURE__ */ jsx59("path", { d: "M142.685 59.0163L142.05 65.9874L147.844 63.0008L142.685 59.0163Z", fill: "white", stroke: "white", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round" })
+      ] }),
+      /* @__PURE__ */ jsxs42("g", { className: "nitxui-folder-file", style: fileStyle(-7.7, 78.5, -10.2, 3), children: [
+        /* @__PURE__ */ jsx59("path", { d: "M166.627 40.4646C167.605 35.0291 172.805 31.4159 178.24 32.3943L187.766 34.1091C187.975 34.1466 188.171 34.2214 188.351 34.3338C190.796 35.8625 209.312 47.4346 217.574 52.5988C218.152 52.96 218.447 53.6335 218.326 54.3043L210.849 95.8416C209.871 101.277 204.671 104.89 199.236 103.912L166.43 98.0065C160.994 97.0281 157.381 91.8287 158.359 86.3931L166.627 40.4646Z", fill: "#2196F3" }),
+        /* @__PURE__ */ jsx59("path", { d: "M188.076 34.1967C188.171 34.2337 188.262 34.2795 188.35 34.3342C190.796 35.8629 209.311 47.435 217.574 52.5992C217.855 52.7748 218.069 53.0243 218.201 53.3114L209.217 57.8514C206.076 59.4382 202.244 58.3118 200.462 55.2783L188.076 34.1967Z", fill: "#90CAF9" }),
+        /* @__PURE__ */ jsx59("path", { d: "M183.608 59.4038L196.402 61.7069C197.761 61.9515 198.664 63.2514 198.42 64.6103L196.471 75.4363C196.226 76.7952 194.927 77.6984 193.568 77.4538L180.773 75.1508C179.414 74.9061 178.511 73.6063 178.756 72.2474L180.705 61.4214C180.949 60.0625 182.249 59.1592 183.608 59.4038Z M187.761 66.2479C187.585 67.2263 186.649 67.8767 185.671 67.7006C184.692 67.5245 184.042 66.5885 184.218 65.6102C184.394 64.6318 185.33 63.9814 186.309 64.1575C187.287 64.3336 187.937 65.2695 187.761 66.2479Z M196.825 73.4679L193.193 68.2419L182.249 75.4165", stroke: "white", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round" })
+      ] })
+    ]
+  }
+);
+var springEasing = () => typeof CSS !== "undefined" && CSS.supports("transition-timing-function", "linear(0, 1)") ? "linear(0, 0.06, 0.22, 0.45, 0.68, 0.86, 0.98, 1.04, 1.06, 1.05, 1.03, 1.01, 1, 0.99, 1)" : "cubic-bezier(0.34, 1.56, 0.64, 1)";
+var leanFront = (front) => {
+  if (!front || typeof front.animate !== "function") return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (front.getAnimations().some((a) => a.playState === "running")) return;
+  front.animate(
+    [
+      { transform: "perspective(43.75rem) rotateX(0deg)" },
+      {
+        transform: "perspective(43.75rem) rotateX(-7deg)",
+        offset: 0.26,
+        easing: springEasing()
+      },
+      { transform: "perspective(43.75rem) rotateX(0deg)" }
+    ],
+    { duration: 820, easing: "cubic-bezier(0.2, 0, 0, 1)" }
+  );
+};
+var KebabIcon = () => /* @__PURE__ */ jsxs42("svg", { width: "4", height: "14", viewBox: "0 0 4 14", fill: "none", "aria-hidden": true, children: [
+  /* @__PURE__ */ jsx59("path", { d: "M1.55556 3.11111C0.696446 3.11111 0 2.41466 0 1.55556C0 0.696446 0.696446 0 1.55556 0C2.41467 0 3.11111 0.696446 3.11111 1.55556C3.11111 2.41466 2.41467 3.11111 1.55556 3.11111Z", fill: "currentColor" }),
+  /* @__PURE__ */ jsx59("path", { d: "M1.55556 8.55556C0.696446 8.55556 0 7.85911 0 7C0 6.14089 0.696446 5.44444 1.55556 5.44444C2.41467 5.44444 3.11111 6.14089 3.11111 7C3.11111 7.85911 2.41467 8.55556 1.55556 8.55556Z", fill: "currentColor" }),
+  /* @__PURE__ */ jsx59("path", { d: "M1.55556 14C0.696446 14 0 13.3036 0 12.4444C0 11.5853 0.696446 10.8889 1.55556 10.8889C2.41467 10.8889 3.11111 11.5853 3.11111 12.4444C3.11111 13.3036 2.41467 14 1.55556 14Z", fill: "currentColor" })
+] });
+var folderGridClass = "relative h-[12.5rem] select-none overflow-hidden rounded-[0.958rem]";
+var FolderCard = React30.forwardRef(
+  ({
+    data,
+    viewType = "grid",
+    allowSelect = false,
+    selected = false,
+    onClick,
+    onMove,
+    onDragOver,
+    onDragEnter,
+    onDragLeave,
+    onDrop,
+    isDropTarget = false,
+    onDelete,
+    onRename,
+    onDownload,
+    onMouseEnter,
+    renderMenuItems
+  }, ref) => {
+    const { t } = useNitxUiTranslation();
+    useFolderCardStyles();
+    const frontRef = useRef4(null);
+    const renamingItemId = useAssetsStore((s) => s.renamingItemId);
+    const setRenamingItemId = useAssetsStore((s) => s.setRenamingItemId);
+    const openMenuId = useAssetsStore((s) => s.openMenuId);
+    const setOpenMenuId = useAssetsStore((s) => s.setOpenMenuId);
+    const isList = viewType !== "grid";
+    const isRenaming = renamingItemId === data.id;
+    const [newTitle, setNewTitle] = useState16(data.name);
+    const inputRef = useRef4(null);
+    const isCancelledRef = useRef4(false);
+    useEffect15(() => {
+      setNewTitle(data.name);
+    }, [data.name]);
+    useEffect15(() => {
+      if (!isRenaming) return;
+      setNewTitle(data.name);
+      const frame = requestAnimationFrame(() => {
+        if (inputRef.current) {
+          inputRef.current.focus();
+          inputRef.current.select();
+        }
+      });
+      return () => cancelAnimationFrame(frame);
+    }, [isRenaming, data.name]);
+    const handleRename = useCallback3(async () => {
+      const trimmed = newTitle.trim();
+      if (data.name !== trimmed && trimmed !== "") {
+        if (onRename) {
+          await onRename(trimmed);
+        }
+      } else {
+        setNewTitle(data.name);
+      }
+      setRenamingItemId(null);
+    }, [data.name, newTitle, onRename, setRenamingItemId]);
+    const handleKeyDown = useCallback3(
+      (e) => {
+        if (e.key === "Enter") {
+          isCancelledRef.current = false;
+          handleRename();
+          e.currentTarget.blur();
+        } else if (e.key === "Escape") {
+          isCancelledRef.current = true;
+          setRenamingItemId(null);
+          setNewTitle(data.name);
+          e.currentTarget.blur();
+        }
+      },
+      [handleRename, data.name, setRenamingItemId]
+    );
+    const handleBlur = useCallback3(() => {
+      if (!isCancelledRef.current) {
+        handleRename();
+      }
+      isCancelledRef.current = false;
+    }, [handleRename]);
+    const itemCount = `${data.assets_count || 0} ${data.assets_count === 1 ? t("assets.folderCard.item") : t("assets.folderCard.items")}`;
+    const nameCell = /* @__PURE__ */ jsxs42("div", { className: "flex items-center gap-2.5 min-w-0", children: [
+      allowSelect && /* @__PURE__ */ jsx59(
+        "span",
+        {
+          className: cn(
+            "size-4 shrink-0 rounded-[5px] border flex items-center justify-center",
+            selected ? "border-[#0000FF] bg-[#0000FF] text-white" : "border-zinc-300 bg-white text-transparent dark:border-zinc-600 dark:bg-zinc-900"
+          ),
+          "aria-hidden": true,
+          children: selected && /* @__PURE__ */ jsx59(Check7, { className: "size-3 stroke-[3]" })
+        }
+      ),
+      /* @__PURE__ */ jsx59(
+        FolderIcon,
+        {
+          className: "size-5 shrink-0 fill-[#0000FF] text-[#0000FF] dark:fill-blue-400 dark:text-blue-400",
+          "aria-hidden": true
+        }
+      ),
+      isRenaming ? /* @__PURE__ */ jsx59(
+        Input,
+        {
+          ref: inputRef,
+          value: newTitle,
+          onChange: (e) => setNewTitle(e.target.value),
+          onKeyDown: handleKeyDown,
+          onBlur: handleBlur,
+          onFocus: (e) => e.currentTarget.select(),
+          maxLength: 50,
+          className: "h-7 rounded-[8px] px-2 text-sm",
+          onClick: (e) => e.stopPropagation()
+        }
+      ) : /* @__PURE__ */ jsxs42(Tooltip, { children: [
+        /* @__PURE__ */ jsx59(TooltipTrigger, { asChild: true, children: /* @__PURE__ */ jsx59("span", { className: "text-sm font-medium text-zinc-900 dark:text-zinc-100 truncate text-start pointer-events-none", children: data.name }) }),
+        /* @__PURE__ */ jsxs42(TooltipContent, { side: "bottom", children: [
+          data.name,
+          " \xB7 ",
+          itemCount
+        ] })
+      ] })
+    ] });
+    const renderMenu = (trigger) => /* @__PURE__ */ jsxs42(
+      DropdownMenu,
+      {
+        open: openMenuId === data.id,
+        onOpenChange: (value) => setOpenMenuId(value ? data.id : null),
+        children: [
+          /* @__PURE__ */ jsxs42(Tooltip, { children: [
+            /* @__PURE__ */ jsx59(TooltipTrigger, { asChild: true, children: /* @__PURE__ */ jsx59(DropdownMenuTrigger, { disabled: allowSelect, asChild: true, children: trigger }) }),
+            /* @__PURE__ */ jsx59(TooltipContent, { children: /* @__PURE__ */ jsx59("p", { children: t("assets.folderCard.moreOptions") }) })
+          ] }),
+          /* @__PURE__ */ jsxs42(
+            DropdownMenuContent,
+            {
+              align: "end",
+              className: "rounded-[14px] corner-squircle min-w-[160px] p-1",
+              onClick: (e) => e.stopPropagation(),
+              onCloseAutoFocus: (event) => event.preventDefault(),
+              children: [
+                renderMenuItems?.(data),
+                /* @__PURE__ */ jsxs42(
+                  DropdownMenuItem,
+                  {
+                    className: "flex gap-3 rounded-[8px] px-2.5 py-1.5 text-xs cursor-pointer",
+                    onClick: (e) => {
+                      e.stopPropagation();
+                      setRenamingItemId(data.id);
+                    },
+                    children: [
+                      /* @__PURE__ */ jsx59(FilePenLine, { className: "size-4 stroke-[1.5]" }),
+                      t("assets.folderCard.rename")
+                    ]
+                  }
+                ),
+                onMove && /* @__PURE__ */ jsxs42(
+                  DropdownMenuItem,
+                  {
+                    className: "flex gap-3 rounded-[8px] px-2.5 py-1.5 text-xs cursor-pointer",
+                    onClick: (e) => {
+                      e.stopPropagation();
+                      onMove(data.id, "folder");
+                    },
+                    children: [
+                      MoveIcon,
+                      t("assets.folderCard.moveTo")
+                    ]
+                  }
+                ),
+                onDownload && /* @__PURE__ */ jsxs42(
+                  DropdownMenuItem,
+                  {
+                    className: "flex gap-3 rounded-[8px] px-2.5 py-1.5 text-xs cursor-pointer",
+                    onClick: (e) => {
+                      e.stopPropagation();
+                      onDownload(data);
+                    },
+                    children: [
+                      /* @__PURE__ */ jsx59(Download, { className: "size-4 stroke-[1.5]" }),
+                      t("assets.folderCard.download")
+                    ]
+                  }
+                ),
+                /* @__PURE__ */ jsx59(DropdownMenuSeparator, {}),
+                /* @__PURE__ */ jsxs42(
+                  DropdownMenuItem,
+                  {
+                    className: "flex gap-3 rounded-[8px] px-2.5 py-1.5 text-xs text-red-600 focus:text-red-700 focus:bg-red-50 dark:focus:bg-red-950/40 cursor-pointer",
+                    onClick: (e) => {
+                      e.stopPropagation();
+                      onDelete?.();
+                    },
+                    children: [
+                      /* @__PURE__ */ jsx59(Trash24, { className: "size-4" }),
+                      " ",
+                      t("assets.folderCard.delete")
+                    ]
+                  }
+                )
+              ]
+            }
+          )
+        ]
+      }
+    );
+    if (isList) {
+      return /* @__PURE__ */ jsx59(TooltipProvider, { children: /* @__PURE__ */ jsxs42(
+        "div",
+        {
+          ref,
+          className: cn(
+            "group relative isolate cursor-pointer transition-colors ps-3 pe-1.5",
+            assetListRowClass,
+            assetListColumnsClass,
+            selected ? "border-[#0000FF] bg-blue-50/60 dark:bg-blue-950/30" : "hover:border-zinc-300 dark:hover:border-zinc-700",
+            isDropTarget && "border-[#0000FF] border-dashed bg-blue-50/60 dark:bg-blue-950/30"
+          ),
+          onClick: (e) => {
+            if (!isRenaming && onClick) onClick(e, data);
+          },
+          onMouseEnter,
+          "data-asset-id": data.id,
+          onDragOver,
+          onDragEnter,
+          onDragLeave,
+          onDrop,
+          children: [
+            nameCell,
+            /* @__PURE__ */ jsx59(
+              "span",
+              {
+                className: cn(
+                  assetListCellMdClass,
+                  "text-xs text-zinc-600 dark:text-zinc-400 truncate"
+                ),
+                children: itemCount
+              }
+            ),
+            /* @__PURE__ */ jsx59(
+              "span",
+              {
+                className: cn(
+                  assetListCellMdClass,
+                  "text-xs text-zinc-600 dark:text-zinc-400 truncate"
+                ),
+                children: formatAddedDate(data.created_at)
+              }
+            ),
+            /* @__PURE__ */ jsx59(
+              "div",
+              {
+                className: "flex items-center justify-end shrink-0",
+                "data-nitxui-card-actions": "",
+                onClick: (e) => e.stopPropagation(),
+                children: renderMenu(
+                  /* @__PURE__ */ jsx59(
+                    "button",
+                    {
+                      type: "button",
+                      className: assetCardIconButtonClass,
+                      "aria-label": t("assets.folderCard.moreOptions"),
+                      onClick: (e) => e.stopPropagation(),
+                      children: /* @__PURE__ */ jsx59(EllipsisVertical, { className: "size-4", "aria-hidden": true })
+                    }
+                  )
+                )
+              }
+            )
+          ]
+        }
+      ) });
+    }
+    return /* @__PURE__ */ jsx59(TooltipProvider, { children: /* @__PURE__ */ jsxs42(
+      "div",
+      {
+        ref,
+        role: "button",
+        tabIndex: 0,
+        "aria-label": `${data.name}, ${itemCount}`,
+        "aria-pressed": allowSelect ? selected : void 0,
+        className: cn(
+          "nitxui-folder-card",
+          folderGridClass,
+          "cursor-pointer bg-[#DCDCE1]/30 outline-none dark:bg-zinc-900 lg:overflow-visible",
+          "focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
+          selected && "ring-2 ring-primary",
+          isDropTarget && "outline-dashed outline-2 outline-offset-2 outline-primary"
+        ),
+        onClick: (e) => {
+          if (!isRenaming && onClick) onClick(e, data);
+        },
+        onKeyDown: (e) => {
+          if (e.target !== e.currentTarget || isRenaming) return;
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            onClick?.(e, data);
+          }
+        },
+        onPointerEnter: (e) => {
+          if (e.pointerType === "mouse") leanFront(frontRef.current);
+        },
+        onMouseEnter,
+        "data-asset-id": data.id,
+        onDragOver,
+        onDragEnter,
+        onDragLeave,
+        onDrop,
+        children: [
+          /* @__PURE__ */ jsx59(FolderFiles, {}),
+          /* @__PURE__ */ jsx59(
+            "div",
+            {
+              ref: frontRef,
+              className: "nitxui-folder-front absolute inset-x-0 bottom-0 top-[4.0625rem] overflow-hidden bg-primary",
+              children: /* @__PURE__ */ jsx59(
+                "span",
+                {
+                  "aria-hidden": true,
+                  className: "nitxui-folder-sheen pointer-events-none absolute inset-y-0 left-0 w-2/5 bg-gradient-to-r from-white/0 via-white/20 to-white/0"
+                }
+              )
+            }
+          ),
+          allowSelect && /* @__PURE__ */ jsx59(
+            "span",
+            {
+              className: cn(
+                "absolute start-2 top-2 z-10 flex size-6 items-center justify-center rounded-md border",
+                selected ? "border-primary bg-primary text-primary-foreground" : "border-white/80 bg-black/30 text-transparent"
+              ),
+              "aria-hidden": true,
+              children: /* @__PURE__ */ jsx59(Check7, { className: "size-4", strokeWidth: 2.2 })
+            }
+          ),
+          isRenaming ? /* @__PURE__ */ jsx59(
+            Input,
+            {
+              ref: inputRef,
+              value: newTitle,
+              onChange: (e) => setNewTitle(e.target.value),
+              onKeyDown: handleKeyDown,
+              onBlur: handleBlur,
+              onFocus: (e) => e.currentTarget.select(),
+              maxLength: 50,
+              className: "absolute bottom-2.5 start-3 end-9 z-10 h-8 w-auto rounded-[8px] border-primary-foreground/40 bg-primary-foreground/15 px-2 text-sm text-primary-foreground focus-visible:ring-primary-foreground/50",
+              onClick: (e) => e.stopPropagation()
+            }
+          ) : /* @__PURE__ */ jsxs42(Tooltip, { children: [
+            /* @__PURE__ */ jsx59(TooltipTrigger, { asChild: true, children: /* @__PURE__ */ jsx59("span", { className: "absolute bottom-[0.849rem] start-4 end-9 truncate text-sm font-medium leading-[1.3125rem] text-primary-foreground", children: data.name }) }),
+            /* @__PURE__ */ jsxs42(TooltipContent, { side: "bottom", children: [
+              data.name,
+              " \xB7 ",
+              itemCount
+            ] })
+          ] }),
+          !allowSelect && /* @__PURE__ */ jsx59(
+            "div",
+            {
+              "data-nitxui-card-actions": "",
+              onClick: (e) => e.stopPropagation(),
+              children: renderMenu(
+                /* @__PURE__ */ jsx59(
+                  "button",
+                  {
+                    type: "button",
+                    "aria-label": t("assets.folderCard.moreOptions"),
+                    onClick: (e) => e.stopPropagation(),
+                    className: "absolute end-1 top-[10rem] z-10 flex size-8 cursor-pointer items-center justify-center rounded-lg text-primary-foreground outline-none transition-colors hover:bg-primary-foreground/15 focus-visible:ring-2 focus-visible:ring-primary-foreground",
+                    children: /* @__PURE__ */ jsx59(KebabIcon, {})
+                  }
+                )
+              )
+            }
+          )
+        ]
+      }
+    ) });
+  }
+);
+FolderCard.displayName = "FolderCard";
+var SkeletonSheen = ({ index = 0 }) => /* @__PURE__ */ jsx59(
+  "span",
+  {
+    "aria-hidden": true,
+    className: "nitxui-skeleton-sheen pointer-events-none absolute inset-y-0 left-0 w-2/5 bg-gradient-to-r from-white/0 via-white/60 to-white/0 dark:via-white/10",
+    style: { "--nitxui-sweep-delay": `${index % 6 * 90}ms` }
+  }
+);
+var FolderCardSkeleton = ({ index = 0 }) => {
+  useFolderCardStyles();
+  return /* @__PURE__ */ jsx59(
+    "div",
+    {
+      "aria-hidden": true,
+      className: cn(folderGridClass, "bg-zinc-100 dark:bg-zinc-900/60"),
+      children: /* @__PURE__ */ jsxs42("div", { className: "nitxui-folder-front absolute inset-x-0 bottom-0 top-[4.0625rem] overflow-hidden bg-zinc-200/80 dark:bg-zinc-800", children: [
+        /* @__PURE__ */ jsx59(SkeletonSheen, { index }),
+        /* @__PURE__ */ jsx59("span", { className: "absolute bottom-[1.1rem] start-4 h-2.5 w-24 max-w-[50%] rounded-full bg-white/70 dark:bg-zinc-700" })
+      ] })
+    }
+  );
+};
+var FolderCard_default = FolderCard;
+
+// src/components/assets/components/AssetCard.tsx
+import { Fragment as Fragment10, jsx as jsx60, jsxs as jsxs43 } from "react/jsx-runtime";
+var GRID_TILE_CLASS = "aspect-[8/7] w-full rounded-[14px]";
+var RenameIcon = /* @__PURE__ */ jsxs43(
+  "svg",
+  {
+    xmlns: "http://www.w3.org/2000/svg",
+    width: "16",
+    height: "17",
+    viewBox: "0 0 16 17",
+    fill: "none",
+    children: [
+      /* @__PURE__ */ jsx60("g", { clipPath: "url(#clip_nitxui_rename)", children: /* @__PURE__ */ jsx60(
+        "path",
+        {
+          d: "M9.57354 2.76858L10.1915 2.15066C11.2153 1.12686 12.8752 1.12686 13.899 2.15066C14.9228 3.17447 14.9228 4.83438 13.899 5.85818L13.2811 6.4761M9.57354 2.76858C9.57354 2.76858 9.65078 4.08166 10.8094 5.24026C11.968 6.39886 13.2811 6.4761 13.2811 6.4761M9.57354 2.76858L3.89271 8.44941C3.50794 8.83419 3.31555 9.02657 3.15009 9.2387C2.95492 9.48893 2.78759 9.75968 2.65106 10.0462C2.53532 10.289 2.44928 10.5471 2.2772 11.0634L1.54803 13.2509M13.2811 6.4761L7.60023 12.1569C7.21546 12.5417 7.02307 12.7341 6.81094 12.8995C6.56071 13.0947 6.28996 13.2621 6.00348 13.3986C5.76063 13.5143 5.50251 13.6004 4.98628 13.7724L2.79878 14.5016M2.79878 14.5016L2.26406 14.6798C2.01002 14.7645 1.72993 14.6984 1.54058 14.5091C1.35123 14.3197 1.28511 14.0396 1.3698 13.7856L1.54803 13.2509M2.79878 14.5016L1.54803 13.2509",
+          stroke: "currentColor",
+          strokeWidth: "1.2"
+        }
+      ) }),
+      /* @__PURE__ */ jsx60("defs", { children: /* @__PURE__ */ jsx60("clipPath", { id: "clip_nitxui_rename", children: /* @__PURE__ */ jsx60(
+        "rect",
+        {
+          width: "16",
+          height: "16",
+          fill: "white",
+          transform: "translate(0 0.0498047)"
+        }
+      ) }) })
+    ]
+  }
+);
+var MoveIcon2 = /* @__PURE__ */ jsxs43(
+  "svg",
+  {
+    xmlns: "http://www.w3.org/2000/svg",
+    width: "18",
+    height: "19",
+    viewBox: "0 0 18 19",
+    fill: "none",
+    children: [
+      /* @__PURE__ */ jsx60(
+        "path",
+        {
+          d: "M1.5 9.0498V5.26212C1.5 4.60022 1.5 4.26927 1.55201 3.99359C1.78098 2.78004 2.73023 1.83078 3.94379 1.60182C4.21946 1.5498 4.55041 1.5498 5.21231 1.5498C5.50232 1.5498 5.64732 1.5498 5.78668 1.56284C6.38749 1.61902 6.95739 1.85508 7.42196 2.24019C7.52971 2.32952 7.63224 2.43205 7.83731 2.63712L8.25 3.04981C8.86183 3.66164 9.16775 3.96756 9.53409 4.17137C9.73533 4.28334 9.94879 4.37176 10.1703 4.43489C10.5734 4.5498 11.0061 4.5498 11.8713 4.5498H12.1516C14.1258 4.5498 15.113 4.5498 15.7546 5.1269C15.8136 5.17999 15.8698 5.23616 15.9229 5.29518C16.5 5.93682 16.5 6.92396 16.5 8.89823V10.5498C16.5 13.3782 16.5 14.7924 15.6213 15.6711C14.7426 16.5498 13.3284 16.5498 10.5 16.5498H7.5C4.67157 16.5498 3.25736 16.5498 2.37868 15.6711C1.88879 15.1812 1.67203 14.5249 1.57612 13.5498",
+          stroke: "currentColor",
+          strokeWidth: "1.1",
+          strokeLinecap: "round"
+        }
+      ),
+      /* @__PURE__ */ jsx60(
+        "path",
+        {
+          d: "M1.5 11.2998C6.33274 11.2998 4.91726 11.2998 9.75 11.2998M9.75 11.2998L6.65625 9.0498M9.75 11.2998L6.65625 13.5498",
+          stroke: "currentColor",
+          strokeWidth: "1.1",
+          strokeLinecap: "round",
+          strokeLinejoin: "round"
+        }
+      )
+    ]
+  }
+);
+var AssetCard = ({
+  data,
+  viewType,
+  allowSelect,
+  selected,
+  onClick,
+  onMove,
+  draggable = false,
+  onDragStart,
+  onDragEnd,
+  isDragging = false,
+  onDelete,
+  onRename,
+  onDownload,
+  renderActions
+}) => {
+  const { t } = useNitxUiTranslation();
+  const { features, navigation, images } = useAssetsConfig();
+  const documentsImages2 = {
+    "application/pdf": images.pdf,
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": images.doc,
+    "application/vnd.openxmlformats-officedocument.presentationml.presentation": images.ppt,
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": images.xls
+  };
+  const renamingItemId = useAssetsStore((s) => s.renamingItemId);
+  const setRenamingItemId = useAssetsStore((s) => s.setRenamingItemId);
+  const openMenuId = useAssetsStore((s) => s.openMenuId);
+  const setOpenMenuId = useAssetsStore((s) => s.setOpenMenuId);
+  const isRenaming = renamingItemId === data.uuid;
+  const isMenuOpen = openMenuId === data.uuid;
+  const isListLike = viewType === "list" || viewType === "grid-list";
+  const [newTitle, setNewTitle] = useState17(data.name);
+  const inputRef = useRef5(null);
+  const isCancelledRef = useRef5(false);
+  useEffect16(() => {
+    if (!isRenaming) return;
+    setNewTitle(data.name);
+    const frame = requestAnimationFrame(() => {
+      if (inputRef.current) {
+        inputRef.current.focus();
+        inputRef.current.select();
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [isRenaming, data.name]);
+  const handleRename = useCallback4(async () => {
+    const trimmed = newTitle.trim();
+    if (data.name !== trimmed && trimmed !== "") {
+      if (onRename) {
+        await onRename(trimmed);
+      }
+    } else {
+      setNewTitle(data.name);
+    }
+    setRenamingItemId(null);
+  }, [data.name, newTitle, onRename, setRenamingItemId]);
+  const handleBlur = useCallback4(() => {
+    if (!isCancelledRef.current) {
+      handleRename();
+    }
+    isCancelledRef.current = false;
+  }, [handleRename]);
+  const handleKeyDown = useCallback4(
+    (e) => {
+      if (e.key === "Enter") {
+        isCancelledRef.current = false;
+        handleRename();
+        e.currentTarget.blur();
+      } else if (e.key === "Escape") {
+        isCancelledRef.current = true;
+        setRenamingItemId(null);
+        setNewTitle(data.name);
+        e.currentTarget.blur();
+      }
+    },
+    [handleRename, data.name, setRenamingItemId]
+  );
+  const thumbnail = (() => {
+    switch (data.type) {
+      case "image":
+        return {
+          src: data.is_ready ? data.image?.thumbnail_path : void 0,
+          kind: "image",
+          processing: !data.is_ready
+        };
+      case "video":
+        return {
+          src: data.is_ready ? data.video?.thumbnail_path : void 0,
+          kind: "video",
+          processing: !data.is_ready
+        };
+      case "document":
+        return {
+          src: data.is_ready ? data.document?.thumbnail_path || data.document && documentsImages2[data.document.mime_type] || images.doc : void 0,
+          kind: "document",
+          processing: !data.is_ready
+        };
+      case "link":
+        return {
+          src: data.is_ready && data.link?.thumbnail_url || images.linkFallback,
+          kind: "link",
+          processing: false
+        };
+      default:
+        return { src: void 0, kind: "document", processing: true };
+    }
+  })();
+  const showPlayBadge = data.type === "video" && data.is_ready;
+  const sizeLabel = data.type === "image" && data.image?.size || data.type === "video" && data.video?.size || data.type === "document" && data.document?.size || "";
+  const renderTypeIcon = () => {
+    const iconClass = "size-3.5 text-white";
+    switch (data.type) {
+      case "image":
+        return /* @__PURE__ */ jsx60(ImageIcon, { className: iconClass, "aria-hidden": true });
+      case "video":
+        return /* @__PURE__ */ jsx60(
+          Play2,
+          {
+            className: "size-3 fill-white text-white translate-x-px",
+            "aria-hidden": true
+          }
+        );
+      case "link":
+        return /* @__PURE__ */ jsx60(Globe3, { className: iconClass, "aria-hidden": true });
+      case "document":
+      default:
+        return /* @__PURE__ */ jsx60(FileText2, { className: iconClass, "aria-hidden": true });
+    }
+  };
+  const renderMedia = (variant) => {
+    const inGrid = variant === "grid";
+    if (thumbnail.processing) {
+      return /* @__PURE__ */ jsx60(
+        "img",
+        {
+          src: images.clock,
+          alt: data.name,
+          className: cn(
+            "size-full object-contain bg-amber-50 dark:bg-amber-900/20",
+            inGrid ? "p-8" : "p-1"
+          )
+        }
+      );
+    }
+    return /* @__PURE__ */ jsx60(
+      AssetThumbnail_default,
+      {
+        src: thumbnail.src,
+        alt: data.name,
+        kind: thumbnail.kind,
+        className: cn(
+          "size-full object-cover",
+          // Hover softens the photo under the scrim: a touch of zoom and a
+          // 1px blur, so the name and the buttons read over busy images.
+          inGrid && "transition-all duration-300 group-hover:scale-[1.04] group-hover:blur-[1px]"
+        ),
+        iconClassName: inGrid ? "size-8 sm:size-10" : "size-3.5"
+      }
+    );
+  };
+  const renderDropdownMenuItems = () => /* @__PURE__ */ jsxs43(
+    DropdownMenuContent,
+    {
+      align: "end",
+      className: "rounded-[14px] corner-squircle min-w-[160px] p-1",
+      onClick: (e) => e.stopPropagation(),
+      onCloseAutoFocus: (event) => event.preventDefault(),
+      children: [
+        data.type !== "link" && /* @__PURE__ */ jsxs43(Fragment10, { children: [
+          /* @__PURE__ */ jsxs43(
+            DropdownMenuItem,
+            {
+              onClick: (e) => {
+                e.stopPropagation();
+                setRenamingItemId(data.uuid);
+              },
+              className: "flex gap-3 rounded-[8px] px-2.5 py-1.5 cursor-pointer text-xs",
+              children: [
+                RenameIcon,
+                /* @__PURE__ */ jsx60("span", { children: t("assets.assetCard.rename") })
+              ]
+            }
+          ),
+          features.folders && /* @__PURE__ */ jsxs43(
+            DropdownMenuItem,
+            {
+              onClick: (e) => {
+                e.stopPropagation();
+                onMove(data.uuid, "asset");
+              },
+              className: "flex gap-3 rounded-[8px] px-2.5 py-1.5 cursor-pointer text-xs",
+              children: [
+                MoveIcon2,
+                /* @__PURE__ */ jsx60("span", { children: t("assets.assetCard.moveTo") })
+              ]
+            }
+          ),
+          onDownload && /* @__PURE__ */ jsxs43(
+            DropdownMenuItem,
+            {
+              onClick: (e) => {
+                e.stopPropagation();
+                onDownload(data);
+              },
+              className: "flex gap-3 rounded-[8px] px-2.5 py-1.5 cursor-pointer text-xs",
+              children: [
+                /* @__PURE__ */ jsx60(Download2, { className: "size-4 stroke-[1.5]" }),
+                /* @__PURE__ */ jsx60("span", { children: t("assets.assetCard.download") })
+              ]
+            }
+          )
+        ] }),
+        data.type === "link" && features.links && navigation && /* @__PURE__ */ jsxs43(
+          DropdownMenuItem,
+          {
+            onSelect: (e) => {
+              e.preventDefault();
+              navigation.toLinkEdit(data.link.uuid);
+            },
+            className: "flex gap-3 rounded-[8px] px-2.5 py-1.5 cursor-pointer text-xs",
+            children: [
+              RenameIcon,
+              /* @__PURE__ */ jsx60("span", { children: t("assets.assetCard.edit") })
+            ]
+          }
+        ),
+        /* @__PURE__ */ jsx60(DropdownMenuSeparator, { className: "my-1" }),
+        /* @__PURE__ */ jsxs43(
+          DropdownMenuItem,
+          {
+            onClick: (e) => {
+              e.stopPropagation();
+              onDelete?.();
+            },
+            className: "flex gap-3 rounded-[8px] px-2.5 py-1.5 text-red-600 focus:text-red-700 focus:bg-red-50 dark:focus:bg-red-950/40 cursor-pointer text-xs",
+            children: [
+              /* @__PURE__ */ jsx60(Trash25, { className: "size-4 text-red-600" }),
+              /* @__PURE__ */ jsx60("span", { children: t("assets.assetCard.delete") })
+            ]
+          }
+        )
+      ]
+    }
+  );
+  const renderMenu = (buttonClass) => /* @__PURE__ */ jsxs43(
+    DropdownMenu,
+    {
+      open: isMenuOpen,
+      onOpenChange: (value) => setOpenMenuId(value ? data.uuid : null),
+      children: [
+        /* @__PURE__ */ jsxs43(Tooltip, { children: [
+          /* @__PURE__ */ jsx60(TooltipTrigger, { asChild: true, children: /* @__PURE__ */ jsx60(DropdownMenuTrigger, { disabled: allowSelect, asChild: true, children: /* @__PURE__ */ jsx60(
+            "button",
+            {
+              type: "button",
+              className: buttonClass,
+              "aria-label": t("assets.assetCard.moreOptions"),
+              onClick: (e) => e.stopPropagation(),
+              children: /* @__PURE__ */ jsx60(EllipsisVertical2, { className: "size-4", "aria-hidden": true })
+            }
+          ) }) }),
+          /* @__PURE__ */ jsx60(TooltipContent, { children: /* @__PURE__ */ jsx60("p", { children: t("assets.assetCard.moreOptions") }) })
+        ] }),
+        renderDropdownMenuItems()
+      ]
+    }
+  );
+  if (isListLike) {
+    return /* @__PURE__ */ jsx60(TooltipProvider, { children: /* @__PURE__ */ jsxs43(
+      "div",
+      {
+        className: cn(
+          "group relative isolate cursor-pointer transition-colors ps-2 pe-1.5",
+          assetListRowClass,
+          assetListColumnsClass,
+          selected ? "border-[#0000FF] bg-blue-50/60 dark:bg-blue-950/30" : "hover:border-zinc-300 dark:hover:border-zinc-700",
+          isDragging && "opacity-50"
+        ),
+        onClick: !isRenaming && onClick ? onClick : void 0,
+        "data-asset-id": data.uuid,
+        draggable,
+        onDragStart,
+        onDragEnd,
+        children: [
+          /* @__PURE__ */ jsxs43("div", { className: "flex items-center gap-2.5 min-w-0", children: [
+            allowSelect && /* @__PURE__ */ jsx60(
+              "span",
+              {
+                className: cn(
+                  "size-4 shrink-0 rounded-[6px] border flex items-center justify-center",
+                  selected ? "border-[#0000FF] bg-[#0000FF] text-white" : "border-zinc-300 bg-white text-transparent dark:border-zinc-600 dark:bg-zinc-900"
+                ),
+                "aria-hidden": true,
+                children: selected && /* @__PURE__ */ jsx60(Check8, { className: "size-3 stroke-[3]" })
+              }
+            ),
+            /* @__PURE__ */ jsx60("div", { className: "relative size-6 shrink-0 rounded-[6px] overflow-hidden bg-zinc-100 dark:bg-zinc-800", children: renderMedia("list") }),
+            isRenaming ? /* @__PURE__ */ jsx60(
+              Input,
+              {
+                ref: inputRef,
+                value: newTitle,
+                onChange: (e) => setNewTitle(e.target.value),
+                onKeyDown: handleKeyDown,
+                onBlur: handleBlur,
+                onFocus: (e) => e.currentTarget.select(),
+                className: "h-7 rounded-[8px] px-2 text-sm",
+                maxLength: 50,
+                onClick: (e) => e.stopPropagation()
+              }
+            ) : /* @__PURE__ */ jsxs43(Tooltip, { children: [
+              /* @__PURE__ */ jsx60(TooltipTrigger, { asChild: true, children: /* @__PURE__ */ jsx60("span", { className: "text-sm font-medium text-zinc-900 dark:text-zinc-100 truncate text-start pointer-events-none", children: data.name }) }),
+              /* @__PURE__ */ jsx60(TooltipContent, { side: "bottom", className: "max-w-lg", children: data.name })
+            ] })
+          ] }),
+          /* @__PURE__ */ jsx60(
+            "span",
+            {
+              className: cn(
+                assetListCellMdClass,
+                "text-xs text-zinc-600 dark:text-zinc-400 truncate"
+              ),
+              children: sizeLabel
+            }
+          ),
+          /* @__PURE__ */ jsx60(
+            "span",
+            {
+              className: cn(
+                assetListCellMdClass,
+                "text-xs text-zinc-600 dark:text-zinc-400 truncate"
+              ),
+              children: formatAddedDate(data.created_at)
+            }
+          ),
+          /* @__PURE__ */ jsxs43(
+            "div",
+            {
+              className: "flex items-center justify-end gap-1 shrink-0",
+              "data-nitxui-card-actions": "",
+              onClick: (e) => e.stopPropagation(),
+              children: [
+                renderActions?.(data),
+                renderMenu(assetCardIconButtonClass)
+              ]
+            }
+          )
+        ]
+      }
+    ) });
+  }
+  return /* @__PURE__ */ jsx60(TooltipProvider, { children: /* @__PURE__ */ jsxs43(
+    "div",
+    {
+      className: cn(
+        "group relative isolate overflow-hidden cursor-pointer select-none",
+        GRID_TILE_CLASS,
+        "bg-zinc-100 dark:bg-zinc-900",
+        isDragging && "opacity-50 scale-95"
+      ),
+      onClick: !isRenaming && onClick ? onClick : void 0,
+      "data-asset-id": data.uuid,
+      draggable,
+      onDragStart,
+      onDragEnd,
+      children: [
+        /* @__PURE__ */ jsx60("div", { className: "absolute inset-0 overflow-hidden", children: renderMedia("grid") }),
+        showPlayBadge && /* @__PURE__ */ jsx60("div", { className: "absolute inset-0 z-10 flex items-center justify-center pointer-events-none", children: /* @__PURE__ */ jsx60("div", { className: "size-9 rounded-full bg-black/55 backdrop-blur-sm flex items-center justify-center text-white", children: /* @__PURE__ */ jsx60(Play2, { className: "size-4 fill-white text-white translate-x-px" }) }) }),
+        allowSelect && /* @__PURE__ */ jsx60(
+          "span",
+          {
+            className: cn(
+              "absolute top-2.5 start-2.5 z-30 size-[18px] rounded-[6px] bg-white shadow-sm flex items-center justify-center transition-opacity",
+              selected ? "text-zinc-900" : "border border-zinc-300 text-transparent opacity-0 group-hover:opacity-100 [@media(hover:none)]:opacity-100"
+            ),
+            "aria-hidden": true,
+            children: selected && /* @__PURE__ */ jsx60(Check8, { className: "size-3 stroke-[3]" })
+          }
+        ),
+        /* @__PURE__ */ jsxs43(
+          "div",
+          {
+            className: cn(
+              "absolute inset-0 z-20 flex flex-col justify-between p-2.5 pointer-events-none",
+              "transition-opacity duration-200",
+              isMenuOpen || isRenaming ? "opacity-100" : "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100"
+            ),
+            children: [
+              /* @__PURE__ */ jsx60("div", { className: "absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-black/60 via-black/25 to-transparent" }),
+              /* @__PURE__ */ jsx60("div", { className: "absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/60 via-black/25 to-transparent" }),
+              /* @__PURE__ */ jsxs43(
+                "div",
+                {
+                  className: cn(
+                    "relative z-10 flex items-center gap-2 min-w-0 pointer-events-auto",
+                    allowSelect && "ps-7"
+                  ),
+                  children: [
+                    !allowSelect && /* @__PURE__ */ jsx60("span", { className: "size-7 shrink-0 rounded-full bg-black/45 backdrop-blur-md border border-white/10 flex items-center justify-center shadow-sm", children: renderTypeIcon() }),
+                    isRenaming ? /* @__PURE__ */ jsx60(
+                      Input,
+                      {
+                        ref: inputRef,
+                        value: newTitle,
+                        onChange: (e) => setNewTitle(e.target.value),
+                        onKeyDown: handleKeyDown,
+                        onBlur: handleBlur,
+                        onFocus: (e) => e.currentTarget.select(),
+                        className: "h-7 rounded-[8px] px-2 text-xs bg-black/60 backdrop-blur-sm text-white border-white/30 focus-visible:ring-white/50 min-w-0",
+                        maxLength: 50,
+                        onClick: (e) => e.stopPropagation()
+                      }
+                    ) : /* @__PURE__ */ jsxs43(Tooltip, { children: [
+                      /* @__PURE__ */ jsx60(TooltipTrigger, { asChild: true, children: /* @__PURE__ */ jsx60("span", { className: "text-xs sm:text-[13px] font-medium text-white truncate drop-shadow-sm min-w-0", children: data.name }) }),
+                      /* @__PURE__ */ jsx60(TooltipContent, { side: "bottom", className: "max-w-lg", children: data.name })
+                    ] })
+                  ]
+                }
+              ),
+              /* @__PURE__ */ jsxs43(
+                "div",
+                {
+                  className: cn(
+                    "relative z-10 flex items-center justify-end gap-1.5 pointer-events-auto",
+                    "[&>button]:size-7 [&>button]:rounded-full [&>button]:bg-black/55 [&>button]:text-white [&>button]:backdrop-blur-sm",
+                    "[&>button:hover]:bg-black/75 [&>button:hover]:text-white [&_svg]:text-white",
+                    // Host glyphs (send to screen) sit at 14px inside the 28px
+                    // circle, so they get the same breathing room as the ellipsis.
+                    "[&>button:not(:last-child)_svg]:size-3.5"
+                  ),
+                  "data-nitxui-card-actions": "",
+                  onClick: (e) => e.stopPropagation(),
+                  children: [
+                    renderActions?.(data),
+                    renderMenu(assetCardOverlayButtonClass)
+                  ]
+                }
+              )
+            ]
+          }
+        )
+      ]
+    }
+  ) });
+};
+var AssetCardSkeleton = ({
+  viewType,
+  index = 0
+}) => {
+  useFolderCardStyles();
+  const isListLike = viewType === "list" || viewType === "grid-list";
+  if (isListLike) {
+    return /* @__PURE__ */ jsxs43(
+      "div",
+      {
+        className: cn(
+          assetListRowClass,
+          assetListColumnsClass,
+          "ps-2 pe-1.5 border-zinc-200/60 dark:border-zinc-800/60"
+        ),
+        children: [
+          /* @__PURE__ */ jsxs43("div", { className: "flex items-center gap-2.5 min-w-0", children: [
+            /* @__PURE__ */ jsx60(Skeleton, { className: "size-6 rounded-[6px] shrink-0" }),
+            /* @__PURE__ */ jsx60(Skeleton, { className: "h-3.5 w-40 max-w-[60%]" })
+          ] }),
+          /* @__PURE__ */ jsx60(Skeleton, { className: cn(assetListCellMdClass, "h-3 w-12") }),
+          /* @__PURE__ */ jsx60(Skeleton, { className: cn(assetListCellMdClass, "h-3 w-20") }),
+          /* @__PURE__ */ jsx60("div", { className: "flex justify-end", children: /* @__PURE__ */ jsx60(Skeleton, { className: "size-7 rounded-[8px]" }) })
+        ]
+      }
+    );
+  }
+  return /* @__PURE__ */ jsx60(
+    "div",
+    {
+      "aria-hidden": true,
+      className: cn(
+        GRID_TILE_CLASS,
+        "relative overflow-hidden bg-zinc-100 dark:bg-zinc-900/60 border border-zinc-200/60 dark:border-zinc-800/60"
+      ),
+      children: /* @__PURE__ */ jsx60(SkeletonSheen, { index })
+    }
+  );
+};
+var AssetCard_default = AssetCard;
+
+// src/components/assets/lib/sort-items.ts
+function sortItems(items, sortBy) {
+  const time = (item) => new Date(item.created_at ?? 0).getTime() || 0;
+  const byName = (a, b) => a.name.localeCompare(b.name, void 0, { sensitivity: "base" });
+  const sorted = [...items];
+  switch (sortBy) {
+    case "oldest":
+      return sorted.sort((a, b) => time(a) - time(b));
+    case "name_asc":
+      return sorted.sort(byName);
+    case "name_desc":
+      return sorted.sort((a, b) => byName(b, a));
+    case "last_added":
+    default:
+      return sorted.sort((a, b) => time(b) - time(a));
+  }
+}
+
+// src/components/content-browser/components/AssetsPickerTab.tsx
+import { jsx as jsx61, jsxs as jsxs44 } from "react/jsx-runtime";
+var SORT_OPTIONS = ["last_added", "oldest", "name_asc", "name_desc"];
+var SORT_LABEL_KEY = {
+  last_added: "assets.assetsHeader.sortLastAdded",
+  oldest: "assets.assetsHeader.sortOldest",
+  name_asc: "assets.assetsHeader.sortNameAsc",
+  name_desc: "assets.assetsHeader.sortNameDesc"
+};
+var TYPE_LABEL_KEY = {
+  all: "assets.assetsTabbar.all",
+  media: "assets.assetsTabbar.media",
+  document: "assets.assetsTabbar.documents",
+  link: "assets.assetsTabbar.links"
+};
+var FOCUS_RING = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background";
+var GRID_CLASS = "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3";
+var LIST_CLASS = "grid grid-cols-1 gap-1.5";
+var LIST_COLUMNS_CLASS = "grid grid-cols-[minmax(0,1fr)] sm:grid-cols-[minmax(0,1fr)_120px_160px] items-center gap-3";
+var LIST_CELL_MD_CLASS = "hidden sm:block";
+var AssetsPickerTab = ({
+  assets,
+  folders,
+  searchTerm,
+  isLoading,
+  hasError,
+  selected,
+  onToggleAsset,
+  onOpenFolder,
+  breadcrumbs,
+  emptyState,
+  errorState,
+  hideLinkFilter = false
+}) => {
+  const { t } = useNitxUiTranslation();
+  const [typeFilter, setTypeFilter] = useState18("all");
+  const [sortBy, setSortBy] = useState18("last_added");
+  const [viewType, setViewType] = useState18("grid");
+  const isList = viewType === "list";
+  const visibleAssets = useMemo11(
+    () => sortItems(filterPickerAssets(assets, typeFilter, searchTerm), sortBy),
+    [assets, typeFilter, searchTerm, sortBy]
+  );
+  const visibleFolders = useMemo11(
+    () => sortItems(filterPickerFolders(folders, typeFilter, searchTerm), sortBy),
+    [folders, typeFilter, searchTerm, sortBy]
+  );
+  const viewButton = (label, active, onClick, icon) => /* @__PURE__ */ jsx61(
+    "button",
+    {
+      type: "button",
+      onClick,
+      "aria-label": label,
+      "aria-pressed": active,
+      title: label,
+      className: cn(
+        "flex size-7 items-center justify-center rounded-[8px] transition-colors cursor-pointer",
+        FOCUS_RING,
+        active ? "text-[#0000FF] dark:text-blue-400" : "text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white"
+      ),
+      children: icon
+    }
+  );
+  const toolbar = /* @__PURE__ */ jsxs44("div", { className: "flex flex-wrap items-center justify-between gap-x-4 gap-y-2", children: [
+    /* @__PURE__ */ jsx61(
+      "div",
+      {
+        role: "group",
+        "aria-label": t("assets.assetsTabbar.region"),
+        className: "flex items-center gap-1 overflow-x-auto",
+        children: PICKER_TYPE_FILTERS.filter((filter) => !(hideLinkFilter && filter === "link")).map((filter) => {
+          const active = filter === typeFilter;
+          return /* @__PURE__ */ jsx61(
+            "button",
+            {
+              type: "button",
+              "aria-pressed": active,
+              onClick: () => setTypeFilter(filter),
+              className: cn(
+                "h-8 shrink-0 rounded-[10px] px-3 text-xs font-medium transition-colors cursor-pointer",
+                FOCUS_RING,
+                active ? "bg-zinc-900 text-white dark:bg-white dark:text-zinc-900" : "text-zinc-600 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
+              ),
+              children: t(TYPE_LABEL_KEY[filter])
+            },
+            filter
+          );
+        })
+      }
+    ),
+    /* @__PURE__ */ jsxs44("div", { className: "flex items-center gap-3 ms-auto", children: [
+      /* @__PURE__ */ jsxs44(DropdownMenu, { children: [
+        /* @__PURE__ */ jsx61(DropdownMenuTrigger, { asChild: true, children: /* @__PURE__ */ jsxs44(
+          "button",
+          {
+            type: "button",
+            className: cn("flex items-center gap-1 rounded-[8px] py-1 text-xs cursor-pointer", FOCUS_RING),
+            "aria-label": `${t("assets.assetsHeader.filter")} ${t(SORT_LABEL_KEY[sortBy])}`,
+            children: [
+              /* @__PURE__ */ jsx61("span", { className: "text-zinc-500 dark:text-zinc-400", children: t("assets.assetsHeader.filter") }),
+              /* @__PURE__ */ jsx61("span", { className: "font-medium text-zinc-900 dark:text-zinc-100", children: t(SORT_LABEL_KEY[sortBy]) }),
+              /* @__PURE__ */ jsx61(ChevronDown5, { className: "size-3.5 text-zinc-600 dark:text-zinc-400", "aria-hidden": true })
+            ]
+          }
+        ) }),
+        /* @__PURE__ */ jsx61(
+          DropdownMenuContent,
+          {
+            align: "end",
+            className: "z-[10002] rounded-[14px] corner-squircle min-w-[160px] p-1",
+            children: SORT_OPTIONS.map((option) => /* @__PURE__ */ jsxs44(
+              DropdownMenuItem,
+              {
+                onSelect: () => setSortBy(option),
+                className: "flex items-center justify-between gap-3 rounded-[8px] px-2.5 py-1.5 text-xs cursor-pointer",
+                children: [
+                  /* @__PURE__ */ jsx61("span", { children: t(SORT_LABEL_KEY[option]) }),
+                  option === sortBy && /* @__PURE__ */ jsx61(Check9, { className: "size-3.5 text-[#0000FF]", "aria-hidden": true })
+                ]
+              },
+              option
+            ))
+          }
+        )
+      ] }),
+      /* @__PURE__ */ jsxs44("div", { className: "flex items-center gap-1 shrink-0", children: [
+        viewButton(
+          t("assets.assetsHeader.gridView"),
+          !isList,
+          () => setViewType("grid"),
+          /* @__PURE__ */ jsx61(LayoutGrid, { className: "size-[18px] stroke-[1.75]", "aria-hidden": true })
+        ),
+        viewButton(
+          t("assets.assetsHeader.listView"),
+          isList,
+          () => setViewType("list"),
+          /* @__PURE__ */ jsx61(AlignJustify, { className: "size-[18px] stroke-[1.75]", "aria-hidden": true })
+        )
+      ] })
+    ] })
+  ] });
+  const renderThumbnail = (asset, variant) => {
+    const thumbnail = getPickerThumbnail(asset);
+    const inGrid = variant === "grid";
+    if (thumbnail.processing) {
+      return /* @__PURE__ */ jsx61("span", { className: "flex size-full items-center justify-center bg-amber-50 text-amber-600 dark:bg-amber-900/20 dark:text-amber-400", children: /* @__PURE__ */ jsx61(Clock2, { className: inGrid ? "size-8 stroke-[1.5]" : "size-3.5", "aria-hidden": true }) });
+    }
+    return /* @__PURE__ */ jsx61(
+      AssetThumbnail_default,
+      {
+        inline: true,
+        src: thumbnail.src,
+        alt: "",
+        kind: thumbnail.kind,
+        className: "size-full object-cover",
+        iconClassName: inGrid ? "size-8 sm:size-10" : "size-3.5"
+      }
+    );
+  };
+  const selectionBox = (isSelected, className) => /* @__PURE__ */ jsx61(
+    "span",
+    {
+      "aria-hidden": true,
+      className: cn(
+        "flex shrink-0 items-center justify-center rounded-[6px] border",
+        isSelected ? "border-[#0000FF] bg-[#0000FF] text-white" : "border-zinc-300 bg-white text-transparent dark:border-zinc-600 dark:bg-zinc-900",
+        className
+      ),
+      children: isSelected && /* @__PURE__ */ jsx61(Check9, { className: "size-3 stroke-[3]" })
+    }
+  );
+  const renderAssetTile = (asset) => {
+    const isSelected = selected.includes(asset.uuid);
+    return /* @__PURE__ */ jsxs44(
+      "button",
+      {
+        type: "button",
+        "aria-pressed": isSelected,
+        title: asset.name,
+        onClick: () => onToggleAsset(asset),
+        className: cn(
+          "group relative isolate block aspect-[8/7] w-full overflow-hidden rounded-[14px] cursor-pointer text-start",
+          "bg-zinc-100 dark:bg-zinc-900",
+          FOCUS_RING,
+          isSelected && "ring-2 ring-[#0000FF] ring-offset-2 ring-offset-background dark:ring-blue-400"
+        ),
+        children: [
+          /* @__PURE__ */ jsx61("span", { className: "absolute inset-0 block overflow-hidden", children: renderThumbnail(asset, "grid") }),
+          asset.type === "video" && asset.is_ready && /* @__PURE__ */ jsx61("span", { className: "absolute inset-0 z-10 flex items-center justify-center pointer-events-none", children: /* @__PURE__ */ jsx61("span", { className: "flex size-9 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-sm", children: /* @__PURE__ */ jsx61(Play3, { className: "size-4 fill-white text-white translate-x-px", "aria-hidden": true }) }) }),
+          selectionBox(isSelected, "absolute top-2.5 start-2.5 z-30 size-[18px] shadow-sm"),
+          /* @__PURE__ */ jsx61("span", { className: "absolute inset-x-0 bottom-0 z-20 block bg-gradient-to-t from-black/70 via-black/35 to-transparent px-2.5 pb-2 pt-6", children: /* @__PURE__ */ jsx61(
+            "span",
+            {
+              dir: "auto",
+              className: "block truncate text-xs font-medium text-white drop-shadow-sm text-left rtl:text-right sm:text-[13px]",
+              children: asset.name
+            }
+          ) })
+        ]
+      },
+      asset.uuid
+    );
+  };
+  const renderAssetRow = (asset) => {
+    const isSelected = selected.includes(asset.uuid);
+    return /* @__PURE__ */ jsxs44(
+      "button",
+      {
+        type: "button",
+        "aria-pressed": isSelected,
+        title: asset.name,
+        onClick: () => onToggleAsset(asset),
+        className: cn(
+          "w-full cursor-pointer ps-2 pe-3 text-start transition-colors",
+          assetListRowClass,
+          LIST_COLUMNS_CLASS,
+          FOCUS_RING,
+          isSelected ? "border-[#0000FF] bg-blue-50/60 dark:border-blue-400 dark:bg-blue-950/30" : "hover:border-zinc-300 dark:hover:border-zinc-700"
+        ),
+        children: [
+          /* @__PURE__ */ jsxs44("span", { className: "flex min-w-0 items-center gap-2.5", children: [
+            selectionBox(isSelected, "size-4"),
+            /* @__PURE__ */ jsx61("span", { className: "relative block size-6 shrink-0 overflow-hidden rounded-[6px] bg-zinc-100 dark:bg-zinc-800", children: renderThumbnail(asset, "list") }),
+            /* @__PURE__ */ jsx61(
+              "span",
+              {
+                dir: "auto",
+                className: "block min-w-0 truncate text-sm font-medium text-zinc-900 dark:text-zinc-100 text-left rtl:text-right",
+                children: asset.name
+              }
+            )
+          ] }),
+          /* @__PURE__ */ jsx61("span", { className: cn(LIST_CELL_MD_CLASS, "truncate text-xs text-zinc-600 dark:text-zinc-400"), children: getPickerSizeLabel(asset) }),
+          /* @__PURE__ */ jsx61("span", { className: cn(LIST_CELL_MD_CLASS, "truncate text-xs text-zinc-600 dark:text-zinc-400"), children: formatAddedDate(asset.created_at) })
+        ]
+      },
+      asset.uuid
+    );
+  };
+  const renderFolder = (folder) => /* @__PURE__ */ jsxs44(
+    "button",
+    {
+      type: "button",
+      title: folder.name,
+      onClick: () => onOpenFolder(folder),
+      className: cn(
+        "flex w-full cursor-pointer items-center gap-2.5 ps-2.5 pe-2 text-start transition-colors",
+        assetListRowClass,
+        FOCUS_RING,
+        "hover:border-zinc-300 dark:hover:border-zinc-700"
+      ),
+      children: [
+        /* @__PURE__ */ jsx61(FolderIcon2, { className: "size-4 shrink-0 fill-sky-500/20 text-sky-600 dark:text-sky-400", "aria-hidden": true }),
+        /* @__PURE__ */ jsx61(
+          "span",
+          {
+            dir: "auto",
+            className: "block min-w-0 flex-1 truncate text-sm font-medium text-zinc-900 dark:text-zinc-100 text-left rtl:text-right",
+            children: folder.name
+          }
+        ),
+        /* @__PURE__ */ jsxs44("span", { className: "shrink-0 text-xs text-zinc-500 dark:text-zinc-400", children: [
+          folder.assets_count || 0,
+          " ",
+          t("addContentModal.items")
+        ] }),
+        /* @__PURE__ */ jsx61(ChevronRight5, { className: "size-3.5 shrink-0 text-zinc-400 rtl:rotate-180", "aria-hidden": true })
+      ]
+    },
+    folder.id
+  );
+  const listHeader = isList && /* @__PURE__ */ jsxs44(
+    "div",
+    {
+      "aria-hidden": true,
+      className: cn(LIST_COLUMNS_CLASS, "ps-2 pe-3 pb-1 text-xs text-zinc-500 dark:text-zinc-400"),
+      children: [
+        /* @__PURE__ */ jsx61("span", { children: t("assets.assetList.columnName") }),
+        /* @__PURE__ */ jsx61("span", { className: LIST_CELL_MD_CLASS, children: t("assets.assetList.columnSize") }),
+        /* @__PURE__ */ jsx61("span", { className: LIST_CELL_MD_CLASS, children: t("assets.assetList.columnAddedDate") })
+      ]
+    }
+  );
+  const renderBody = () => {
+    if (isLoading) {
+      return /* @__PURE__ */ jsxs44("div", { className: "flex flex-col gap-3", children: [
+        /* @__PURE__ */ jsx61("p", { role: "status", className: "sr-only", children: t("assets.assetList.loading") }),
+        /* @__PURE__ */ jsx61("div", { className: isList ? LIST_CLASS : GRID_CLASS, "aria-hidden": true, children: Array.from({ length: isList ? 8 : 10 }).map((_, i) => /* @__PURE__ */ jsx61(AssetCardSkeleton, { viewType, index: i }, i)) })
+      ] });
+    }
+    if (hasError) return errorState;
+    if (visibleAssets.length === 0 && visibleFolders.length === 0) return emptyState;
+    return /* @__PURE__ */ jsxs44("div", { className: cn("flex flex-col", isList ? "gap-1.5" : "gap-5"), children: [
+      listHeader,
+      visibleFolders.length > 0 && /* @__PURE__ */ jsx61("div", { className: isList ? LIST_CLASS : "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3", children: visibleFolders.map(renderFolder) }),
+      visibleAssets.length > 0 && /* @__PURE__ */ jsx61("div", { className: isList ? LIST_CLASS : GRID_CLASS, children: visibleAssets.map(isList ? renderAssetRow : renderAssetTile) })
+    ] });
+  };
+  return (
+    // The 2px inset leaves room for the selected tile's ring.
+    /* @__PURE__ */ jsxs44("div", { className: "flex flex-col gap-3 p-0.5", children: [
+      toolbar,
+      breadcrumbs,
+      renderBody()
+    ] })
+  );
+};
+var AssetsPickerTab_default = AssetsPickerTab;
+
+// src/components/content-browser/icons/ChannelSolidPlayIcon.tsx
+import { jsx as jsx62, jsxs as jsxs45 } from "react/jsx-runtime";
+var ChannelSolidPlayIcon = ({
+  playColor = "#4B53FB",
+  baseColor = "currentColor",
+  ...props
+}) => /* @__PURE__ */ jsxs45(
+  "svg",
+  {
+    xmlns: "http://www.w3.org/2000/svg",
+    width: "23",
+    height: "23",
+    viewBox: "0 0 23 23",
+    fill: "none",
+    ...props,
+    children: [
+      /* @__PURE__ */ jsxs45("g", { clipPath: "url(#clip0_555_3719)", children: [
+        /* @__PURE__ */ jsx62(
+          "path",
+          {
+            d: "M13.0845 5.54507C14.8355 5.54506 16.2223 5.54505 17.3077 5.68681C18.4248 5.8327 19.329 6.14009 20.042 6.83274C20.755 7.5254 21.0714 8.4037 21.2217 9.48884C21.3675 10.5433 21.3675 11.8905 21.3675 13.5914V13.6959C21.3675 15.3969 21.3675 16.7441 21.2217 17.7985C21.0714 18.8837 20.755 19.762 20.042 20.4546C19.329 21.1473 18.4248 21.4547 17.3077 21.6005C16.2223 21.7423 14.8355 21.7423 13.0846 21.7423H9.16587C7.41491 21.7423 6.02798 21.7423 4.94258 21.6005C3.82552 21.4547 2.92139 21.1473 2.20836 20.4546C1.49533 19.762 1.1789 18.8837 1.02871 17.7985C0.882784 16.7441 0.882794 15.3968 0.882813 13.6959V13.5915C0.882794 11.8905 0.882784 10.5433 1.02871 9.48884C1.1789 8.4037 1.49533 7.5254 2.20836 6.83274C2.92139 6.14009 3.82552 5.8327 4.94258 5.68681C6.02799 5.54505 7.41489 5.54506 9.16585 5.54507H13.0845Z",
+            fill: baseColor
+          }
+        ),
+        /* @__PURE__ */ jsx62(
+          "path",
+          {
+            fillRule: "evenodd",
+            clipRule: "evenodd",
+            d: "M14.263 1.53664C14.635 1.16456 15.2383 1.16456 15.6104 1.53664C15.9824 1.90872 15.9824 2.51198 15.6104 2.88406L11.7993 6.69517C11.4272 7.06726 10.8239 7.06726 10.4519 6.69517L7.59351 3.83684C7.22143 3.46476 7.22143 2.8615 7.59351 2.48941C7.9656 2.11733 8.56886 2.11733 8.94095 2.48941L11.1256 4.67403L14.263 1.53664Z",
+            fill: baseColor
+          }
+        ),
+        /* @__PURE__ */ jsx62(
+          "path",
+          {
+            d: "M9.0498 11.431C9.05004 11.3046 9.08394 11.1805 9.14803 11.0715C9.21211 10.9626 9.30406 10.8726 9.41442 10.811C9.52478 10.7493 9.64957 10.7182 9.77596 10.7207C9.90236 10.7233 10.0258 10.7595 10.1336 10.8255L13.6107 12.9598C13.7143 13.0235 13.7999 13.1127 13.8593 13.2188C13.9186 13.325 13.9498 13.4446 13.9498 13.5662C13.9498 13.6879 13.9186 13.8075 13.8593 13.9136C13.7999 14.0198 13.7143 14.109 13.6107 14.1727L10.1336 16.3079C10.0256 16.3741 9.90204 16.4102 9.77549 16.4127C9.64894 16.4152 9.52401 16.3839 9.41359 16.322C9.30317 16.2601 9.21125 16.1699 9.14731 16.0607C9.08336 15.9514 9.0497 15.8271 9.0498 15.7005V11.431Z",
+            fill: playColor
+          }
+        )
+      ] }),
+      /* @__PURE__ */ jsx62("defs", { children: /* @__PURE__ */ jsx62("clipPath", { id: "clip0_555_3719", children: /* @__PURE__ */ jsx62(
+        "rect",
+        {
+          width: "22.8667",
+          height: "22.8667",
+          fill: "white",
+          transform: "translate(0.0664062 0.0667152)"
+        }
+      ) }) })
+    ]
+  }
+);
+
+// src/components/content-browser/components/AddContentModal.tsx
+import { Fragment as Fragment11, jsx as jsx63, jsxs as jsxs46 } from "react/jsx-runtime";
+var ALL_TABS = ["Assets", "Links", "Apps", "Sequences", "Layout", "Channels", "Canvas"];
+var SkeletonCard = () => /* @__PURE__ */ jsxs46("div", { className: "relative flex items-center rounded-md border overflow-hidden shadow border-[#ECEFF1] animate-pulse", children: [
+  /* @__PURE__ */ jsx63(Skeleton2, { className: "w-[110px] h-[86px] flex-shrink-0 rounded-none" }),
+  /* @__PURE__ */ jsxs46("div", { className: "pl-3 space-y-2", children: [
+    /* @__PURE__ */ jsx63(Skeleton2, { className: "h-4 w-20" }),
+    /* @__PURE__ */ jsx63(Skeleton2, { className: "h-3 w-16" })
+  ] })
+] });
+var SkeletonGrid = ({ count = 6 }) => /* @__PURE__ */ jsx63("div", { className: "grid grid-cols-1 md:grid-cols-3 lg:grid-cols-3 gap-4 py-2", children: Array.from({ length: count }).map((_, i) => /* @__PURE__ */ jsx63(SkeletonCard, {}, i)) });
+var FOCUS_RING2 = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background";
+var CARD_BASE = "relative w-full cursor-pointer flex items-center rounded-md border overflow-hidden shadow text-start transition-colors";
+var SelectionIndicator = ({ selected }) => /* @__PURE__ */ jsx63(
+  "span",
+  {
+    "aria-hidden": "true",
+    className: cn2(
+      "w-5 h-5 rounded-full flex absolute end-4 items-center justify-center",
+      selected ? "bg-primary" : "bg-white dark:bg-card border border-gray-300 dark:border-zinc-700"
+    ),
+    children: selected && /* @__PURE__ */ jsx63(Check10, { className: "w-3 h-3 text-white" })
+  }
+);
+var SelectableCard = ({
+  selected,
+  onToggle,
+  title,
+  className,
+  style,
+  children
+}) => /* @__PURE__ */ jsxs46(
+  "button",
+  {
+    type: "button",
+    "aria-pressed": selected,
+    title,
+    onClick: onToggle,
+    style,
+    className: cn2(
+      CARD_BASE,
+      FOCUS_RING2,
+      selected ? "border-primary bg-primary/5 dark:bg-primary/20" : "border-[#ECEFF1] dark:border-zinc-800 hover:border-primary/40",
+      className
+    ),
+    children: [
+      children,
+      /* @__PURE__ */ jsx63(SelectionIndicator, { selected })
+    ]
+  }
+);
+var CardText = ({ name, children }) => /* @__PURE__ */ jsxs46("span", { className: "flex-1 min-w-0 ps-3 pe-10 py-2 text-start", children: [
+  /* @__PURE__ */ jsx63("span", { dir: "auto", className: "block text-sm font-medium truncate text-left rtl:text-right", children: name }),
+  children
+] });
+var documentsImages = {
+  "application/pdf": "/pdf.svg",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "/doc.svg"
+};
+var AddContentModal = ({
+  open,
+  onClose,
+  onSelect,
+  api,
+  spaceUuid,
+  allowedTabs = ALL_TABS,
+  onUploadClick,
+  singleSelect = false,
+  emptyAction
+}) => {
+  const { t } = useNitxUiTranslation();
+  const [activeTab, setActiveTab] = useState19("Assets");
+  const [searchTerm, setSearchTerm] = useState19("");
+  const [currentPath, setCurrentPath] = useState19([
+    { id: null, label: t("addContentModal.allAssets") }
+  ]);
+  const [currentFolderId, setCurrentFolderId] = useState19(null);
+  const [assets, setAssets] = useState19([]);
+  const [folders, setFolders] = useState19([]);
+  const [layouts, setLayouts] = useState19([]);
+  const [sequences, setSequences] = useState19([]);
+  const [channels, setChannels] = useState19([]);
+  const [apps, setApps] = useState19([]);
+  const [appInstances, setAppInstances] = useState19([]);
+  const [canvasAssets, setCanvasAssets] = useState19([]);
+  const [isLoadingAssets, setIsLoadingAssets] = useState19(false);
+  const [isLoadingLayouts, setIsLoadingLayouts] = useState19(false);
+  const [isLoadingSequences, setIsLoadingSequences] = useState19(false);
+  const [isLoadingChannels, setIsLoadingChannels] = useState19(false);
+  const [isLoadingApps, setIsLoadingApps] = useState19(false);
+  const [isLoadingCanvas, setIsLoadingCanvas] = useState19(false);
+  const [loadErrors, setLoadErrors] = useState19({});
+  const [reloadKeys, setReloadKeys] = useState19({
+    assets: 0,
+    layouts: 0,
+    sequences: 0,
+    channels: 0,
+    apps: 0,
+    canvas: 0
+  });
+  const retry = (resource) => setReloadKeys((prev) => ({ ...prev, [resource]: prev[resource] + 1 }));
+  const currentCrumbRef = useRef6(null);
+  const focusCurrentCrumb = useRef6(false);
+  const [pickedAssets, setPickedAssets] = useState19([]);
+  const selectedAssets = pickedAssets.map((a) => a.uuid);
+  const setSelectedAssets = (_none) => setPickedAssets([]);
+  const [selectedLayout, setSelectedLayout] = useState19(null);
+  const [selectedSequences, setSelectedSequences] = useState19([]);
+  const [selectedChannel, setSelectedChannel] = useState19(null);
+  const [selectedAppInstances, setSelectedAppInstances] = useState19([]);
+  const [selectedCanvasAssets, setSelectedCanvasAssets] = useState19([]);
+  const effectiveTabs = ALL_TABS.filter((t2) => allowedTabs.includes(t2));
+  const firstTab = effectiveTabs[0] ?? "Assets";
+  useEffect17(() => {
+    if (!open) return;
+    setActiveTab(firstTab);
+    setSearchTerm("");
+    setCurrentPath([{ id: null, label: t("addContentModal.allAssets") }]);
+    setCurrentFolderId(null);
+    setSelectedAssets([]);
+    setSelectedLayout(null);
+    setSelectedSequences([]);
+    setSelectedChannel(null);
+    setSelectedAppInstances([]);
+    setSelectedCanvasAssets([]);
+  }, [open]);
+  const load = (resource, setLoading, fetcher, onData) => {
+    let active = true;
+    setLoading(true);
+    setLoadErrors((prev) => ({ ...prev, [resource]: false }));
+    fetcher().then((data) => {
+      if (active) onData(data);
+    }).catch((error) => {
+      console.error(error);
+      if (active) setLoadErrors((prev) => ({ ...prev, [resource]: true }));
+    }).finally(() => {
+      if (active) setLoading(false);
+    });
+    return () => {
+      active = false;
+    };
+  };
+  useEffect17(() => {
+    if (!open) return;
+    return load(
+      "assets",
+      setIsLoadingAssets,
+      () => api.fetchAssets(currentFolderId),
+      ({ assets: assets2, folders: folders2 }) => {
+        setAssets(assets2);
+        setFolders(folders2);
+      }
+    );
+  }, [open, currentFolderId, api, reloadKeys.assets]);
+  useEffect17(() => {
+    if (!open || !effectiveTabs.includes("Layout")) return;
+    return load("layouts", setIsLoadingLayouts, () => api.fetchLayouts(), setLayouts);
+  }, [open, reloadKeys.layouts]);
+  useEffect17(() => {
+    if (!open || !effectiveTabs.includes("Sequences")) return;
+    return load("sequences", setIsLoadingSequences, () => api.fetchSequences(), setSequences);
+  }, [open, reloadKeys.sequences]);
+  useEffect17(() => {
+    if (!open || !effectiveTabs.includes("Channels")) return;
+    return load("channels", setIsLoadingChannels, () => api.fetchChannels(), setChannels);
+  }, [open, reloadKeys.channels]);
+  useEffect17(() => {
+    if (!open || !effectiveTabs.includes("Apps")) return;
+    return load(
+      "apps",
+      setIsLoadingApps,
+      async () => {
+        const fetchedApps = await api.fetchApps(spaceUuid);
+        const instances = await Promise.all(
+          fetchedApps.map((app) => api.fetchAppInstances(spaceUuid, app.id))
+        );
+        return { fetchedApps, instances: instances.flat() };
+      },
+      ({ fetchedApps, instances }) => {
+        setApps(fetchedApps);
+        setAppInstances(instances);
+      }
+    );
+  }, [open, spaceUuid, reloadKeys.apps]);
+  useEffect17(() => {
+    if (!open || !effectiveTabs.includes("Canvas")) return;
+    return load("canvas", setIsLoadingCanvas, () => api.fetchCanvasAssets(), setCanvasAssets);
+  }, [open, reloadKeys.canvas]);
+  useEffect17(() => {
+    if (!focusCurrentCrumb.current) return;
+    focusCurrentCrumb.current = false;
+    currentCrumbRef.current?.focus();
+  }, [currentPath]);
+  const term = searchTerm.toLowerCase();
+  const filteredLayouts = layouts.filter((l) => l.name.toLowerCase().includes(term));
+  const filteredSequences = sequences.filter((s) => s.name.toLowerCase().includes(term));
+  const filteredChannels = channels.filter((c) => c.name.toLowerCase().includes(term));
+  const filteredLinkAssets = assets.filter(
+    (a) => a.type === "link" && a.name.toLowerCase().includes(term)
+  );
+  const filteredAppInstances = appInstances.filter(
+    (i) => (i.name || "").toLowerCase().includes(term) || (i.app_name || "").toLowerCase().includes(term)
+  );
+  const filteredCanvasAssets = canvasAssets.filter(
+    (c) => (c.name || "").toLowerCase().includes(term)
+  );
+  const formatDate = (dateString) => format(new Date(dateString), "MMM d, yyyy");
+  const handleFolderClick = (folder) => {
+    focusCurrentCrumb.current = true;
+    setCurrentPath((prev) => [...prev, { id: folder.id, label: folder.name }]);
+    setCurrentFolderId(folder.id);
+  };
+  const handlePathClick = (index) => {
+    focusCurrentCrumb.current = true;
+    const newPath = currentPath.slice(0, index + 1);
+    setCurrentPath(newPath);
+    setCurrentFolderId(newPath[newPath.length - 1].id);
+  };
+  const handleActiveTab = (tab) => {
+    setActiveTab(tab);
+    if (tab !== "Assets") {
+      setCurrentPath([{ id: null, label: t("addContentModal.allAssets") }]);
+      setCurrentFolderId(null);
+    }
+    setSelectedAssets([]);
+    setSelectedLayout(null);
+    setSelectedSequences([]);
+    setSelectedChannel(null);
+    setSelectedCanvasAssets([]);
+  };
+  const toggleAssetSelection = (asset) => {
+    setPickedAssets((prev) => togglePickedAsset(prev, asset, singleSelect));
+    setSelectedLayout(null);
+  };
+  const toggleCanvasSelection = (uuid) => {
+    setSelectedCanvasAssets((prev) => {
+      if (prev.includes(uuid)) return prev.filter((id) => id !== uuid);
+      return singleSelect ? [uuid] : [...prev, uuid];
+    });
+  };
+  const toggleLayoutSelection = (uuid) => {
+    setSelectedLayout((prev) => prev === uuid ? null : uuid);
+    setSelectedAssets([]);
+    setSelectedSequences([]);
+    setSelectedChannel(null);
+  };
+  const toggleSequenceSelection = (id) => {
+    setSelectedSequences((prev) => {
+      if (prev.includes(id)) return prev.filter((seqId) => seqId !== id);
+      return singleSelect ? [id] : [...prev, id];
+    });
+    setSelectedAssets([]);
+    setSelectedLayout(null);
+    setSelectedChannel(null);
+  };
+  const toggleChannelSelection = (id) => {
+    setSelectedChannel((prev) => prev === id ? null : id);
+    setSelectedAssets([]);
+    setSelectedLayout(null);
+    setSelectedSequences([]);
+  };
+  const handleAddContent = () => {
+    if (selectedAppInstances.length > 0) {
+      const selected = appInstances.filter(
+        (i) => selectedAppInstances.includes(i.id)
+      );
+      const items = selected.map((inst) => ({
+        type: "app",
+        screenable_type: "app",
+        screenable_id: inst.raw?.asset?.id || inst.id,
+        uuid: inst.id,
+        name: inst.name,
+        instanceId: inst.id,
+        app_id: inst.app_id,
+        app: inst.raw,
+        is_ready: true,
+        duration: { hours: "00", minutes: "01", seconds: "00" },
+        created_at: inst.raw?.created_at || (/* @__PURE__ */ new Date()).toISOString(),
+        updated_at: inst.raw?.updated_at || (/* @__PURE__ */ new Date()).toISOString()
+      }));
+      onSelect(items);
+      onClose();
+      return;
+    }
+    if (selectedCanvasAssets.length > 0) {
+      const selected = canvasAssets.filter(
+        (c) => selectedCanvasAssets.includes(c.uuid)
+      );
+      const items = selected.map((canvas) => ({
+        ...canvas,
+        screenable_type: "asset"
+      }));
+      onSelect(items);
+      onClose();
+      return;
+    }
+    if (selectedAssets.length > 0) {
+      onSelect(pickedAssets);
+    } else if (selectedLayout) {
+      const layout = layouts.find((l) => l.uuid === selectedLayout);
+      if (layout)
+        onSelect([
+          { ...layout, type: "layout", screenable_type: "layout" }
+        ]);
+    } else if (selectedSequences.length > 0) {
+      const items = sequences.filter((s) => selectedSequences.includes(s.id));
+      if (items.length > 0) {
+        onSelect(
+          items.map(
+            (sequence) => ({ ...sequence, type: "sequence", screenable_type: "sequence" })
+          )
+        );
+      }
+    } else if (selectedChannel) {
+      const channel = channels.find((c) => c.id === selectedChannel);
+      if (channel)
+        onSelect([
+          { ...channel, type: "channel", screenable_type: "channel" }
+        ]);
+    }
+    onClose();
+  };
+  const hasSelection = selectedAssets.length > 0 || selectedAppInstances.length > 0 || selectedCanvasAssets.length > 0 || !!selectedLayout || selectedSequences.length > 0 || !!selectedChannel;
+  const renderBreadcrumbs = () => /* @__PURE__ */ jsxs46("div", { className: "flex flex-wrap items-center gap-1 text-sm text-gray-600 dark:text-zinc-400 px-1", children: [
+    currentPath.length > 1 && /* @__PURE__ */ jsxs46(
+      "button",
+      {
+        type: "button",
+        onClick: () => handlePathClick(currentPath.length - 2),
+        className: cn2(
+          "me-1 flex h-7 items-center gap-1 rounded-[8px] border border-zinc-200 px-2 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-100 dark:border-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-800",
+          FOCUS_RING2
+        ),
+        children: [
+          /* @__PURE__ */ jsx63(ArrowLeft, { "aria-hidden": "true", className: "size-3.5 rtl:rotate-180" }),
+          t("addContentModal.back")
+        ]
+      }
+    ),
+    /* @__PURE__ */ jsx63(Home, { className: "size-4", "aria-hidden": "true" }),
+    currentPath.map((pathItem, index) => {
+      const isCurrent = index === currentPath.length - 1;
+      return /* @__PURE__ */ jsxs46(React33.Fragment, { children: [
+        /* @__PURE__ */ jsx63(
+          "button",
+          {
+            type: "button",
+            ref: isCurrent ? currentCrumbRef : void 0,
+            "aria-current": isCurrent ? "location" : void 0,
+            onClick: () => handlePathClick(index),
+            className: cn2(
+              "rounded-sm hover:text-blue-600 dark:hover:text-blue-400 transition-colors",
+              FOCUS_RING2,
+              isCurrent ? "text-gray-900 dark:text-zinc-100 font-medium" : "text-gray-500 dark:text-zinc-400"
+            ),
+            children: pathItem.label
+          }
+        ),
+        index < currentPath.length - 1 && /* @__PURE__ */ jsx63(
+          ChevronRight6,
+          {
+            "aria-hidden": "true",
+            className: "size-3 text-gray-400 dark:text-zinc-500 rtl:rotate-180"
+          }
+        )
+      ] }, index);
+    })
+  ] });
+  const renderEmptyState = () => /* @__PURE__ */ jsxs46("div", { className: "flex flex-col items-center justify-center gap-3 h-40 text-sm text-center", children: [
+    /* @__PURE__ */ jsx63("p", { className: "text-gray-500 dark:text-zinc-400", children: t("addContentModal.noItems") }),
+    emptyAction && /* @__PURE__ */ jsx63(Button2, { type: "button", size: "sm", variant: "outline", onClick: emptyAction.onClick, children: emptyAction.label })
+  ] });
+  const renderLoadError = (resource) => /* @__PURE__ */ jsxs46(
+    "div",
+    {
+      role: "alert",
+      className: "flex flex-col items-center justify-center gap-3 h-40 text-sm text-center",
+      children: [
+        /* @__PURE__ */ jsx63("p", { className: "text-gray-700 dark:text-zinc-300", children: t("addContentModal.loadFailed") }),
+        /* @__PURE__ */ jsx63(Button2, { type: "button", size: "sm", variant: "outline", onClick: () => retry(resource), children: t("addContentModal.retry") })
+      ]
+    }
+  );
+  const renderAssetThumbnail = (asset) => /* @__PURE__ */ jsxs46("span", { className: "block w-[110px] h-[86px] flex-shrink-0 relative", children: [
+    asset.type === "image" && /* @__PURE__ */ jsx63(
+      "img",
+      {
+        src: asset.is_ready ? asset.image?.thumbnail_path : "/clock.svg",
+        alt: "",
+        className: cn2(
+          "object-cover object-center h-full w-[110px]",
+          !asset.is_ready && "bg-amber-50 p-10"
+        )
+      }
+    ),
+    asset.type === "link" && /* @__PURE__ */ jsx63(
+      "img",
+      {
+        src: asset.is_ready ? asset.link?.thumbnail_url || "/link-fallback.svg" : "/link-fallback.svg",
+        alt: "",
+        className: "w-full object-cover inset-0 shrink-0"
+      }
+    ),
+    asset.type === "video" && /* @__PURE__ */ jsxs46(Fragment11, { children: [
+      /* @__PURE__ */ jsx63(
+        "img",
+        {
+          src: asset.is_ready ? asset.video?.thumbnail_path : "/clock.svg",
+          alt: "",
+          className: cn2(
+            "object-cover object-center h-full w-[110px]",
+            !asset.is_ready && "bg-amber-50 p-20"
+          )
+        }
+      ),
+      asset.is_ready && /* @__PURE__ */ jsx63("span", { className: "absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2", children: /* @__PURE__ */ jsx63("img", { src: "/video-play.svg", alt: "" }) })
+    ] }),
+    asset.type === "document" && /* @__PURE__ */ jsx63(
+      "img",
+      {
+        src: asset.is_ready ? documentsImages[asset.document?.mime_type ?? ""] ?? "/doc.svg" : "/clock.svg",
+        alt: "",
+        className: cn2(
+          "object-cover object-center h-full w-[110px]",
+          !asset.is_ready && "bg-amber-50"
+        )
+      }
+    )
+  ] });
+  const renderAssetCard = (asset) => /* @__PURE__ */ jsxs46(
+    SelectableCard,
+    {
+      selected: selectedAssets.includes(asset.uuid),
+      onToggle: () => toggleAssetSelection(asset),
+      title: asset.name,
+      children: [
+        renderAssetThumbnail(asset),
+        /* @__PURE__ */ jsx63(CardText, { name: asset.name, children: /* @__PURE__ */ jsxs46("span", { className: "block text-xs text-gray-600 dark:text-zinc-300", children: [
+          t("addContentModal.upload"),
+          " ",
+          formatDate(asset.created_at)
+        ] }) })
+      ]
+    },
+    asset.uuid
+  );
+  const renderLayoutCard = (layout) => /* @__PURE__ */ jsxs46(
+    SelectableCard,
+    {
+      selected: selectedLayout === layout.uuid,
+      onToggle: () => toggleLayoutSelection(layout.uuid),
+      title: layout.name,
+      children: [
+        /* @__PURE__ */ jsx63("span", { className: "w-[110px] h-[86px] flex-shrink-0 flex items-center justify-center bg-[#FEBC2E]", children: /* @__PURE__ */ jsx63(Layout, { "aria-hidden": "true", className: "fill-white text-[#FEBC2E] size-8" }) }),
+        /* @__PURE__ */ jsx63(CardText, { name: layout.name })
+      ]
+    },
+    layout.uuid
+  );
+  const renderSequenceCard = (sequence) => /* @__PURE__ */ jsxs46(
+    SelectableCard,
+    {
+      selected: selectedSequences.includes(sequence.id),
+      onToggle: () => toggleSequenceSelection(sequence.id),
+      title: sequence.name,
+      children: [
+        /* @__PURE__ */ jsx63("span", { className: "w-[110px] h-[86px] flex-shrink-0 flex items-center justify-center bg-[#00C4CC]", children: /* @__PURE__ */ jsx63(Film, { "aria-hidden": "true", className: "text-white size-8" }) }),
+        /* @__PURE__ */ jsx63(CardText, { name: sequence.name, children: /* @__PURE__ */ jsx63("span", { className: "block", children: /* @__PURE__ */ jsx63(
+          SequenceDuration,
+          {
+            seconds: sequence.total_duration,
+            className: "text-xs text-gray-600 dark:text-zinc-300"
+          }
+        ) }) })
+      ]
+    },
+    sequence.id
+  );
+  const renderChannelCard = (channel) => /* @__PURE__ */ jsxs46(
+    SelectableCard,
+    {
+      selected: selectedChannel === channel.id,
+      onToggle: () => toggleChannelSelection(channel.id),
+      title: channel.name,
+      children: [
+        /* @__PURE__ */ jsx63("span", { className: "w-[110px] h-[86px] flex-shrink-0 flex items-center justify-center bg-[#575DFC]", children: /* @__PURE__ */ jsx63(ChannelSolidPlayIcon, { baseColor: "white", playColor: "#4B53FB" }) }),
+        /* @__PURE__ */ jsx63(CardText, { name: channel.name, children: /* @__PURE__ */ jsx63("span", { className: "block text-xs text-gray-600 dark:text-zinc-300", children: channel.isPublished ? t("addContentModal.published") : t("addContentModal.draft") }) })
+      ]
+    },
+    channel.id
+  );
+  const renderGrid = (children) => /* @__PURE__ */ jsx63("div", { className: "grid grid-cols-1 md:grid-cols-3 lg:grid-cols-3 gap-4 py-2", children: children.map((child, i) => /* @__PURE__ */ jsx63(
+    "div",
+    {
+      className: "animate-in fade-in slide-in-from-bottom-4 duration-200",
+      style: { animationDelay: `${i * 30}ms` },
+      children: child
+    },
+    i
+  )) });
+  const renderTabContent = () => {
+    switch (activeTab) {
+      case "Assets":
+        return /* @__PURE__ */ jsx63(
+          AssetsPickerTab_default,
+          {
+            assets,
+            folders,
+            searchTerm,
+            isLoading: isLoadingAssets,
+            hasError: !!loadErrors.assets,
+            selected: selectedAssets,
+            onToggleAsset: toggleAssetSelection,
+            onOpenFolder: handleFolderClick,
+            breadcrumbs: renderBreadcrumbs(),
+            emptyState: renderEmptyState(),
+            errorState: renderLoadError("assets"),
+            hideLinkFilter: effectiveTabs.includes("Links")
+          }
+        );
+      case "Links":
+        if (isLoadingAssets) return /* @__PURE__ */ jsx63(SkeletonGrid, { count: 6 });
+        if (loadErrors.assets) return renderLoadError("assets");
+        return filteredLinkAssets.length > 0 ? renderGrid(filteredLinkAssets.map((a) => renderAssetCard(a))) : renderEmptyState();
+      case "Apps":
+        if (isLoadingApps) return /* @__PURE__ */ jsx63(SkeletonGrid, { count: 6 });
+        if (loadErrors.apps) return renderLoadError("apps");
+        return filteredAppInstances.length > 0 ? /* @__PURE__ */ jsxs46("div", { children: [
+          /* @__PURE__ */ jsx63("h3", { className: "text-sm font-medium text-gray-700 dark:text-zinc-300 mb-2", children: t("addContentModal.apps") }),
+          /* @__PURE__ */ jsx63("div", { className: "grid grid-cols-1 md:grid-cols-3 lg:grid-cols-3 gap-4 py-2", children: filteredAppInstances.map((inst, index) => /* @__PURE__ */ jsxs46(
+            SelectableCard,
+            {
+              selected: selectedAppInstances.includes(inst.id),
+              onToggle: () => setSelectedAppInstances(
+                (prev) => prev.includes(inst.id) ? prev.filter((id) => id !== inst.id) : [...prev, inst.id]
+              ),
+              title: inst.name,
+              className: "animate-in fade-in slide-in-from-bottom-4 duration-200",
+              style: { animationDelay: `${index * 30}ms` },
+              children: [
+                /* @__PURE__ */ jsx63("span", { className: "w-[86px] h-[86px] flex-shrink-0 flex items-center justify-center bg-gray-50 dark:bg-card", children: inst.app_icon_url ? /* @__PURE__ */ jsx63("img", { src: inst.app_icon_url, alt: "", className: "w-10 h-10" }) : /* @__PURE__ */ jsx63(
+                  "span",
+                  {
+                    "aria-hidden": "true",
+                    className: "w-10 h-10 rounded bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 flex items-center justify-center text-sm font-semibold",
+                    children: (inst.app_name || "A").charAt(0)
+                  }
+                ) }),
+                /* @__PURE__ */ jsx63(CardText, { name: inst.name, children: /* @__PURE__ */ jsx63("span", { dir: "auto", className: "block text-xs text-gray-600 dark:text-zinc-300 truncate text-left rtl:text-right", children: inst.app_name }) })
+              ]
+            },
+            inst.id
+          )) })
+        ] }) : renderEmptyState();
+      case "Sequences":
+        if (isLoadingSequences) return /* @__PURE__ */ jsx63(SkeletonGrid, { count: 6 });
+        if (loadErrors.sequences) return renderLoadError("sequences");
+        return filteredSequences.length > 0 ? renderGrid(filteredSequences.map((s) => renderSequenceCard(s))) : renderEmptyState();
+      case "Channels":
+        if (isLoadingChannels) return /* @__PURE__ */ jsx63(SkeletonGrid, { count: 6 });
+        if (loadErrors.channels) return renderLoadError("channels");
+        return filteredChannels.length > 0 ? renderGrid(filteredChannels.map((c) => renderChannelCard(c))) : renderEmptyState();
+      case "Layout":
+        if (isLoadingLayouts) return /* @__PURE__ */ jsx63(SkeletonGrid, { count: 6 });
+        if (loadErrors.layouts) return renderLoadError("layouts");
+        return filteredLayouts.length > 0 ? renderGrid(filteredLayouts.map((l) => renderLayoutCard(l))) : renderEmptyState();
+      case "Canvas":
+        if (isLoadingCanvas) return /* @__PURE__ */ jsx63(SkeletonGrid, { count: 6 });
+        if (loadErrors.canvas) return renderLoadError("canvas");
+        return filteredCanvasAssets.length > 0 ? /* @__PURE__ */ jsxs46("div", { children: [
+          /* @__PURE__ */ jsx63("h3", { className: "text-sm font-medium text-gray-700 dark:text-zinc-300 mb-2", children: t("addContentModal.canvas") }),
+          /* @__PURE__ */ jsx63("div", { className: "grid grid-cols-1 md:grid-cols-3 lg:grid-cols-3 gap-4 py-2", children: filteredCanvasAssets.map((canvas, index) => /* @__PURE__ */ jsxs46(
+            SelectableCard,
+            {
+              selected: selectedCanvasAssets.includes(canvas.uuid),
+              onToggle: () => toggleCanvasSelection(canvas.uuid),
+              title: canvas.name,
+              className: "animate-in fade-in slide-in-from-bottom-4 duration-200",
+              style: { animationDelay: `${index * 30}ms` },
+              children: [
+                /* @__PURE__ */ jsx63("span", { className: "w-[110px] h-[86px] flex-shrink-0 flex items-center justify-center bg-[#7C3AED]", children: /* @__PURE__ */ jsx63(Monitor, { "aria-hidden": "true", className: "text-white size-8" }) }),
+                /* @__PURE__ */ jsx63(CardText, { name: canvas.name, children: /* @__PURE__ */ jsxs46("span", { className: "block text-xs text-gray-600 dark:text-zinc-300", children: [
+                  t("addContentModal.upload"),
+                  " ",
+                  format(new Date(canvas.created_at), "MMM d, yyyy")
+                ] }) })
+              ]
+            },
+            canvas.uuid
+          )) })
+        ] }) : renderEmptyState();
+      default:
+        return null;
+    }
+  };
+  const tabConfig = {
+    Assets: { label: t("addContentModal.assets"), icon: FolderOpen },
+    Links: { label: t("addContentModal.links"), icon: Link3 },
+    Apps: { label: t("addContentModal.apps"), icon: Grid2X2Plus },
+    Sequences: { label: t("addContentModal.sequences"), icon: TvMinimalPlay },
+    Channels: { label: t("addContentModal.channels"), icon: Tv },
+    Layout: { label: t("addContentModal.layout"), icon: Grid2x2 },
+    Canvas: { label: t("addContentModal.canvas"), icon: Monitor }
+  };
+  return /* @__PURE__ */ jsx63(DrawerDialog, { size: "2xl", open, onClose, children: /* @__PURE__ */ jsxs46("div", { className: "flex flex-col h-[90vh]", children: [
+    /* @__PURE__ */ jsx63("div", { className: "px-3 lg:px-5 -mt-5 flex-shrink-0", children: /* @__PURE__ */ jsx63("p", { className: "font-semibold text-start", children: t("addContentModal.title") }) }),
+    /* @__PURE__ */ jsx63("div", { className: "w-full px-3 lg:px-5 flex-shrink-0 mt-5", children: /* @__PURE__ */ jsx63("div", { className: "flex border-b dark:border-zinc-800 w-full overflow-x-auto", children: effectiveTabs.map((tabId) => {
+      const { label, icon: Icon2 } = tabConfig[tabId];
+      return /* @__PURE__ */ jsxs46(
+        Button2,
+        {
+          size: "sm",
+          variant: "ghost",
+          className: cn2(
+            "rounded-none font-light gap-2",
+            activeTab === tabId ? "border-b-2 border-b-black text-black dark:border-b-white dark:text-white" : "text-gray-700 dark:text-zinc-300"
+          ),
+          onClick: () => handleActiveTab(tabId),
+          children: [
+            /* @__PURE__ */ jsx63(Icon2, { className: "stroke-[1.8]" }),
+            label
+          ]
+        },
+        tabId
+      );
+    }) }) }),
+    /* @__PURE__ */ jsxs46("div", { className: "px-3 lg:px-5 flex flex-col gap-3 flex-1 min-h-0", children: [
+      /* @__PURE__ */ jsxs46("div", { className: "flex gap-3 items-center flex-shrink-0 pt-5", children: [
+        /* @__PURE__ */ jsx63(search_input_default, { onChange: (e) => setSearchTerm(e.target.value) }),
+        onUploadClick && /* @__PURE__ */ jsxs46(
+          Button2,
+          {
+            type: "button",
+            size: "lg",
+            onClick: onUploadClick,
+            className: "shrink-0",
+            children: [
+              /* @__PURE__ */ jsx63("span", { className: "w-5 h-5 me-2 flex items-center justify-center border-[1px] border-gray-200 dark:border-zinc-700 rounded-[4px]", children: /* @__PURE__ */ jsx63(Plus, { className: "stroke-[1.8]" }) }),
+              t("addContentModal.upload")
+            ]
+          }
+        )
+      ] }),
+      /* @__PURE__ */ jsx63("div", { className: "flex-1 overflow-y-auto min-h-0 -mx-1 px-1", children: renderTabContent() }),
+      /* @__PURE__ */ jsxs46("div", { className: "flex justify-between items-center gap-4 py-5 flex-shrink-0 border-t dark:border-zinc-800", children: [
+        /* @__PURE__ */ jsxs46("div", { className: "text-sm text-gray-600 dark:text-zinc-400 text-start", children: [
+          selectedAssets.length > 0 && /* @__PURE__ */ jsxs46("span", { children: [
+            selectedAssets.length,
+            " ",
+            selectedAssets.length > 1 ? t("addContentModal.assetsSelectedPlural") : t("addContentModal.assetsSelected")
+          ] }),
+          selectedAppInstances.length > 0 && /* @__PURE__ */ jsxs46("span", { children: [
+            selectedAppInstances.length,
+            " ",
+            selectedAppInstances.length > 1 ? t("addContentModal.appsSelectedPlural") : t("addContentModal.appsSelected")
+          ] }),
+          selectedCanvasAssets.length > 0 && /* @__PURE__ */ jsxs46("span", { children: [
+            selectedCanvasAssets.length,
+            " ",
+            selectedCanvasAssets.length > 1 ? t("addContentModal.canvasSelectedPlural") : t("addContentModal.canvasSelected")
+          ] }),
+          selectedLayout && /* @__PURE__ */ jsx63("span", { children: t("addContentModal.layoutSelected") }),
+          selectedSequences.length > 0 && /* @__PURE__ */ jsx63("span", { children: t("addContentModal.sequenceSelected") }),
+          selectedChannel && /* @__PURE__ */ jsx63("span", { children: t("addContentModal.channelSelected") })
+        ] }),
+        /* @__PURE__ */ jsxs46("div", { className: "flex gap-4", children: [
+          /* @__PURE__ */ jsx63(
+            Button2,
+            {
+              variant: "outline",
+              className: "shadow-none",
+              onClick: () => {
+                setSelectedAssets([]);
+                setSelectedAppInstances([]);
+                setSelectedCanvasAssets([]);
+                setSelectedLayout(null);
+                setSelectedSequences([]);
+                setSelectedChannel(null);
+                onClose();
+              },
+              children: t("addContentModal.cancel")
+            }
+          ),
+          /* @__PURE__ */ jsx63(
+            Button2,
+            {
+              type: "button",
+              disabled: !hasSelection,
+              onClick: handleAddContent,
+              className: "disabled:cursor-not-allowed",
+              children: `${t("addContentModal.add")}${selectedAssets.length > 1 ? ` (${selectedAssets.length})` : ""}`
+            }
+          )
+        ] })
+      ] })
+    ] })
+  ] }) });
+};
+var AddContentModal_default = AddContentModal;
+
+// src/components/content-browser/components/UploadModal.tsx
+import { useEffect as useEffect18, useState as useState20 } from "react";
+import Uppy from "@uppy/core";
+import Tus from "@uppy/tus";
+import Dashboard from "@uppy/react/dashboard";
+import Dropbox from "@uppy/dropbox";
+import GoogleDrive from "@uppy/google-drive";
+import { toast as toast7 } from "sonner";
+import { jsx as jsx64 } from "react/jsx-runtime";
+function createUppy(uploadEndpoint, accessToken, spaceUuid, currentFolderUuid, companionUrl, onComplete, onCloseModal, translations) {
+  return new Uppy({
+    autoProceed: true,
+    allowMultipleUploadBatches: true,
+    restrictions: {
+      maxFileSize: 1 * 1024 * 1024 * 1024,
+      allowedFileTypes: [
+        "image/png",
+        "image/jpeg",
+        "image/jpg",
+        "image/gif",
+        "video/mp4",
+        "video/quicktime",
+        "application/pdf",
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+      ]
+    }
+  }).use(Dropbox, { companionUrl }).use(GoogleDrive, { companionUrl }).use(Tus, {
+    endpoint: uploadEndpoint,
+    chunkSize: 5 * 1024 * 1024,
+    headers: {
+      authorization: `Bearer ${accessToken}`,
+      "X-Space-Uuid": spaceUuid,
+      "X-Folder-Uuid": currentFolderUuid
+    },
+    removeFingerprintOnSuccess: true,
+    retryDelays: [0, 1e3, 3e3, 5e3],
+    allowedMetaFields: true
+  }).on("upload-success", (file) => {
+    toast7.success(`${file?.name || "File"} ${translations.fileUploadedSuccessfully}`);
+  }).on("complete", (result2) => {
+    if ((result2.successful || []).length > 0) {
+      toast7.loading(translations.processingUploads, {
+        id: "upload-processing",
+        description: translations.filesWillAppear
+      });
+    }
+    onComplete();
+    onCloseModal();
+    setTimeout(() => toast7.dismiss("upload-processing"), 2e3);
+  }).on("error", (error) => {
+    if (isPermissionDenied(error)) {
+      toast7.error(translations.noUploadPermission, { id: "upload-permission-denied" });
+      return;
+    }
+    toast7.error(translations.uploadFailed, {
+      description: error?.message || translations.pleaseTryAgain
+    });
+  });
+}
+var UploadModal = ({
+  open,
+  onClose,
+  uploadEndpoint,
+  accessToken,
+  spaceUuid,
+  currentFolderUuid,
+  companionUrl = "http://localhost:3020",
+  onUploadComplete
+}) => {
+  const { t } = useNitxUiTranslation();
+  const [uppy, setUppy] = useState20(null);
+  useEffect18(() => {
+    if (!open && uppy) {
+      try {
+        uppy.clear();
+      } catch {
+      }
+      try {
+        uppy.close?.();
+      } catch {
+      }
+      uppy.cancelAll();
+      setUppy(null);
+    }
+  }, [open, uppy]);
+  useEffect18(() => {
+    if (!open) return;
+    setUppy(
+      createUppy(
+        uploadEndpoint,
+        accessToken,
+        spaceUuid,
+        currentFolderUuid || "root",
+        companionUrl,
+        () => onUploadComplete?.(),
+        onClose,
+        {
+          fileUploadedSuccessfully: t("uploadModal.fileUploadedSuccessfully"),
+          processingUploads: t("uploadModal.processingUploads"),
+          filesWillAppear: t("uploadModal.filesWillAppear"),
+          uploadFailed: t("uploadModal.uploadFailed"),
+          pleaseTryAgain: t("uploadModal.pleaseTryAgain"),
+          noUploadPermission: t("permissionErrors.upload")
+        }
+      )
+    );
+  }, [open, uploadEndpoint, accessToken, spaceUuid, currentFolderUuid, companionUrl]);
+  return /* @__PURE__ */ jsx64(DrawerDialog, { size: "lg", open, onClose, title: t("uploadModal.title"), children: /* @__PURE__ */ jsx64("div", { className: "w-full h-full flex flex-col gap-3 lg:gap-5 relative overflow-hidden", children: /* @__PURE__ */ jsx64("div", { className: "p-3 !pt-2 lg:p-7 flex flex-col gap-3 lg:gap-5", children: uppy && /* @__PURE__ */ jsx64(Dashboard, { uppy, proudlyDisplayPoweredByUppy: false }) }) }) });
+};
+var UploadModal_default = UploadModal;
+
+// src/components/content-browser/lib/create-api.ts
+var createContentBrowserApi = (client) => ({
+  fetchAssets: async (folderId) => {
+    const params = folderId ? { folder_uuid: folderId } : {};
+    const { data } = await client.get("/api/assets-and-folders", { params });
+    return {
+      assets: data.data?.assets ?? [],
+      // The id is always the folder's uuid (see withFolderUuidId).
+      folders: (data.data?.folders ?? []).map(withFolderUuidId)
+    };
+  },
+  fetchLayouts: async () => {
+    const { data } = await client.get("/api/layouts");
+    return data.data ?? [];
+  },
+  fetchSequences: async () => {
+    const { data } = await client.get("/api/sequences");
+    return data.data ?? [];
+  },
+  fetchChannels: async () => {
+    const { data } = await client.get("/api/channels");
+    return data.data ?? [];
+  },
+  fetchApps: async (spaceUuid) => {
+    const { data } = await client.get("/api/apps", {
+      headers: { "X-Space-Uuid": spaceUuid }
+    });
+    return data.data ?? [];
+  },
+  fetchAppInstances: async (spaceUuid, appId) => {
+    const { data } = await client.get(`/api/apps/${appId}`, {
+      headers: { "X-Space-Uuid": spaceUuid }
+    });
+    return data.data ?? [];
+  },
+  fetchCanvasAssets: async () => {
+    const { data } = await client.get("/api/canvases");
+    const canvases = data.data ?? [];
+    return canvases.map((canvas) => ({
+      ...canvas,
+      type: "canvas",
+      is_ready: true
+    }));
+  }
+});
 
 // src/components/assets/lib/create-asset-uploader.ts
 import Uppy2 from "@uppy/core";
@@ -10985,7 +12704,8 @@ function createAssetUploader({
   spaceUuid,
   uploadEndpoint,
   maxFileSize,
-  allowedFileTypes
+  allowedFileTypes,
+  inlineQueue = false
 }) {
   return new Uppy2({
     autoProceed: true,
@@ -11006,19 +12726,27 @@ function createAssetUploader({
     retryDelays: [0, 1e3, 3e3, 5e3],
     allowedMetaFields: true
   }).on("upload-success", (file) => {
+    if (inlineQueue) return;
     toast8.success(
       `${file?.name ?? "File"} ${messages.fileUploadedSuccessfully}`
     );
   }).on("complete", (result2) => {
-    if ((result2.successful ?? []).length > 0) {
+    const uploaded = (result2.successful ?? []).length;
+    const failed = (result2.failed ?? []).length;
+    if (uploaded > 0) {
       toast8.loading(messages.processingUploads, {
         id: "upload-processing",
         description: messages.filesWillAppear
       });
+      window.setTimeout(() => toast8.dismiss("upload-processing"), 2e3);
+    }
+    if (inlineQueue) {
+      if (uploaded > 0) onUploadComplete();
+      if (failed === 0 && uploaded > 0) onClose();
+      return;
     }
     onUploadComplete();
     onClose();
-    window.setTimeout(() => toast8.dismiss("upload-processing"), 2e3);
   }).on("error", (error) => {
     if (isPermissionDenied(error)) {
       toast8.error(messages.noUploadPermission ?? messages.uploadFailed, {
@@ -11026,6 +12754,7 @@ function createAssetUploader({
       });
       return;
     }
+    if (inlineQueue) return;
     toast8.error(messages.uploadFailed, {
       description: error.message || messages.pleaseTryAgain
     });
@@ -11283,7 +13012,7 @@ function useMoveFolderMutation(folderId) {
 }
 
 // src/components/assets/hooks/use-lazy-loading.ts
-import { useState as useState17, useEffect as useEffect16, useRef as useRef5, useCallback as useCallback4, useMemo as useMemo10 } from "react";
+import { useState as useState21, useEffect as useEffect19, useRef as useRef7, useCallback as useCallback6, useMemo as useMemo12 } from "react";
 function useLazyLoading(items, options = {}) {
   const {
     itemsPerBatch = 12,
@@ -11291,18 +13020,18 @@ function useLazyLoading(items, options = {}) {
     rootMargin = "100px",
     threshold = 0.1
   } = options;
-  const [visibleCount, setVisibleCount] = useState17(itemsPerBatch);
-  const [loadingMore, setLoadingMore] = useState17(false);
-  const observerRef = useRef5(null);
-  const visibleItems = useMemo10(() => {
+  const [visibleCount, setVisibleCount] = useState21(itemsPerBatch);
+  const [loadingMore, setLoadingMore] = useState21(false);
+  const observerRef = useRef7(null);
+  const visibleItems = useMemo12(() => {
     return items.slice(0, visibleCount);
   }, [items, visibleCount]);
   const hasMore = visibleCount < items.length;
-  useEffect16(() => {
+  useEffect19(() => {
     setVisibleCount(itemsPerBatch);
     setLoadingMore(false);
   }, [items, itemsPerBatch]);
-  const loadMore = useCallback4(() => {
+  const loadMore = useCallback6(() => {
     if (loadingMore || !hasMore) return;
     setLoadingMore(true);
     setTimeout(() => {
@@ -11310,11 +13039,11 @@ function useLazyLoading(items, options = {}) {
       setLoadingMore(false);
     }, 100);
   }, [itemsPerBatch, loadingMore, hasMore, items.length]);
-  const reset = useCallback4(() => {
+  const reset = useCallback6(() => {
     setVisibleCount(itemsPerBatch);
     setLoadingMore(false);
   }, [itemsPerBatch]);
-  useEffect16(() => {
+  useEffect19(() => {
     const observer = new IntersectionObserver(
       (entries) => {
         const [entry] = entries;
@@ -11348,13 +13077,13 @@ function useLazyLoading(items, options = {}) {
 }
 
 // src/components/assets/components/AssetsBrowser.tsx
-import React45, { useEffect as useEffect23, useState as useState27 } from "react";
+import React47, { useEffect as useEffect23, useState as useState29 } from "react";
 import { toast as toast11 } from "sonner";
 import { useQueryClient as useQueryClient4 } from "@tanstack/react-query";
 
 // src/components/ui/tab-bar.tsx
-import * as React29 from "react";
-import { jsx as jsx60, jsxs as jsxs44 } from "react/jsx-runtime";
+import * as React34 from "react";
+import { jsx as jsx65, jsxs as jsxs47 } from "react/jsx-runtime";
 var ICON_SIZE = {
   sm: "w-3.5 h-3.5",
   default: "w-4 h-4 sm:w-[1.125rem] sm:h-[1.125rem]",
@@ -11393,8 +13122,8 @@ function TabBar({
   className
 }) {
   const tabList = items ?? tabs ?? [];
-  const trackRef = React29.useRef(null);
-  const [internalActiveTab, setInternalActiveTab] = React29.useState(
+  const trackRef = React34.useRef(null);
+  const [internalActiveTab, setInternalActiveTab] = React34.useState(
     () => defaultActiveTab ?? (tabList.length ? resolveId(tabList[0], 0) : "")
   );
   const isActive = (tab, index) => {
@@ -11455,8 +13184,8 @@ function TabBar({
   const renderIcon = (icon, active) => {
     if (!icon) return null;
     const colour = active ? activeIconColor : "text-gray-400 dark:text-zinc-500";
-    if (React29.isValidElement(icon)) {
-      return /* @__PURE__ */ jsx60(
+    if (React34.isValidElement(icon)) {
+      return /* @__PURE__ */ jsx65(
         "span",
         {
           className: cn("flex-shrink-0 transition-colors", colour),
@@ -11467,7 +13196,7 @@ function TabBar({
     }
     if (typeof icon === "function") {
       const Icon2 = icon;
-      return /* @__PURE__ */ jsx60(
+      return /* @__PURE__ */ jsx65(
         Icon2,
         {
           className: cn(
@@ -11483,7 +13212,7 @@ function TabBar({
   };
   const renderBadge = (tab, active) => {
     if (tab.badge === void 0) return null;
-    return /* @__PURE__ */ jsx60(
+    return /* @__PURE__ */ jsx65(
       "span",
       {
         className: cn(
@@ -11511,7 +13240,7 @@ function TabBar({
       onClick: () => selectTab(tab, index)
     };
     if (variant === "rounded") {
-      return /* @__PURE__ */ jsxs44(
+      return /* @__PURE__ */ jsxs47(
         "button",
         {
           ...shared,
@@ -11528,13 +13257,13 @@ function TabBar({
           ),
           children: [
             renderIcon(tab.icon, active),
-            content && /* @__PURE__ */ jsx60("span", { children: content }),
+            content && /* @__PURE__ */ jsx65("span", { children: content }),
             renderBadge(tab, active)
           ]
         }
       );
     }
-    return /* @__PURE__ */ jsxs44(
+    return /* @__PURE__ */ jsxs47(
       "button",
       {
         ...shared,
@@ -11550,7 +13279,7 @@ function TabBar({
         ),
         children: [
           renderIcon(tab.icon, active),
-          content && /* @__PURE__ */ jsx60("span", { children: content }),
+          content && /* @__PURE__ */ jsx65("span", { children: content }),
           renderBadge(tab, active)
         ]
       }
@@ -11559,7 +13288,7 @@ function TabBar({
   const tabButtons = tabList.map(renderTab);
   const trackScroll = "overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]";
   if (variant === "rounded") {
-    return /* @__PURE__ */ jsx60(
+    return /* @__PURE__ */ jsx65(
       "div",
       {
         ref: trackRef,
@@ -11579,7 +13308,7 @@ function TabBar({
     );
   }
   const trailing = action ?? rightElement;
-  return /* @__PURE__ */ jsx60(
+  return /* @__PURE__ */ jsx65(
     "div",
     {
       className: cn(
@@ -11587,7 +13316,7 @@ function TabBar({
         sticky && "sticky top-[var(--nitx-top-inset,0px)] z-30",
         className
       ),
-      children: /* @__PURE__ */ jsxs44(
+      children: /* @__PURE__ */ jsxs47(
         "div",
         {
           className: cn(
@@ -11595,7 +13324,7 @@ function TabBar({
             (trailing || fullWidth) && "w-full justify-between"
           ),
           children: [
-            /* @__PURE__ */ jsx60(
+            /* @__PURE__ */ jsx65(
               "div",
               {
                 ref: trackRef,
@@ -11611,7 +13340,7 @@ function TabBar({
                 children: tabButtons
               }
             ),
-            trailing && /* @__PURE__ */ jsx60("div", { className: "flex shrink-0 items-center py-2", children: trailing })
+            trailing && /* @__PURE__ */ jsx65("div", { className: "flex shrink-0 items-center py-2", children: trailing })
           ]
         }
       )
@@ -11621,7 +13350,7 @@ function TabBar({
 var CustomTabbar = TabBar;
 
 // src/components/assets/components/CustomTabbar.tsx
-import { jsx as jsx61 } from "react/jsx-runtime";
+import { jsx as jsx66 } from "react/jsx-runtime";
 var CustomTabbar2 = ({
   tabs,
   activeTab,
@@ -11629,7 +13358,7 @@ var CustomTabbar2 = ({
   className,
   sticky = true,
   ariaLabel
-}) => /* @__PURE__ */ jsx61(
+}) => /* @__PURE__ */ jsx66(
   TabBar,
   {
     items: tabs,
@@ -11643,8 +13372,8 @@ var CustomTabbar2 = ({
 var CustomTabbar_default = CustomTabbar2;
 
 // src/components/assets/components/AssetsTabbar.tsx
-import { jsx as jsx62, jsxs as jsxs45 } from "react/jsx-runtime";
-var AllIcon = /* @__PURE__ */ jsxs45(
+import { jsx as jsx67, jsxs as jsxs48 } from "react/jsx-runtime";
+var AllIcon = /* @__PURE__ */ jsxs48(
   "svg",
   {
     width: "16",
@@ -11655,22 +13384,22 @@ var AllIcon = /* @__PURE__ */ jsxs45(
     className: "w-4 h-4 sm:w-[19px] sm:h-5",
     xmlns: "http://www.w3.org/2000/svg",
     children: [
-      /* @__PURE__ */ jsx62(
+      /* @__PURE__ */ jsx67(
         "path",
         {
           d: "M1.58337 11.9017C1.58337 8.91613 1.58337 7.42335 2.51087 6.49585C3.43836 5.56836 4.93115 5.56836 7.91671 5.56836H11.0834C14.0689 5.56836 15.5617 5.56836 16.4892 6.49585C17.4167 7.42335 17.4167 8.91613 17.4167 11.9017C17.4167 14.8873 17.4167 16.38 16.4892 17.3075C15.5617 18.235 14.0689 18.235 11.0834 18.235H7.91671C4.93115 18.235 3.43836 18.235 2.51087 17.3075C1.58337 16.38 1.58337 14.8873 1.58337 11.9017Z",
           strokeWidth: "1.2"
         }
       ),
-      /* @__PURE__ */ jsx62(
+      /* @__PURE__ */ jsx67(
         "path",
         {
           d: "M3.16665 6.36003L3.15698 5.56836C3.24599 4.8313 3.43181 4.32195 3.81976 3.93536C4.56436 3.19336 5.76277 3.19336 8.1596 3.19336H10.7018C13.0987 3.19336 14.2971 3.19336 15.0417 3.93536C15.4296 4.32195 15.6154 4.8313 15.7044 5.56836V6.36003",
           strokeWidth: "1.2"
         }
       ),
-      /* @__PURE__ */ jsx62("circle", { cx: "13.8541", cy: "9.13086", r: "1.1875", strokeWidth: "1.2" }),
-      /* @__PURE__ */ jsx62(
+      /* @__PURE__ */ jsx67("circle", { cx: "13.8541", cy: "9.13086", r: "1.1875", strokeWidth: "1.2" }),
+      /* @__PURE__ */ jsx67(
         "path",
         {
           d: "M1.58337 12.2976L2.97005 11.0843C3.69147 10.4531 4.77876 10.4893 5.45659 11.1671L8.85262 14.5631C9.39668 15.1072 10.2531 15.1814 10.8826 14.739L11.1187 14.5731C12.0245 13.9364 13.2501 14.0102 14.0731 14.7509L16.625 17.0476",
@@ -11681,7 +13410,7 @@ var AllIcon = /* @__PURE__ */ jsxs45(
     ]
   }
 );
-var MediaIcon = /* @__PURE__ */ jsxs45(
+var MediaIcon = /* @__PURE__ */ jsxs48(
   "svg",
   {
     xmlns: "http://www.w3.org/2000/svg",
@@ -11691,8 +13420,8 @@ var MediaIcon = /* @__PURE__ */ jsxs45(
     fill: "none",
     className: "w-4 h-4 sm:w-[19px] sm:h-[19px]",
     children: [
-      /* @__PURE__ */ jsxs45("g", { clipPath: "url(#clip_nitxui_assets_media)", children: [
-        /* @__PURE__ */ jsx62(
+      /* @__PURE__ */ jsxs48("g", { clipPath: "url(#clip_nitxui_assets_media)", children: [
+        /* @__PURE__ */ jsx67(
           "path",
           {
             d: "M1.58337 9.49992C1.58337 5.76797 1.58337 3.90199 2.74274 2.74262C3.90211 1.58325 5.76809 1.58325 9.50004 1.58325C13.232 1.58325 15.098 1.58325 16.2573 2.74262C17.4167 3.90199 17.4167 5.76797 17.4167 9.49992C17.4167 13.2319 17.4167 15.0978 16.2573 16.2572C15.098 17.4166 13.232 17.4166 9.50004 17.4166C5.76809 17.4166 3.90211 17.4166 2.74274 16.2572C1.58337 15.0978 1.58337 13.2319 1.58337 9.49992Z",
@@ -11700,7 +13429,7 @@ var MediaIcon = /* @__PURE__ */ jsxs45(
             strokeWidth: "1.2"
           }
         ),
-        /* @__PURE__ */ jsx62(
+        /* @__PURE__ */ jsx67(
           "circle",
           {
             cx: "12.6667",
@@ -11710,7 +13439,7 @@ var MediaIcon = /* @__PURE__ */ jsxs45(
             strokeWidth: "1.2"
           }
         ),
-        /* @__PURE__ */ jsx62(
+        /* @__PURE__ */ jsx67(
           "path",
           {
             d: "M3.95837 10.5348L4.60003 9.93885C5.33317 9.2579 6.47841 9.29612 7.16453 10.0244L9.26045 12.2493C9.68652 12.7015 10.384 12.7625 10.882 12.3909C11.5997 11.8556 12.599 11.9164 13.2464 12.5349L15.0417 14.2501",
@@ -11720,11 +13449,11 @@ var MediaIcon = /* @__PURE__ */ jsxs45(
           }
         )
       ] }),
-      /* @__PURE__ */ jsx62("defs", { children: /* @__PURE__ */ jsx62("clipPath", { id: "clip_nitxui_assets_media", children: /* @__PURE__ */ jsx62("rect", { width: "19", height: "19", fill: "white" }) }) })
+      /* @__PURE__ */ jsx67("defs", { children: /* @__PURE__ */ jsx67("clipPath", { id: "clip_nitxui_assets_media", children: /* @__PURE__ */ jsx67("rect", { width: "19", height: "19", fill: "white" }) }) })
     ]
   }
 );
-var DocumentIcon = /* @__PURE__ */ jsxs45(
+var DocumentIcon = /* @__PURE__ */ jsxs48(
   "svg",
   {
     xmlns: "http://www.w3.org/2000/svg",
@@ -11734,7 +13463,7 @@ var DocumentIcon = /* @__PURE__ */ jsxs45(
     fill: "none",
     className: "w-4 h-4 sm:w-[19px] sm:h-[19px]",
     children: [
-      /* @__PURE__ */ jsx62(
+      /* @__PURE__ */ jsx67(
         "path",
         {
           d: "M7.16699 14.1667H13.8337",
@@ -11744,7 +13473,7 @@ var DocumentIcon = /* @__PURE__ */ jsxs45(
           strokeLinejoin: "round"
         }
       ),
-      /* @__PURE__ */ jsx62(
+      /* @__PURE__ */ jsx67(
         "path",
         {
           d: "M7.16699 10.8333H10.5003",
@@ -11754,7 +13483,7 @@ var DocumentIcon = /* @__PURE__ */ jsxs45(
           strokeLinejoin: "round"
         }
       ),
-      /* @__PURE__ */ jsx62(
+      /* @__PURE__ */ jsx67(
         "path",
         {
           d: "M11.333 2.08333V2.5C11.333 4.85702 11.333 6.03553 12.0653 6.76776C12.7975 7.5 13.976 7.5 16.333 7.5H16.7497M17.1663 8.88075V11.6667C17.1663 14.8093 17.1663 16.3807 16.19 17.357C15.2138 18.3333 13.6423 18.3333 10.4997 18.3333C7.35697 18.3333 5.78563 18.3333 4.80932 17.357C3.83301 16.3807 3.83301 14.8093 3.83301 11.6667V7.87986C3.83301 5.17568 3.83301 3.82359 4.5714 2.90777C4.72057 2.72276 4.8891 2.55423 5.07412 2.40506C5.98993 1.66666 7.34202 1.66666 10.0462 1.66666C10.6342 1.66666 10.9281 1.66666 11.1973 1.76167C11.2533 1.78143 11.3082 1.80416 11.3618 1.82979C11.6193 1.95296 11.8272 2.16083 12.2429 2.57656L16.19 6.52369C16.6718 7.00541 16.9126 7.24626 17.0395 7.55255C17.1663 7.85883 17.1663 8.19946 17.1663 8.88075Z",
@@ -11767,7 +13496,7 @@ var DocumentIcon = /* @__PURE__ */ jsxs45(
     ]
   }
 );
-var LinkIcon = /* @__PURE__ */ jsxs45(
+var LinkIcon = /* @__PURE__ */ jsxs48(
   "svg",
   {
     xmlns: "http://www.w3.org/2000/svg",
@@ -11777,7 +13506,7 @@ var LinkIcon = /* @__PURE__ */ jsxs45(
     fill: "none",
     className: "w-4 h-4 sm:w-[19px] sm:h-[19px]",
     children: [
-      /* @__PURE__ */ jsx62(
+      /* @__PURE__ */ jsx67(
         "path",
         {
           d: "M7.61982 8.90917L7.79225 8.73675C9.44116 7.08777 12.1147 7.08777 13.7636 8.73675C15.4126 10.3857 15.4126 13.0592 13.7636 14.7081L11.3751 17.0966C9.72616 18.7456 7.05265 18.7456 5.4037 17.0966C3.75476 15.4477 3.75476 12.7742 5.4037 11.1253L5.79066 10.7383",
@@ -11786,7 +13515,7 @@ var LinkIcon = /* @__PURE__ */ jsxs45(
           strokeLinecap: "round"
         }
       ),
-      /* @__PURE__ */ jsx62(
+      /* @__PURE__ */ jsx67(
         "path",
         {
           d: "M14.2097 9.26167L14.5966 8.87475C16.2456 7.22579 16.2456 4.55233 14.5966 2.90338C12.9477 1.25444 10.2742 1.25444 8.62525 2.90338L6.23671 5.29193C4.58776 6.94087 4.58776 9.61434 6.23671 11.2633C7.88566 12.9123 10.5592 12.9123 12.2081 11.2633L12.3805 11.0908",
@@ -11819,7 +13548,7 @@ var AssetsTabbar = ({ className, sticky = true }) => {
       }
     ] : []
   ];
-  return /* @__PURE__ */ jsx62(
+  return /* @__PURE__ */ jsx67(
     CustomTabbar_default,
     {
       tabs,
@@ -11834,12 +13563,12 @@ var AssetsTabbar = ({ className, sticky = true }) => {
 var AssetsTabbar_default = AssetsTabbar;
 
 // src/components/assets/components/AssetsHeader.tsx
-import { useState as useState19 } from "react";
+import { useState as useState23 } from "react";
 import {
-  AlignJustify,
-  Check as Check8,
-  ChevronDown as ChevronDown5,
-  LayoutGrid,
+  AlignJustify as AlignJustify2,
+  Check as Check11,
+  ChevronDown as ChevronDown6,
+  LayoutGrid as LayoutGrid2,
   Plus as Plus2,
   Search as SearchIcon2,
   SquareCheck
@@ -11850,37 +13579,16 @@ import {
   FolderAddIcon
 } from "@hugeicons/core-free-icons";
 
-// src/components/ui/tooltip.tsx
-import * as React30 from "react";
-import * as TooltipPrimitive from "@radix-ui/react-tooltip";
-import { jsx as jsx63 } from "react/jsx-runtime";
-var TooltipProvider = TooltipPrimitive.Provider;
-var Tooltip = TooltipPrimitive.Root;
-var TooltipTrigger = TooltipPrimitive.Trigger;
-var TooltipContent = React30.forwardRef(({ className, sideOffset = 4, ...props }, ref) => /* @__PURE__ */ jsx63(TooltipPrimitive.Portal, { children: /* @__PURE__ */ jsx63(
-  TooltipPrimitive.Content,
-  {
-    ref,
-    sideOffset,
-    className: cn(
-      "z-[9999] overflow-hidden rounded-md bg-[#0000FF] dark:bg-[#0000FF] px-3 py-1.5 text-xs font-medium text-white dark:text-white shadow-md animate-in fade-in-0 zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
-      className
-    ),
-    ...props
-  }
-) }));
-TooltipContent.displayName = TooltipPrimitive.Content.displayName;
-
 // src/components/assets/components/AssetsPath.tsx
-import React31 from "react";
+import React35 from "react";
 import {
-  ChevronRight as ChevronRight6,
+  ChevronRight as ChevronRight7,
   ChevronLeft as ChevronLeft3,
   MoreHorizontal as MoreHorizontal2,
-  FolderIcon,
+  FolderIcon as FolderIcon3,
   Home as Home2
 } from "lucide-react";
-import { jsx as jsx64, jsxs as jsxs46 } from "react/jsx-runtime";
+import { jsx as jsx68, jsxs as jsxs49 } from "react/jsx-runtime";
 var AssetsPath = ({ className }) => {
   const path = useAssetsStore((s) => s.path);
   const setPath = useAssetsStore((s) => s.setPath);
@@ -11898,7 +13606,7 @@ var AssetsPath = ({ className }) => {
     return [first, { label: "\u2026", idx: -1, hidden }, last];
   };
   const crumbs = buildCrumbs();
-  return /* @__PURE__ */ jsxs46(
+  return /* @__PURE__ */ jsxs49(
     "div",
     {
       className: cn(
@@ -11906,40 +13614,40 @@ var AssetsPath = ({ className }) => {
         className
       ),
       children: [
-        path.length > 1 && /* @__PURE__ */ jsx64(
+        path.length > 1 && /* @__PURE__ */ jsx68(
           "button",
           {
             onClick: goBack,
             className: "flex-shrink-0 me-1 p-1 rounded hover:bg-muted",
             "aria-label": "Go back one level",
             type: "button",
-            children: /* @__PURE__ */ jsx64(ChevronLeft3, { className: "w-4 h-4 rtl:rotate-180" })
+            children: /* @__PURE__ */ jsx68(ChevronLeft3, { className: "w-4 h-4 rtl:rotate-180" })
           }
         ),
-        path.length > 0 && crumbs.map((crumb, i) => /* @__PURE__ */ jsxs46(React31.Fragment, { children: [
-          i > 0 && /* @__PURE__ */ jsx64(ChevronRight6, { className: "w-4 h-4 flex-shrink-0 rtl:rotate-180" }),
-          "hidden" in crumb ? /* @__PURE__ */ jsxs46(DropdownMenu, { children: [
-            /* @__PURE__ */ jsx64(DropdownMenuTrigger, { asChild: true, children: /* @__PURE__ */ jsx64(
+        path.length > 0 && crumbs.map((crumb, i) => /* @__PURE__ */ jsxs49(React35.Fragment, { children: [
+          i > 0 && /* @__PURE__ */ jsx68(ChevronRight7, { className: "w-4 h-4 flex-shrink-0 rtl:rotate-180" }),
+          "hidden" in crumb ? /* @__PURE__ */ jsxs49(DropdownMenu, { children: [
+            /* @__PURE__ */ jsx68(DropdownMenuTrigger, { asChild: true, children: /* @__PURE__ */ jsx68(
               "button",
               {
                 className: "flex items-center gap-1 px-1 text-muted-foreground hover:text-primary",
                 type: "button",
-                children: /* @__PURE__ */ jsx64(MoreHorizontal2, { className: "w-4 h-4" })
+                children: /* @__PURE__ */ jsx68(MoreHorizontal2, { className: "w-4 h-4" })
               }
             ) }),
-            /* @__PURE__ */ jsx64(DropdownMenuContent, { align: "start", children: crumb.hidden.map((h) => /* @__PURE__ */ jsxs46(
+            /* @__PURE__ */ jsx68(DropdownMenuContent, { align: "start", children: crumb.hidden.map((h) => /* @__PURE__ */ jsxs49(
               DropdownMenuItem,
               {
                 onSelect: () => navigateTo(h.idx),
                 className: "flex items-center gap-2 cursor-pointer",
                 children: [
-                  /* @__PURE__ */ jsx64(FolderIcon, { className: "w-4 h-4 text-muted-foreground" }),
+                  /* @__PURE__ */ jsx68(FolderIcon3, { className: "w-4 h-4 text-muted-foreground" }),
                   h.label
                 ]
               },
               h.idx
             )) })
-          ] }) : /* @__PURE__ */ jsxs46(
+          ] }) : /* @__PURE__ */ jsxs49(
             "button",
             {
               onClick: () => navigateTo(crumb.idx),
@@ -11950,8 +13658,8 @@ var AssetsPath = ({ className }) => {
               ),
               type: "button",
               children: [
-                crumb.idx === 0 ? /* @__PURE__ */ jsx64(Home2, { className: "w-4 h-4 flex-shrink-0" }) : /* @__PURE__ */ jsx64(FolderIcon, { className: "w-4 h-4 flex-shrink-0" }),
-                /* @__PURE__ */ jsx64("span", { className: "overflow-hidden text-ellipsis whitespace-nowrap inline-block max-w-full", children: crumb.label === "~Root" ? "Root" : crumb.label })
+                crumb.idx === 0 ? /* @__PURE__ */ jsx68(Home2, { className: "w-4 h-4 flex-shrink-0" }) : /* @__PURE__ */ jsx68(FolderIcon3, { className: "w-4 h-4 flex-shrink-0" }),
+                /* @__PURE__ */ jsx68("span", { className: "overflow-hidden text-ellipsis whitespace-nowrap inline-block max-w-full", children: crumb.label === "~Root" ? "Root" : crumb.label })
               ]
             }
           )
@@ -11963,14 +13671,14 @@ var AssetsPath = ({ className }) => {
 var AssetsPath_default = AssetsPath;
 
 // src/components/assets/components/AssetsHeader.tsx
-import { Fragment as Fragment11, jsx as jsx65, jsxs as jsxs47 } from "react/jsx-runtime";
-var SORT_OPTIONS = [
+import { Fragment as Fragment12, jsx as jsx69, jsxs as jsxs50 } from "react/jsx-runtime";
+var SORT_OPTIONS2 = [
   "last_added",
   "oldest",
   "name_asc",
   "name_desc"
 ];
-var SORT_LABEL_KEY = {
+var SORT_LABEL_KEY2 = {
   last_added: "assets.assetsHeader.sortLastAdded",
   oldest: "assets.assetsHeader.sortOldest",
   name_asc: "assets.assetsHeader.sortNameAsc",
@@ -11993,7 +13701,7 @@ var AssetsHeader = ({
   const path = useAssetsStore((s) => s.path);
   const sortBy = useAssetsStore((s) => s.sortBy);
   const setSortBy = useAssetsStore((s) => s.setSortBy);
-  const [showMobileMenu, setShowMobileMenu] = useState19(false);
+  const [showMobileMenu, setShowMobileMenu] = useState23(false);
   const showUpload = features.upload && (activeTab === "all" || activeTab === "media" || activeTab === "document");
   const showNewFolder = features.folders && activeTab === "all";
   const showCreateLink = features.links && activeTab === "link" && !!onCreateLinkClick;
@@ -12006,8 +13714,8 @@ var AssetsHeader = ({
       onUploadClick();
     }
   };
-  const viewIconButton = (label, active, onClick, icon) => /* @__PURE__ */ jsxs47(Tooltip, { children: [
-    /* @__PURE__ */ jsx65(TooltipTrigger, { asChild: true, children: /* @__PURE__ */ jsx65(
+  const viewIconButton = (label, active, onClick, icon) => /* @__PURE__ */ jsxs50(Tooltip, { children: [
+    /* @__PURE__ */ jsx69(TooltipTrigger, { asChild: true, children: /* @__PURE__ */ jsx69(
       "button",
       {
         type: "button",
@@ -12022,12 +13730,12 @@ var AssetsHeader = ({
         children: icon
       }
     ) }),
-    /* @__PURE__ */ jsx65(TooltipContent, { side: "bottom", children: label })
+    /* @__PURE__ */ jsx69(TooltipContent, { side: "bottom", children: label })
   ] });
-  return /* @__PURE__ */ jsx65(TooltipProvider, { children: /* @__PURE__ */ jsxs47("div", { className: "w-full flex flex-col gap-3", children: [
-    /* @__PURE__ */ jsxs47("div", { className: "w-full flex items-center gap-2 sm:gap-3", children: [
-      /* @__PURE__ */ jsxs47("div", { className: "relative flex-grow min-w-0", children: [
-        /* @__PURE__ */ jsx65(
+  return /* @__PURE__ */ jsx69(TooltipProvider, { children: /* @__PURE__ */ jsxs50("div", { className: "w-full flex flex-col gap-3", children: [
+    /* @__PURE__ */ jsxs50("div", { className: "w-full flex items-center gap-2 sm:gap-3", children: [
+      /* @__PURE__ */ jsxs50("div", { className: "relative flex-grow min-w-0", children: [
+        /* @__PURE__ */ jsx69(
           Input,
           {
             type: "search",
@@ -12041,9 +13749,9 @@ var AssetsHeader = ({
             )
           }
         ),
-        /* @__PURE__ */ jsx65(SearchIcon2, { className: "size-4 absolute top-1/2 end-4 -translate-y-1/2 text-zinc-400 pointer-events-none" })
+        /* @__PURE__ */ jsx69(SearchIcon2, { className: "size-4 absolute top-1/2 end-4 -translate-y-1/2 text-zinc-400 pointer-events-none" })
       ] }),
-      showCreateLink ? /* @__PURE__ */ jsxs47(
+      showCreateLink ? /* @__PURE__ */ jsxs50(
         Button,
         {
           "aria-label": t("assets.assetsHeader.createLink"),
@@ -12053,18 +13761,18 @@ var AssetsHeader = ({
             "px-4 items-center gap-2 hidden md:inline-flex bg-[#0000FF] hover:bg-blue-700 active:scale-98 text-white shadow-none cursor-pointer"
           ),
           children: [
-            /* @__PURE__ */ jsx65(
+            /* @__PURE__ */ jsx69(
               HugeiconsIcon7,
               {
                 icon: PlusSignSquareIcon,
                 className: "size-4 stroke-[2] text-white"
               }
             ),
-            /* @__PURE__ */ jsx65("span", { children: t("assets.assetsHeader.createLink") })
+            /* @__PURE__ */ jsx69("span", { children: t("assets.assetsHeader.createLink") })
           ]
         }
-      ) : /* @__PURE__ */ jsxs47(Fragment11, { children: [
-        showUpload && /* @__PURE__ */ jsxs47(
+      ) : /* @__PURE__ */ jsxs50(Fragment12, { children: [
+        showUpload && /* @__PURE__ */ jsxs50(
           Button,
           {
             "aria-label": t("assets.assetsHeader.upload"),
@@ -12074,18 +13782,18 @@ var AssetsHeader = ({
               "px-4 items-center gap-2 hidden md:inline-flex bg-[#0000FF] hover:bg-blue-700 active:scale-98 text-white shadow-none cursor-pointer"
             ),
             children: [
-              /* @__PURE__ */ jsx65(
+              /* @__PURE__ */ jsx69(
                 HugeiconsIcon7,
                 {
                   icon: PlusSignSquareIcon,
                   className: "size-4 stroke-[2] text-white"
                 }
               ),
-              /* @__PURE__ */ jsx65("span", { children: t("assets.assetsHeader.upload") })
+              /* @__PURE__ */ jsx69("span", { children: t("assets.assetsHeader.upload") })
             ]
           }
         ),
-        showNewFolder && /* @__PURE__ */ jsxs47(
+        showNewFolder && /* @__PURE__ */ jsxs50(
           Button,
           {
             "aria-label": t("assets.assetsHeader.newFolder"),
@@ -12097,23 +13805,23 @@ var AssetsHeader = ({
               "dark:border-zinc-800 dark:bg-zinc-900 dark:hover:bg-zinc-800 dark:text-zinc-100"
             ),
             children: [
-              /* @__PURE__ */ jsx65(
+              /* @__PURE__ */ jsx69(
                 HugeiconsIcon7,
                 {
                   icon: FolderAddIcon,
                   className: "size-4 stroke-[2] text-zinc-700 dark:text-zinc-300"
                 }
               ),
-              /* @__PURE__ */ jsx65("span", { children: t("assets.assetsHeader.newFolder") })
+              /* @__PURE__ */ jsx69("span", { children: t("assets.assetsHeader.newFolder") })
             ]
           }
         )
       ] })
     ] }),
-    features.folders && path.length > 1 && /* @__PURE__ */ jsx65(AssetsPath_default, { className: "w-full min-w-0 text-xs" }),
-    /* @__PURE__ */ jsxs47("div", { className: "flex items-center justify-between gap-3", children: [
-      /* @__PURE__ */ jsxs47(DropdownMenu, { children: [
-        /* @__PURE__ */ jsx65(DropdownMenuTrigger, { asChild: true, children: /* @__PURE__ */ jsxs47(
+    features.folders && path.length > 1 && /* @__PURE__ */ jsx69(AssetsPath_default, { className: "w-full min-w-0 text-xs" }),
+    /* @__PURE__ */ jsxs50("div", { className: "flex items-center justify-between gap-3", children: [
+      /* @__PURE__ */ jsxs50(DropdownMenu, { children: [
+        /* @__PURE__ */ jsx69(DropdownMenuTrigger, { asChild: true, children: /* @__PURE__ */ jsxs50(
           "button",
           {
             type: "button",
@@ -12121,12 +13829,12 @@ var AssetsHeader = ({
               "flex items-center gap-1 rounded-[8px] py-1 text-xs cursor-pointer",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
             ),
-            "aria-label": `${t("assets.assetsHeader.filter")} ${t(SORT_LABEL_KEY[sortBy])}`,
+            "aria-label": `${t("assets.assetsHeader.filter")} ${t(SORT_LABEL_KEY2[sortBy])}`,
             children: [
-              /* @__PURE__ */ jsx65("span", { className: "text-zinc-500 dark:text-zinc-400", children: t("assets.assetsHeader.filter") }),
-              /* @__PURE__ */ jsx65("span", { className: "font-medium text-zinc-900 dark:text-zinc-100", children: t(SORT_LABEL_KEY[sortBy]) }),
-              /* @__PURE__ */ jsx65(
-                ChevronDown5,
+              /* @__PURE__ */ jsx69("span", { className: "text-zinc-500 dark:text-zinc-400", children: t("assets.assetsHeader.filter") }),
+              /* @__PURE__ */ jsx69("span", { className: "font-medium text-zinc-900 dark:text-zinc-100", children: t(SORT_LABEL_KEY2[sortBy]) }),
+              /* @__PURE__ */ jsx69(
+                ChevronDown6,
                 {
                   className: "size-3.5 text-zinc-600 dark:text-zinc-400",
                   "aria-hidden": true
@@ -12135,19 +13843,19 @@ var AssetsHeader = ({
             ]
           }
         ) }),
-        /* @__PURE__ */ jsx65(
+        /* @__PURE__ */ jsx69(
           DropdownMenuContent,
           {
             align: "start",
             className: "rounded-[14px] corner-squircle min-w-[160px] p-1",
-            children: SORT_OPTIONS.map((option) => /* @__PURE__ */ jsxs47(
+            children: SORT_OPTIONS2.map((option) => /* @__PURE__ */ jsxs50(
               DropdownMenuItem,
               {
                 onSelect: () => setSortBy(option),
                 className: "flex items-center justify-between gap-3 rounded-[8px] px-2.5 py-1.5 text-xs cursor-pointer",
                 children: [
-                  /* @__PURE__ */ jsx65("span", { children: t(SORT_LABEL_KEY[option]) }),
-                  option === sortBy && /* @__PURE__ */ jsx65(Check8, { className: "size-3.5 text-[#0000FF]", "aria-hidden": true })
+                  /* @__PURE__ */ jsx69("span", { children: t(SORT_LABEL_KEY2[option]) }),
+                  option === sortBy && /* @__PURE__ */ jsx69(Check11, { className: "size-3.5 text-[#0000FF]", "aria-hidden": true })
                 ]
               },
               option
@@ -12155,24 +13863,24 @@ var AssetsHeader = ({
           }
         )
       ] }),
-      /* @__PURE__ */ jsxs47("div", { className: "flex items-center gap-1 shrink-0", children: [
+      /* @__PURE__ */ jsxs50("div", { className: "flex items-center gap-1 shrink-0", children: [
         viewIconButton(
           t("assets.assetsHeader.gridView"),
           viewType === "grid",
           () => onChangeView("grid"),
-          /* @__PURE__ */ jsx65(LayoutGrid, { className: "size-[18px] stroke-[1.75]", "aria-hidden": true })
+          /* @__PURE__ */ jsx69(LayoutGrid2, { className: "size-[18px] stroke-[1.75]", "aria-hidden": true })
         ),
         viewIconButton(
           t("assets.assetsHeader.listView"),
           viewType !== "grid",
           () => onChangeView("list"),
-          /* @__PURE__ */ jsx65(AlignJustify, { className: "size-[18px] stroke-[1.75]", "aria-hidden": true })
+          /* @__PURE__ */ jsx69(AlignJustify2, { className: "size-[18px] stroke-[1.75]", "aria-hidden": true })
         ),
         viewIconButton(
           t("assets.assetsHeader.multiSelect"),
           enableCheckbox,
           () => onEnableCheckbox(!enableCheckbox),
-          /* @__PURE__ */ jsx65(
+          /* @__PURE__ */ jsx69(
             SquareCheck,
             {
               className: cn(
@@ -12186,9 +13894,9 @@ var AssetsHeader = ({
         )
       ] })
     ] }),
-    (features.upload || showCreateLink || showNewFolder) && /* @__PURE__ */ jsxs47("div", { className: "lg:hidden", children: [
-      activeTab === "all" && showMobileMenu && /* @__PURE__ */ jsxs47("div", { className: "fixed bottom-[calc(11rem_+_var(--nitx-bottom-inset,0px))] md:bottom-[calc(9rem_+_var(--nitx-bottom-inset,0px))] right-5 rtl:right-auto rtl:left-5 flex flex-col gap-3 z-[99999] animate-in fade-in slide-in-from-bottom-2 duration-200", children: [
-        features.upload && /* @__PURE__ */ jsx65(
+    (features.upload || showCreateLink || showNewFolder) && /* @__PURE__ */ jsxs50("div", { className: "lg:hidden", children: [
+      activeTab === "all" && showMobileMenu && /* @__PURE__ */ jsxs50("div", { className: "fixed bottom-[calc(11rem_+_var(--nitx-bottom-inset,0px))] md:bottom-[calc(9rem_+_var(--nitx-bottom-inset,0px))] right-5 rtl:right-auto rtl:left-5 flex flex-col gap-3 z-[99999] animate-in fade-in slide-in-from-bottom-2 duration-200", children: [
+        features.upload && /* @__PURE__ */ jsx69(
           Button,
           {
             "aria-label": t("assets.assetsHeader.upload"),
@@ -12198,7 +13906,7 @@ var AssetsHeader = ({
             },
             size: "lg",
             className: "w-16 h-16 rounded-full shadow-lg",
-            children: /* @__PURE__ */ jsx65(
+            children: /* @__PURE__ */ jsx69(
               HugeiconsIcon7,
               {
                 icon: PlusSignSquareIcon,
@@ -12207,7 +13915,7 @@ var AssetsHeader = ({
             )
           }
         ),
-        features.folders && /* @__PURE__ */ jsx65(
+        features.folders && /* @__PURE__ */ jsx69(
           Button,
           {
             "aria-label": t("assets.assetsHeader.newFolder"),
@@ -12218,7 +13926,7 @@ var AssetsHeader = ({
             },
             size: "lg",
             className: "w-16 h-16 rounded-full shadow-lg bg-card",
-            children: /* @__PURE__ */ jsx65(
+            children: /* @__PURE__ */ jsx69(
               HugeiconsIcon7,
               {
                 icon: FolderAddIcon,
@@ -12228,7 +13936,7 @@ var AssetsHeader = ({
           }
         )
       ] }),
-      /* @__PURE__ */ jsx65(
+      /* @__PURE__ */ jsx69(
         Button,
         {
           "aria-label": t("assets.assetsHeader.actions"),
@@ -12238,7 +13946,7 @@ var AssetsHeader = ({
             "md:hidden fixed bottom-[calc(6rem_+_var(--nitx-bottom-inset,0px))] right-5 rtl:right-auto rtl:left-5 w-16 h-16 py-0 px-0 aspect-square rounded-full z-50 transition-transform duration-200",
             showMobileMenu && "rotate-45"
           ),
-          children: /* @__PURE__ */ jsx65(Plus2, { className: "w-6 h-6 stroke-white" })
+          children: /* @__PURE__ */ jsx69(Plus2, { className: "w-6 h-6 stroke-white" })
         }
       )
     ] })
@@ -12246,1246 +13954,12 @@ var AssetsHeader = ({
 };
 var AssetsHeader_default = AssetsHeader;
 
-// src/components/assets/components/AssetCard.tsx
-import { useState as useState22, useRef as useRef8, useEffect as useEffect19, useCallback as useCallback6 } from "react";
-import {
-  Check as Check10,
-  Download as Download2,
-  EllipsisVertical as EllipsisVertical2,
-  FileText as FileText2,
-  Globe as Globe3,
-  Image as ImageIcon,
-  Play as Play2,
-  Trash2 as Trash25
-} from "lucide-react";
-
-// src/components/assets/lib/folder-card-styles.ts
-import { useInsertionEffect } from "react";
-var STYLE_ID = "nitxui-folder-card-styles";
-var TAB = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 132 34'%3E%3Cpath d='M0 34V12C0 5.3726 5.3726 0 12 0H94.4161C97.5875 0 100.63 1.2555 102.879 3.492L116.109 16.6519C118.358 18.8885 121.4 20.144 124.572 20.144H132V34Z'/%3E%3C/svg%3E")`;
-var MASK_LAYERS = `${TAB},
-    linear-gradient(#000, #000),
-    linear-gradient(#000, #000),
-    radial-gradient(circle at 0 100%, #000 calc(var(--corner) - 0.5px), transparent var(--corner))`;
-var MASK_SIZES = `8.25rem 2.125rem,
-    calc(100% - var(--corner) + 1px) 100%,
-    var(--corner) 100%,
-    var(--corner) var(--corner)`;
-var MASK_POSITIONS = `0 0,
-    0 var(--tab-drop),
-    100% calc(var(--tab-drop) + var(--corner) - 1px),
-    100% var(--tab-drop)`;
-var FOLDER_CARD_CSS = `
-.nitxui-folder-front {
-  --tab-drop: 1.259rem;
-  --corner: 0.75rem;
-  border-radius: var(--corner);
-  transform-origin: 50% 100%;
-  -webkit-mask-image: ${MASK_LAYERS};
-  mask-image: ${MASK_LAYERS};
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-  -webkit-mask-size: ${MASK_SIZES};
-  mask-size: ${MASK_SIZES};
-  -webkit-mask-position: ${MASK_POSITIONS};
-  mask-position: ${MASK_POSITIONS};
-}
-.nitxui-folder-card {
-  --nitxui-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-@supports (transition-timing-function: linear(0, 1)) {
-  .nitxui-folder-card {
-    --nitxui-spring: linear(0, 0.024, 0.088, 0.179, 0.287, 0.402, 0.519, 0.63, 0.732, 0.823, 0.901, 0.965, 1.015, 1.053, 1.08, 1.097, 1.105, 1.107, 1.103, 1.095, 1.085, 1.073, 1.061, 1.048, 1.037, 1.026, 1.017, 1.009, 1.002, 0.997, 0.993, 0.991, 0.989, 0.989, 0.989, 0.989, 0.99, 0.991, 0.993, 0.994, 0.995, 0.996, 0.997, 0.998, 1);
-  }
-}
-.nitxui-folder-file {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-  transform: translate(var(--dx), var(--dy)) rotate(var(--r)) scale(0.92);
-  opacity: 0;
-  transition:
-    transform 340ms cubic-bezier(0.55, 0, 0.8, 0.3) var(--leave),
-    opacity 120ms linear calc(var(--leave) + 220ms);
-}
-.nitxui-folder-sheen {
-  transform: translateX(-140%) skewX(-18deg);
-}
-.nitxui-folder-card:focus-visible .nitxui-folder-file,
-.nitxui-folder-card:has([data-state="open"]) .nitxui-folder-file {
-  transform: none;
-  opacity: 1;
-  transition:
-    transform 900ms var(--nitxui-spring) var(--enter),
-    opacity 140ms linear var(--enter);
-}
-.nitxui-folder-card:focus-visible .nitxui-folder-sheen {
-  transform: translateX(290%) skewX(-18deg);
-  transition: transform 1100ms cubic-bezier(0.3, 0, 0.2, 1) 120ms;
-}
-@media (hover: hover) {
-  .nitxui-folder-card:hover .nitxui-folder-file {
-    transform: none;
-    opacity: 1;
-    transition:
-      transform 900ms var(--nitxui-spring) var(--enter),
-      opacity 140ms linear var(--enter);
-  }
-  .nitxui-folder-card:hover .nitxui-folder-sheen {
-    transform: translateX(290%) skewX(-18deg);
-    transition: transform 1100ms cubic-bezier(0.3, 0, 0.2, 1) 120ms;
-  }
-}
-@keyframes nitxui-folder-sweep {
-  0% { transform: translateX(-140%) skewX(-18deg); }
-  70%, 100% { transform: translateX(290%) skewX(-18deg); }
-}
-.nitxui-skeleton-sheen {
-  transform: translateX(-140%) skewX(-18deg);
-  animation: nitxui-folder-sweep 1.8s cubic-bezier(0.3, 0, 0.2, 1) var(--nitxui-sweep-delay, 0ms) infinite;
-}
-@media (prefers-reduced-motion: reduce) {
-  .nitxui-folder-card .nitxui-folder-file {
-    transform: none;
-    transition: opacity 150ms linear;
-  }
-  .nitxui-folder-card .nitxui-folder-sheen,
-  .nitxui-skeleton-sheen {
-    display: none;
-  }
-}
-`;
-function useFolderCardStyles() {
-  useInsertionEffect(() => {
-    if (typeof document === "undefined") return;
-    if (document.getElementById(STYLE_ID)) return;
-    const style = document.createElement("style");
-    style.id = STYLE_ID;
-    style.textContent = FOLDER_CARD_CSS;
-    document.head.appendChild(style);
-  }, []);
-}
-
-// src/components/assets/components/FolderCard.tsx
-import React33, { useState as useState20, useRef as useRef7, useEffect as useEffect17, useCallback as useCallback5 } from "react";
-import {
-  Check as Check9,
-  Download,
-  EllipsisVertical,
-  FilePenLine,
-  Folder as FolderIcon2,
-  Trash2 as Trash24
-} from "lucide-react";
-import { jsx as jsx66, jsxs as jsxs48 } from "react/jsx-runtime";
-var MoveIcon = /* @__PURE__ */ jsxs48(
-  "svg",
-  {
-    xmlns: "http://www.w3.org/2000/svg",
-    width: "18",
-    height: "19",
-    viewBox: "0 0 18 19",
-    fill: "none",
-    children: [
-      /* @__PURE__ */ jsx66(
-        "path",
-        {
-          d: "M1.5 9.0498V5.26212C1.5 4.60022 1.5 4.26927 1.55201 3.99359C1.78098 2.78004 2.73023 1.83078 3.94379 1.60182C4.21946 1.5498 4.55041 1.5498 5.21231 1.5498C5.50232 1.5498 5.64732 1.5498 5.78668 1.56284C6.38749 1.61902 6.95739 1.85508 7.42196 2.24019C7.52971 2.32952 7.63224 2.43205 7.83731 2.63712L8.25 3.04981C8.86183 3.66164 9.16775 3.96756 9.53409 4.17137C9.73533 4.28334 9.94879 4.37176 10.1703 4.43489C10.5734 4.5498 11.0061 4.5498 11.8713 4.5498H12.1516C14.1258 4.5498 15.113 4.5498 15.7546 5.1269C15.8136 5.17999 15.8698 5.23616 15.9229 5.29518C16.5 5.93682 16.5 6.92396 16.5 8.89823V10.5498C16.5 13.3782 16.5 14.7924 15.6213 15.6711C14.7426 16.5498 13.3284 16.5498 10.5 16.5498H7.5C4.67157 16.5498 3.25736 16.5498 2.37868 15.6711C1.88879 15.1812 1.67203 14.5249 1.57612 13.5498",
-          stroke: "currentColor",
-          strokeWidth: "1.1",
-          strokeLinecap: "round"
-        }
-      ),
-      /* @__PURE__ */ jsx66(
-        "path",
-        {
-          d: "M1.5 11.2998C6.33274 11.2998 4.91726 11.2998 9.75 11.2998M9.75 11.2998L6.65625 9.0498M9.75 11.2998L6.65625 13.5498",
-          stroke: "currentColor",
-          strokeWidth: "1.1",
-          strokeLinecap: "round",
-          strokeLinejoin: "round"
-        }
-      )
-    ]
-  }
-);
-var fileStyle = (dx, dy, turn, order) => ({
-  "--dx": `${dx}px`,
-  "--dy": `${dy}px`,
-  "--r": `${turn}deg`,
-  "--enter": `${order * 45}ms`,
-  "--leave": `${(3 - order) * 35}ms`
-});
-var FolderFiles = () => /* @__PURE__ */ jsxs48(
-  "svg",
-  {
-    viewBox: "0 0 246 110",
-    fill: "none",
-    "aria-hidden": true,
-    className: "pointer-events-none absolute start-1/2 top-0 h-auto w-full max-w-[15.375rem] -translate-x-1/2 overflow-visible rtl:translate-x-1/2",
-    children: [
-      /* @__PURE__ */ jsxs48("g", { className: "nitxui-folder-file", style: fileStyle(3.8, 67.8, 5.8, 0), children: [
-        /* @__PURE__ */ jsx66("path", { d: "M27.9493 42.5543C27.3916 37.0597 31.3937 32.1533 36.8883 31.5956L46.5179 30.6182C46.7288 30.5968 46.938 30.6146 47.1416 30.6732C49.9141 31.4685 70.9016 37.4888 80.2675 40.1755C80.9228 40.3634 81.3917 40.9296 81.4605 41.6076L85.7224 83.5968C86.2801 89.0916 82.2781 93.9978 76.7833 94.5555L43.6203 97.9215C38.1257 98.4792 33.2194 94.4772 32.6617 88.9824L27.9493 42.5543Z", fill: "#10B981" }),
-        /* @__PURE__ */ jsx66("path", { d: "M46.8408 30.6169C46.9423 30.6263 47.0427 30.6451 47.1421 30.6736C49.9146 31.4689 70.9021 37.4893 80.268 40.176C80.5865 40.2673 80.8611 40.4481 81.0671 40.6878L73.6824 47.5282C71.1013 49.9191 67.1065 49.8927 64.5573 47.468L46.8408 30.6169Z", fill: "#B4FFE6" }),
-        /* @__PURE__ */ jsx66("path", { d: "M48.0751 55.9975L61.0087 54.6847C62.3823 54.5453 63.6089 55.5459 63.7483 56.9195L64.8591 67.8633C64.9985 69.2369 63.998 70.4635 62.6243 70.603L49.6908 71.9157C48.3171 72.0551 47.0905 71.0546 46.9511 69.6809L45.8403 58.7372C45.7009 57.3635 46.7015 56.1369 48.0751 55.9975Z M46.1938 62.2193L64.1018 60.4016M46.6987 67.1937L64.6067 65.3761M52.0547 55.5936L53.6703 71.5118", stroke: "white", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round" })
-      ] }),
-      /* @__PURE__ */ jsxs48("g", { className: "nitxui-folder-file", style: fileStyle(0.6, 71.4, 0.8, 1), children: [
-        /* @__PURE__ */ jsx66("path", { d: "M73.968 37.8103C73.8913 32.288 78.3058 27.7491 83.8281 27.6724L93.5062 27.538C93.7183 27.535 93.925 27.571 94.1228 27.647C96.8154 28.681 117.198 36.5076 126.294 40.0004C126.931 40.2446 127.349 40.8495 127.358 41.531L127.944 83.7319C128.021 89.2543 123.606 93.7931 118.084 93.8698L84.7538 94.3326C79.2315 94.4093 74.6926 89.9949 74.6159 84.4724L73.968 37.8103Z", fill: "#EE4C2C" }),
-        /* @__PURE__ */ jsx66("path", { d: "M93.8281 27.5648C93.9284 27.5829 94.0268 27.6104 94.1233 27.6475C96.8159 28.6814 117.199 36.508 126.295 40.0008C126.604 40.1196 126.862 40.3236 127.046 40.5803L119.094 46.7511C116.314 48.9079 112.337 48.5335 110.009 45.8958L93.8281 27.5648Z", fill: "#F6A595" }),
-        /* @__PURE__ */ jsx66("path", { d: "M94.2644 52.0488L105.263 51.896C106.644 51.8769 107.779 52.9805 107.798 54.3611L107.978 67.3598C107.998 68.7404 106.894 69.8751 105.513 69.8943L94.5143 70.047C93.1338 70.0662 91.999 68.9626 91.9799 67.582L91.7994 54.5833C91.7802 53.2027 92.8838 52.068 94.2644 52.0488Z M95.834 57.0274L103.833 56.9163M95.8895 61.027L103.889 60.9159M95.9451 65.0266L100.945 64.9572", stroke: "white", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round" })
-      ] }),
-      /* @__PURE__ */ jsxs48("g", { className: "nitxui-folder-file", style: fileStyle(-3.8, 75.5, -5.2, 2), children: [
-        /* @__PURE__ */ jsx66("path", { d: "M120.485 36.8075C120.985 31.3075 125.85 27.2549 131.35 27.7558L140.99 28.6338C141.201 28.6531 141.403 28.7105 141.591 28.8068C144.161 30.1165 163.614 40.0308 172.295 44.4552C172.903 44.7647 173.255 45.41 173.193 46.0887L169.365 88.1196C168.864 93.6199 163.999 97.6723 158.499 97.1713L125.303 94.1477C119.803 93.6467 115.75 88.782 116.251 83.2818L120.485 36.8075Z", fill: "#FF8C00" }),
-        /* @__PURE__ */ jsx66("path", { d: "M141.307 28.694C141.404 28.7226 141.499 28.7602 141.592 28.8071C144.161 30.1168 163.615 40.0312 172.296 44.4556C172.591 44.6061 172.826 44.836 172.982 45.1105L164.428 50.4162C161.438 52.2707 157.522 51.4826 155.482 48.616L141.307 28.694Z", fill: "#FFC57F" }),
-        /* @__PURE__ */ jsx66("path", { d: "M153.321 63.4996C152.87 68.4497 148.492 72.097 143.542 71.6462C138.592 71.1953 134.945 66.817 135.396 61.8669C135.846 56.9168 140.225 53.2695 145.175 53.7204C150.125 54.1712 153.772 58.5496 153.321 63.4996Z", stroke: "white", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round" }),
-        /* @__PURE__ */ jsx66("path", { d: "M142.685 59.0163L142.05 65.9874L147.844 63.0008L142.685 59.0163Z", fill: "white", stroke: "white", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round" })
-      ] }),
-      /* @__PURE__ */ jsxs48("g", { className: "nitxui-folder-file", style: fileStyle(-7.7, 78.5, -10.2, 3), children: [
-        /* @__PURE__ */ jsx66("path", { d: "M166.627 40.4646C167.605 35.0291 172.805 31.4159 178.24 32.3943L187.766 34.1091C187.975 34.1466 188.171 34.2214 188.351 34.3338C190.796 35.8625 209.312 47.4346 217.574 52.5988C218.152 52.96 218.447 53.6335 218.326 54.3043L210.849 95.8416C209.871 101.277 204.671 104.89 199.236 103.912L166.43 98.0065C160.994 97.0281 157.381 91.8287 158.359 86.3931L166.627 40.4646Z", fill: "#2196F3" }),
-        /* @__PURE__ */ jsx66("path", { d: "M188.076 34.1967C188.171 34.2337 188.262 34.2795 188.35 34.3342C190.796 35.8629 209.311 47.435 217.574 52.5992C217.855 52.7748 218.069 53.0243 218.201 53.3114L209.217 57.8514C206.076 59.4382 202.244 58.3118 200.462 55.2783L188.076 34.1967Z", fill: "#90CAF9" }),
-        /* @__PURE__ */ jsx66("path", { d: "M183.608 59.4038L196.402 61.7069C197.761 61.9515 198.664 63.2514 198.42 64.6103L196.471 75.4363C196.226 76.7952 194.927 77.6984 193.568 77.4538L180.773 75.1508C179.414 74.9061 178.511 73.6063 178.756 72.2474L180.705 61.4214C180.949 60.0625 182.249 59.1592 183.608 59.4038Z M187.761 66.2479C187.585 67.2263 186.649 67.8767 185.671 67.7006C184.692 67.5245 184.042 66.5885 184.218 65.6102C184.394 64.6318 185.33 63.9814 186.309 64.1575C187.287 64.3336 187.937 65.2695 187.761 66.2479Z M196.825 73.4679L193.193 68.2419L182.249 75.4165", stroke: "white", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round" })
-      ] })
-    ]
-  }
-);
-var springEasing = () => typeof CSS !== "undefined" && CSS.supports("transition-timing-function", "linear(0, 1)") ? "linear(0, 0.06, 0.22, 0.45, 0.68, 0.86, 0.98, 1.04, 1.06, 1.05, 1.03, 1.01, 1, 0.99, 1)" : "cubic-bezier(0.34, 1.56, 0.64, 1)";
-var leanFront = (front) => {
-  if (!front || typeof front.animate !== "function") return;
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  if (front.getAnimations().some((a) => a.playState === "running")) return;
-  front.animate(
-    [
-      { transform: "perspective(43.75rem) rotateX(0deg)" },
-      {
-        transform: "perspective(43.75rem) rotateX(-7deg)",
-        offset: 0.26,
-        easing: springEasing()
-      },
-      { transform: "perspective(43.75rem) rotateX(0deg)" }
-    ],
-    { duration: 820, easing: "cubic-bezier(0.2, 0, 0, 1)" }
-  );
-};
-var KebabIcon = () => /* @__PURE__ */ jsxs48("svg", { width: "4", height: "14", viewBox: "0 0 4 14", fill: "none", "aria-hidden": true, children: [
-  /* @__PURE__ */ jsx66("path", { d: "M1.55556 3.11111C0.696446 3.11111 0 2.41466 0 1.55556C0 0.696446 0.696446 0 1.55556 0C2.41467 0 3.11111 0.696446 3.11111 1.55556C3.11111 2.41466 2.41467 3.11111 1.55556 3.11111Z", fill: "currentColor" }),
-  /* @__PURE__ */ jsx66("path", { d: "M1.55556 8.55556C0.696446 8.55556 0 7.85911 0 7C0 6.14089 0.696446 5.44444 1.55556 5.44444C2.41467 5.44444 3.11111 6.14089 3.11111 7C3.11111 7.85911 2.41467 8.55556 1.55556 8.55556Z", fill: "currentColor" }),
-  /* @__PURE__ */ jsx66("path", { d: "M1.55556 14C0.696446 14 0 13.3036 0 12.4444C0 11.5853 0.696446 10.8889 1.55556 10.8889C2.41467 10.8889 3.11111 11.5853 3.11111 12.4444C3.11111 13.3036 2.41467 14 1.55556 14Z", fill: "currentColor" })
-] });
-var folderGridClass = "relative h-[12.5rem] select-none overflow-hidden rounded-[0.958rem]";
-var FolderCard = React33.forwardRef(
-  ({
-    data,
-    viewType = "grid",
-    allowSelect = false,
-    selected = false,
-    onClick,
-    onMove,
-    onDragOver,
-    onDragEnter,
-    onDragLeave,
-    onDrop,
-    isDropTarget = false,
-    onDelete,
-    onRename,
-    onDownload,
-    onMouseEnter,
-    renderMenuItems
-  }, ref) => {
-    const { t } = useNitxUiTranslation();
-    useFolderCardStyles();
-    const frontRef = useRef7(null);
-    const renamingItemId = useAssetsStore((s) => s.renamingItemId);
-    const setRenamingItemId = useAssetsStore((s) => s.setRenamingItemId);
-    const openMenuId = useAssetsStore((s) => s.openMenuId);
-    const setOpenMenuId = useAssetsStore((s) => s.setOpenMenuId);
-    const isList = viewType !== "grid";
-    const isRenaming = renamingItemId === data.id;
-    const [newTitle, setNewTitle] = useState20(data.name);
-    const inputRef = useRef7(null);
-    const isCancelledRef = useRef7(false);
-    useEffect17(() => {
-      setNewTitle(data.name);
-    }, [data.name]);
-    useEffect17(() => {
-      if (!isRenaming) return;
-      setNewTitle(data.name);
-      const frame = requestAnimationFrame(() => {
-        if (inputRef.current) {
-          inputRef.current.focus();
-          inputRef.current.select();
-        }
-      });
-      return () => cancelAnimationFrame(frame);
-    }, [isRenaming, data.name]);
-    const handleRename = useCallback5(async () => {
-      const trimmed = newTitle.trim();
-      if (data.name !== trimmed && trimmed !== "") {
-        if (onRename) {
-          await onRename(trimmed);
-        }
-      } else {
-        setNewTitle(data.name);
-      }
-      setRenamingItemId(null);
-    }, [data.name, newTitle, onRename, setRenamingItemId]);
-    const handleKeyDown = useCallback5(
-      (e) => {
-        if (e.key === "Enter") {
-          isCancelledRef.current = false;
-          handleRename();
-          e.currentTarget.blur();
-        } else if (e.key === "Escape") {
-          isCancelledRef.current = true;
-          setRenamingItemId(null);
-          setNewTitle(data.name);
-          e.currentTarget.blur();
-        }
-      },
-      [handleRename, data.name, setRenamingItemId]
-    );
-    const handleBlur = useCallback5(() => {
-      if (!isCancelledRef.current) {
-        handleRename();
-      }
-      isCancelledRef.current = false;
-    }, [handleRename]);
-    const itemCount = `${data.assets_count || 0} ${data.assets_count === 1 ? t("assets.folderCard.item") : t("assets.folderCard.items")}`;
-    const nameCell = /* @__PURE__ */ jsxs48("div", { className: "flex items-center gap-2.5 min-w-0", children: [
-      allowSelect && /* @__PURE__ */ jsx66(
-        "span",
-        {
-          className: cn(
-            "size-4 shrink-0 rounded-[5px] border flex items-center justify-center",
-            selected ? "border-[#0000FF] bg-[#0000FF] text-white" : "border-zinc-300 bg-white text-transparent dark:border-zinc-600 dark:bg-zinc-900"
-          ),
-          "aria-hidden": true,
-          children: selected && /* @__PURE__ */ jsx66(Check9, { className: "size-3 stroke-[3]" })
-        }
-      ),
-      /* @__PURE__ */ jsx66(
-        FolderIcon2,
-        {
-          className: "size-5 shrink-0 fill-[#0000FF] text-[#0000FF] dark:fill-blue-400 dark:text-blue-400",
-          "aria-hidden": true
-        }
-      ),
-      isRenaming ? /* @__PURE__ */ jsx66(
-        Input,
-        {
-          ref: inputRef,
-          value: newTitle,
-          onChange: (e) => setNewTitle(e.target.value),
-          onKeyDown: handleKeyDown,
-          onBlur: handleBlur,
-          onFocus: (e) => e.currentTarget.select(),
-          maxLength: 50,
-          className: "h-7 rounded-[8px] px-2 text-sm",
-          onClick: (e) => e.stopPropagation()
-        }
-      ) : /* @__PURE__ */ jsxs48(Tooltip, { children: [
-        /* @__PURE__ */ jsx66(TooltipTrigger, { asChild: true, children: /* @__PURE__ */ jsx66("span", { className: "text-sm font-medium text-zinc-900 dark:text-zinc-100 truncate text-start pointer-events-none", children: data.name }) }),
-        /* @__PURE__ */ jsxs48(TooltipContent, { side: "bottom", children: [
-          data.name,
-          " \xB7 ",
-          itemCount
-        ] })
-      ] })
-    ] });
-    const renderMenu = (trigger) => /* @__PURE__ */ jsxs48(
-      DropdownMenu,
-      {
-        open: openMenuId === data.id,
-        onOpenChange: (value) => setOpenMenuId(value ? data.id : null),
-        children: [
-          /* @__PURE__ */ jsxs48(Tooltip, { children: [
-            /* @__PURE__ */ jsx66(TooltipTrigger, { asChild: true, children: /* @__PURE__ */ jsx66(DropdownMenuTrigger, { disabled: allowSelect, asChild: true, children: trigger }) }),
-            /* @__PURE__ */ jsx66(TooltipContent, { children: /* @__PURE__ */ jsx66("p", { children: t("assets.folderCard.moreOptions") }) })
-          ] }),
-          /* @__PURE__ */ jsxs48(
-            DropdownMenuContent,
-            {
-              align: "end",
-              className: "rounded-[14px] corner-squircle min-w-[160px] p-1",
-              onClick: (e) => e.stopPropagation(),
-              onCloseAutoFocus: (event) => event.preventDefault(),
-              children: [
-                renderMenuItems?.(data),
-                /* @__PURE__ */ jsxs48(
-                  DropdownMenuItem,
-                  {
-                    className: "flex gap-3 rounded-[8px] px-2.5 py-1.5 text-xs cursor-pointer",
-                    onClick: (e) => {
-                      e.stopPropagation();
-                      setRenamingItemId(data.id);
-                    },
-                    children: [
-                      /* @__PURE__ */ jsx66(FilePenLine, { className: "size-4 stroke-[1.5]" }),
-                      t("assets.folderCard.rename")
-                    ]
-                  }
-                ),
-                onMove && /* @__PURE__ */ jsxs48(
-                  DropdownMenuItem,
-                  {
-                    className: "flex gap-3 rounded-[8px] px-2.5 py-1.5 text-xs cursor-pointer",
-                    onClick: (e) => {
-                      e.stopPropagation();
-                      onMove(data.id, "folder");
-                    },
-                    children: [
-                      MoveIcon,
-                      t("assets.folderCard.moveTo")
-                    ]
-                  }
-                ),
-                onDownload && /* @__PURE__ */ jsxs48(
-                  DropdownMenuItem,
-                  {
-                    className: "flex gap-3 rounded-[8px] px-2.5 py-1.5 text-xs cursor-pointer",
-                    onClick: (e) => {
-                      e.stopPropagation();
-                      onDownload(data);
-                    },
-                    children: [
-                      /* @__PURE__ */ jsx66(Download, { className: "size-4 stroke-[1.5]" }),
-                      t("assets.folderCard.download")
-                    ]
-                  }
-                ),
-                /* @__PURE__ */ jsx66(DropdownMenuSeparator, {}),
-                /* @__PURE__ */ jsxs48(
-                  DropdownMenuItem,
-                  {
-                    className: "flex gap-3 rounded-[8px] px-2.5 py-1.5 text-xs text-red-600 focus:text-red-700 focus:bg-red-50 dark:focus:bg-red-950/40 cursor-pointer",
-                    onClick: (e) => {
-                      e.stopPropagation();
-                      onDelete?.();
-                    },
-                    children: [
-                      /* @__PURE__ */ jsx66(Trash24, { className: "size-4" }),
-                      " ",
-                      t("assets.folderCard.delete")
-                    ]
-                  }
-                )
-              ]
-            }
-          )
-        ]
-      }
-    );
-    if (isList) {
-      return /* @__PURE__ */ jsx66(TooltipProvider, { children: /* @__PURE__ */ jsxs48(
-        "div",
-        {
-          ref,
-          className: cn(
-            "group relative isolate cursor-pointer transition-colors ps-3 pe-1.5",
-            assetListRowClass,
-            assetListColumnsClass,
-            selected ? "border-[#0000FF] bg-blue-50/60 dark:bg-blue-950/30" : "hover:border-zinc-300 dark:hover:border-zinc-700",
-            isDropTarget && "border-[#0000FF] border-dashed bg-blue-50/60 dark:bg-blue-950/30"
-          ),
-          onClick: (e) => {
-            if (!isRenaming && onClick) onClick(e, data);
-          },
-          onMouseEnter,
-          "data-asset-id": data.id,
-          onDragOver,
-          onDragEnter,
-          onDragLeave,
-          onDrop,
-          children: [
-            nameCell,
-            /* @__PURE__ */ jsx66(
-              "span",
-              {
-                className: cn(
-                  assetListCellMdClass,
-                  "text-xs text-zinc-600 dark:text-zinc-400 truncate"
-                ),
-                children: itemCount
-              }
-            ),
-            /* @__PURE__ */ jsx66(
-              "span",
-              {
-                className: cn(
-                  assetListCellMdClass,
-                  "text-xs text-zinc-600 dark:text-zinc-400 truncate"
-                ),
-                children: formatAddedDate(data.created_at)
-              }
-            ),
-            /* @__PURE__ */ jsx66(
-              "div",
-              {
-                className: "flex items-center justify-end shrink-0",
-                "data-nitxui-card-actions": "",
-                onClick: (e) => e.stopPropagation(),
-                children: renderMenu(
-                  /* @__PURE__ */ jsx66(
-                    "button",
-                    {
-                      type: "button",
-                      className: assetCardIconButtonClass,
-                      "aria-label": t("assets.folderCard.moreOptions"),
-                      onClick: (e) => e.stopPropagation(),
-                      children: /* @__PURE__ */ jsx66(EllipsisVertical, { className: "size-4", "aria-hidden": true })
-                    }
-                  )
-                )
-              }
-            )
-          ]
-        }
-      ) });
-    }
-    return /* @__PURE__ */ jsx66(TooltipProvider, { children: /* @__PURE__ */ jsxs48(
-      "div",
-      {
-        ref,
-        role: "button",
-        tabIndex: 0,
-        "aria-label": `${data.name}, ${itemCount}`,
-        "aria-pressed": allowSelect ? selected : void 0,
-        className: cn(
-          "nitxui-folder-card",
-          folderGridClass,
-          "cursor-pointer bg-[#DCDCE1]/30 outline-none dark:bg-zinc-900 lg:overflow-visible",
-          "focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
-          selected && "ring-2 ring-primary",
-          isDropTarget && "outline-dashed outline-2 outline-offset-2 outline-primary"
-        ),
-        onClick: (e) => {
-          if (!isRenaming && onClick) onClick(e, data);
-        },
-        onKeyDown: (e) => {
-          if (e.target !== e.currentTarget || isRenaming) return;
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            onClick?.(e, data);
-          }
-        },
-        onPointerEnter: (e) => {
-          if (e.pointerType === "mouse") leanFront(frontRef.current);
-        },
-        onMouseEnter,
-        "data-asset-id": data.id,
-        onDragOver,
-        onDragEnter,
-        onDragLeave,
-        onDrop,
-        children: [
-          /* @__PURE__ */ jsx66(FolderFiles, {}),
-          /* @__PURE__ */ jsx66(
-            "div",
-            {
-              ref: frontRef,
-              className: "nitxui-folder-front absolute inset-x-0 bottom-0 top-[4.0625rem] overflow-hidden bg-primary",
-              children: /* @__PURE__ */ jsx66(
-                "span",
-                {
-                  "aria-hidden": true,
-                  className: "nitxui-folder-sheen pointer-events-none absolute inset-y-0 left-0 w-2/5 bg-gradient-to-r from-white/0 via-white/20 to-white/0"
-                }
-              )
-            }
-          ),
-          allowSelect && /* @__PURE__ */ jsx66(
-            "span",
-            {
-              className: cn(
-                "absolute start-2 top-2 z-10 flex size-6 items-center justify-center rounded-md border",
-                selected ? "border-primary bg-primary text-primary-foreground" : "border-white/80 bg-black/30 text-transparent"
-              ),
-              "aria-hidden": true,
-              children: /* @__PURE__ */ jsx66(Check9, { className: "size-4", strokeWidth: 2.2 })
-            }
-          ),
-          isRenaming ? /* @__PURE__ */ jsx66(
-            Input,
-            {
-              ref: inputRef,
-              value: newTitle,
-              onChange: (e) => setNewTitle(e.target.value),
-              onKeyDown: handleKeyDown,
-              onBlur: handleBlur,
-              onFocus: (e) => e.currentTarget.select(),
-              maxLength: 50,
-              className: "absolute bottom-2.5 start-3 end-9 z-10 h-8 w-auto rounded-[8px] border-primary-foreground/40 bg-primary-foreground/15 px-2 text-sm text-primary-foreground focus-visible:ring-primary-foreground/50",
-              onClick: (e) => e.stopPropagation()
-            }
-          ) : /* @__PURE__ */ jsxs48(Tooltip, { children: [
-            /* @__PURE__ */ jsx66(TooltipTrigger, { asChild: true, children: /* @__PURE__ */ jsx66("span", { className: "absolute bottom-[0.849rem] start-4 end-9 truncate text-sm font-medium leading-[1.3125rem] text-primary-foreground", children: data.name }) }),
-            /* @__PURE__ */ jsxs48(TooltipContent, { side: "bottom", children: [
-              data.name,
-              " \xB7 ",
-              itemCount
-            ] })
-          ] }),
-          !allowSelect && /* @__PURE__ */ jsx66(
-            "div",
-            {
-              "data-nitxui-card-actions": "",
-              onClick: (e) => e.stopPropagation(),
-              children: renderMenu(
-                /* @__PURE__ */ jsx66(
-                  "button",
-                  {
-                    type: "button",
-                    "aria-label": t("assets.folderCard.moreOptions"),
-                    onClick: (e) => e.stopPropagation(),
-                    className: "absolute end-1 top-[10rem] z-10 flex size-8 cursor-pointer items-center justify-center rounded-lg text-primary-foreground outline-none transition-colors hover:bg-primary-foreground/15 focus-visible:ring-2 focus-visible:ring-primary-foreground",
-                    children: /* @__PURE__ */ jsx66(KebabIcon, {})
-                  }
-                )
-              )
-            }
-          )
-        ]
-      }
-    ) });
-  }
-);
-FolderCard.displayName = "FolderCard";
-var SkeletonSheen = ({ index = 0 }) => /* @__PURE__ */ jsx66(
-  "span",
-  {
-    "aria-hidden": true,
-    className: "nitxui-skeleton-sheen pointer-events-none absolute inset-y-0 left-0 w-2/5 bg-gradient-to-r from-white/0 via-white/60 to-white/0 dark:via-white/10",
-    style: { "--nitxui-sweep-delay": `${index % 6 * 90}ms` }
-  }
-);
-var FolderCardSkeleton = ({ index = 0 }) => {
-  useFolderCardStyles();
-  return /* @__PURE__ */ jsx66(
-    "div",
-    {
-      "aria-hidden": true,
-      className: cn(folderGridClass, "bg-zinc-100 dark:bg-zinc-900/60"),
-      children: /* @__PURE__ */ jsxs48("div", { className: "nitxui-folder-front absolute inset-x-0 bottom-0 top-[4.0625rem] overflow-hidden bg-zinc-200/80 dark:bg-zinc-800", children: [
-        /* @__PURE__ */ jsx66(SkeletonSheen, { index }),
-        /* @__PURE__ */ jsx66("span", { className: "absolute bottom-[1.1rem] start-4 h-2.5 w-24 max-w-[50%] rounded-full bg-white/70 dark:bg-zinc-700" })
-      ] })
-    }
-  );
-};
-var FolderCard_default = FolderCard;
-
-// src/components/assets/components/AssetThumbnail.tsx
-import { useEffect as useEffect18, useState as useState21 } from "react";
-import { FileText, Globe as Globe2, ImageOff, Play } from "lucide-react";
-import { jsx as jsx67 } from "react/jsx-runtime";
-var FALLBACK_ICON = {
-  image: ImageOff,
-  video: Play,
-  document: FileText,
-  link: Globe2
-};
-var AssetThumbnail = ({
-  src,
-  alt,
-  kind,
-  className,
-  fallbackClassName,
-  iconClassName
-}) => {
-  const [failed, setFailed] = useState21(false);
-  useEffect18(() => {
-    setFailed(false);
-  }, [src]);
-  if (!src || failed) {
-    const Icon2 = FALLBACK_ICON[kind];
-    return /* @__PURE__ */ jsx67(
-      "div",
-      {
-        role: "img",
-        "aria-label": alt,
-        className: cn(
-          "flex size-full items-center justify-center",
-          "bg-gradient-to-br from-zinc-100 to-zinc-200 text-zinc-400",
-          "dark:from-zinc-800 dark:to-zinc-900 dark:text-zinc-500",
-          fallbackClassName
-        ),
-        children: /* @__PURE__ */ jsx67(
-          Icon2,
-          {
-            className: cn("size-6 stroke-[1.5]", iconClassName),
-            "aria-hidden": true
-          }
-        )
-      }
-    );
-  }
-  return /* @__PURE__ */ jsx67(
-    "img",
-    {
-      src,
-      alt,
-      loading: "lazy",
-      decoding: "async",
-      draggable: false,
-      onError: () => setFailed(true),
-      className
-    }
-  );
-};
-var AssetThumbnail_default = AssetThumbnail;
-
-// src/components/assets/components/AssetCard.tsx
-import { Fragment as Fragment12, jsx as jsx68, jsxs as jsxs49 } from "react/jsx-runtime";
-var GRID_TILE_CLASS = "aspect-[8/7] w-full rounded-[14px]";
-var RenameIcon = /* @__PURE__ */ jsxs49(
-  "svg",
-  {
-    xmlns: "http://www.w3.org/2000/svg",
-    width: "16",
-    height: "17",
-    viewBox: "0 0 16 17",
-    fill: "none",
-    children: [
-      /* @__PURE__ */ jsx68("g", { clipPath: "url(#clip_nitxui_rename)", children: /* @__PURE__ */ jsx68(
-        "path",
-        {
-          d: "M9.57354 2.76858L10.1915 2.15066C11.2153 1.12686 12.8752 1.12686 13.899 2.15066C14.9228 3.17447 14.9228 4.83438 13.899 5.85818L13.2811 6.4761M9.57354 2.76858C9.57354 2.76858 9.65078 4.08166 10.8094 5.24026C11.968 6.39886 13.2811 6.4761 13.2811 6.4761M9.57354 2.76858L3.89271 8.44941C3.50794 8.83419 3.31555 9.02657 3.15009 9.2387C2.95492 9.48893 2.78759 9.75968 2.65106 10.0462C2.53532 10.289 2.44928 10.5471 2.2772 11.0634L1.54803 13.2509M13.2811 6.4761L7.60023 12.1569C7.21546 12.5417 7.02307 12.7341 6.81094 12.8995C6.56071 13.0947 6.28996 13.2621 6.00348 13.3986C5.76063 13.5143 5.50251 13.6004 4.98628 13.7724L2.79878 14.5016M2.79878 14.5016L2.26406 14.6798C2.01002 14.7645 1.72993 14.6984 1.54058 14.5091C1.35123 14.3197 1.28511 14.0396 1.3698 13.7856L1.54803 13.2509M2.79878 14.5016L1.54803 13.2509",
-          stroke: "currentColor",
-          strokeWidth: "1.2"
-        }
-      ) }),
-      /* @__PURE__ */ jsx68("defs", { children: /* @__PURE__ */ jsx68("clipPath", { id: "clip_nitxui_rename", children: /* @__PURE__ */ jsx68(
-        "rect",
-        {
-          width: "16",
-          height: "16",
-          fill: "white",
-          transform: "translate(0 0.0498047)"
-        }
-      ) }) })
-    ]
-  }
-);
-var MoveIcon2 = /* @__PURE__ */ jsxs49(
-  "svg",
-  {
-    xmlns: "http://www.w3.org/2000/svg",
-    width: "18",
-    height: "19",
-    viewBox: "0 0 18 19",
-    fill: "none",
-    children: [
-      /* @__PURE__ */ jsx68(
-        "path",
-        {
-          d: "M1.5 9.0498V5.26212C1.5 4.60022 1.5 4.26927 1.55201 3.99359C1.78098 2.78004 2.73023 1.83078 3.94379 1.60182C4.21946 1.5498 4.55041 1.5498 5.21231 1.5498C5.50232 1.5498 5.64732 1.5498 5.78668 1.56284C6.38749 1.61902 6.95739 1.85508 7.42196 2.24019C7.52971 2.32952 7.63224 2.43205 7.83731 2.63712L8.25 3.04981C8.86183 3.66164 9.16775 3.96756 9.53409 4.17137C9.73533 4.28334 9.94879 4.37176 10.1703 4.43489C10.5734 4.5498 11.0061 4.5498 11.8713 4.5498H12.1516C14.1258 4.5498 15.113 4.5498 15.7546 5.1269C15.8136 5.17999 15.8698 5.23616 15.9229 5.29518C16.5 5.93682 16.5 6.92396 16.5 8.89823V10.5498C16.5 13.3782 16.5 14.7924 15.6213 15.6711C14.7426 16.5498 13.3284 16.5498 10.5 16.5498H7.5C4.67157 16.5498 3.25736 16.5498 2.37868 15.6711C1.88879 15.1812 1.67203 14.5249 1.57612 13.5498",
-          stroke: "currentColor",
-          strokeWidth: "1.1",
-          strokeLinecap: "round"
-        }
-      ),
-      /* @__PURE__ */ jsx68(
-        "path",
-        {
-          d: "M1.5 11.2998C6.33274 11.2998 4.91726 11.2998 9.75 11.2998M9.75 11.2998L6.65625 9.0498M9.75 11.2998L6.65625 13.5498",
-          stroke: "currentColor",
-          strokeWidth: "1.1",
-          strokeLinecap: "round",
-          strokeLinejoin: "round"
-        }
-      )
-    ]
-  }
-);
-var AssetCard = ({
-  data,
-  viewType,
-  allowSelect,
-  selected,
-  onClick,
-  onMove,
-  draggable = false,
-  onDragStart,
-  onDragEnd,
-  isDragging = false,
-  onDelete,
-  onRename,
-  onDownload,
-  renderActions
-}) => {
-  const { t } = useNitxUiTranslation();
-  const { features, navigation, images } = useAssetsConfig();
-  const documentsImages2 = {
-    "application/pdf": images.pdf,
-    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": images.doc,
-    "application/vnd.openxmlformats-officedocument.presentationml.presentation": images.ppt,
-    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": images.xls
-  };
-  const renamingItemId = useAssetsStore((s) => s.renamingItemId);
-  const setRenamingItemId = useAssetsStore((s) => s.setRenamingItemId);
-  const openMenuId = useAssetsStore((s) => s.openMenuId);
-  const setOpenMenuId = useAssetsStore((s) => s.setOpenMenuId);
-  const isRenaming = renamingItemId === data.uuid;
-  const isMenuOpen = openMenuId === data.uuid;
-  const isListLike = viewType === "list" || viewType === "grid-list";
-  const [newTitle, setNewTitle] = useState22(data.name);
-  const inputRef = useRef8(null);
-  const isCancelledRef = useRef8(false);
-  useEffect19(() => {
-    if (!isRenaming) return;
-    setNewTitle(data.name);
-    const frame = requestAnimationFrame(() => {
-      if (inputRef.current) {
-        inputRef.current.focus();
-        inputRef.current.select();
-      }
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [isRenaming, data.name]);
-  const handleRename = useCallback6(async () => {
-    const trimmed = newTitle.trim();
-    if (data.name !== trimmed && trimmed !== "") {
-      if (onRename) {
-        await onRename(trimmed);
-      }
-    } else {
-      setNewTitle(data.name);
-    }
-    setRenamingItemId(null);
-  }, [data.name, newTitle, onRename, setRenamingItemId]);
-  const handleBlur = useCallback6(() => {
-    if (!isCancelledRef.current) {
-      handleRename();
-    }
-    isCancelledRef.current = false;
-  }, [handleRename]);
-  const handleKeyDown = useCallback6(
-    (e) => {
-      if (e.key === "Enter") {
-        isCancelledRef.current = false;
-        handleRename();
-        e.currentTarget.blur();
-      } else if (e.key === "Escape") {
-        isCancelledRef.current = true;
-        setRenamingItemId(null);
-        setNewTitle(data.name);
-        e.currentTarget.blur();
-      }
-    },
-    [handleRename, data.name, setRenamingItemId]
-  );
-  const thumbnail = (() => {
-    switch (data.type) {
-      case "image":
-        return {
-          src: data.is_ready ? data.image?.thumbnail_path : void 0,
-          kind: "image",
-          processing: !data.is_ready
-        };
-      case "video":
-        return {
-          src: data.is_ready ? data.video?.thumbnail_path : void 0,
-          kind: "video",
-          processing: !data.is_ready
-        };
-      case "document":
-        return {
-          src: data.is_ready ? data.document?.thumbnail_path || data.document && documentsImages2[data.document.mime_type] || images.doc : void 0,
-          kind: "document",
-          processing: !data.is_ready
-        };
-      case "link":
-        return {
-          src: data.is_ready && data.link?.thumbnail_url || images.linkFallback,
-          kind: "link",
-          processing: false
-        };
-      default:
-        return { src: void 0, kind: "document", processing: true };
-    }
-  })();
-  const showPlayBadge = data.type === "video" && data.is_ready;
-  const sizeLabel = data.type === "image" && data.image?.size || data.type === "video" && data.video?.size || data.type === "document" && data.document?.size || "";
-  const renderTypeIcon = () => {
-    const iconClass = "size-3.5 text-white";
-    switch (data.type) {
-      case "image":
-        return /* @__PURE__ */ jsx68(ImageIcon, { className: iconClass, "aria-hidden": true });
-      case "video":
-        return /* @__PURE__ */ jsx68(
-          Play2,
-          {
-            className: "size-3 fill-white text-white translate-x-px",
-            "aria-hidden": true
-          }
-        );
-      case "link":
-        return /* @__PURE__ */ jsx68(Globe3, { className: iconClass, "aria-hidden": true });
-      case "document":
-      default:
-        return /* @__PURE__ */ jsx68(FileText2, { className: iconClass, "aria-hidden": true });
-    }
-  };
-  const renderMedia = (variant) => {
-    const inGrid = variant === "grid";
-    if (thumbnail.processing) {
-      return /* @__PURE__ */ jsx68(
-        "img",
-        {
-          src: images.clock,
-          alt: data.name,
-          className: cn(
-            "size-full object-contain bg-amber-50 dark:bg-amber-900/20",
-            inGrid ? "p-8" : "p-1"
-          )
-        }
-      );
-    }
-    return /* @__PURE__ */ jsx68(
-      AssetThumbnail_default,
-      {
-        src: thumbnail.src,
-        alt: data.name,
-        kind: thumbnail.kind,
-        className: cn(
-          "size-full object-cover",
-          // Hover softens the photo under the scrim: a touch of zoom and a
-          // 1px blur, so the name and the buttons read over busy images.
-          inGrid && "transition-all duration-300 group-hover:scale-[1.04] group-hover:blur-[1px]"
-        ),
-        iconClassName: inGrid ? "size-8 sm:size-10" : "size-3.5"
-      }
-    );
-  };
-  const renderDropdownMenuItems = () => /* @__PURE__ */ jsxs49(
-    DropdownMenuContent,
-    {
-      align: "end",
-      className: "rounded-[14px] corner-squircle min-w-[160px] p-1",
-      onClick: (e) => e.stopPropagation(),
-      onCloseAutoFocus: (event) => event.preventDefault(),
-      children: [
-        data.type !== "link" && /* @__PURE__ */ jsxs49(Fragment12, { children: [
-          /* @__PURE__ */ jsxs49(
-            DropdownMenuItem,
-            {
-              onClick: (e) => {
-                e.stopPropagation();
-                setRenamingItemId(data.uuid);
-              },
-              className: "flex gap-3 rounded-[8px] px-2.5 py-1.5 cursor-pointer text-xs",
-              children: [
-                RenameIcon,
-                /* @__PURE__ */ jsx68("span", { children: t("assets.assetCard.rename") })
-              ]
-            }
-          ),
-          features.folders && /* @__PURE__ */ jsxs49(
-            DropdownMenuItem,
-            {
-              onClick: (e) => {
-                e.stopPropagation();
-                onMove(data.uuid, "asset");
-              },
-              className: "flex gap-3 rounded-[8px] px-2.5 py-1.5 cursor-pointer text-xs",
-              children: [
-                MoveIcon2,
-                /* @__PURE__ */ jsx68("span", { children: t("assets.assetCard.moveTo") })
-              ]
-            }
-          ),
-          onDownload && /* @__PURE__ */ jsxs49(
-            DropdownMenuItem,
-            {
-              onClick: (e) => {
-                e.stopPropagation();
-                onDownload(data);
-              },
-              className: "flex gap-3 rounded-[8px] px-2.5 py-1.5 cursor-pointer text-xs",
-              children: [
-                /* @__PURE__ */ jsx68(Download2, { className: "size-4 stroke-[1.5]" }),
-                /* @__PURE__ */ jsx68("span", { children: t("assets.assetCard.download") })
-              ]
-            }
-          )
-        ] }),
-        data.type === "link" && features.links && navigation && /* @__PURE__ */ jsxs49(
-          DropdownMenuItem,
-          {
-            onSelect: (e) => {
-              e.preventDefault();
-              navigation.toLinkEdit(data.link.uuid);
-            },
-            className: "flex gap-3 rounded-[8px] px-2.5 py-1.5 cursor-pointer text-xs",
-            children: [
-              RenameIcon,
-              /* @__PURE__ */ jsx68("span", { children: t("assets.assetCard.edit") })
-            ]
-          }
-        ),
-        /* @__PURE__ */ jsx68(DropdownMenuSeparator, { className: "my-1" }),
-        /* @__PURE__ */ jsxs49(
-          DropdownMenuItem,
-          {
-            onClick: (e) => {
-              e.stopPropagation();
-              onDelete?.();
-            },
-            className: "flex gap-3 rounded-[8px] px-2.5 py-1.5 text-red-600 focus:text-red-700 focus:bg-red-50 dark:focus:bg-red-950/40 cursor-pointer text-xs",
-            children: [
-              /* @__PURE__ */ jsx68(Trash25, { className: "size-4 text-red-600" }),
-              /* @__PURE__ */ jsx68("span", { children: t("assets.assetCard.delete") })
-            ]
-          }
-        )
-      ]
-    }
-  );
-  const renderMenu = (buttonClass) => /* @__PURE__ */ jsxs49(
-    DropdownMenu,
-    {
-      open: isMenuOpen,
-      onOpenChange: (value) => setOpenMenuId(value ? data.uuid : null),
-      children: [
-        /* @__PURE__ */ jsxs49(Tooltip, { children: [
-          /* @__PURE__ */ jsx68(TooltipTrigger, { asChild: true, children: /* @__PURE__ */ jsx68(DropdownMenuTrigger, { disabled: allowSelect, asChild: true, children: /* @__PURE__ */ jsx68(
-            "button",
-            {
-              type: "button",
-              className: buttonClass,
-              "aria-label": t("assets.assetCard.moreOptions"),
-              onClick: (e) => e.stopPropagation(),
-              children: /* @__PURE__ */ jsx68(EllipsisVertical2, { className: "size-4", "aria-hidden": true })
-            }
-          ) }) }),
-          /* @__PURE__ */ jsx68(TooltipContent, { children: /* @__PURE__ */ jsx68("p", { children: t("assets.assetCard.moreOptions") }) })
-        ] }),
-        renderDropdownMenuItems()
-      ]
-    }
-  );
-  if (isListLike) {
-    return /* @__PURE__ */ jsx68(TooltipProvider, { children: /* @__PURE__ */ jsxs49(
-      "div",
-      {
-        className: cn(
-          "group relative isolate cursor-pointer transition-colors ps-2 pe-1.5",
-          assetListRowClass,
-          assetListColumnsClass,
-          selected ? "border-[#0000FF] bg-blue-50/60 dark:bg-blue-950/30" : "hover:border-zinc-300 dark:hover:border-zinc-700",
-          isDragging && "opacity-50"
-        ),
-        onClick: !isRenaming && onClick ? onClick : void 0,
-        "data-asset-id": data.uuid,
-        draggable,
-        onDragStart,
-        onDragEnd,
-        children: [
-          /* @__PURE__ */ jsxs49("div", { className: "flex items-center gap-2.5 min-w-0", children: [
-            allowSelect && /* @__PURE__ */ jsx68(
-              "span",
-              {
-                className: cn(
-                  "size-4 shrink-0 rounded-[6px] border flex items-center justify-center",
-                  selected ? "border-[#0000FF] bg-[#0000FF] text-white" : "border-zinc-300 bg-white text-transparent dark:border-zinc-600 dark:bg-zinc-900"
-                ),
-                "aria-hidden": true,
-                children: selected && /* @__PURE__ */ jsx68(Check10, { className: "size-3 stroke-[3]" })
-              }
-            ),
-            /* @__PURE__ */ jsx68("div", { className: "relative size-6 shrink-0 rounded-[6px] overflow-hidden bg-zinc-100 dark:bg-zinc-800", children: renderMedia("list") }),
-            isRenaming ? /* @__PURE__ */ jsx68(
-              Input,
-              {
-                ref: inputRef,
-                value: newTitle,
-                onChange: (e) => setNewTitle(e.target.value),
-                onKeyDown: handleKeyDown,
-                onBlur: handleBlur,
-                onFocus: (e) => e.currentTarget.select(),
-                className: "h-7 rounded-[8px] px-2 text-sm",
-                maxLength: 50,
-                onClick: (e) => e.stopPropagation()
-              }
-            ) : /* @__PURE__ */ jsxs49(Tooltip, { children: [
-              /* @__PURE__ */ jsx68(TooltipTrigger, { asChild: true, children: /* @__PURE__ */ jsx68("span", { className: "text-sm font-medium text-zinc-900 dark:text-zinc-100 truncate text-start pointer-events-none", children: data.name }) }),
-              /* @__PURE__ */ jsx68(TooltipContent, { side: "bottom", className: "max-w-lg", children: data.name })
-            ] })
-          ] }),
-          /* @__PURE__ */ jsx68(
-            "span",
-            {
-              className: cn(
-                assetListCellMdClass,
-                "text-xs text-zinc-600 dark:text-zinc-400 truncate"
-              ),
-              children: sizeLabel
-            }
-          ),
-          /* @__PURE__ */ jsx68(
-            "span",
-            {
-              className: cn(
-                assetListCellMdClass,
-                "text-xs text-zinc-600 dark:text-zinc-400 truncate"
-              ),
-              children: formatAddedDate(data.created_at)
-            }
-          ),
-          /* @__PURE__ */ jsxs49(
-            "div",
-            {
-              className: "flex items-center justify-end gap-1 shrink-0",
-              "data-nitxui-card-actions": "",
-              onClick: (e) => e.stopPropagation(),
-              children: [
-                renderActions?.(data),
-                renderMenu(assetCardIconButtonClass)
-              ]
-            }
-          )
-        ]
-      }
-    ) });
-  }
-  return /* @__PURE__ */ jsx68(TooltipProvider, { children: /* @__PURE__ */ jsxs49(
-    "div",
-    {
-      className: cn(
-        "group relative isolate overflow-hidden cursor-pointer select-none",
-        GRID_TILE_CLASS,
-        "bg-zinc-100 dark:bg-zinc-900",
-        isDragging && "opacity-50 scale-95"
-      ),
-      onClick: !isRenaming && onClick ? onClick : void 0,
-      "data-asset-id": data.uuid,
-      draggable,
-      onDragStart,
-      onDragEnd,
-      children: [
-        /* @__PURE__ */ jsx68("div", { className: "absolute inset-0 overflow-hidden", children: renderMedia("grid") }),
-        showPlayBadge && /* @__PURE__ */ jsx68("div", { className: "absolute inset-0 z-10 flex items-center justify-center pointer-events-none", children: /* @__PURE__ */ jsx68("div", { className: "size-9 rounded-full bg-black/55 backdrop-blur-sm flex items-center justify-center text-white", children: /* @__PURE__ */ jsx68(Play2, { className: "size-4 fill-white text-white translate-x-px" }) }) }),
-        allowSelect && /* @__PURE__ */ jsx68(
-          "span",
-          {
-            className: cn(
-              "absolute top-2.5 start-2.5 z-30 size-[18px] rounded-[6px] bg-white shadow-sm flex items-center justify-center transition-opacity",
-              selected ? "text-zinc-900" : "border border-zinc-300 text-transparent opacity-0 group-hover:opacity-100 [@media(hover:none)]:opacity-100"
-            ),
-            "aria-hidden": true,
-            children: selected && /* @__PURE__ */ jsx68(Check10, { className: "size-3 stroke-[3]" })
-          }
-        ),
-        /* @__PURE__ */ jsxs49(
-          "div",
-          {
-            className: cn(
-              "absolute inset-0 z-20 flex flex-col justify-between p-2.5 pointer-events-none",
-              "transition-opacity duration-200",
-              isMenuOpen || isRenaming ? "opacity-100" : "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100"
-            ),
-            children: [
-              /* @__PURE__ */ jsx68("div", { className: "absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-black/60 via-black/25 to-transparent" }),
-              /* @__PURE__ */ jsx68("div", { className: "absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/60 via-black/25 to-transparent" }),
-              /* @__PURE__ */ jsxs49(
-                "div",
-                {
-                  className: cn(
-                    "relative z-10 flex items-center gap-2 min-w-0 pointer-events-auto",
-                    allowSelect && "ps-7"
-                  ),
-                  children: [
-                    !allowSelect && /* @__PURE__ */ jsx68("span", { className: "size-7 shrink-0 rounded-full bg-black/45 backdrop-blur-md border border-white/10 flex items-center justify-center shadow-sm", children: renderTypeIcon() }),
-                    isRenaming ? /* @__PURE__ */ jsx68(
-                      Input,
-                      {
-                        ref: inputRef,
-                        value: newTitle,
-                        onChange: (e) => setNewTitle(e.target.value),
-                        onKeyDown: handleKeyDown,
-                        onBlur: handleBlur,
-                        onFocus: (e) => e.currentTarget.select(),
-                        className: "h-7 rounded-[8px] px-2 text-xs bg-black/60 backdrop-blur-sm text-white border-white/30 focus-visible:ring-white/50 min-w-0",
-                        maxLength: 50,
-                        onClick: (e) => e.stopPropagation()
-                      }
-                    ) : /* @__PURE__ */ jsxs49(Tooltip, { children: [
-                      /* @__PURE__ */ jsx68(TooltipTrigger, { asChild: true, children: /* @__PURE__ */ jsx68("span", { className: "text-xs sm:text-[13px] font-medium text-white truncate drop-shadow-sm min-w-0", children: data.name }) }),
-                      /* @__PURE__ */ jsx68(TooltipContent, { side: "bottom", className: "max-w-lg", children: data.name })
-                    ] })
-                  ]
-                }
-              ),
-              /* @__PURE__ */ jsxs49(
-                "div",
-                {
-                  className: cn(
-                    "relative z-10 flex items-center justify-end gap-1.5 pointer-events-auto",
-                    "[&>button]:size-7 [&>button]:rounded-full [&>button]:bg-black/55 [&>button]:text-white [&>button]:backdrop-blur-sm",
-                    "[&>button:hover]:bg-black/75 [&>button:hover]:text-white [&_svg]:text-white",
-                    // Host glyphs (send to screen) sit at 14px inside the 28px
-                    // circle, so they get the same breathing room as the ellipsis.
-                    "[&>button:not(:last-child)_svg]:size-3.5"
-                  ),
-                  "data-nitxui-card-actions": "",
-                  onClick: (e) => e.stopPropagation(),
-                  children: [
-                    renderActions?.(data),
-                    renderMenu(assetCardOverlayButtonClass)
-                  ]
-                }
-              )
-            ]
-          }
-        )
-      ]
-    }
-  ) });
-};
-var AssetCardSkeleton = ({
-  viewType,
-  index = 0
-}) => {
-  useFolderCardStyles();
-  const isListLike = viewType === "list" || viewType === "grid-list";
-  if (isListLike) {
-    return /* @__PURE__ */ jsxs49(
-      "div",
-      {
-        className: cn(
-          assetListRowClass,
-          assetListColumnsClass,
-          "ps-2 pe-1.5 border-zinc-200/60 dark:border-zinc-800/60"
-        ),
-        children: [
-          /* @__PURE__ */ jsxs49("div", { className: "flex items-center gap-2.5 min-w-0", children: [
-            /* @__PURE__ */ jsx68(Skeleton, { className: "size-6 rounded-[6px] shrink-0" }),
-            /* @__PURE__ */ jsx68(Skeleton, { className: "h-3.5 w-40 max-w-[60%]" })
-          ] }),
-          /* @__PURE__ */ jsx68(Skeleton, { className: cn(assetListCellMdClass, "h-3 w-12") }),
-          /* @__PURE__ */ jsx68(Skeleton, { className: cn(assetListCellMdClass, "h-3 w-20") }),
-          /* @__PURE__ */ jsx68("div", { className: "flex justify-end", children: /* @__PURE__ */ jsx68(Skeleton, { className: "size-7 rounded-[8px]" }) })
-        ]
-      }
-    );
-  }
-  return /* @__PURE__ */ jsx68(
-    "div",
-    {
-      "aria-hidden": true,
-      className: cn(
-        GRID_TILE_CLASS,
-        "relative overflow-hidden bg-zinc-100 dark:bg-zinc-900/60 border border-zinc-200/60 dark:border-zinc-800/60"
-      ),
-      children: /* @__PURE__ */ jsx68(SkeletonSheen, { index })
-    }
-  );
-};
-var AssetCard_default = AssetCard;
-
 // src/components/assets/components/AssetsPreview.tsx
-import React37 from "react";
+import React38 from "react";
 import { createPortal } from "react-dom";
 import {
   ChevronLeft as ChevronLeft5,
-  ChevronRight as ChevronRight8,
+  ChevronRight as ChevronRight9,
   X as X5,
   Download as Download4,
   Plus as Plus3,
@@ -13507,10 +13981,10 @@ function fitPicture(natural, room) {
 }
 
 // src/components/assets/components/DocumentPreview.tsx
-import React36 from "react";
+import React37 from "react";
 import {
   ChevronLeft as ChevronLeft4,
-  ChevronRight as ChevronRight7,
+  ChevronRight as ChevronRight8,
   Download as Download3,
   ExternalLink as ExternalLink2,
   FileWarning,
@@ -13520,7 +13994,7 @@ import {
   ZoomIn,
   ZoomOut
 } from "lucide-react";
-import { jsx as jsx69, jsxs as jsxs50 } from "react/jsx-runtime";
+import { jsx as jsx70, jsxs as jsxs51 } from "react/jsx-runtime";
 var PDF_MIME = "application/pdf";
 var ZOOM_MIN = 0.5;
 var ZOOM_MAX = 3;
@@ -13542,11 +14016,11 @@ function loadPdfModule(workerSrc) {
   }
   return modulePromise;
 }
-var StatePanel = ({ icon, title, description, children }) => /* @__PURE__ */ jsxs50("div", { className: "flex max-w-md flex-col items-center gap-3 rounded-[14px] bg-white/5 px-6 py-8 text-center", children: [
-  /* @__PURE__ */ jsx69("span", { className: "text-white/70", "aria-hidden": true, children: icon }),
-  /* @__PURE__ */ jsx69("p", { className: "text-base font-medium text-white", children: title }),
-  description && /* @__PURE__ */ jsx69("p", { className: "text-sm text-white/70 break-all", children: description }),
-  children && /* @__PURE__ */ jsx69("div", { className: "mt-1 flex flex-wrap items-center justify-center gap-2", children })
+var StatePanel = ({ icon, title, description, children }) => /* @__PURE__ */ jsxs51("div", { className: "flex max-w-md flex-col items-center gap-3 rounded-[14px] bg-white/5 px-6 py-8 text-center", children: [
+  /* @__PURE__ */ jsx70("span", { className: "text-white/70", "aria-hidden": true, children: icon }),
+  /* @__PURE__ */ jsx70("p", { className: "text-base font-medium text-white", children: title }),
+  description && /* @__PURE__ */ jsx70("p", { className: "text-sm text-white/70 break-all", children: description }),
+  children && /* @__PURE__ */ jsx70("div", { className: "mt-1 flex flex-wrap items-center justify-center gap-2", children })
 ] });
 var chromeButton = "inline-flex size-9 items-center justify-center rounded-[10px] text-white transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 disabled:pointer-events-none disabled:opacity-40";
 var chromeTextButton = "inline-flex h-9 items-center gap-2 rounded-[10px] px-3 text-sm font-medium text-white transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70";
@@ -13558,21 +14032,21 @@ var DocumentPreview = ({
   const { t } = useNitxUiTranslation();
   const { documentPreview } = useAssetsConfig();
   const isPdf = doc.mime_type === PDF_MIME;
-  const [pdf, setPdf] = React36.useState(cachedModule);
-  const [error, setError] = React36.useState(null);
-  const [pageCount, setPageCount] = React36.useState(0);
-  const [page, setPage] = React36.useState(1);
-  const [zoom, setZoom] = React36.useState(1);
-  const [containerWidth, setContainerWidth] = React36.useState();
-  const [attempt, setAttempt] = React36.useState(0);
-  const containerRef = React36.useRef(null);
-  React36.useEffect(() => {
+  const [pdf, setPdf] = React37.useState(cachedModule);
+  const [error, setError] = React37.useState(null);
+  const [pageCount, setPageCount] = React37.useState(0);
+  const [page, setPage] = React37.useState(1);
+  const [zoom, setZoom] = React37.useState(1);
+  const [containerWidth, setContainerWidth] = React37.useState();
+  const [attempt, setAttempt] = React37.useState(0);
+  const containerRef = React37.useRef(null);
+  React37.useEffect(() => {
     setPage(1);
     setZoom(1);
     setPageCount(0);
     setError(null);
   }, [doc.uuid, attempt]);
-  React36.useEffect(() => {
+  React37.useEffect(() => {
     if (!isPdf) return;
     let active = true;
     loadPdfModule(documentPreview?.workerSrc).then((mod) => {
@@ -13584,7 +14058,7 @@ var DocumentPreview = ({
       active = false;
     };
   }, [isPdf, documentPreview?.workerSrc, attempt]);
-  React36.useEffect(() => {
+  React37.useEffect(() => {
     const node = containerRef.current;
     if (!node || typeof ResizeObserver === "undefined") return;
     const observer = new ResizeObserver((entries) => {
@@ -13594,7 +14068,7 @@ var DocumentPreview = ({
     observer.observe(node);
     return () => observer.disconnect();
   }, []);
-  const goToPage = React36.useCallback(
+  const goToPage = React37.useCallback(
     (next) => {
       setPage((current) => {
         const target = Math.min(Math.max(next, 1), pageCount || 1);
@@ -13603,7 +14077,7 @@ var DocumentPreview = ({
     },
     [pageCount]
   );
-  const changeZoom = React36.useCallback((delta) => {
+  const changeZoom = React37.useCallback((delta) => {
     setZoom(
       (current) => Math.min(Math.max(Number((current + delta).toFixed(2)), ZOOM_MIN), ZOOM_MAX)
     );
@@ -13634,19 +14108,19 @@ var DocumentPreview = ({
         break;
     }
   };
-  const downloadButton = onDownload ? /* @__PURE__ */ jsxs50(
+  const downloadButton = onDownload ? /* @__PURE__ */ jsxs51(
     "button",
     {
       type: "button",
       className: chromeTextButton,
       onClick: () => onDownload(asset),
       children: [
-        /* @__PURE__ */ jsx69(Download3, { className: "size-4", "aria-hidden": true }),
+        /* @__PURE__ */ jsx70(Download3, { className: "size-4", "aria-hidden": true }),
         t("assets.assetCard.download")
       ]
     }
   ) : null;
-  const openButton = /* @__PURE__ */ jsxs50(
+  const openButton = /* @__PURE__ */ jsxs51(
     "a",
     {
       href: doc.original_path,
@@ -13654,16 +14128,16 @@ var DocumentPreview = ({
       rel: "noreferrer",
       className: chromeTextButton,
       children: [
-        /* @__PURE__ */ jsx69(ExternalLink2, { className: "size-4", "aria-hidden": true }),
+        /* @__PURE__ */ jsx70(ExternalLink2, { className: "size-4", "aria-hidden": true }),
         t("assets.assetsPreview.documentOpen")
       ]
     }
   );
   if (!isPdf) {
-    return /* @__PURE__ */ jsxs50(
+    return /* @__PURE__ */ jsxs51(
       StatePanel,
       {
-        icon: /* @__PURE__ */ jsx69(FileWarning, { className: "size-10" }),
+        icon: /* @__PURE__ */ jsx70(FileWarning, { className: "size-10" }),
         title: t("assets.assetsPreview.documentUnsupported"),
         description: doc.mime_type,
         children: [
@@ -13674,23 +14148,23 @@ var DocumentPreview = ({
     );
   }
   if (error) {
-    const retry = /* @__PURE__ */ jsxs50(
+    const retry = /* @__PURE__ */ jsxs51(
       "button",
       {
         type: "button",
         className: chromeTextButton,
         onClick: () => setAttempt((n) => n + 1),
         children: [
-          /* @__PURE__ */ jsx69(RefreshCw3, { className: "size-4", "aria-hidden": true }),
+          /* @__PURE__ */ jsx70(RefreshCw3, { className: "size-4", "aria-hidden": true }),
           t("assets.assetsPreview.documentRetry")
         ]
       }
     );
     if (error === "password") {
-      return /* @__PURE__ */ jsxs50(
+      return /* @__PURE__ */ jsxs51(
         StatePanel,
         {
-          icon: /* @__PURE__ */ jsx69(Lock, { className: "size-10" }),
+          icon: /* @__PURE__ */ jsx70(Lock, { className: "size-10" }),
           title: t("assets.assetsPreview.documentProtected"),
           description: t("assets.assetsPreview.documentProtectedHint"),
           children: [
@@ -13700,10 +14174,10 @@ var DocumentPreview = ({
         }
       );
     }
-    return /* @__PURE__ */ jsxs50(
+    return /* @__PURE__ */ jsxs51(
       StatePanel,
       {
-        icon: /* @__PURE__ */ jsx69(FileWarning, { className: "size-10" }),
+        icon: /* @__PURE__ */ jsx70(FileWarning, { className: "size-10" }),
         title: t("assets.assetsPreview.documentError"),
         description: t("assets.assetsPreview.documentErrorHint"),
         children: [
@@ -13714,12 +14188,12 @@ var DocumentPreview = ({
       }
     );
   }
-  const loading = /* @__PURE__ */ jsxs50("div", { className: "flex flex-col items-center gap-3 text-white/80", children: [
-    /* @__PURE__ */ jsx69(Loader26, { className: "size-8 animate-spin", "aria-hidden": true }),
-    /* @__PURE__ */ jsx69("p", { className: "text-sm", children: t("assets.assetsPreview.documentLoading") })
+  const loading = /* @__PURE__ */ jsxs51("div", { className: "flex flex-col items-center gap-3 text-white/80", children: [
+    /* @__PURE__ */ jsx70(Loader26, { className: "size-8 animate-spin", "aria-hidden": true }),
+    /* @__PURE__ */ jsx70("p", { className: "text-sm", children: t("assets.assetsPreview.documentLoading") })
   ] });
   if (!pdf) {
-    return /* @__PURE__ */ jsx69(
+    return /* @__PURE__ */ jsx70(
       "div",
       {
         role: "status",
@@ -13731,8 +14205,8 @@ var DocumentPreview = ({
   }
   const { Document, Page } = pdf;
   const pageWidth = Math.round((containerWidth || FALLBACK_WIDTH) * zoom);
-  return /* @__PURE__ */ jsxs50("div", { className: "flex h-full w-full flex-col items-center gap-3", children: [
-    /* @__PURE__ */ jsx69(
+  return /* @__PURE__ */ jsxs51("div", { className: "flex h-full w-full flex-col items-center gap-3", children: [
+    /* @__PURE__ */ jsx70(
       "div",
       {
         ref: containerRef,
@@ -13744,13 +14218,13 @@ var DocumentPreview = ({
           "flex w-full flex-1 justify-center overflow-auto rounded-[8px] px-4 outline-none",
           "focus-visible:ring-2 focus-visible:ring-white/70"
         ),
-        children: /* @__PURE__ */ jsx69(
+        children: /* @__PURE__ */ jsx70(
           Document,
           {
             file: doc.original_path,
-            loading: /* @__PURE__ */ jsx69("div", { className: "flex h-full items-center justify-center py-16", children: loading }),
-            error: /* @__PURE__ */ jsx69("span", { className: "sr-only" }),
-            noData: /* @__PURE__ */ jsx69("span", { className: "sr-only" }),
+            loading: /* @__PURE__ */ jsx70("div", { className: "flex h-full items-center justify-center py-16", children: loading }),
+            error: /* @__PURE__ */ jsx70("span", { className: "sr-only" }),
+            noData: /* @__PURE__ */ jsx70("span", { className: "sr-only" }),
             onLoadSuccess: ({ numPages }) => {
               setPageCount(numPages);
               setError(null);
@@ -13758,7 +14232,7 @@ var DocumentPreview = ({
             onLoadError: () => setError("load"),
             onPassword: () => setError("password"),
             className: "flex items-start justify-center",
-            children: /* @__PURE__ */ jsx69(
+            children: /* @__PURE__ */ jsx70(
               Page,
               {
                 pageNumber: page,
@@ -13766,7 +14240,7 @@ var DocumentPreview = ({
                 renderTextLayer: false,
                 renderAnnotationLayer: false,
                 className: "shadow-2xl",
-                loading: /* @__PURE__ */ jsx69(
+                loading: /* @__PURE__ */ jsx70(
                   "div",
                   {
                     className: "bg-white/10",
@@ -13779,8 +14253,8 @@ var DocumentPreview = ({
         )
       }
     ),
-    /* @__PURE__ */ jsxs50("div", { className: "flex flex-wrap items-center justify-center gap-1 rounded-[14px] bg-white/10 px-2 py-1.5 sm:gap-2", children: [
-      /* @__PURE__ */ jsx69(
+    /* @__PURE__ */ jsxs51("div", { className: "flex flex-wrap items-center justify-center gap-1 rounded-[14px] bg-white/10 px-2 py-1.5 sm:gap-2", children: [
+      /* @__PURE__ */ jsx70(
         "button",
         {
           type: "button",
@@ -13788,10 +14262,10 @@ var DocumentPreview = ({
           onClick: () => goToPage(page - 1),
           disabled: page <= 1,
           "aria-label": t("assets.assetsPreview.documentPrevPage"),
-          children: /* @__PURE__ */ jsx69(ChevronLeft4, { className: "size-5 rtl:rotate-180", "aria-hidden": true })
+          children: /* @__PURE__ */ jsx70(ChevronLeft4, { className: "size-5 rtl:rotate-180", "aria-hidden": true })
         }
       ),
-      /* @__PURE__ */ jsx69(
+      /* @__PURE__ */ jsx70(
         "p",
         {
           "aria-live": "polite",
@@ -13802,7 +14276,7 @@ var DocumentPreview = ({
           })
         }
       ),
-      /* @__PURE__ */ jsx69(
+      /* @__PURE__ */ jsx70(
         "button",
         {
           type: "button",
@@ -13810,11 +14284,11 @@ var DocumentPreview = ({
           onClick: () => goToPage(page + 1),
           disabled: pageCount === 0 || page >= pageCount,
           "aria-label": t("assets.assetsPreview.documentNextPage"),
-          children: /* @__PURE__ */ jsx69(ChevronRight7, { className: "size-5 rtl:rotate-180", "aria-hidden": true })
+          children: /* @__PURE__ */ jsx70(ChevronRight8, { className: "size-5 rtl:rotate-180", "aria-hidden": true })
         }
       ),
-      /* @__PURE__ */ jsx69("span", { className: "mx-1 h-5 w-px bg-white/20", "aria-hidden": true }),
-      /* @__PURE__ */ jsx69(
+      /* @__PURE__ */ jsx70("span", { className: "mx-1 h-5 w-px bg-white/20", "aria-hidden": true }),
+      /* @__PURE__ */ jsx70(
         "button",
         {
           type: "button",
@@ -13822,10 +14296,10 @@ var DocumentPreview = ({
           onClick: () => changeZoom(-ZOOM_STEP),
           disabled: zoom <= ZOOM_MIN,
           "aria-label": t("assets.assetsPreview.documentZoomOut"),
-          children: /* @__PURE__ */ jsx69(ZoomOut, { className: "size-5", "aria-hidden": true })
+          children: /* @__PURE__ */ jsx70(ZoomOut, { className: "size-5", "aria-hidden": true })
         }
       ),
-      /* @__PURE__ */ jsxs50(
+      /* @__PURE__ */ jsxs51(
         "button",
         {
           type: "button",
@@ -13838,7 +14312,7 @@ var DocumentPreview = ({
           ]
         }
       ),
-      /* @__PURE__ */ jsx69(
+      /* @__PURE__ */ jsx70(
         "button",
         {
           type: "button",
@@ -13846,7 +14320,7 @@ var DocumentPreview = ({
           onClick: () => changeZoom(ZOOM_STEP),
           disabled: zoom >= ZOOM_MAX,
           "aria-label": t("assets.assetsPreview.documentZoomIn"),
-          children: /* @__PURE__ */ jsx69(ZoomIn, { className: "size-5", "aria-hidden": true })
+          children: /* @__PURE__ */ jsx70(ZoomIn, { className: "size-5", "aria-hidden": true })
         }
       )
     ] })
@@ -13855,7 +14329,7 @@ var DocumentPreview = ({
 var DocumentPreview_default = DocumentPreview;
 
 // src/components/assets/components/AssetsPreview.tsx
-import { jsx as jsx70, jsxs as jsxs51 } from "react/jsx-runtime";
+import { jsx as jsx71, jsxs as jsxs52 } from "react/jsx-runtime";
 var ZOOM_STEP2 = 0.25;
 var ZOOM_MIN2 = 0.5;
 var ZOOM_MAX2 = 3;
@@ -13866,8 +14340,8 @@ var ZoomPill = ({
 }) => {
   const { t } = useNitxUiTranslation();
   const button = "flex size-8 items-center justify-center rounded-lg outline-none transition-colors hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white disabled:cursor-not-allowed disabled:opacity-40";
-  return /* @__PURE__ */ jsxs51("div", { className: "flex h-12 items-center gap-1 rounded-xl bg-zinc-900/90 px-2 text-white", children: [
-    /* @__PURE__ */ jsx70(
+  return /* @__PURE__ */ jsxs52("div", { className: "flex h-12 items-center gap-1 rounded-xl bg-zinc-900/90 px-2 text-white", children: [
+    /* @__PURE__ */ jsx71(
       "button",
       {
         type: "button",
@@ -13875,20 +14349,20 @@ var ZoomPill = ({
         disabled: zoom >= ZOOM_MAX2,
         onClick: () => onZoom(Math.min(ZOOM_MAX2, zoom + ZOOM_STEP2)),
         className: button,
-        children: /* @__PURE__ */ jsx70(Plus3, { className: "h-4 w-4" })
+        children: /* @__PURE__ */ jsx71(Plus3, { className: "h-4 w-4" })
       }
     ),
-    /* @__PURE__ */ jsx70(
+    /* @__PURE__ */ jsx71(
       "button",
       {
         type: "button",
         "aria-label": t("assets.assetsPreview.zoomReset"),
         onClick: () => onZoom(1),
         className: `${button} text-white/70`,
-        children: /* @__PURE__ */ jsx70(ZoomOut2, { className: "h-4 w-4" })
+        children: /* @__PURE__ */ jsx71(ZoomOut2, { className: "h-4 w-4" })
       }
     ),
-    /* @__PURE__ */ jsx70(
+    /* @__PURE__ */ jsx71(
       "button",
       {
         type: "button",
@@ -13896,7 +14370,7 @@ var ZoomPill = ({
         disabled: zoom <= ZOOM_MIN2,
         onClick: () => onZoom(Math.max(ZOOM_MIN2, zoom - ZOOM_STEP2)),
         className: button,
-        children: /* @__PURE__ */ jsx70(Minus, { className: "h-4 w-4" })
+        children: /* @__PURE__ */ jsx71(Minus, { className: "h-4 w-4" })
       }
     )
   ] });
@@ -13912,14 +14386,14 @@ var AssetsPreview = ({
 }) => {
   const { t } = useNitxUiTranslation();
   const { images } = useAssetsConfig();
-  const [zoom, setZoom] = React37.useState(1);
-  const strip = React37.useRef(null);
-  const stage = React37.useRef(null);
-  const [room, setRoom] = React37.useState(null);
-  const [natural, setNatural] = React37.useState(null);
+  const [zoom, setZoom] = React38.useState(1);
+  const strip = React38.useRef(null);
+  const stage = React38.useRef(null);
+  const [room, setRoom] = React38.useState(null);
+  const [natural, setNatural] = React38.useState(null);
   const canZoom = previewAsset.type === "image";
-  React37.useEffect(() => setZoom(1), [previewIndex]);
-  React37.useEffect(() => {
+  React38.useEffect(() => setZoom(1), [previewIndex]);
+  React38.useEffect(() => {
     const element = stage.current;
     if (!element || typeof ResizeObserver === "undefined") return;
     const observer = new ResizeObserver(([entry]) => {
@@ -13932,7 +14406,7 @@ var AssetsPreview = ({
     observer.observe(element);
     return () => observer.disconnect();
   }, []);
-  React37.useEffect(() => {
+  React38.useEffect(() => {
     const current = strip.current?.querySelector(
       `[data-preview-thumb="${previewIndex}"]`
     );
@@ -13943,7 +14417,7 @@ var AssetsPreview = ({
       behavior: calm ? "auto" : "smooth"
     });
   }, [previewIndex]);
-  React37.useEffect(() => {
+  React38.useEffect(() => {
     const onKey = (event) => {
       if (event.defaultPrevented) return;
       if (event.key === "Escape") setPreviewAsset(null);
@@ -13972,7 +14446,7 @@ var AssetsPreview = ({
     if (previewAsset.type === "image") {
       const src = previewAsset.image.compressed_path;
       const fitted = natural && natural.src === src && room ? fitPicture(natural, room) : null;
-      return /* @__PURE__ */ jsx70(
+      return /* @__PURE__ */ jsx71(
         "img",
         {
           src,
@@ -13991,7 +14465,7 @@ var AssetsPreview = ({
       );
     }
     if (previewAsset.type === "video") {
-      return /* @__PURE__ */ jsx70("video", { controls: true, className: "max-w-full max-h-[80vh]", children: /* @__PURE__ */ jsx70(
+      return /* @__PURE__ */ jsx71("video", { controls: true, className: "max-w-full max-h-[80vh]", children: /* @__PURE__ */ jsx71(
         "source",
         {
           src: previewAsset.video.compressed_path,
@@ -14000,11 +14474,11 @@ var AssetsPreview = ({
       ) });
     }
     if (previewAsset.type === "link") {
-      return /* @__PURE__ */ jsxs51("div", { className: "bg-card p-4 rounded text-center", children: [
-        /* @__PURE__ */ jsx70("p", { className: "mb-2", children: t("assets.assetsPreview.linkPreview", {
+      return /* @__PURE__ */ jsxs52("div", { className: "bg-card p-4 rounded text-center", children: [
+        /* @__PURE__ */ jsx71("p", { className: "mb-2", children: t("assets.assetsPreview.linkPreview", {
           url: previewAsset.link.url
         }) }),
-        /* @__PURE__ */ jsx70(
+        /* @__PURE__ */ jsx71(
           "iframe",
           {
             src: previewAsset.link.url,
@@ -14015,7 +14489,7 @@ var AssetsPreview = ({
       ] });
     }
     if (previewAsset.type === "document") {
-      return /* @__PURE__ */ jsx70(
+      return /* @__PURE__ */ jsx71(
         DocumentPreview_default,
         {
           asset: previewAsset,
@@ -14024,9 +14498,9 @@ var AssetsPreview = ({
         }
       );
     }
-    return /* @__PURE__ */ jsx70("div", { className: "text-white", children: t("assets.assetsPreview.notAvailable") });
+    return /* @__PURE__ */ jsx71("div", { className: "text-white", children: t("assets.assetsPreview.notAvailable") });
   };
-  const modalContent = /* @__PURE__ */ jsx70(
+  const modalContent = /* @__PURE__ */ jsx71(
     "div",
     {
       className: "fixed inset-0 bg-black/95 flex items-center justify-center z-[99999] p-0",
@@ -14038,10 +14512,10 @@ var AssetsPreview = ({
         bottom: 0,
         zIndex: 99999
       },
-      children: /* @__PURE__ */ jsxs51("div", { className: "relative w-full h-full max-w-none flex flex-col", children: [
-        /* @__PURE__ */ jsxs51("div", { className: "relative flex items-center justify-between gap-3 px-6 pb-4 pt-[calc(1rem+var(--safe-top,0px))] text-white flex-shrink-0", children: [
-          /* @__PURE__ */ jsxs51("div", { className: "flex min-w-0 flex-1 items-center gap-4 lg:max-w-[calc(50%-5rem)]", children: [
-            /* @__PURE__ */ jsx70(
+      children: /* @__PURE__ */ jsxs52("div", { className: "relative w-full h-full max-w-none flex flex-col", children: [
+        /* @__PURE__ */ jsxs52("div", { className: "relative flex items-center justify-between gap-3 px-6 pb-4 pt-[calc(1rem+var(--safe-top,0px))] text-white flex-shrink-0", children: [
+          /* @__PURE__ */ jsxs52("div", { className: "flex min-w-0 flex-1 items-center gap-4 lg:max-w-[calc(50%-5rem)]", children: [
+            /* @__PURE__ */ jsx71(
               "h2",
               {
                 className: "min-w-0 truncate text-lg font-medium max-w-md",
@@ -14049,7 +14523,7 @@ var AssetsPreview = ({
                 children: previewAsset.name
               }
             ),
-            /* @__PURE__ */ jsxs51("span", { className: "shrink-0 whitespace-nowrap text-sm text-muted-foreground", children: [
+            /* @__PURE__ */ jsxs52("span", { className: "shrink-0 whitespace-nowrap text-sm text-muted-foreground", children: [
               previewIndex + 1,
               " ",
               t("assets.assetsPreview.of"),
@@ -14057,43 +14531,43 @@ var AssetsPreview = ({
               filteredAssets.length
             ] })
           ] }),
-          canZoom && /* @__PURE__ */ jsx70("div", { className: "absolute start-1/2 top-[calc(0.5rem+var(--safe-top,0px))] hidden -translate-x-1/2 rtl:translate-x-1/2 lg:block", children: /* @__PURE__ */ jsx70(ZoomPill, { zoom, onZoom: setZoom }) }),
-          /* @__PURE__ */ jsxs51("div", { className: "flex shrink-0 items-center gap-2", children: [
-            onDownload && /* @__PURE__ */ jsx70(
+          canZoom && /* @__PURE__ */ jsx71("div", { className: "absolute start-1/2 top-[calc(0.5rem+var(--safe-top,0px))] hidden -translate-x-1/2 rtl:translate-x-1/2 lg:block", children: /* @__PURE__ */ jsx71(ZoomPill, { zoom, onZoom: setZoom }) }),
+          /* @__PURE__ */ jsxs52("div", { className: "flex shrink-0 items-center gap-2", children: [
+            onDownload && /* @__PURE__ */ jsx71(
               Button,
               {
                 variant: "ghost",
                 size: "sm",
                 className: "text-white hover:bg-card/20",
                 onClick: () => onDownload(previewAsset),
-                children: /* @__PURE__ */ jsx70(Download4, { className: "h-4 w-4" })
+                children: /* @__PURE__ */ jsx71(Download4, { className: "h-4 w-4" })
               }
             ),
-            /* @__PURE__ */ jsx70(
+            /* @__PURE__ */ jsx71(
               Button,
               {
                 variant: "ghost",
                 size: "sm",
                 className: "text-white hover:bg-card/20",
                 onClick: () => setPreviewAsset(null),
-                children: /* @__PURE__ */ jsx70(X5, { className: "h-4 w-4" })
+                children: /* @__PURE__ */ jsx71(X5, { className: "h-4 w-4" })
               }
             )
           ] })
         ] }),
-        canZoom && /* @__PURE__ */ jsx70("div", { className: "flex shrink-0 justify-center pb-2 lg:hidden", children: /* @__PURE__ */ jsx70(ZoomPill, { zoom, onZoom: setZoom }) }),
-        /* @__PURE__ */ jsxs51("div", { className: "flex-1 flex items-center justify-center relative w-full min-h-0 pb-6 overflow-auto", children: [
-          /* @__PURE__ */ jsx70(
+        canZoom && /* @__PURE__ */ jsx71("div", { className: "flex shrink-0 justify-center pb-2 lg:hidden", children: /* @__PURE__ */ jsx71(ZoomPill, { zoom, onZoom: setZoom }) }),
+        /* @__PURE__ */ jsxs52("div", { className: "flex-1 flex items-center justify-center relative w-full min-h-0 pb-6 overflow-auto", children: [
+          /* @__PURE__ */ jsx71(
             "button",
             {
               className: "absolute start-8 top-1/2 -translate-y-1/2 z-10 disabled:opacity-30 disabled:cursor-not-allowed bg-black/50 hover:bg-black/70 text-white p-3 rounded-full transition-all",
               onClick: () => handlePreviewNavigation("prev"),
               disabled: previewIndex === 0,
               "aria-label": "Previous",
-              children: /* @__PURE__ */ jsx70(ChevronLeft5, { className: "h-6 w-6 rtl:rotate-180" })
+              children: /* @__PURE__ */ jsx71(ChevronLeft5, { className: "h-6 w-6 rtl:rotate-180" })
             }
           ),
-          /* @__PURE__ */ jsx70(
+          /* @__PURE__ */ jsx71(
             "div",
             {
               ref: stage,
@@ -14101,27 +14575,27 @@ var AssetsPreview = ({
               children: renderMedia()
             }
           ),
-          /* @__PURE__ */ jsx70(
+          /* @__PURE__ */ jsx71(
             "button",
             {
               className: "absolute end-8 top-1/2 -translate-y-1/2 z-10 disabled:opacity-30 disabled:cursor-not-allowed bg-black/50 hover:bg-black/70 text-white p-3 rounded-full transition-all",
               onClick: () => handlePreviewNavigation("next"),
               disabled: previewIndex === filteredAssets.length - 1,
               "aria-label": "Next",
-              children: /* @__PURE__ */ jsx70(ChevronRight8, { className: "h-6 w-6 rtl:rotate-180" })
+              children: /* @__PURE__ */ jsx71(ChevronRight9, { className: "h-6 w-6 rtl:rotate-180" })
             }
           )
         ] }),
-        filteredAssets.length > 1 && /* @__PURE__ */ jsx70("div", { className: "w-full pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] flex-shrink-0 lg:pt-6 lg:pb-8", children: /* @__PURE__ */ jsx70(
+        filteredAssets.length > 1 && /* @__PURE__ */ jsx71("div", { className: "w-full pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] flex-shrink-0 lg:pt-6 lg:pb-8", children: /* @__PURE__ */ jsx71(
           "div",
           {
             ref: strip,
             role: "toolbar",
             "aria-label": t("assets.assetsPreview.files"),
             className: "w-full overflow-x-auto px-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
-            children: /* @__PURE__ */ jsx70("div", { className: "mx-auto flex w-max items-center gap-2 p-1", children: filteredAssets.map((asset, actualIndex) => {
+            children: /* @__PURE__ */ jsx71("div", { className: "mx-auto flex w-max items-center gap-2 p-1", children: filteredAssets.map((asset, actualIndex) => {
               const active = actualIndex === previewIndex;
-              return /* @__PURE__ */ jsxs51(
+              return /* @__PURE__ */ jsxs52(
                 "button",
                 {
                   type: "button",
@@ -14132,7 +14606,7 @@ var AssetsPreview = ({
                   className: `flex-shrink-0 w-12 h-12 sm:w-16 sm:h-16 rounded-lg outline-none overflow-hidden border-2 transition-all focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black ${active ? "border-white" : "border-transparent opacity-60 hover:opacity-80"}`,
                   onClick: () => openAt(actualIndex),
                   children: [
-                    asset.type === "image" && /* @__PURE__ */ jsx70(
+                    asset.type === "image" && /* @__PURE__ */ jsx71(
                       "img",
                       {
                         src: asset.image.compressed_path || images.clock,
@@ -14140,7 +14614,7 @@ var AssetsPreview = ({
                         className: "w-full h-full object-cover bg-yellow-50"
                       }
                     ),
-                    asset.type === "link" && !asset.link.thumbnail_url && /* @__PURE__ */ jsx70(
+                    asset.type === "link" && !asset.link.thumbnail_url && /* @__PURE__ */ jsx71(
                       "img",
                       {
                         src: asset.link.thumbnail_url || images.linkFallback,
@@ -14148,7 +14622,7 @@ var AssetsPreview = ({
                         className: "w-full h-full object-cover bg-yellow-50"
                       }
                     ),
-                    asset.type === "link" && asset.link.thumbnail_url && /* @__PURE__ */ jsx70(
+                    asset.type === "link" && asset.link.thumbnail_url && /* @__PURE__ */ jsx71(
                       "iframe",
                       {
                         src: asset.link.url,
@@ -14156,13 +14630,13 @@ var AssetsPreview = ({
                         title: "URL Preview"
                       }
                     ),
-                    asset.type === "video" && /* @__PURE__ */ jsx70("div", { className: "w-full h-full bg-gray-700 flex items-center justify-center", children: /* @__PURE__ */ jsx70(
+                    asset.type === "video" && /* @__PURE__ */ jsx71("div", { className: "w-full h-full bg-gray-700 flex items-center justify-center", children: /* @__PURE__ */ jsx71(
                       "svg",
                       {
                         className: "w-6 h-6 text-white",
                         fill: "currentColor",
                         viewBox: "0 0 20 20",
-                        children: /* @__PURE__ */ jsx70(
+                        children: /* @__PURE__ */ jsx71(
                           "path",
                           {
                             fillRule: "evenodd",
@@ -14172,13 +14646,13 @@ var AssetsPreview = ({
                         )
                       }
                     ) }),
-                    asset.type === "document" && /* @__PURE__ */ jsx70("div", { className: "w-full h-full bg-gray-700 flex items-center justify-center", children: /* @__PURE__ */ jsx70(
+                    asset.type === "document" && /* @__PURE__ */ jsx71("div", { className: "w-full h-full bg-gray-700 flex items-center justify-center", children: /* @__PURE__ */ jsx71(
                       "svg",
                       {
                         className: "w-6 h-6 text-white",
                         fill: "currentColor",
                         viewBox: "0 0 20 20",
-                        children: /* @__PURE__ */ jsx70(
+                        children: /* @__PURE__ */ jsx71(
                           "path",
                           {
                             fillRule: "evenodd",
@@ -14206,10 +14680,10 @@ var AssetsPreview = ({
 var AssetsPreview_default = AssetsPreview;
 
 // src/components/assets/components/EmptyList.tsx
-import { jsx as jsx71, jsxs as jsxs52 } from "react/jsx-runtime";
+import { jsx as jsx72, jsxs as jsxs53 } from "react/jsx-runtime";
 var EmptyList2 = ({ title, description, image, className }) => {
   const { t } = useNitxUiTranslation();
-  return /* @__PURE__ */ jsxs52(
+  return /* @__PURE__ */ jsxs53(
     "div",
     {
       className: cn(
@@ -14217,7 +14691,7 @@ var EmptyList2 = ({ title, description, image, className }) => {
         className
       ),
       children: [
-        image && /* @__PURE__ */ jsx71("div", { className: "relative w-[214px] h-[170px]", children: /* @__PURE__ */ jsx71(
+        image && /* @__PURE__ */ jsx72("div", { className: "relative w-[214px] h-[170px]", children: /* @__PURE__ */ jsx72(
           "img",
           {
             src: image,
@@ -14225,8 +14699,8 @@ var EmptyList2 = ({ title, description, image, className }) => {
             className: "w-full h-full object-contain"
           }
         ) }),
-        /* @__PURE__ */ jsx71("p", { className: "text-lg font-semibold text-center", children: title ?? t("assets.emptyList.title") }),
-        /* @__PURE__ */ jsx71("p", { className: "text-muted-foreground text-sm max-w-[499px] text-center", children: description ?? t("assets.emptyList.description") })
+        /* @__PURE__ */ jsx72("p", { className: "text-lg font-semibold text-center", children: title ?? t("assets.emptyList.title") }),
+        /* @__PURE__ */ jsx72("p", { className: "text-muted-foreground text-sm max-w-[499px] text-center", children: description ?? t("assets.emptyList.description") })
       ]
     }
   );
@@ -14234,12 +14708,12 @@ var EmptyList2 = ({ title, description, image, className }) => {
 var EmptyList_default2 = EmptyList2;
 
 // src/components/assets/components/LazyLoadingSkeleton.tsx
-import { Fragment as Fragment13, jsx as jsx72 } from "react/jsx-runtime";
+import { Fragment as Fragment13, jsx as jsx73 } from "react/jsx-runtime";
 var LazyLoadingSkeleton = ({
   viewType,
   count = 6
 }) => {
-  return /* @__PURE__ */ jsx72(Fragment13, { children: [...Array(count)].map((_, i) => /* @__PURE__ */ jsx72(
+  return /* @__PURE__ */ jsx73(Fragment13, { children: [...Array(count)].map((_, i) => /* @__PURE__ */ jsx73(
     AssetCardSkeleton,
     {
       viewType,
@@ -14251,11 +14725,11 @@ var LazyLoadingSkeleton = ({
 var LazyLoadingSkeleton_default = LazyLoadingSkeleton;
 
 // src/components/assets/components/ConfirmDeleteDialog.tsx
-import React38 from "react";
-import { jsx as jsx73, jsxs as jsxs53 } from "react/jsx-runtime";
+import React39 from "react";
+import { jsx as jsx74, jsxs as jsxs54 } from "react/jsx-runtime";
 var ConfirmDeleteDialog = ({ state, onClose }) => {
   const { t } = useNitxUiTranslation();
-  const [busy, setBusy] = React38.useState(false);
+  const [busy, setBusy] = React39.useState(false);
   if (!state) return null;
   const handleConfirm = async () => {
     setBusy(true);
@@ -14266,23 +14740,23 @@ var ConfirmDeleteDialog = ({ state, onClose }) => {
       onClose();
     }
   };
-  return /* @__PURE__ */ jsx73(Dialog, { open: true, onOpenChange: (open) => !open && onClose(), children: /* @__PURE__ */ jsxs53(DialogContent, { className: "sm:max-w-md", children: [
-    /* @__PURE__ */ jsxs53(DialogHeader, { children: [
-      /* @__PURE__ */ jsx73(DialogTitle, { children: state.title }),
-      /* @__PURE__ */ jsx73(DialogDescription, { children: state.description })
+  return /* @__PURE__ */ jsx74(Dialog, { open: true, onOpenChange: (open) => !open && onClose(), children: /* @__PURE__ */ jsxs54(DialogContent, { className: "sm:max-w-md", children: [
+    /* @__PURE__ */ jsxs54(DialogHeader, { children: [
+      /* @__PURE__ */ jsx74(DialogTitle, { children: state.title }),
+      /* @__PURE__ */ jsx74(DialogDescription, { children: state.description })
     ] }),
-    /* @__PURE__ */ jsxs53(DialogFooter, { className: "gap-2 sm:gap-0", children: [
-      /* @__PURE__ */ jsx73(Button, { variant: "outline", onClick: onClose, disabled: busy, children: t("assets.confirmDeleteModal.cancel") }),
-      /* @__PURE__ */ jsx73(Button, { variant: "destructive", onClick: handleConfirm, disabled: busy, children: t("assets.confirmDeleteModal.delete") })
+    /* @__PURE__ */ jsxs54(DialogFooter, { className: "gap-2 sm:gap-0", children: [
+      /* @__PURE__ */ jsx74(Button, { variant: "outline", onClick: onClose, disabled: busy, children: t("assets.confirmDeleteModal.cancel") }),
+      /* @__PURE__ */ jsx74(Button, { variant: "destructive", onClick: handleConfirm, disabled: busy, children: t("assets.confirmDeleteModal.delete") })
     ] })
   ] }) });
 };
 var ConfirmDeleteDialog_default = ConfirmDeleteDialog;
 
 // src/components/assets/components/modals/MoveModal.tsx
-import { useEffect as useEffect20, useState as useState23 } from "react";
-import { ChevronRight as ChevronRight9 } from "lucide-react";
-import { Fragment as Fragment14, jsx as jsx74, jsxs as jsxs54 } from "react/jsx-runtime";
+import { useEffect as useEffect20, useState as useState24 } from "react";
+import { ChevronRight as ChevronRight10 } from "lucide-react";
+import { Fragment as Fragment14, jsx as jsx75, jsxs as jsxs55 } from "react/jsx-runtime";
 var MoveModal = ({
   isOpen,
   onClose,
@@ -14293,12 +14767,12 @@ var MoveModal = ({
   const { t } = useNitxUiTranslation();
   const { api } = useAssetsConfig();
   const path = useAssetsStore((s) => s.path);
-  const [selectedDestination, setSelectedDestination] = useState23(
+  const [selectedDestination, setSelectedDestination] = useState24(
     null
   );
-  const [currentFolders, setCurrentFolders] = useState23([]);
-  const [search, setSearch] = useState23("");
-  const [modalPath, setModalPath] = useState23([]);
+  const [currentFolders, setCurrentFolders] = useState24([]);
+  const [search, setSearch] = useState24("");
+  const [modalPath, setModalPath] = useState24([]);
   const fetchFoldersForPath = async (targetPath) => {
     try {
       const activePathId = targetPath[targetPath.length - 1]?.id;
@@ -14344,10 +14818,10 @@ var MoveModal = ({
   const visibleFolders = search ? currentFolders.filter(
     (f) => f.name.toLowerCase().includes(search.toLowerCase())
   ) : currentFolders;
-  return /* @__PURE__ */ jsx74(Dialog, { open: isOpen, onOpenChange: onClose, children: /* @__PURE__ */ jsxs54(DialogContent, { className: "sm:max-w-md", children: [
-    /* @__PURE__ */ jsx74(DialogHeader, { children: /* @__PURE__ */ jsx74(DialogTitle, { children: t("assets.folderModal.title") }) }),
-    /* @__PURE__ */ jsx74("div", { className: "flex items-center gap-1 text-sm mb-2 overflow-x-auto pb-2", children: modalPath.length > 3 ? /* @__PURE__ */ jsxs54(Fragment14, { children: [
-      /* @__PURE__ */ jsx74(
+  return /* @__PURE__ */ jsx75(Dialog, { open: isOpen, onOpenChange: onClose, children: /* @__PURE__ */ jsxs55(DialogContent, { className: "sm:max-w-md", children: [
+    /* @__PURE__ */ jsx75(DialogHeader, { children: /* @__PURE__ */ jsx75(DialogTitle, { children: t("assets.folderModal.title") }) }),
+    /* @__PURE__ */ jsx75("div", { className: "flex items-center gap-1 text-sm mb-2 overflow-x-auto pb-2", children: modalPath.length > 3 ? /* @__PURE__ */ jsxs55(Fragment14, { children: [
+      /* @__PURE__ */ jsx75(
         "button",
         {
           onClick: () => handlePathClick(0),
@@ -14355,10 +14829,10 @@ var MoveModal = ({
           children: modalPath[0].name.length > 10 ? modalPath[0].name.slice(0, 10) + "..." : modalPath[0].name
         }
       ),
-      /* @__PURE__ */ jsx74(ChevronRight9, { className: "h-4 w-4 mx-1 rtl:rotate-180" }),
-      /* @__PURE__ */ jsx74("span", { className: "text-muted-foreground whitespace-nowrap", children: "..." }),
-      /* @__PURE__ */ jsx74(ChevronRight9, { className: "h-4 w-4 mx-1 rtl:rotate-180" }),
-      /* @__PURE__ */ jsx74(
+      /* @__PURE__ */ jsx75(ChevronRight10, { className: "h-4 w-4 mx-1 rtl:rotate-180" }),
+      /* @__PURE__ */ jsx75("span", { className: "text-muted-foreground whitespace-nowrap", children: "..." }),
+      /* @__PURE__ */ jsx75(ChevronRight10, { className: "h-4 w-4 mx-1 rtl:rotate-180" }),
+      /* @__PURE__ */ jsx75(
         "button",
         {
           onClick: () => handlePathClick(modalPath.length - 1),
@@ -14366,9 +14840,9 @@ var MoveModal = ({
           children: modalPath[modalPath.length - 1].name.length > 10 ? modalPath[modalPath.length - 1].name.slice(0, 10) + "..." : modalPath[modalPath.length - 1].name
         }
       )
-    ] }) : modalPath.map((pathName, index) => /* @__PURE__ */ jsxs54("div", { className: "flex items-center", children: [
-      index > 0 && /* @__PURE__ */ jsx74(ChevronRight9, { className: "h-4 w-4 mx-1 rtl:rotate-180" }),
-      /* @__PURE__ */ jsx74(
+    ] }) : modalPath.map((pathName, index) => /* @__PURE__ */ jsxs55("div", { className: "flex items-center", children: [
+      index > 0 && /* @__PURE__ */ jsx75(ChevronRight10, { className: "h-4 w-4 mx-1 rtl:rotate-180" }),
+      /* @__PURE__ */ jsx75(
         "button",
         {
           onClick: () => handlePathClick(index),
@@ -14380,7 +14854,7 @@ var MoveModal = ({
         }
       )
     ] }, index)) }),
-    /* @__PURE__ */ jsx74("div", { className: "mb-2", children: /* @__PURE__ */ jsx74(
+    /* @__PURE__ */ jsx75("div", { className: "mb-2", children: /* @__PURE__ */ jsx75(
       Input,
       {
         placeholder: t("assets.folderModal.searchFoldersPlaceholder"),
@@ -14389,10 +14863,10 @@ var MoveModal = ({
         className: "w-full"
       }
     ) }),
-    /* @__PURE__ */ jsx74("div", { className: "h-[300px] overflow-y-auto border rounded-md p-4", children: visibleFolders.length === 0 ? /* @__PURE__ */ jsx74("div", { className: "flex items-center justify-center h-full text-muted-foreground", children: t("assets.folderModal.noFoldersAvailable") }) : /* @__PURE__ */ jsx74("div", { className: "space-y-2", children: visibleFolders.map((folder) => {
+    /* @__PURE__ */ jsx75("div", { className: "h-[300px] overflow-y-auto border rounded-md p-4", children: visibleFolders.length === 0 ? /* @__PURE__ */ jsx75("div", { className: "flex items-center justify-center h-full text-muted-foreground", children: t("assets.folderModal.noFoldersAvailable") }) : /* @__PURE__ */ jsx75("div", { className: "space-y-2", children: visibleFolders.map((folder) => {
       const isBeingMoved = moveItemType === "folder" && itemsToMove.includes(folder.id);
       const isDisabled = isBeingMoved;
-      return /* @__PURE__ */ jsxs54(
+      return /* @__PURE__ */ jsxs55(
         "div",
         {
           className: cn(
@@ -14401,7 +14875,7 @@ var MoveModal = ({
           ),
           onClick: () => !isDisabled && handleFolderClick(folder),
           children: [
-            /* @__PURE__ */ jsx74("div", { className: "w-6 h-6 mr-2 rtl:mr-0 rtl:ml-2 flex items-center justify-center bg-yellow-100 rounded text-yellow-600", children: /* @__PURE__ */ jsx74(
+            /* @__PURE__ */ jsx75("div", { className: "w-6 h-6 mr-2 rtl:mr-0 rtl:ml-2 flex items-center justify-center bg-yellow-100 rounded text-yellow-600", children: /* @__PURE__ */ jsx75(
               "svg",
               {
                 xmlns: "http://www.w3.org/2000/svg",
@@ -14413,31 +14887,31 @@ var MoveModal = ({
                 strokeWidth: "2",
                 strokeLinecap: "round",
                 strokeLinejoin: "round",
-                children: /* @__PURE__ */ jsx74("path", { d: "M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 2H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z" })
+                children: /* @__PURE__ */ jsx75("path", { d: "M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 2H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z" })
               }
             ) }),
-            /* @__PURE__ */ jsx74("span", { children: folder.name.length > 30 ? folder.name.slice(0, 30) + "..." : folder.name }),
-            isDisabled && /* @__PURE__ */ jsx74("span", { className: "ml-auto rtl:ml-0 rtl:mr-auto text-xs text-muted-foreground", children: t("assets.folderModal.current") })
+            /* @__PURE__ */ jsx75("span", { children: folder.name.length > 30 ? folder.name.slice(0, 30) + "..." : folder.name }),
+            isDisabled && /* @__PURE__ */ jsx75("span", { className: "ml-auto rtl:ml-0 rtl:mr-auto text-xs text-muted-foreground", children: t("assets.folderModal.current") })
           ]
         },
         folder.id
       );
     }) }) }),
-    /* @__PURE__ */ jsxs54(DialogFooter, { className: "gap-2 sm:gap-0", children: [
-      /* @__PURE__ */ jsx74(Button, { variant: "outline", onClick: onClose, children: t("assets.folderModal.cancel") }),
-      /* @__PURE__ */ jsx74(Button, { onClick: handleMove, children: t("assets.folderModal.move") })
+    /* @__PURE__ */ jsxs55(DialogFooter, { className: "gap-2 sm:gap-0", children: [
+      /* @__PURE__ */ jsx75(Button, { variant: "outline", onClick: onClose, children: t("assets.folderModal.cancel") }),
+      /* @__PURE__ */ jsx75(Button, { onClick: handleMove, children: t("assets.folderModal.move") })
     ] })
   ] }) });
 };
 var MoveModal_default = MoveModal;
 
 // src/components/assets/components/modals/CreateFolderModal.tsx
-import { useState as useState24 } from "react";
-import { jsx as jsx75, jsxs as jsxs55 } from "react/jsx-runtime";
+import { useState as useState25 } from "react";
+import { jsx as jsx76, jsxs as jsxs56 } from "react/jsx-runtime";
 var CreateFolderModal = ({ open, onClose }) => {
   const { t } = useNitxUiTranslation();
-  const [folderName, setFolderName] = useState24(null);
-  const [error, setError] = useState24(null);
+  const [folderName, setFolderName] = useState25(null);
+  const [error, setError] = useState25(null);
   const path = useAssetsStore((s) => s.path);
   const parentId = path[path.length - 1]?.id || null;
   const { data } = useAssetsQuery(parentId, { enabled: open });
@@ -14470,14 +14944,14 @@ var CreateFolderModal = ({ open, onClose }) => {
     e.preventDefault();
     handleCreate();
   };
-  return /* @__PURE__ */ jsx75(DrawerDialog, { title: t("assets.createFolderModal.title"), onClose, children: /* @__PURE__ */ jsxs55(
+  return /* @__PURE__ */ jsx76(DrawerDialog, { title: t("assets.createFolderModal.title"), onClose, children: /* @__PURE__ */ jsxs56(
     "form",
     {
       onSubmit: handleSubmit,
       className: "px-3 lg:px-7 flex flex-col gap-3 lg:gap-5 pt-1 pb-5",
       children: [
-        /* @__PURE__ */ jsxs55("div", { className: "mb-4", children: [
-          /* @__PURE__ */ jsx75(
+        /* @__PURE__ */ jsxs56("div", { className: "mb-4", children: [
+          /* @__PURE__ */ jsx76(
             Input,
             {
               placeholder: t("assets.createFolderModal.folderNamePlaceholder"),
@@ -14489,11 +14963,11 @@ var CreateFolderModal = ({ open, onClose }) => {
               className: "w-full"
             }
           ),
-          error && /* @__PURE__ */ jsx75("p", { className: "text-error text-sm mt-1", children: error })
+          error && /* @__PURE__ */ jsx76("p", { className: "text-error text-sm mt-1", children: error })
         ] }),
-        /* @__PURE__ */ jsxs55("div", { className: "flex justify-end gap-3", children: [
-          /* @__PURE__ */ jsx75(Button, { variant: "outline", type: "button", onClick: onClose, children: t("assets.createFolderModal.cancel") }),
-          /* @__PURE__ */ jsx75(Button, { type: "submit", children: t("assets.createFolderModal.create") })
+        /* @__PURE__ */ jsxs56("div", { className: "flex justify-end gap-3", children: [
+          /* @__PURE__ */ jsx76(Button, { variant: "outline", type: "button", onClick: onClose, children: t("assets.createFolderModal.cancel") }),
+          /* @__PURE__ */ jsx76(Button, { type: "submit", children: t("assets.createFolderModal.create") })
         ] })
       ]
     }
@@ -14502,11 +14976,589 @@ var CreateFolderModal = ({ open, onClose }) => {
 var CreateFolderModal_default = CreateFolderModal;
 
 // src/components/assets/components/modals/UploadModal.tsx
-import { useEffect as useEffect21, useState as useState25 } from "react";
-import Dashboard2 from "@uppy/react/dashboard";
-import "@uppy/dashboard/css/style.css";
+import { useEffect as useEffect21, useState as useState27 } from "react";
+import { UppyContextProvider } from "@uppy/react";
 import { useQueryClient as useQueryClient2 } from "@tanstack/react-query";
-import { jsx as jsx76 } from "react/jsx-runtime";
+import { FolderOpen as FolderOpen2, X as X7 } from "lucide-react";
+
+// src/components/assets/lib/upload-queue.ts
+function getUploadStatus(file) {
+  if (file.error) return "failed";
+  if (file.progress?.uploadComplete) return "done";
+  if (file.isPaused) return "paused";
+  if (file.progress?.uploadStarted) return "uploading";
+  return "waiting";
+}
+function getUploadPercent(file) {
+  if (file.progress?.uploadComplete) return 100;
+  const percentage = file.progress?.percentage;
+  if (typeof percentage === "number" && Number.isFinite(percentage)) {
+    return Math.min(100, Math.max(0, Math.round(percentage)));
+  }
+  const { bytesUploaded, bytesTotal } = file.progress ?? {};
+  if (typeof bytesUploaded === "number" && typeof bytesTotal === "number" && bytesTotal > 0) {
+    return Math.min(100, Math.max(0, Math.round(bytesUploaded / bytesTotal * 100)));
+  }
+  return 0;
+}
+function summarizeUploads(files) {
+  let done = 0;
+  let failed = 0;
+  for (const file of files) {
+    const status = getUploadStatus(file);
+    if (status === "done") done += 1;
+    else if (status === "failed") failed += 1;
+  }
+  const total = files.length;
+  const active = total - done - failed;
+  return { total, done, failed, active, settled: total > 0 && active === 0 };
+}
+var BYTE_UNITS = ["B", "KB", "MB", "GB", "TB"];
+function formatFileSize(bytes) {
+  if (typeof bytes !== "number" || !Number.isFinite(bytes) || bytes < 0) return "";
+  let value = bytes;
+  let unit = 0;
+  while (value >= 1024 && unit < BYTE_UNITS.length - 1) {
+    value /= 1024;
+    unit += 1;
+  }
+  const rounded = unit === 0 || value >= 100 ? Math.round(value) : Math.round(value * 10) / 10;
+  return `${rounded} ${BYTE_UNITS[unit]}`;
+}
+var TYPE_LABELS = {
+  "image/png": "PNG",
+  "image/jpeg": "JPG",
+  "image/jpg": "JPG",
+  "image/gif": "GIF",
+  "image/webp": "WEBP",
+  "image/svg+xml": "SVG",
+  "video/mp4": "MP4",
+  "video/quicktime": "MOV",
+  "application/pdf": "PDF",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "DOCX",
+  "application/vnd.openxmlformats-officedocument.presentationml.presentation": "PPTX",
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": "XLSX"
+};
+function describeAllowedTypes(allowedFileTypes) {
+  const labels = [];
+  for (const entry of allowedFileTypes) {
+    const type = entry.trim().toLowerCase();
+    if (!type) continue;
+    let label = TYPE_LABELS[type];
+    if (!label) {
+      if (type.startsWith(".")) label = type.slice(1).toUpperCase();
+      else if (type.endsWith("/*")) label = type.slice(0, -2);
+      else label = (type.split("/").pop() ?? type).toUpperCase();
+    }
+    if (!labels.includes(label)) labels.push(label);
+  }
+  return labels;
+}
+function getRejectionReason(file, maxFileSize) {
+  if (!file) return "other";
+  if (typeof file.size === "number" && file.size > maxFileSize) return "too_large";
+  return "type";
+}
+
+// src/components/assets/components/upload/UploadSources.tsx
+import React42, { useState as useState26 } from "react";
+import { useDropzone, useRemoteSource } from "@uppy/react";
+import {
+  ChevronRight as ChevronRight11,
+  FileText as FileText3,
+  Film as Film2,
+  Folder as FolderIcon4,
+  ImageIcon as ImageIcon2,
+  Loader2 as Loader27,
+  MonitorUp,
+  UploadCloud
+} from "lucide-react";
+import { Fragment as Fragment15, jsx as jsx77, jsxs as jsxs57 } from "react/jsx-runtime";
+var FOCUS_RING3 = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40";
+var GoogleDriveMark = () => /* @__PURE__ */ jsxs57("svg", { viewBox: "0 0 32 32", className: "size-[18px]", "aria-hidden": true, focusable: "false", children: [
+  /* @__PURE__ */ jsx77("path", { d: "M6.663 22.284l.97 1.62c.202.34.492.609.832.804l3.465-5.798H5c0 .378.1.755.302 1.096l1.361 2.278z", fill: "#0066DA" }),
+  /* @__PURE__ */ jsx77("path", { d: "M16 12.09l-3.465-5.798c-.34.195-.63.463-.832.804l-6.4 10.718A2.15 2.15 0 005 18.91h6.93L16 12.09z", fill: "#00AC47" }),
+  /* @__PURE__ */ jsx77("path", { d: "M23.535 24.708c.34-.195.63-.463.832-.804l.403-.67 1.928-3.228c.201-.34.302-.718.302-1.096h-6.93l1.474 2.802 1.991 2.996z", fill: "#EA4335" }),
+  /* @__PURE__ */ jsx77("path", { d: "M16 12.09l3.465-5.798A2.274 2.274 0 0018.331 6h-4.662c-.403 0-.794.11-1.134.292L16 12.09z", fill: "#00832D" }),
+  /* @__PURE__ */ jsx77("path", { d: "M20.07 18.91h-8.14l-3.465 5.798c.34.195.73.292 1.134.292h12.802c.403 0 .794-.11 1.134-.292L20.07 18.91z", fill: "#2684FC" }),
+  /* @__PURE__ */ jsx77("path", { d: "M23.497 12.455l-3.2-5.359a2.252 2.252 0 00-.832-.804L16 12.09l4.07 6.82h6.917c0-.377-.1-.755-.302-1.096l-3.188-5.359z", fill: "#FFBA00" })
+] });
+var DropboxMark = () => /* @__PURE__ */ jsx77("svg", { viewBox: "0 0 32 32", className: "size-[18px]", "aria-hidden": true, focusable: "false", children: /* @__PURE__ */ jsx77(
+  "path",
+  {
+    d: "M10.5 7.5L5 11l5.5 3.5L16 11l-5.5-3.5zm11 0L16 11l5.5 3.5L27 11l-5.5-3.5zM5 18l5.5 3.5L16 18l-5.5-3.5L5 18zm16.5-3.5L16 18l5.5 3.5L27 18l-5.5-3.5zM10.5 22.7L16 26.2l5.5-3.5L16 19.2l-5.5 3.5z",
+    fill: "#0061FF"
+  }
+) });
+function UploadSourceTabs({ value, onChange, remoteAvailable }) {
+  const { t } = useNitxUiTranslation();
+  const sources = [
+    {
+      id: "device",
+      label: t("assets.uploadModal.sources.device"),
+      icon: /* @__PURE__ */ jsx77(MonitorUp, { className: "size-[18px] stroke-[1.75]", "aria-hidden": true })
+    },
+    ...remoteAvailable ? [
+      {
+        id: "GoogleDrive",
+        label: t("assets.uploadModal.sources.googleDrive"),
+        icon: /* @__PURE__ */ jsx77(GoogleDriveMark, {})
+      },
+      {
+        id: "Dropbox",
+        label: t("assets.uploadModal.sources.dropbox"),
+        icon: /* @__PURE__ */ jsx77(DropboxMark, {})
+      }
+    ] : []
+  ];
+  if (sources.length < 2) return null;
+  return /* @__PURE__ */ jsx77(
+    "div",
+    {
+      role: "group",
+      "aria-label": t("assets.uploadModal.sources.label"),
+      className: "grid grid-cols-3 gap-2",
+      children: sources.map((source) => {
+        const active = source.id === value;
+        return /* @__PURE__ */ jsxs57(
+          "button",
+          {
+            type: "button",
+            "aria-pressed": active,
+            onClick: () => onChange(source.id),
+            className: cn(
+              "flex h-11 min-w-0 items-center justify-center gap-2 rounded-[12px] border px-2 text-xs font-medium transition-colors cursor-pointer sm:text-sm",
+              FOCUS_RING3,
+              active ? "border-[#0000FF] bg-blue-50 text-[#0000FF] dark:border-blue-500 dark:bg-blue-500/10 dark:text-blue-300" : "border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+            ),
+            children: [
+              /* @__PURE__ */ jsx77("span", { className: "shrink-0", children: source.icon }),
+              /* @__PURE__ */ jsx77("span", { className: "truncate", children: source.label })
+            ]
+          },
+          source.id
+        );
+      })
+    }
+  );
+}
+function UploadDropzone({ allowedTypes, maxSize }) {
+  const { t } = useNitxUiTranslation();
+  const [dragging, setDragging] = useState26(false);
+  const { getRootProps, getInputProps } = useDropzone({
+    // The Browse button opens the picker; a click anywhere else does nothing,
+    // so a stray tap on a phone doesn't open the file dialog.
+    noClick: true,
+    onDragEnter: () => setDragging(true),
+    onDragLeave: () => setDragging(false),
+    onDrop: () => setDragging(false)
+  });
+  const inputProps = getInputProps();
+  const { onClick: _ignoredClick, ...rootProps } = getRootProps();
+  return /* @__PURE__ */ jsxs57(
+    "div",
+    {
+      ...rootProps,
+      className: cn(
+        "flex min-h-52 flex-col items-center justify-center gap-3 rounded-[14px] border-2 border-dashed px-4 py-8 text-center transition-colors",
+        dragging ? "border-[#0000FF] bg-blue-50 dark:border-blue-500 dark:bg-blue-500/10" : "border-zinc-300 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900/60"
+      ),
+      children: [
+        /* @__PURE__ */ jsx77("input", { ...inputProps, className: "sr-only", tabIndex: -1, "aria-hidden": true }),
+        /* @__PURE__ */ jsx77("span", { className: "flex size-12 items-center justify-center rounded-full bg-white text-[#0000FF] shadow-xs dark:bg-zinc-800 dark:text-blue-400", children: /* @__PURE__ */ jsx77(UploadCloud, { className: "size-6 stroke-[1.75]", "aria-hidden": true }) }),
+        /* @__PURE__ */ jsx77("p", { className: "text-sm font-medium text-zinc-900 dark:text-zinc-100", children: dragging ? t("assets.uploadModal.dropActive") : t("assets.uploadModal.dropTitle") }),
+        /* @__PURE__ */ jsx77(
+          Button,
+          {
+            type: "button",
+            size: "sm",
+            onClick: () => document.getElementById(inputProps.id)?.click(),
+            children: t("assets.uploadModal.browse")
+          }
+        ),
+        /* @__PURE__ */ jsx77("p", { className: "max-w-md text-xs text-zinc-500 dark:text-zinc-400", children: t("assets.uploadModal.allowed", { types: allowedTypes, size: maxSize }) })
+      ]
+    }
+  );
+}
+var RemoteItemGlyph = ({ item }) => {
+  const mime = item.type === "file" ? item.data.mimeType : void 0;
+  const Icon2 = item.type === "folder" ? FolderIcon4 : mime?.startsWith("image/") ? ImageIcon2 : mime?.startsWith("video/") ? Film2 : FileText3;
+  return /* @__PURE__ */ jsx77(
+    Icon2,
+    {
+      className: cn(
+        "size-[18px] shrink-0 stroke-[1.75]",
+        item.type === "folder" ? "text-[#0000FF] dark:text-blue-400" : "text-zinc-500 dark:text-zinc-400"
+      ),
+      "aria-hidden": true
+    }
+  );
+};
+function RemoteSourceBrowser({ sourceId, providerName, onAdded }) {
+  const { t } = useNitxUiTranslation();
+  const { state, login, logout, open, checkbox, done, cancel } = useRemoteSource(sourceId);
+  const [adding, setAdding] = useState26(false);
+  const panelClass = "flex min-h-52 flex-col rounded-[14px] border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900";
+  if (!state.authenticated) {
+    return /* @__PURE__ */ jsx77("div", { className: cn(panelClass, "items-center justify-center gap-3 px-4 py-8 text-center"), children: state.loading ? /* @__PURE__ */ jsxs57(
+      "p",
+      {
+        role: "status",
+        className: "flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-300",
+        children: [
+          /* @__PURE__ */ jsx77(Loader27, { className: "size-4 animate-spin", "aria-hidden": true }),
+          t("assets.uploadModal.remote.loading")
+        ]
+      }
+    ) : /* @__PURE__ */ jsxs57(Fragment15, { children: [
+      /* @__PURE__ */ jsx77("p", { className: "text-sm font-medium text-zinc-900 dark:text-zinc-100", children: t("assets.uploadModal.remote.connectTitle", { provider: providerName }) }),
+      /* @__PURE__ */ jsx77("p", { className: "max-w-sm text-xs text-zinc-500 dark:text-zinc-400", children: t("assets.uploadModal.remote.connectBody", { provider: providerName }) }),
+      /* @__PURE__ */ jsx77(Button, { type: "button", size: "sm", onClick: () => void login(), children: t("assets.uploadModal.remote.connect", { provider: providerName }) })
+    ] }) });
+  }
+  const items = state.partialTree;
+  const crumbs = state.breadcrumbs;
+  const handleAdd = async () => {
+    setAdding(true);
+    try {
+      await done();
+      onAdded();
+    } finally {
+      setAdding(false);
+    }
+  };
+  return /* @__PURE__ */ jsxs57("div", { className: panelClass, children: [
+    /* @__PURE__ */ jsxs57("div", { className: "flex items-center justify-between gap-3 border-b border-zinc-200 px-3 py-2 dark:border-zinc-800", children: [
+      /* @__PURE__ */ jsx77(
+        "nav",
+        {
+          "aria-label": t("assets.uploadModal.remote.breadcrumbs", { provider: providerName }),
+          className: "flex min-w-0 flex-wrap items-center gap-1 text-xs",
+          children: crumbs.map((crumb, index) => {
+            const isCurrent = index === crumbs.length - 1;
+            const label = crumb.type === "root" ? providerName : crumb.data.name ?? providerName;
+            return /* @__PURE__ */ jsxs57(React42.Fragment, { children: [
+              index > 0 && /* @__PURE__ */ jsx77(
+                ChevronRight11,
+                {
+                  className: "size-3 shrink-0 text-zinc-400 rtl:rotate-180 dark:text-zinc-500",
+                  "aria-hidden": true
+                }
+              ),
+              /* @__PURE__ */ jsx77(
+                "button",
+                {
+                  type: "button",
+                  "aria-current": isCurrent ? "location" : void 0,
+                  disabled: isCurrent,
+                  onClick: () => void open(crumb.id),
+                  className: cn(
+                    "max-w-40 truncate rounded-[6px] px-1 py-0.5",
+                    FOCUS_RING3,
+                    isCurrent ? "font-medium text-zinc-900 dark:text-zinc-100" : "cursor-pointer text-zinc-500 hover:text-[#0000FF] dark:text-zinc-400 dark:hover:text-blue-400"
+                  ),
+                  children: label
+                }
+              )
+            ] }, crumb.id ?? "root");
+          })
+        }
+      ),
+      /* @__PURE__ */ jsxs57("div", { className: "flex shrink-0 items-center gap-2", children: [
+        state.username && /* @__PURE__ */ jsx77("span", { className: "hidden max-w-40 truncate text-xs text-zinc-500 sm:inline dark:text-zinc-400", children: state.username }),
+        /* @__PURE__ */ jsx77(Button, { type: "button", variant: "ghost", size: "sm", onClick: () => void logout(), children: t("assets.uploadModal.remote.logout") })
+      ] })
+    ] }),
+    /* @__PURE__ */ jsx77("div", { className: "max-h-64 min-h-32 overflow-y-auto p-2", children: state.loading ? /* @__PURE__ */ jsxs57(
+      "p",
+      {
+        role: "status",
+        className: "flex h-28 items-center justify-center gap-2 text-sm text-zinc-600 dark:text-zinc-300",
+        children: [
+          /* @__PURE__ */ jsx77(Loader27, { className: "size-4 animate-spin", "aria-hidden": true }),
+          t("assets.uploadModal.remote.loading")
+        ]
+      }
+    ) : items.length === 0 ? /* @__PURE__ */ jsx77("p", { className: "flex h-28 items-center justify-center text-sm text-zinc-500 dark:text-zinc-400", children: t("assets.uploadModal.remote.empty") }) : /* @__PURE__ */ jsx77("ul", { className: "flex flex-col gap-1", children: items.map((item) => {
+      const name = item.data.name ?? "";
+      const rowClass = "flex w-full items-center gap-3 rounded-[10px] px-2 py-2 text-start text-sm";
+      if (item.type === "folder") {
+        return /* @__PURE__ */ jsx77("li", { children: /* @__PURE__ */ jsxs57(
+          "button",
+          {
+            type: "button",
+            onClick: () => void open(item.id),
+            className: cn(
+              rowClass,
+              FOCUS_RING3,
+              "cursor-pointer text-zinc-900 hover:bg-zinc-100 dark:text-zinc-100 dark:hover:bg-zinc-800"
+            ),
+            children: [
+              /* @__PURE__ */ jsx77(RemoteItemGlyph, { item }),
+              /* @__PURE__ */ jsx77("span", { className: "min-w-0 flex-1 truncate", children: name }),
+              /* @__PURE__ */ jsx77(
+                ChevronRight11,
+                {
+                  className: "size-4 shrink-0 text-zinc-400 rtl:rotate-180",
+                  "aria-hidden": true
+                }
+              )
+            ]
+          }
+        ) }, item.id);
+      }
+      const refused = !!item.restrictionError;
+      return /* @__PURE__ */ jsx77("li", { children: /* @__PURE__ */ jsxs57(
+        "label",
+        {
+          className: cn(
+            rowClass,
+            refused ? "cursor-not-allowed text-zinc-400 dark:text-zinc-500" : "cursor-pointer text-zinc-900 hover:bg-zinc-100 dark:text-zinc-100 dark:hover:bg-zinc-800"
+          ),
+          children: [
+            /* @__PURE__ */ jsx77(
+              "input",
+              {
+                type: "checkbox",
+                className: "size-4 shrink-0 accent-[#0000FF]",
+                checked: item.status === "checked",
+                disabled: refused,
+                onChange: () => checkbox(item, false)
+              }
+            ),
+            /* @__PURE__ */ jsx77(RemoteItemGlyph, { item }),
+            /* @__PURE__ */ jsx77("span", { className: "min-w-0 flex-1 truncate", children: name }),
+            /* @__PURE__ */ jsx77("span", { className: "shrink-0 text-xs text-zinc-500 dark:text-zinc-400", children: refused ? t("assets.uploadModal.remote.notAllowed") : formatFileSize(item.data.size) })
+          ]
+        }
+      ) }, item.id);
+    }) }) }),
+    state.error && /* @__PURE__ */ jsx77("p", { role: "alert", className: "px-3 pb-2 text-xs text-red-700 dark:text-red-400", children: t("assets.uploadModal.remote.selectionRefused") }),
+    /* @__PURE__ */ jsxs57("div", { className: "flex flex-wrap items-center justify-between gap-2 border-t border-zinc-200 px-3 py-2 dark:border-zinc-800", children: [
+      /* @__PURE__ */ jsx77("p", { "aria-live": "polite", className: "text-xs text-zinc-500 dark:text-zinc-400", children: t("assets.uploadModal.remote.selected", { count: state.selectedAmount }) }),
+      /* @__PURE__ */ jsxs57("div", { className: "flex items-center gap-2", children: [
+        /* @__PURE__ */ jsx77(
+          Button,
+          {
+            type: "button",
+            variant: "outline",
+            size: "sm",
+            disabled: state.selectedAmount === 0 || adding,
+            onClick: () => cancel(),
+            children: t("assets.uploadModal.remote.clear")
+          }
+        ),
+        /* @__PURE__ */ jsxs57(
+          Button,
+          {
+            type: "button",
+            size: "sm",
+            disabled: state.selectedAmount === 0 || adding || !!state.error,
+            onClick: () => void handleAdd(),
+            children: [
+              adding && /* @__PURE__ */ jsx77(Loader27, { className: "animate-spin", "aria-hidden": true }),
+              t("assets.uploadModal.remote.add")
+            ]
+          }
+        )
+      ] })
+    ] })
+  ] });
+}
+
+// src/components/assets/components/upload/UploadQueue.tsx
+import { useUppyState } from "@uppy/react";
+import {
+  CheckCircle2 as CheckCircle22,
+  FileText as FileText4,
+  Film as Film3,
+  ImageIcon as ImageIcon3,
+  Pause,
+  Play as Play4,
+  RotateCw,
+  TriangleAlert as TriangleAlert2,
+  X as X6
+} from "lucide-react";
+import { jsx as jsx78, jsxs as jsxs58 } from "react/jsx-runtime";
+var FileGlyph = ({ type }) => {
+  const Icon2 = type?.startsWith("image/") ? ImageIcon3 : type?.startsWith("video/") ? Film3 : FileText4;
+  return /* @__PURE__ */ jsx78("span", { className: "flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300", children: /* @__PURE__ */ jsx78(Icon2, { className: "size-[18px] stroke-[1.75]", "aria-hidden": true }) });
+};
+var STATUS_TONE = {
+  waiting: "text-zinc-500 dark:text-zinc-400",
+  uploading: "text-zinc-600 dark:text-zinc-300",
+  paused: "text-zinc-500 dark:text-zinc-400",
+  done: "text-green-700 dark:text-green-400",
+  failed: "text-red-700 dark:text-red-400"
+};
+function UploadQueue({ uppy, failures, onDone }) {
+  const { t } = useNitxUiTranslation();
+  const files = useUppyState(uppy, (state) => state.files);
+  const canResume = useUppyState(
+    uppy,
+    (state) => state.capabilities?.resumableUploads === true
+  );
+  const items = Object.values(files);
+  if (items.length === 0) return null;
+  const summary = summarizeUploads(items);
+  const statusText = (status, id, percent) => {
+    switch (status) {
+      case "uploading":
+        return t("assets.uploadModal.status.uploading", { percent });
+      case "paused":
+        return t("assets.uploadModal.status.paused", { percent });
+      case "done":
+        return t("assets.uploadModal.status.done");
+      case "failed":
+        return failures[id] === "permission" ? t("permissionErrors.upload") : t("assets.uploadModal.status.failed");
+      default:
+        return t("assets.uploadModal.status.waiting");
+    }
+  };
+  return /* @__PURE__ */ jsxs58(
+    "section",
+    {
+      "aria-label": t("assets.uploadModal.queueTitle"),
+      className: "flex min-h-0 flex-col gap-2",
+      children: [
+        /* @__PURE__ */ jsxs58("div", { className: "flex items-center justify-between gap-3", children: [
+          /* @__PURE__ */ jsx78("h3", { className: "text-sm font-semibold text-zinc-900 dark:text-zinc-100", children: t("assets.uploadModal.queueTitle") }),
+          /* @__PURE__ */ jsxs58(
+            "p",
+            {
+              role: "status",
+              "aria-live": "polite",
+              className: "text-xs text-zinc-500 dark:text-zinc-400",
+              children: [
+                t("assets.uploadModal.queueSummary", {
+                  done: summary.done,
+                  total: summary.total
+                }),
+                summary.failed > 0 && ` \xB7 ${t("assets.uploadModal.queueFailed", { count: summary.failed })}`
+              ]
+            }
+          )
+        ] }),
+        /* @__PURE__ */ jsx78("ul", { className: "flex max-h-64 flex-col gap-2 overflow-y-auto pe-1", children: items.map((file) => {
+          const status = getUploadStatus(file);
+          const percent = getUploadPercent(file);
+          const name = file.name ?? t("assets.uploadModal.unnamedFile");
+          const inFlight = status === "uploading" || status === "paused";
+          return /* @__PURE__ */ jsxs58(
+            "li",
+            {
+              className: cn(
+                "flex items-center gap-3 rounded-[12px] border px-3 py-2",
+                status === "failed" ? "border-red-200 bg-red-50 dark:border-red-900/60 dark:bg-red-950/30" : "border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900"
+              ),
+              children: [
+                /* @__PURE__ */ jsx78(FileGlyph, { type: file.type }),
+                /* @__PURE__ */ jsxs58("div", { className: "min-w-0 flex-1", children: [
+                  /* @__PURE__ */ jsxs58("div", { className: "flex items-baseline justify-between gap-3", children: [
+                    /* @__PURE__ */ jsx78(
+                      "p",
+                      {
+                        className: "truncate text-sm font-medium text-zinc-900 dark:text-zinc-100",
+                        title: name,
+                        children: name
+                      }
+                    ),
+                    /* @__PURE__ */ jsx78("span", { className: "shrink-0 text-xs text-zinc-500 dark:text-zinc-400", children: formatFileSize(file.size) })
+                  ] }),
+                  inFlight || status === "waiting" ? /* @__PURE__ */ jsx78(
+                    "div",
+                    {
+                      role: "progressbar",
+                      "aria-label": name,
+                      "aria-valuemin": 0,
+                      "aria-valuemax": 100,
+                      "aria-valuenow": percent,
+                      className: "mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800",
+                      children: /* @__PURE__ */ jsx78(
+                        "div",
+                        {
+                          className: cn(
+                            "h-full rounded-full transition-[width] duration-200",
+                            status === "paused" ? "bg-zinc-400 dark:bg-zinc-500" : "bg-[#0000FF] dark:bg-blue-500"
+                          ),
+                          style: { width: `${percent}%` }
+                        }
+                      )
+                    }
+                  ) : null,
+                  /* @__PURE__ */ jsxs58("p", { className: cn("mt-1 flex items-center gap-1 text-xs", STATUS_TONE[status]), children: [
+                    status === "done" && /* @__PURE__ */ jsx78(CheckCircle22, { className: "size-3.5", "aria-hidden": true }),
+                    status === "failed" && /* @__PURE__ */ jsx78(TriangleAlert2, { className: "size-3.5", "aria-hidden": true }),
+                    /* @__PURE__ */ jsx78("span", { children: statusText(status, file.id, percent) })
+                  ] })
+                ] }),
+                /* @__PURE__ */ jsxs58("div", { className: "flex shrink-0 items-center gap-1", children: [
+                  status === "failed" && /* @__PURE__ */ jsx78(
+                    "button",
+                    {
+                      type: "button",
+                      className: assetCardIconButtonClass,
+                      "aria-label": t("assets.uploadModal.actions.retry", { name }),
+                      title: t("assets.uploadModal.actions.retry", { name }),
+                      onClick: () => void uppy.retryUpload(file.id),
+                      children: /* @__PURE__ */ jsx78(RotateCw, { className: "size-4", "aria-hidden": true })
+                    }
+                  ),
+                  inFlight && canResume && /* @__PURE__ */ jsx78(
+                    "button",
+                    {
+                      type: "button",
+                      className: assetCardIconButtonClass,
+                      "aria-label": t(
+                        status === "paused" ? "assets.uploadModal.actions.resume" : "assets.uploadModal.actions.pause",
+                        { name }
+                      ),
+                      title: t(
+                        status === "paused" ? "assets.uploadModal.actions.resume" : "assets.uploadModal.actions.pause",
+                        { name }
+                      ),
+                      onClick: () => uppy.pauseResume(file.id),
+                      children: status === "paused" ? /* @__PURE__ */ jsx78(Play4, { className: "size-4", "aria-hidden": true }) : /* @__PURE__ */ jsx78(Pause, { className: "size-4", "aria-hidden": true })
+                    }
+                  ),
+                  status !== "done" && /* @__PURE__ */ jsx78(
+                    "button",
+                    {
+                      type: "button",
+                      className: assetCardIconButtonClass,
+                      "aria-label": t(
+                        inFlight ? "assets.uploadModal.actions.cancel" : "assets.uploadModal.actions.remove",
+                        { name }
+                      ),
+                      title: t(
+                        inFlight ? "assets.uploadModal.actions.cancel" : "assets.uploadModal.actions.remove",
+                        { name }
+                      ),
+                      onClick: () => uppy.removeFile(file.id),
+                      children: /* @__PURE__ */ jsx78(X6, { className: "size-4", "aria-hidden": true })
+                    }
+                  )
+                ] })
+              ]
+            },
+            file.id
+          );
+        }) }),
+        summary.settled && /* @__PURE__ */ jsxs58("div", { className: "flex flex-wrap items-center justify-end gap-2 pt-1", children: [
+          summary.failed > 0 && /* @__PURE__ */ jsxs58(Button, { type: "button", variant: "outline", size: "sm", onClick: () => void uppy.retryAll(), children: [
+            /* @__PURE__ */ jsx78(RotateCw, { "aria-hidden": true }),
+            t("assets.uploadModal.actions.retryAll")
+          ] }),
+          /* @__PURE__ */ jsx78(Button, { type: "button", size: "sm", onClick: onDone, children: t("assets.uploadModal.actions.done") })
+        ] })
+      ]
+    }
+  );
+}
+
+// src/components/assets/components/modals/UploadModal.tsx
+import { jsx as jsx79, jsxs as jsxs59 } from "react/jsx-runtime";
 function AssetsUploadModal({
   open,
   onClose,
@@ -14517,8 +15569,15 @@ function AssetsUploadModal({
   const { upload, spaceUuid } = useAssetsConfig();
   const queryClient = useQueryClient2();
   const path = useAssetsStore((s) => s.path);
-  const [uploader, setUploader] = useState25(null);
-  const currentFolderUuid = folderUuid !== void 0 ? folderUuid : path[path.length - 1]?.id ?? null;
+  const [uploader, setUploader] = useState27(null);
+  const [source, setSource] = useState27("device");
+  const [failures, setFailures] = useState27({});
+  const [rejected, setRejected] = useState27([]);
+  const currentFolder = path[path.length - 1];
+  const currentFolderUuid = folderUuid !== void 0 ? folderUuid : currentFolder?.id ?? null;
+  const maxFileSize = upload?.maxFileSize ?? DEFAULT_MAX_UPLOAD_SIZE_BYTES;
+  const allowedFileTypes = upload?.allowedFileTypes ?? [...ALLOWED_ASSET_UPLOAD_FILE_TYPES];
+  const destination = currentFolderUuid === null ? t("assets.uploadModal.rootFolder") : folderUuid === void 0 || folderUuid === currentFolder?.id ? currentFolder?.label : void 0;
   useEffect21(() => {
     if (!open || !upload || !spaceUuid) {
       return;
@@ -14527,6 +15586,7 @@ function AssetsUploadModal({
     if (!accessToken) {
       return;
     }
+    let rejectionKey = 0;
     const nextUploader = createAssetUploader({
       uploadEndpoint: upload.endpoint,
       accessToken,
@@ -14535,6 +15595,7 @@ function AssetsUploadModal({
       companionUrl: upload.companionUrl ?? "http://localhost:3020",
       maxFileSize: upload.maxFileSize,
       allowedFileTypes: upload.allowedFileTypes,
+      inlineQueue: true,
       messages: {
         fileUploadedSuccessfully: t("assets.uploadModal.fileUploadedSuccessfully"),
         processingUploads: t("assets.uploadModal.processingUploads"),
@@ -14549,7 +15610,26 @@ function AssetsUploadModal({
       },
       onClose
     });
+    nextUploader.on("upload-error", (file, error) => {
+      if (!file) return;
+      setFailures((current) => ({
+        ...current,
+        [file.id]: isPermissionDenied(error) ? "permission" : "generic"
+      }));
+    });
+    nextUploader.on("restriction-failed", (file) => {
+      rejectionKey += 1;
+      const entry = {
+        key: rejectionKey,
+        name: file?.name ?? t("assets.uploadModal.unnamedFile"),
+        reason: getRejectionReason(file, maxFileSize)
+      };
+      setRejected((current) => [...current, entry]);
+    });
     setUploader(nextUploader);
+    setSource("device");
+    setFailures({});
+    setRejected([]);
     return () => {
       nextUploader.destroy();
       setUploader(null);
@@ -14558,31 +15638,87 @@ function AssetsUploadModal({
   if (!open || !upload) {
     return null;
   }
-  return /* @__PURE__ */ jsx76(
+  const maxSizeLabel = formatFileSize(maxFileSize);
+  const providerName = source === "Dropbox" ? t("assets.uploadModal.sources.dropbox") : t("assets.uploadModal.sources.googleDrive");
+  return /* @__PURE__ */ jsx79(
     DrawerDialog,
     {
       size: "lg",
       title: t("assets.uploadModal.title"),
       description: t("assets.uploadModal.videoFormatNotice"),
       onClose,
-      children: /* @__PURE__ */ jsx76("div", { className: "flex w-full flex-col gap-3 px-3 pb-3 lg:gap-5 lg:px-7 lg:pb-7", children: uploader && /* @__PURE__ */ jsx76(Dashboard2, { uppy: uploader, proudlyDisplayPoweredByUppy: false }) })
+      children: /* @__PURE__ */ jsxs59("div", { className: "flex w-full flex-col gap-4 px-3 pb-3 lg:px-7 lg:pb-7", children: [
+        /* @__PURE__ */ jsxs59("p", { className: "flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300", children: [
+          /* @__PURE__ */ jsx79(FolderOpen2, { className: "size-4 shrink-0 text-zinc-500 dark:text-zinc-400", "aria-hidden": true }),
+          /* @__PURE__ */ jsx79("span", { className: "min-w-0 truncate", children: destination ? t("assets.uploadModal.destination", { folder: destination }) : t("assets.uploadModal.destinationSelected") })
+        ] }),
+        uploader && /* @__PURE__ */ jsxs59(UppyContextProvider, { uppy: uploader, children: [
+          /* @__PURE__ */ jsx79(
+            UploadSourceTabs,
+            {
+              value: source,
+              onChange: setSource,
+              remoteAvailable: !!upload.companionUrl
+            }
+          ),
+          source === "device" ? /* @__PURE__ */ jsx79(
+            UploadDropzone,
+            {
+              allowedTypes: describeAllowedTypes(allowedFileTypes).join(", "),
+              maxSize: maxSizeLabel
+            }
+          ) : /* @__PURE__ */ jsx79(
+            RemoteSourceBrowser,
+            {
+              sourceId: source,
+              providerName,
+              onAdded: () => setSource("device")
+            },
+            source
+          ),
+          rejected.length > 0 && /* @__PURE__ */ jsx79("ul", { role: "alert", className: "flex flex-col gap-1", children: rejected.map((entry) => /* @__PURE__ */ jsxs59(
+            "li",
+            {
+              className: "flex items-center justify-between gap-3 rounded-[10px] border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-200",
+              children: [
+                /* @__PURE__ */ jsx79("span", { className: "min-w-0 break-words", children: t(`assets.uploadModal.rejected.${entry.reason}`, {
+                  name: entry.name,
+                  size: maxSizeLabel
+                }) }),
+                /* @__PURE__ */ jsx79(
+                  "button",
+                  {
+                    type: "button",
+                    className: assetCardIconButtonClass,
+                    "aria-label": t("assets.uploadModal.rejected.dismiss", { name: entry.name }),
+                    onClick: () => setRejected((current) => current.filter((item) => item.key !== entry.key)),
+                    children: /* @__PURE__ */ jsx79(X7, { className: "size-4", "aria-hidden": true })
+                  }
+                )
+              ]
+            },
+            entry.key
+          )) }),
+          /* @__PURE__ */ jsx79(UploadQueue, { uppy: uploader, failures, onDone: onClose })
+        ] })
+      ] })
     }
   );
 }
 var UploadModal_default2 = AssetsUploadModal;
 
 // src/components/assets/components/modals/NewLinkModal.tsx
-import { useState as useState26, useEffect as useEffect22 } from "react";
+import { useState as useState28, useEffect as useEffect22 } from "react";
 import QRCode from "react-qr-code";
 import { toast as toast10 } from "sonner";
 import { useQueryClient as useQueryClient3 } from "@tanstack/react-query";
 
 // src/components/ui/checkbox.tsx
-import * as React42 from "react";
+import * as React44 from "react";
 import * as CheckboxPrimitive from "@radix-ui/react-checkbox";
-import { Check as Check11 } from "lucide-react";
-import { jsx as jsx77 } from "react/jsx-runtime";
-var Checkbox = React42.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx77(
+import { Check as Check12 } from "lucide-react";
+import { jsx as jsx80 } from "react/jsx-runtime";
+var Checkbox = React44.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx80(
   CheckboxPrimitive.Root,
   {
     ref,
@@ -14591,11 +15727,11 @@ var Checkbox = React42.forwardRef(({ className, ...props }, ref) => /* @__PURE__
       className
     ),
     ...props,
-    children: /* @__PURE__ */ jsx77(
+    children: /* @__PURE__ */ jsx80(
       CheckboxPrimitive.Indicator,
       {
         className: cn("flex items-center justify-center text-current"),
-        children: /* @__PURE__ */ jsx77(Check11, { className: "h-4 w-4" })
+        children: /* @__PURE__ */ jsx80(Check12, { className: "h-4 w-4" })
       }
     )
   }
@@ -14603,7 +15739,7 @@ var Checkbox = React42.forwardRef(({ className, ...props }, ref) => /* @__PURE__
 Checkbox.displayName = CheckboxPrimitive.Root.displayName;
 
 // src/components/assets/components/modals/NewLinkModal.tsx
-import { jsx as jsx78, jsxs as jsxs56 } from "react/jsx-runtime";
+import { jsx as jsx81, jsxs as jsxs60 } from "react/jsx-runtime";
 var qrPositionToClass = (pos) => {
   switch (pos) {
     case "top_left":
@@ -14621,12 +15757,12 @@ var NewLinkModal = ({ open, onClose }) => {
   const { t } = useNitxUiTranslation();
   const { api, spaceUuid } = useAssetsConfig();
   const queryClient = useQueryClient3();
-  const [url, setUrl] = useState26("");
-  const [isValid, setIsValid] = useState26(false);
-  const [isAccessible, setIsAccessible] = useState26(null);
-  const [showQr, setShowQr] = useState26(false);
-  const [qrPosition, setQrPosition] = useState26("bottom_right");
-  const [loading, setLoading] = useState26(false);
+  const [url, setUrl] = useState28("");
+  const [isValid, setIsValid] = useState28(false);
+  const [isAccessible, setIsAccessible] = useState28(null);
+  const [showQr, setShowQr] = useState28(false);
+  const [qrPosition, setQrPosition] = useState28("bottom_right");
+  const [loading, setLoading] = useState28(false);
   useEffect22(() => {
     try {
       new URL(url);
@@ -14683,22 +15819,22 @@ var NewLinkModal = ({ open, onClose }) => {
       setLoading(false);
     }
   };
-  return /* @__PURE__ */ jsx78(
+  return /* @__PURE__ */ jsx81(
     DrawerDialog,
     {
       size: "xl",
       title: t("assets.newLinkModal.title"),
       onClose,
-      children: /* @__PURE__ */ jsxs56("div", { className: " w-full h-full flex flex-col lg:flex-row", children: [
-        /* @__PURE__ */ jsx78("div", { className: "w-full h-full lg:w-1/2 p-5 pt-0 flex flex-col gap-5", children: /* @__PURE__ */ jsxs56(
+      children: /* @__PURE__ */ jsxs60("div", { className: " w-full h-full flex flex-col lg:flex-row", children: [
+        /* @__PURE__ */ jsx81("div", { className: "w-full h-full lg:w-1/2 p-5 pt-0 flex flex-col gap-5", children: /* @__PURE__ */ jsxs60(
           "form",
           {
             onSubmit: handleSubmit,
             className: "h-full min-h-[350px] flex flex-col gap-4",
             children: [
-              /* @__PURE__ */ jsxs56("div", { children: [
-                /* @__PURE__ */ jsx78(Label3, { htmlFor: "link-url", children: t("assets.newLinkModal.url") }),
-                /* @__PURE__ */ jsx78(
+              /* @__PURE__ */ jsxs60("div", { children: [
+                /* @__PURE__ */ jsx81(Label3, { htmlFor: "link-url", children: t("assets.newLinkModal.url") }),
+                /* @__PURE__ */ jsx81(
                   Input,
                   {
                     id: "link-url",
@@ -14710,9 +15846,9 @@ var NewLinkModal = ({ open, onClose }) => {
                   }
                 )
               ] }),
-              url && (isValid ? isAccessible === null ? /* @__PURE__ */ jsx78("p", { className: "text-sm text-muted-foreground", children: t("assets.newLinkModal.checkingAccessibility") }) : isAccessible ? /* @__PURE__ */ jsxs56("div", { className: "flex flex-col gap-2", children: [
-                /* @__PURE__ */ jsxs56("div", { className: "flex items-center gap-3", children: [
-                  /* @__PURE__ */ jsx78(
+              url && (isValid ? isAccessible === null ? /* @__PURE__ */ jsx81("p", { className: "text-sm text-muted-foreground", children: t("assets.newLinkModal.checkingAccessibility") }) : isAccessible ? /* @__PURE__ */ jsxs60("div", { className: "flex flex-col gap-2", children: [
+                /* @__PURE__ */ jsxs60("div", { className: "flex items-center gap-3", children: [
+                  /* @__PURE__ */ jsx81(
                     Checkbox,
                     {
                       id: "show-qr",
@@ -14721,7 +15857,7 @@ var NewLinkModal = ({ open, onClose }) => {
                       onCheckedChange: (checked) => setShowQr(!!checked)
                     }
                   ),
-                  /* @__PURE__ */ jsx78(
+                  /* @__PURE__ */ jsx81(
                     Label3,
                     {
                       htmlFor: "show-qr",
@@ -14730,8 +15866,8 @@ var NewLinkModal = ({ open, onClose }) => {
                     }
                   )
                 ] }),
-                showQr && /* @__PURE__ */ jsxs56("div", { className: "flex items-center justify-between gap-3 ml-6 rtl:ml-0 rtl:mr-6", children: [
-                  /* @__PURE__ */ jsx78(
+                showQr && /* @__PURE__ */ jsxs60("div", { className: "flex items-center justify-between gap-3 ml-6 rtl:ml-0 rtl:mr-6", children: [
+                  /* @__PURE__ */ jsx81(
                     Label3,
                     {
                       htmlFor: "qr-position",
@@ -14739,18 +15875,18 @@ var NewLinkModal = ({ open, onClose }) => {
                       children: t("assets.newLinkModal.qrPosition")
                     }
                   ),
-                  /* @__PURE__ */ jsxs56(
+                  /* @__PURE__ */ jsxs60(
                     Select,
                     {
                       value: qrPosition,
                       onValueChange: (value) => setQrPosition(value),
                       children: [
-                        /* @__PURE__ */ jsx78(
+                        /* @__PURE__ */ jsx81(
                           SelectTrigger,
                           {
                             id: "qr-position",
                             className: "w-36 rounded-md border-input ",
-                            children: /* @__PURE__ */ jsx78(
+                            children: /* @__PURE__ */ jsx81(
                               SelectValue,
                               {
                                 placeholder: t(
@@ -14760,18 +15896,18 @@ var NewLinkModal = ({ open, onClose }) => {
                             )
                           }
                         ),
-                        /* @__PURE__ */ jsxs56(SelectContent, { children: [
-                          /* @__PURE__ */ jsx78(SelectItem, { value: "top_left", children: t("assets.newLinkModal.topLeft") }),
-                          /* @__PURE__ */ jsx78(SelectItem, { value: "top_right", children: t("assets.newLinkModal.topRight") }),
-                          /* @__PURE__ */ jsx78(SelectItem, { value: "bottom_left", children: t("assets.newLinkModal.bottomLeft") }),
-                          /* @__PURE__ */ jsx78(SelectItem, { value: "bottom_right", children: t("assets.newLinkModal.bottomRight") })
+                        /* @__PURE__ */ jsxs60(SelectContent, { children: [
+                          /* @__PURE__ */ jsx81(SelectItem, { value: "top_left", children: t("assets.newLinkModal.topLeft") }),
+                          /* @__PURE__ */ jsx81(SelectItem, { value: "top_right", children: t("assets.newLinkModal.topRight") }),
+                          /* @__PURE__ */ jsx81(SelectItem, { value: "bottom_left", children: t("assets.newLinkModal.bottomLeft") }),
+                          /* @__PURE__ */ jsx81(SelectItem, { value: "bottom_right", children: t("assets.newLinkModal.bottomRight") })
                         ] })
                       ]
                     }
                   )
                 ] })
-              ] }) : /* @__PURE__ */ jsx78("p", { className: "text-sm text-error", children: t("assets.newLinkModal.urlCannotBeEmbedded") }) : /* @__PURE__ */ jsx78("p", { className: "text-sm text-error", children: t("assets.newLinkModal.invalidUrl") })),
-              /* @__PURE__ */ jsx78(
+              ] }) : /* @__PURE__ */ jsx81("p", { className: "text-sm text-error", children: t("assets.newLinkModal.urlCannotBeEmbedded") }) : /* @__PURE__ */ jsx81("p", { className: "text-sm text-error", children: t("assets.newLinkModal.invalidUrl") })),
+              /* @__PURE__ */ jsx81(
                 Button,
                 {
                   type: "submit",
@@ -14783,8 +15919,8 @@ var NewLinkModal = ({ open, onClose }) => {
             ]
           }
         ) }),
-        /* @__PURE__ */ jsx78("div", { className: "w-full lg:w-1/2 p-5 border-l rtl:border-l-0 rtl:border-r border-border relative", children: url && isValid && isAccessible ? /* @__PURE__ */ jsx78("div", { className: "w-full h-full flex justify-center items-center", children: /* @__PURE__ */ jsxs56("div", { className: "w-full min-h-60 border rounded-md overflow-hidden relative", children: [
-          /* @__PURE__ */ jsx78(
+        /* @__PURE__ */ jsx81("div", { className: "w-full lg:w-1/2 p-5 border-l rtl:border-l-0 rtl:border-r border-border relative", children: url && isValid && isAccessible ? /* @__PURE__ */ jsx81("div", { className: "w-full h-full flex justify-center items-center", children: /* @__PURE__ */ jsxs60("div", { className: "w-full min-h-60 border rounded-md overflow-hidden relative", children: [
+          /* @__PURE__ */ jsx81(
             "iframe",
             {
               src: url,
@@ -14792,14 +15928,14 @@ var NewLinkModal = ({ open, onClose }) => {
               title: "URL Preview"
             }
           ),
-          showQr && /* @__PURE__ */ jsx78(
+          showQr && /* @__PURE__ */ jsx81(
             "div",
             {
               className: `absolute p-1 ${qrPositionToClass(qrPosition)}`,
-              children: /* @__PURE__ */ jsx78(QRCode, { value: url, size: 64 })
+              children: /* @__PURE__ */ jsx81(QRCode, { value: url, size: 64 })
             }
           )
-        ] }) }) : /* @__PURE__ */ jsx78("div", { className: "w-full h-full flex justify-center items-center text-muted-foreground", children: /* @__PURE__ */ jsx78("p", { children: t("assets.newLinkModal.previewWillAppearHere") }) }) })
+        ] }) }) : /* @__PURE__ */ jsx81("div", { className: "w-full h-full flex justify-center items-center text-muted-foreground", children: /* @__PURE__ */ jsx81("p", { children: t("assets.newLinkModal.previewWillAppearHere") }) }) })
       ] })
     }
   );
@@ -14811,14 +15947,14 @@ import {
   CheckCheck,
   FolderSymlink,
   Trash2 as Trash26,
-  X as X6
+  X as X8
 } from "lucide-react";
 
 // src/components/ui/floating-bar.tsx
-import * as React44 from "react";
-import { jsx as jsx79 } from "react/jsx-runtime";
-var FloatingBar = React44.forwardRef(
-  ({ className, barClassName, children, ...props }, ref) => /* @__PURE__ */ jsx79(
+import * as React46 from "react";
+import { jsx as jsx82 } from "react/jsx-runtime";
+var FloatingBar = React46.forwardRef(
+  ({ className, barClassName, children, ...props }, ref) => /* @__PURE__ */ jsx82(
     "div",
     {
       className: cn(
@@ -14827,7 +15963,7 @@ var FloatingBar = React44.forwardRef(
         "start-[var(--nitx-side-inset,0px)] end-0",
         className
       ),
-      children: /* @__PURE__ */ jsx79(
+      children: /* @__PURE__ */ jsx82(
         "div",
         {
           ref,
@@ -14847,7 +15983,7 @@ var FloatingBar = React44.forwardRef(
 FloatingBar.displayName = "FloatingBar";
 
 // src/components/assets/components/SelectionBar.tsx
-import { Fragment as Fragment15, jsx as jsx80, jsxs as jsxs57 } from "react/jsx-runtime";
+import { Fragment as Fragment16, jsx as jsx83, jsxs as jsxs61 } from "react/jsx-runtime";
 var SelectionBar = ({
   count,
   allSelected,
@@ -14859,14 +15995,14 @@ var SelectionBar = ({
 }) => {
   const { t } = useNitxUiTranslation();
   if (count < 1) return null;
-  return /* @__PURE__ */ jsx80(
+  return /* @__PURE__ */ jsx83(
     FloatingBar,
     {
       role: "region",
       "aria-label": t("assets.selectionBar.region"),
       className,
-      children: /* @__PURE__ */ jsxs57(Fragment15, { children: [
-        /* @__PURE__ */ jsx80(
+      children: /* @__PURE__ */ jsxs61(Fragment16, { children: [
+        /* @__PURE__ */ jsx83(
           Button,
           {
             variant: "ghost",
@@ -14874,10 +16010,10 @@ var SelectionBar = ({
             onClick: onClear,
             "aria-label": t("assets.selectionBar.clear"),
             className: "size-8 shrink-0 rounded-[8px] text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100",
-            children: /* @__PURE__ */ jsx80(X6, { className: "size-4" })
+            children: /* @__PURE__ */ jsx83(X8, { className: "size-4" })
           }
         ),
-        /* @__PURE__ */ jsx80(
+        /* @__PURE__ */ jsx83(
           "p",
           {
             "aria-live": "polite",
@@ -14885,7 +16021,7 @@ var SelectionBar = ({
             children: t("assets.selectionBar.count", { count })
           }
         ),
-        /* @__PURE__ */ jsxs57(
+        /* @__PURE__ */ jsxs61(
           Button,
           {
             variant: "ghost",
@@ -14893,12 +16029,12 @@ var SelectionBar = ({
             onClick: allSelected ? onClear : onSelectAll,
             className: "shrink-0 gap-2 rounded-[8px] px-2 text-sm font-normal sm:px-3",
             children: [
-              /* @__PURE__ */ jsx80(CheckCheck, { className: "size-4 shrink-0" }),
-              /* @__PURE__ */ jsx80("span", { className: "hidden sm:inline", children: allSelected ? t("assets.selectionBar.deselectAll") : t("assets.selectionBar.selectAll") })
+              /* @__PURE__ */ jsx83(CheckCheck, { className: "size-4 shrink-0" }),
+              /* @__PURE__ */ jsx83("span", { className: "hidden sm:inline", children: allSelected ? t("assets.selectionBar.deselectAll") : t("assets.selectionBar.selectAll") })
             ]
           }
         ),
-        /* @__PURE__ */ jsxs57(
+        /* @__PURE__ */ jsxs61(
           Button,
           {
             variant: "ghost",
@@ -14906,12 +16042,12 @@ var SelectionBar = ({
             onClick: onMove,
             className: "shrink-0 gap-2 rounded-[8px] px-2 text-sm font-normal sm:px-3",
             children: [
-              /* @__PURE__ */ jsx80(FolderSymlink, { className: "size-4 shrink-0" }),
-              /* @__PURE__ */ jsx80("span", { className: "hidden sm:inline", children: t("assets.assetList.moveTo") })
+              /* @__PURE__ */ jsx83(FolderSymlink, { className: "size-4 shrink-0" }),
+              /* @__PURE__ */ jsx83("span", { className: "hidden sm:inline", children: t("assets.assetList.moveTo") })
             ]
           }
         ),
-        /* @__PURE__ */ jsxs57(
+        /* @__PURE__ */ jsxs61(
           Button,
           {
             variant: "ghost",
@@ -14919,8 +16055,8 @@ var SelectionBar = ({
             onClick: onDelete,
             className: "shrink-0 gap-2 rounded-[8px] px-2 text-sm font-normal text-rose-600 hover:bg-rose-50 hover:text-rose-700 sm:px-3 dark:text-rose-400 dark:hover:bg-rose-950/40 dark:hover:text-rose-300",
             children: [
-              /* @__PURE__ */ jsx80(Trash26, { className: "size-4 shrink-0" }),
-              /* @__PURE__ */ jsx80("span", { className: "hidden sm:inline", children: t("assets.assetList.delete") })
+              /* @__PURE__ */ jsx83(Trash26, { className: "size-4 shrink-0" }),
+              /* @__PURE__ */ jsx83("span", { className: "hidden sm:inline", children: t("assets.assetList.delete") })
             ]
           }
         )
@@ -14931,7 +16067,7 @@ var SelectionBar = ({
 var SelectionBar_default = SelectionBar;
 
 // src/components/assets/components/AssetsBrowser.tsx
-import { jsx as jsx81, jsxs as jsxs58 } from "react/jsx-runtime";
+import { jsx as jsx84, jsxs as jsxs62 } from "react/jsx-runtime";
 var FOLDER_SKELETON_VISIBILITY = [
   "",
   "",
@@ -14962,22 +16098,6 @@ var getExtensionFromMimeType = (mimeType) => {
   };
   return mimeToExt[mimeType] || "";
 };
-function sortItems(items, sortBy) {
-  const time = (item) => new Date(item.created_at ?? 0).getTime() || 0;
-  const byName = (a, b) => a.name.localeCompare(b.name, void 0, { sensitivity: "base" });
-  const sorted = [...items];
-  switch (sortBy) {
-    case "oldest":
-      return sorted.sort((a, b) => time(a) - time(b));
-    case "name_asc":
-      return sorted.sort(byName);
-    case "name_desc":
-      return sorted.sort((a, b) => byName(b, a));
-    case "last_added":
-    default:
-      return sorted.sort((a, b) => time(b) - time(a));
-  }
-}
 var saveBlob = (blob, fileName) => {
   const url = window.URL.createObjectURL(blob);
   const link = document.createElement("a");
@@ -15011,8 +16131,8 @@ var AssetsBrowser = ({
   const { data, isLoading: isFetching } = useAssetsQuery(currentFolderId);
   const assetsRaw = data?.assets || [];
   const foldersRaw = data?.folders || [];
-  const assets = React45.useMemo(() => assetsRaw, [JSON.stringify(assetsRaw)]);
-  const folders = React45.useMemo(() => foldersRaw, [JSON.stringify(foldersRaw)]);
+  const assets = React47.useMemo(() => assetsRaw, [JSON.stringify(assetsRaw)]);
+  const folders = React47.useMemo(() => foldersRaw, [JSON.stringify(foldersRaw)]);
   const { mutateAsync: deleteAssets } = useDeleteAssetMutation(currentFolderId);
   const { mutateAsync: deleteFolder } = useDeleteFolderMutation(currentFolderId);
   const { mutateAsync: deleteFolders } = useBulkDeleteFoldersMutation(currentFolderId);
@@ -15020,21 +16140,21 @@ var AssetsBrowser = ({
   const { mutateAsync: renameFolder } = useRenameFolderMutation(currentFolderId);
   const { mutateAsync: moveAssets } = useMoveAssetMutation(currentFolderId);
   const { mutateAsync: moveFolder } = useMoveFolderMutation(currentFolderId);
-  const [enableCheckbox, setEnableCheckbox] = useState27(false);
-  const [selected, setSelected] = useState27([]);
-  const [searchTerm, setSearchTerm] = useState27("");
-  const [previewAsset, setPreviewAsset] = useState27(null);
-  const [previewIndex, setPreviewIndex] = useState27(0);
-  const [lastClickedAsset, setLastClickedAsset] = useState27(null);
-  const [showMoveModal, setShowMoveModal] = useState27(false);
-  const [itemsToMove, setItemsToMove] = useState27([]);
-  const [moveItemType, setMoveItemType] = useState27("asset");
-  const [showUploadModal, setShowUploadModal] = useState27(false);
-  const [showCreateFolderModal, setShowCreateFolderModal] = useState27(false);
-  const [showNewLinkModal, setShowNewLinkModal] = useState27(false);
-  const [confirmDelete, setConfirmDelete] = useState27(null);
-  const [draggedAssets, setDraggedAssets] = useState27([]);
-  const [dropTarget, setDropTarget] = useState27(null);
+  const [enableCheckbox, setEnableCheckbox] = useState29(false);
+  const [selected, setSelected] = useState29([]);
+  const [searchTerm, setSearchTerm] = useState29("");
+  const [previewAsset, setPreviewAsset] = useState29(null);
+  const [previewIndex, setPreviewIndex] = useState29(0);
+  const [lastClickedAsset, setLastClickedAsset] = useState29(null);
+  const [showMoveModal, setShowMoveModal] = useState29(false);
+  const [itemsToMove, setItemsToMove] = useState29([]);
+  const [moveItemType, setMoveItemType] = useState29("asset");
+  const [showUploadModal, setShowUploadModal] = useState29(false);
+  const [showCreateFolderModal, setShowCreateFolderModal] = useState29(false);
+  const [showNewLinkModal, setShowNewLinkModal] = useState29(false);
+  const [confirmDelete, setConfirmDelete] = useState29(null);
+  const [draggedAssets, setDraggedAssets] = useState29([]);
+  const [dropTarget, setDropTarget] = useState29(null);
   useEffect23(() => {
     onTitleChange?.(t("assets.headerWithCustomTabbar.asset"));
   }, [onTitleChange, t]);
@@ -15043,7 +16163,7 @@ var AssetsBrowser = ({
       setSelected([]);
     }
   }, [enableCheckbox]);
-  const filteredAssets = React45.useMemo(() => {
+  const filteredAssets = React47.useMemo(() => {
     let filtered = assets;
     if (activeTab === "media") {
       filtered = assets.filter(
@@ -15062,7 +16182,7 @@ var AssetsBrowser = ({
     }
     return sortItems(filtered, sortBy);
   }, [assets, activeTab, searchTerm, sortBy]);
-  const filteredDirectories = React45.useMemo(() => {
+  const filteredDirectories = React47.useMemo(() => {
     if (!features.folders || activeTab !== "all") return [];
     let filtered = folders;
     if (searchTerm) {
@@ -15082,7 +16202,7 @@ var AssetsBrowser = ({
     itemsPerBatch: 12,
     rootMargin: "200px"
   });
-  const selectAllItems = React45.useCallback(() => {
+  const selectAllItems = React47.useCallback(() => {
     setSelected([
       ...filteredAssets.map((asset) => asset.uuid),
       ...filteredDirectories.map((folder) => folder.id)
@@ -15459,7 +16579,7 @@ var AssetsBrowser = ({
   const initialLoading = isFetching && !filteredAssets.length && !filteredDirectories.length;
   const isList = viewType === "list" || viewType === "grid-list";
   const gridClass = isList ? "grid grid-cols-1 gap-1.5" : "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3";
-  const listHeader = isList && /* @__PURE__ */ jsxs58(
+  const listHeader = isList && /* @__PURE__ */ jsxs62(
     "div",
     {
       className: cn(
@@ -15468,14 +16588,14 @@ var AssetsBrowser = ({
       ),
       "aria-hidden": true,
       children: [
-        /* @__PURE__ */ jsx81("span", { children: t("assets.assetList.columnName") }),
-        /* @__PURE__ */ jsx81("span", { className: assetListCellMdClass, children: t("assets.assetList.columnSize") }),
-        /* @__PURE__ */ jsx81("span", { className: assetListCellMdClass, children: t("assets.assetList.columnAddedDate") }),
-        /* @__PURE__ */ jsx81("span", { className: "text-end", children: t("assets.assetList.columnAction") })
+        /* @__PURE__ */ jsx84("span", { children: t("assets.assetList.columnName") }),
+        /* @__PURE__ */ jsx84("span", { className: assetListCellMdClass, children: t("assets.assetList.columnSize") }),
+        /* @__PURE__ */ jsx84("span", { className: assetListCellMdClass, children: t("assets.assetList.columnAddedDate") }),
+        /* @__PURE__ */ jsx84("span", { className: "text-end", children: t("assets.assetList.columnAction") })
       ]
     }
   );
-  return /* @__PURE__ */ jsxs58(
+  return /* @__PURE__ */ jsxs62(
     "div",
     {
       className: cn(
@@ -15487,9 +16607,9 @@ var AssetsBrowser = ({
         className
       ),
       children: [
-        /* @__PURE__ */ jsxs58("div", { className: "sticky top-[var(--nitx-top-inset,0px)] z-30 bg-zinc-50 dark:bg-card", children: [
-          /* @__PURE__ */ jsx81(AssetsTabbar_default, { sticky: false }),
-          /* @__PURE__ */ jsx81("div", { className: "px-4 pt-3 pb-3 sm:px-6 sm:pt-4 sm:pb-4", children: /* @__PURE__ */ jsx81(
+        /* @__PURE__ */ jsxs62("div", { className: "sticky top-[var(--nitx-top-inset,0px)] z-30 bg-zinc-50 dark:bg-card", children: [
+          /* @__PURE__ */ jsx84(AssetsTabbar_default, { sticky: false }),
+          /* @__PURE__ */ jsx84("div", { className: "px-4 pt-3 pb-3 sm:px-6 sm:pt-4 sm:pb-4", children: /* @__PURE__ */ jsx84(
             AssetsHeader_default,
             {
               viewType,
@@ -15503,7 +16623,7 @@ var AssetsBrowser = ({
             }
           ) })
         ] }),
-        /* @__PURE__ */ jsx81("div", { className: "w-full flex-1 flex flex-col px-4 pb-6 sm:px-6", children: isEmpty ? /* @__PURE__ */ jsx81(EmptyList_default2, { image: emptyImage }) : /* @__PURE__ */ jsxs58(
+        /* @__PURE__ */ jsx84("div", { className: "w-full flex-1 flex flex-col px-4 pb-6 sm:px-6", children: isEmpty ? /* @__PURE__ */ jsx84(EmptyList_default2, { image: emptyImage }) : /* @__PURE__ */ jsxs62(
           "div",
           {
             className: cn(
@@ -15519,14 +16639,14 @@ var AssetsBrowser = ({
             ),
             children: [
               listHeader,
-              initialLoading && /* @__PURE__ */ jsx81("p", { role: "status", className: "sr-only", children: t("assets.assetList.loading") }),
-              initialLoading && !isList && /* @__PURE__ */ jsx81("div", { className: gridClass, children: FOLDER_SKELETON_VISIBILITY.map((visibility, i) => /* @__PURE__ */ jsx81("div", { className: visibility, children: /* @__PURE__ */ jsx81(FolderCardSkeleton, { index: i }) }, `folder-skeleton-${i}`)) }),
-              filteredDirectories.length > 0 && /* @__PURE__ */ jsx81("div", { className: gridClass, children: filteredDirectories.map((folder, i) => /* @__PURE__ */ jsx81(
+              initialLoading && /* @__PURE__ */ jsx84("p", { role: "status", className: "sr-only", children: t("assets.assetList.loading") }),
+              initialLoading && !isList && /* @__PURE__ */ jsx84("div", { className: gridClass, children: FOLDER_SKELETON_VISIBILITY.map((visibility, i) => /* @__PURE__ */ jsx84("div", { className: visibility, children: /* @__PURE__ */ jsx84(FolderCardSkeleton, { index: i }) }, `folder-skeleton-${i}`)) }),
+              filteredDirectories.length > 0 && /* @__PURE__ */ jsx84("div", { className: gridClass, children: filteredDirectories.map((folder, i) => /* @__PURE__ */ jsx84(
                 "div",
                 {
                   className: "animate-in fade-in slide-in-from-bottom-4 duration-200",
                   style: { transitionDelay: `${i * 30}ms` },
-                  children: /* @__PURE__ */ jsx81(
+                  children: /* @__PURE__ */ jsx84(
                     FolderCard_default,
                     {
                       data: folder,
@@ -15550,15 +16670,15 @@ var AssetsBrowser = ({
                 },
                 folder.id
               )) }),
-              /* @__PURE__ */ jsxs58("div", { className: gridClass, children: [
-                visibleAssets.map((asset, i) => /* @__PURE__ */ jsx81(
+              /* @__PURE__ */ jsxs62("div", { className: gridClass, children: [
+                visibleAssets.map((asset, i) => /* @__PURE__ */ jsx84(
                   "div",
                   {
                     className: "animate-in fade-in slide-in-from-bottom-4 duration-200",
                     style: {
                       transitionDelay: `${(filteredDirectories.length + i) * 30}ms`
                     },
-                    children: /* @__PURE__ */ jsx81(
+                    children: /* @__PURE__ */ jsx84(
                       AssetCard_default,
                       {
                         data: asset,
@@ -15580,14 +16700,14 @@ var AssetsBrowser = ({
                   },
                   asset.uuid
                 )),
-                loadingMore && /* @__PURE__ */ jsx81(LazyLoadingSkeleton_default, { viewType, count: 6 }),
-                hasMore && !loadingMore && /* @__PURE__ */ jsx81("div", { ref: observerRef, className: "h-4 w-full col-span-full" }),
-                initialLoading && [...Array(isList ? 18 : 12)].map((_, i) => /* @__PURE__ */ jsx81(AssetCardSkeleton, { viewType, index: i }, i))
+                loadingMore && /* @__PURE__ */ jsx84(LazyLoadingSkeleton_default, { viewType, count: 6 }),
+                hasMore && !loadingMore && /* @__PURE__ */ jsx84("div", { ref: observerRef, className: "h-4 w-full col-span-full" }),
+                initialLoading && [...Array(isList ? 18 : 12)].map((_, i) => /* @__PURE__ */ jsx84(AssetCardSkeleton, { viewType, index: i }, i))
               ] })
             ]
           }
         ) }),
-        enableCheckbox && /* @__PURE__ */ jsx81(
+        enableCheckbox && /* @__PURE__ */ jsx84(
           SelectionBar_default,
           {
             count: selected.length,
@@ -15598,7 +16718,7 @@ var AssetsBrowser = ({
             onDelete: handleBulkDelete
           }
         ),
-        previewAsset && /* @__PURE__ */ jsx81(
+        previewAsset && /* @__PURE__ */ jsx84(
           AssetsPreview_default,
           {
             previewAsset,
@@ -15611,7 +16731,7 @@ var AssetsBrowser = ({
             onDownload
           }
         ),
-        features.folders && /* @__PURE__ */ jsx81(
+        features.folders && /* @__PURE__ */ jsx84(
           MoveModal_default,
           {
             isOpen: showMoveModal,
@@ -15621,28 +16741,28 @@ var AssetsBrowser = ({
             moveItemType
           }
         ),
-        features.folders && /* @__PURE__ */ jsx81(
+        features.folders && /* @__PURE__ */ jsx84(
           CreateFolderModal_default,
           {
             open: showCreateFolderModal,
             onClose: () => setShowCreateFolderModal(false)
           }
         ),
-        features.upload && /* @__PURE__ */ jsx81(
+        features.upload && /* @__PURE__ */ jsx84(
           UploadModal_default2,
           {
             open: showUploadModal,
             onClose: () => setShowUploadModal(false)
           }
         ),
-        features.links && /* @__PURE__ */ jsx81(
+        features.links && /* @__PURE__ */ jsx84(
           NewLinkModal_default,
           {
             open: showNewLinkModal,
             onClose: () => setShowNewLinkModal(false)
           }
         ),
-        /* @__PURE__ */ jsx81(
+        /* @__PURE__ */ jsx84(
           ConfirmDeleteDialog_default,
           {
             state: confirmDelete,
@@ -15656,16 +16776,16 @@ var AssetsBrowser = ({
 var AssetsBrowser_default = AssetsBrowser;
 
 // src/components/assets/links/LinkEditor.tsx
-import React47 from "react";
+import React49 from "react";
 import QRCode2 from "react-qr-code";
 import { toast as toast12 } from "sonner";
 import { useQueryClient as useQueryClient5 } from "@tanstack/react-query";
 
 // src/components/ui/switch.tsx
-import * as React46 from "react";
+import * as React48 from "react";
 import * as SwitchPrimitives from "@radix-ui/react-switch";
-import { jsx as jsx82 } from "react/jsx-runtime";
-var Switch = React46.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx82(
+import { jsx as jsx85 } from "react/jsx-runtime";
+var Switch = React48.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx85(
   SwitchPrimitives.Root,
   {
     className: cn(
@@ -15674,7 +16794,7 @@ var Switch = React46.forwardRef(({ className, ...props }, ref) => /* @__PURE__ *
     ),
     ...props,
     ref,
-    children: /* @__PURE__ */ jsx82(
+    children: /* @__PURE__ */ jsx85(
       SwitchPrimitives.Thumb,
       {
         className: cn(
@@ -15687,7 +16807,7 @@ var Switch = React46.forwardRef(({ className, ...props }, ref) => /* @__PURE__ *
 Switch.displayName = SwitchPrimitives.Root.displayName;
 
 // src/components/assets/links/LinkEditor.tsx
-import { jsx as jsx83, jsxs as jsxs59 } from "react/jsx-runtime";
+import { jsx as jsx86, jsxs as jsxs63 } from "react/jsx-runtime";
 var qrPositionToClass2 = (pos) => {
   switch (pos) {
     case "top_left":
@@ -15714,13 +16834,13 @@ var LinkEditor = (props) => {
   const queryClient = useQueryClient5();
   const linkUuid = props.mode === "edit" ? props.linkUuid : null;
   const { onTitleChange } = props;
-  const [loading, setLoading] = React47.useState(props.mode === "edit");
-  const [saving, setSaving] = React47.useState(false);
-  const [name, setName] = React47.useState("");
-  const [url, setUrl] = React47.useState("");
-  const [showQR, setShowQR] = React47.useState(false);
-  const [qrPosition, setQrPosition] = React47.useState("bottom_right");
-  React47.useEffect(() => {
+  const [loading, setLoading] = React49.useState(props.mode === "edit");
+  const [saving, setSaving] = React49.useState(false);
+  const [name, setName] = React49.useState("");
+  const [url, setUrl] = React49.useState("");
+  const [showQR, setShowQR] = React49.useState(false);
+  const [qrPosition, setQrPosition] = React49.useState("bottom_right");
+  React49.useEffect(() => {
     if (!linkUuid) {
       onTitleChange?.({
         title: t("assets.newLinkPage.newLink"),
@@ -15796,10 +16916,10 @@ var LinkEditor = (props) => {
     }
   };
   const previewUrl = ensureProtocol(url);
-  return /* @__PURE__ */ jsxs59("div", { className: "flex flex-col lg:flex-row w-full h-full", children: [
-    /* @__PURE__ */ jsxs59("div", { className: "w-full lg:w-5/12 p-6 flex flex-col gap-3 mt-4", children: [
-      /* @__PURE__ */ jsx83(Label3, { children: t("assets.linkEditPage.url") }),
-      /* @__PURE__ */ jsx83(
+  return /* @__PURE__ */ jsxs63("div", { className: "flex flex-col lg:flex-row w-full h-full", children: [
+    /* @__PURE__ */ jsxs63("div", { className: "w-full lg:w-5/12 p-6 flex flex-col gap-3 mt-4", children: [
+      /* @__PURE__ */ jsx86(Label3, { children: t("assets.linkEditPage.url") }),
+      /* @__PURE__ */ jsx86(
         Input,
         {
           value: url,
@@ -15807,31 +16927,31 @@ var LinkEditor = (props) => {
           placeholder: t("assets.linkEditPage.urlPlaceholder")
         }
       ),
-      /* @__PURE__ */ jsxs59("div", { className: "w-full flex items-center justify-between gap-2", children: [
-        /* @__PURE__ */ jsx83("p", { className: "text-xs", children: t("assets.linkEditPage.addQrCode") }),
-        /* @__PURE__ */ jsx83(Switch, { checked: showQR, onCheckedChange: (v) => setShowQR(!!v) })
+      /* @__PURE__ */ jsxs63("div", { className: "w-full flex items-center justify-between gap-2", children: [
+        /* @__PURE__ */ jsx86("p", { className: "text-xs", children: t("assets.linkEditPage.addQrCode") }),
+        /* @__PURE__ */ jsx86(Switch, { checked: showQR, onCheckedChange: (v) => setShowQR(!!v) })
       ] }),
-      showQR && /* @__PURE__ */ jsxs59("div", { className: "w-full flex flex-col mt-4 gap-3", children: [
-        /* @__PURE__ */ jsx83(Label3, { className: "text-sm", children: t("assets.linkEditPage.qrPosition") }),
-        /* @__PURE__ */ jsxs59(Select, { value: qrPosition, onValueChange: (v) => setQrPosition(v), children: [
-          /* @__PURE__ */ jsx83(SelectTrigger, { className: "w-full", children: /* @__PURE__ */ jsx83(
+      showQR && /* @__PURE__ */ jsxs63("div", { className: "w-full flex flex-col mt-4 gap-3", children: [
+        /* @__PURE__ */ jsx86(Label3, { className: "text-sm", children: t("assets.linkEditPage.qrPosition") }),
+        /* @__PURE__ */ jsxs63(Select, { value: qrPosition, onValueChange: (v) => setQrPosition(v), children: [
+          /* @__PURE__ */ jsx86(SelectTrigger, { className: "w-full", children: /* @__PURE__ */ jsx86(
             SelectValue,
             {
               placeholder: t("assets.linkEditPage.selectPosition")
             }
           ) }),
-          /* @__PURE__ */ jsxs59(SelectContent, { children: [
-            /* @__PURE__ */ jsx83(SelectItem, { value: "top_left", children: t("assets.linkEditPage.topLeft") }),
-            /* @__PURE__ */ jsx83(SelectItem, { value: "top_right", children: t("assets.linkEditPage.topRight") }),
-            /* @__PURE__ */ jsx83(SelectItem, { value: "bottom_left", children: t("assets.linkEditPage.bottomLeft") }),
-            /* @__PURE__ */ jsx83(SelectItem, { value: "bottom_right", children: t("assets.linkEditPage.bottomRight") })
+          /* @__PURE__ */ jsxs63(SelectContent, { children: [
+            /* @__PURE__ */ jsx86(SelectItem, { value: "top_left", children: t("assets.linkEditPage.topLeft") }),
+            /* @__PURE__ */ jsx86(SelectItem, { value: "top_right", children: t("assets.linkEditPage.topRight") }),
+            /* @__PURE__ */ jsx86(SelectItem, { value: "bottom_left", children: t("assets.linkEditPage.bottomLeft") }),
+            /* @__PURE__ */ jsx86(SelectItem, { value: "bottom_right", children: t("assets.linkEditPage.bottomRight") })
           ] })
         ] })
       ] }),
-      /* @__PURE__ */ jsx83(Button, { onClick: handleSave, disabled: saving || loading, className: "mt-2", children: saving ? t("assets.linkEditPage.savingStatus") : t("assets.linkEditPage.saveChanges") })
+      /* @__PURE__ */ jsx86(Button, { onClick: handleSave, disabled: saving || loading, className: "mt-2", children: saving ? t("assets.linkEditPage.savingStatus") : t("assets.linkEditPage.saveChanges") })
     ] }),
-    /* @__PURE__ */ jsx83("div", { className: "flex-grow w-full h-full bg-muted dark:bg-card relative", children: previewUrl ? /* @__PURE__ */ jsxs59("div", { className: "relative w-full h-full min-h-[320px]", children: [
-      /* @__PURE__ */ jsx83(
+    /* @__PURE__ */ jsx86("div", { className: "flex-grow w-full h-full bg-muted dark:bg-card relative", children: previewUrl ? /* @__PURE__ */ jsxs63("div", { className: "relative w-full h-full min-h-[320px]", children: [
+      /* @__PURE__ */ jsx86(
         "iframe",
         {
           src: previewUrl,
@@ -15840,20 +16960,20 @@ var LinkEditor = (props) => {
         },
         previewUrl
       ),
-      showQR && url && /* @__PURE__ */ jsx83(
+      showQR && url && /* @__PURE__ */ jsx86(
         "div",
         {
           className: `absolute z-10 p-1 ${qrPositionToClass2(qrPosition)}`,
-          children: /* @__PURE__ */ jsx83(QRCode2, { value: previewUrl, size: 60 })
+          children: /* @__PURE__ */ jsx86(QRCode2, { value: previewUrl, size: 60 })
         }
       )
-    ] }) : /* @__PURE__ */ jsx83("div", { className: "w-full h-full min-h-[320px] flex items-center justify-center text-muted-foreground", children: /* @__PURE__ */ jsx83("p", { children: t("assets.newLinkModal.previewWillAppearHere") }) }) })
+    ] }) : /* @__PURE__ */ jsx86("div", { className: "w-full h-full min-h-[320px] flex items-center justify-center text-muted-foreground", children: /* @__PURE__ */ jsx86("p", { children: t("assets.newLinkModal.previewWillAppearHere") }) }) })
   ] });
 };
 var LinkEditor_default = LinkEditor;
 
 // src/components/sidebar/sidebar-shell.tsx
-import { jsx as jsx84, jsxs as jsxs60 } from "react/jsx-runtime";
+import { jsx as jsx87, jsxs as jsxs64 } from "react/jsx-runtime";
 var RAIL_CONTROL = "size-9 rounded-[10px]";
 function SidebarShell({
   collapsed,
@@ -15863,7 +16983,7 @@ function SidebarShell({
   footer,
   className
 }) {
-  return /* @__PURE__ */ jsxs60(
+  return /* @__PURE__ */ jsxs64(
     "aside",
     {
       dir,
@@ -15875,8 +16995,8 @@ function SidebarShell({
         className
       ),
       children: [
-        header ? /* @__PURE__ */ jsx84("div", { className: "shrink-0", children: header }) : null,
-        /* @__PURE__ */ jsx84(
+        header ? /* @__PURE__ */ jsx87("div", { className: "shrink-0", children: header }) : null,
+        /* @__PURE__ */ jsx87(
           "div",
           {
             className: cx(
@@ -15887,7 +17007,7 @@ function SidebarShell({
             children
           }
         ),
-        footer ? /* @__PURE__ */ jsx84(
+        footer ? /* @__PURE__ */ jsx87(
           "div",
           {
             className: cx(
@@ -15902,7 +17022,7 @@ function SidebarShell({
   );
 }
 function ToggleGlyph({ dir, className }) {
-  return /* @__PURE__ */ jsxs60(
+  return /* @__PURE__ */ jsxs64(
     "svg",
     {
       viewBox: "0 0 20 20",
@@ -15914,9 +17034,9 @@ function ToggleGlyph({ dir, className }) {
       className: cx("size-5", dir === "rtl" && "-scale-x-100", className),
       "aria-hidden": "true",
       children: [
-        /* @__PURE__ */ jsx84("rect", { x: "2.5", y: "3.5", width: "15", height: "13", rx: "3" }),
-        /* @__PURE__ */ jsx84("path", { d: "M7.5 3.5v13" }),
-        /* @__PURE__ */ jsx84("path", { d: "M12.5 8.5 11 10l1.5 1.5" })
+        /* @__PURE__ */ jsx87("rect", { x: "2.5", y: "3.5", width: "15", height: "13", rx: "3" }),
+        /* @__PURE__ */ jsx87("path", { d: "M7.5 3.5v13" }),
+        /* @__PURE__ */ jsx87("path", { d: "M12.5 8.5 11 10l1.5 1.5" })
       ]
     }
   );
@@ -15928,7 +17048,7 @@ function SidebarToggle({
   dir = "ltr",
   className
 }) {
-  return /* @__PURE__ */ jsx84(
+  return /* @__PURE__ */ jsx87(
     "button",
     {
       type: "button",
@@ -15942,7 +17062,7 @@ function SidebarToggle({
         "text-neutral-600 transition-colors hover:bg-neutral-100 dark:text-zinc-300 dark:hover:bg-zinc-800",
         className
       ),
-      children: /* @__PURE__ */ jsx84(ToggleGlyph, { dir })
+      children: /* @__PURE__ */ jsx87(ToggleGlyph, { dir })
     }
   );
 }
@@ -15953,7 +17073,7 @@ function SidebarBrandToggle({
   dir = "ltr",
   className
 }) {
-  return /* @__PURE__ */ jsxs60(
+  return /* @__PURE__ */ jsxs64(
     "button",
     {
       type: "button",
@@ -15968,8 +17088,8 @@ function SidebarBrandToggle({
         className
       ),
       children: [
-        /* @__PURE__ */ jsx84("span", { className: "flex size-5 items-center justify-center transition-all duration-200 group-hover/brand:scale-75 group-hover/brand:opacity-0 group-focus-visible/brand:scale-75 group-focus-visible/brand:opacity-0 [&>*]:size-full", children: mark }),
-        /* @__PURE__ */ jsx84(
+        /* @__PURE__ */ jsx87("span", { className: "flex size-5 items-center justify-center transition-all duration-200 group-hover/brand:scale-75 group-hover/brand:opacity-0 group-focus-visible/brand:scale-75 group-focus-visible/brand:opacity-0 [&>*]:size-full", children: mark }),
+        /* @__PURE__ */ jsx87(
           ToggleGlyph,
           {
             dir,
@@ -15983,11 +17103,11 @@ function SidebarBrandToggle({
 
 // src/components/sidebar/sidebar-nav-item.tsx
 import * as Tooltip2 from "@radix-ui/react-tooltip";
-import { Fragment as Fragment16, jsx as jsx85, jsxs as jsxs61 } from "react/jsx-runtime";
-var DefaultLink = ({ href, children, ...rest }) => /* @__PURE__ */ jsx85("a", { href, ...rest, children });
+import { Fragment as Fragment17, jsx as jsx88, jsxs as jsxs65 } from "react/jsx-runtime";
+var DefaultLink = ({ href, children, ...rest }) => /* @__PURE__ */ jsx88("a", { href, ...rest, children });
 var RAIL_HOVER = "bg-neutral-100 dark:bg-zinc-800";
 function Badge({ children }) {
-  return /* @__PURE__ */ jsx85("span", { className: "ms-1.5 shrink-0 rounded-full border border-amber-300 bg-amber-100 px-1.5 py-0.5 text-xs font-bold leading-none text-amber-800 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300", children });
+  return /* @__PURE__ */ jsx88("span", { className: "ms-1.5 shrink-0 rounded-full border border-amber-300 bg-amber-100 px-1.5 py-0.5 text-xs font-bold leading-none text-amber-800 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300", children });
 }
 function SidebarNavItem({
   item,
@@ -16005,8 +17125,8 @@ function SidebarNavItem({
     active && !filled && "bg-primary text-white shadow-sm hover:bg-primary/90 dark:bg-white dark:text-black dark:hover:bg-neutral-100",
     item.disabled && "cursor-not-allowed opacity-70 hover:bg-transparent"
   );
-  const content = /* @__PURE__ */ jsxs61(Fragment16, { children: [
-    /* @__PURE__ */ jsx85(
+  const content = /* @__PURE__ */ jsxs65(Fragment17, { children: [
+    /* @__PURE__ */ jsx88(
       "span",
       {
         className: cx(
@@ -16019,12 +17139,12 @@ function SidebarNavItem({
         children: filled ? item.collapsedIcon ?? item.icon : item.icon
       }
     ),
-    !collapsed && /* @__PURE__ */ jsxs61("span", { className: "flex min-w-0 flex-1 items-center justify-between", children: [
-      /* @__PURE__ */ jsx85("span", { className: cx("truncate", !active && "font-normal"), children: item.label }),
-      item.badge ? /* @__PURE__ */ jsx85(Badge, { children: item.badge }) : null
+    !collapsed && /* @__PURE__ */ jsxs65("span", { className: "flex min-w-0 flex-1 items-center justify-between", children: [
+      /* @__PURE__ */ jsx88("span", { className: cx("truncate", !active && "font-normal"), children: item.label }),
+      item.badge ? /* @__PURE__ */ jsx88(Badge, { children: item.badge }) : null
     ] })
   ] });
-  const control = item.href && !item.disabled ? /* @__PURE__ */ jsx85(
+  const control = item.href && !item.disabled ? /* @__PURE__ */ jsx88(
     LinkComponent,
     {
       href: item.href,
@@ -16032,7 +17152,7 @@ function SidebarNavItem({
       "aria-current": active ? "page" : void 0,
       children: content
     }
-  ) : /* @__PURE__ */ jsx85(
+  ) : /* @__PURE__ */ jsx88(
     "button",
     {
       type: "button",
@@ -16044,9 +17164,9 @@ function SidebarNavItem({
     }
   );
   if (!collapsed) return control;
-  return /* @__PURE__ */ jsx85(Tooltip2.Provider, { delayDuration: 150, children: /* @__PURE__ */ jsxs61(Tooltip2.Root, { children: [
-    /* @__PURE__ */ jsx85(Tooltip2.Trigger, { asChild: true, children: control }),
-    /* @__PURE__ */ jsx85(Tooltip2.Portal, { children: /* @__PURE__ */ jsx85(
+  return /* @__PURE__ */ jsx88(Tooltip2.Provider, { delayDuration: 150, children: /* @__PURE__ */ jsxs65(Tooltip2.Root, { children: [
+    /* @__PURE__ */ jsx88(Tooltip2.Trigger, { asChild: true, children: control }),
+    /* @__PURE__ */ jsx88(Tooltip2.Portal, { children: /* @__PURE__ */ jsx88(
       Tooltip2.Content,
       {
         side: dir === "rtl" ? "left" : "right",
@@ -16055,9 +17175,9 @@ function SidebarNavItem({
           "z-50 flex h-9 items-center rounded-[10px] px-3 text-sm font-medium text-neutral-700 shadow-md dark:text-zinc-200",
           RAIL_HOVER
         ),
-        children: /* @__PURE__ */ jsxs61("span", { className: "flex items-center gap-1.5", children: [
+        children: /* @__PURE__ */ jsxs65("span", { className: "flex items-center gap-1.5", children: [
           item.label,
-          item.badge ? /* @__PURE__ */ jsx85(Badge, { children: item.badge }) : null
+          item.badge ? /* @__PURE__ */ jsx88(Badge, { children: item.badge }) : null
         ] })
       }
     ) })
@@ -16065,7 +17185,7 @@ function SidebarNavItem({
 }
 
 // src/components/sidebar/sidebar-nav.tsx
-import { jsx as jsx86, jsxs as jsxs62 } from "react/jsx-runtime";
+import { jsx as jsx89, jsxs as jsxs66 } from "react/jsx-runtime";
 function SidebarNav({
   groups,
   collapsed,
@@ -16073,7 +17193,7 @@ function SidebarNav({
   LinkComponent,
   className
 }) {
-  return /* @__PURE__ */ jsx86("nav", { className: cx("flex w-full flex-col gap-3", className), children: groups.map((group) => /* @__PURE__ */ jsxs62(
+  return /* @__PURE__ */ jsx89("nav", { className: cx("flex w-full flex-col gap-3", className), children: groups.map((group) => /* @__PURE__ */ jsxs66(
     "div",
     {
       className: cx(
@@ -16081,7 +17201,7 @@ function SidebarNav({
         collapsed ? "items-center gap-2" : "gap-0.5"
       ),
       children: [
-        group.dividerAbove && /* @__PURE__ */ jsx86(
+        group.dividerAbove && /* @__PURE__ */ jsx89(
           "div",
           {
             className: cx(
@@ -16090,8 +17210,8 @@ function SidebarNav({
             )
           }
         ),
-        group.label && !collapsed && /* @__PURE__ */ jsx86("span", { className: "mb-1 px-3 text-xs font-semibold uppercase tracking-wider text-neutral-600 dark:text-zinc-300", children: group.label }),
-        group.items.map((item) => /* @__PURE__ */ jsx86(
+        group.label && !collapsed && /* @__PURE__ */ jsx89("span", { className: "mb-1 px-3 text-xs font-semibold uppercase tracking-wider text-neutral-600 dark:text-zinc-300", children: group.label }),
+        group.items.map((item) => /* @__PURE__ */ jsx89(
           SidebarNavItem,
           {
             item,
@@ -16109,10 +17229,10 @@ function SidebarNav({
 
 // src/components/sidebar/sidebar-credits-card.tsx
 import * as Popover from "@radix-ui/react-popover";
-import { jsx as jsx87, jsxs as jsxs63 } from "react/jsx-runtime";
+import { jsx as jsx90, jsxs as jsxs67 } from "react/jsx-runtime";
 var SURFACE = "rounded-[10px] border border-zinc-100 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900/40";
 function ProgressBar({ percent }) {
-  return /* @__PURE__ */ jsx87("span", { className: "block h-1 w-full overflow-hidden rounded-full bg-neutral-200 dark:bg-zinc-800", children: /* @__PURE__ */ jsx87(
+  return /* @__PURE__ */ jsx90("span", { className: "block h-1 w-full overflow-hidden rounded-full bg-neutral-200 dark:bg-zinc-800", children: /* @__PURE__ */ jsx90(
     "span",
     {
       className: "block h-full rounded-full bg-primary transition-[width] duration-500",
@@ -16133,8 +17253,8 @@ function SidebarCreditsCard({
 }) {
   const showBar = typeof percent === "number";
   if (collapsed) {
-    return /* @__PURE__ */ jsxs63(Popover.Root, { children: [
-      /* @__PURE__ */ jsx87(Popover.Trigger, { asChild: true, children: /* @__PURE__ */ jsx87(
+    return /* @__PURE__ */ jsxs67(Popover.Root, { children: [
+      /* @__PURE__ */ jsx90(Popover.Trigger, { asChild: true, children: /* @__PURE__ */ jsx90(
         "button",
         {
           type: "button",
@@ -16145,10 +17265,10 @@ function SidebarCreditsCard({
             "flex cursor-pointer items-center justify-center transition-colors hover:bg-zinc-100 data-[state=open]:bg-zinc-100 dark:hover:bg-zinc-900/60 dark:data-[state=open]:bg-zinc-900/60",
             className
           ),
-          children: /* @__PURE__ */ jsx87("span", { className: "flex size-5 items-center justify-center [&>*]:size-full", children: icon })
+          children: /* @__PURE__ */ jsx90("span", { className: "flex size-5 items-center justify-center [&>*]:size-full", children: icon })
         }
       ) }),
-      /* @__PURE__ */ jsx87(Popover.Portal, { children: /* @__PURE__ */ jsxs63(
+      /* @__PURE__ */ jsx90(Popover.Portal, { children: /* @__PURE__ */ jsxs67(
         Popover.Content,
         {
           side: dir === "rtl" ? "left" : "right",
@@ -16156,15 +17276,15 @@ function SidebarCreditsCard({
           sideOffset: 10,
           className: "z-50 flex w-56 flex-col gap-2.5 rounded-[10px] border border-zinc-100 bg-white p-3 text-start shadow-lg dark:border-zinc-800 dark:bg-zinc-900",
           children: [
-            /* @__PURE__ */ jsxs63("span", { className: "flex items-center justify-between gap-2 text-xs font-medium", children: [
-              /* @__PURE__ */ jsx87("span", { className: "text-neutral-600 dark:text-zinc-300", children: label }),
-              /* @__PURE__ */ jsxs63("span", { className: "flex items-center gap-1.5 tabular-nums text-neutral-900 dark:text-zinc-100", children: [
-                /* @__PURE__ */ jsx87("span", { className: "flex size-3.5 items-center justify-center [&>*]:size-full", children: icon }),
+            /* @__PURE__ */ jsxs67("span", { className: "flex items-center justify-between gap-2 text-xs font-medium", children: [
+              /* @__PURE__ */ jsx90("span", { className: "text-neutral-600 dark:text-zinc-300", children: label }),
+              /* @__PURE__ */ jsxs67("span", { className: "flex items-center gap-1.5 tabular-nums text-neutral-900 dark:text-zinc-100", children: [
+                /* @__PURE__ */ jsx90("span", { className: "flex size-3.5 items-center justify-center [&>*]:size-full", children: icon }),
                 value
               ] })
             ] }),
-            showBar && /* @__PURE__ */ jsx87(ProgressBar, { percent }),
-            hoverLabel && onClick && /* @__PURE__ */ jsx87(Popover.Close, { asChild: true, children: /* @__PURE__ */ jsx87(
+            showBar && /* @__PURE__ */ jsx90(ProgressBar, { percent }),
+            hoverLabel && onClick && /* @__PURE__ */ jsx90(Popover.Close, { asChild: true, children: /* @__PURE__ */ jsx90(
               "button",
               {
                 type: "button",
@@ -16178,7 +17298,7 @@ function SidebarCreditsCard({
       ) })
     ] });
   }
-  return /* @__PURE__ */ jsxs63(
+  return /* @__PURE__ */ jsxs67(
     "button",
     {
       type: "button",
@@ -16189,9 +17309,9 @@ function SidebarCreditsCard({
         className
       ),
       children: [
-        /* @__PURE__ */ jsxs63("span", { className: "flex w-full items-center justify-between gap-2", children: [
-          /* @__PURE__ */ jsxs63("span", { className: "relative h-5 min-w-0 flex-1 overflow-hidden text-xs font-medium", children: [
-            /* @__PURE__ */ jsx87(
+        /* @__PURE__ */ jsxs67("span", { className: "flex w-full items-center justify-between gap-2", children: [
+          /* @__PURE__ */ jsxs67("span", { className: "relative h-5 min-w-0 flex-1 overflow-hidden text-xs font-medium", children: [
+            /* @__PURE__ */ jsx90(
               "span",
               {
                 className: cx(
@@ -16201,14 +17321,14 @@ function SidebarCreditsCard({
                 children: label
               }
             ),
-            hoverLabel && /* @__PURE__ */ jsx87("span", { className: "absolute inset-y-0 start-0 flex translate-y-full items-center truncate text-neutral-800 opacity-0 transition-all duration-300 group-hover/credits:translate-y-0 group-hover/credits:opacity-100 dark:text-zinc-100", children: hoverLabel })
+            hoverLabel && /* @__PURE__ */ jsx90("span", { className: "absolute inset-y-0 start-0 flex translate-y-full items-center truncate text-neutral-800 opacity-0 transition-all duration-300 group-hover/credits:translate-y-0 group-hover/credits:opacity-100 dark:text-zinc-100", children: hoverLabel })
           ] }),
-          /* @__PURE__ */ jsxs63("span", { className: "flex shrink-0 items-center gap-1.5 whitespace-nowrap text-xs font-medium tabular-nums text-neutral-900 dark:text-zinc-100", children: [
-            /* @__PURE__ */ jsx87("span", { className: "flex size-3.5 items-center justify-center [&>*]:size-full", children: icon }),
+          /* @__PURE__ */ jsxs67("span", { className: "flex shrink-0 items-center gap-1.5 whitespace-nowrap text-xs font-medium tabular-nums text-neutral-900 dark:text-zinc-100", children: [
+            /* @__PURE__ */ jsx90("span", { className: "flex size-3.5 items-center justify-center [&>*]:size-full", children: icon }),
             value
           ] })
         ] }),
-        showBar && /* @__PURE__ */ jsx87("span", { className: "mt-2 block w-full", children: /* @__PURE__ */ jsx87(ProgressBar, { percent }) })
+        showBar && /* @__PURE__ */ jsx90("span", { className: "mt-2 block w-full", children: /* @__PURE__ */ jsx90(ProgressBar, { percent }) })
       ]
     }
   );
@@ -16388,7 +17508,7 @@ async function detectAdBlocker(options = {}) {
 }
 
 // src/components/ad-blocker/use-ad-blocker.ts
-import { useCallback as useCallback7, useEffect as useEffect24, useRef as useRef9, useState as useState28 } from "react";
+import { useCallback as useCallback7, useEffect as useEffect24, useRef as useRef9, useState as useState30 } from "react";
 var DEFAULT_STORAGE_KEY = "nitx_adblocker_dismissed";
 var DEFAULT_CONFIRM_DELAY_MS = 1500;
 var DEFAULT_RECHECK_INTERVAL_MS = 15e3;
@@ -16449,15 +17569,15 @@ function useAdBlocker(options = {}) {
     onDetected,
     onRecheck
   } = options;
-  const [isRawBlocked, setIsRawBlocked] = useState28(false);
-  const [isOffline, setIsOffline] = useState28(
+  const [isRawBlocked, setIsRawBlocked] = useState30(false);
+  const [isOffline, setIsOffline] = useState30(
     () => isBrowserOffline()
   );
-  const [isChecking, setIsChecking] = useState28(false);
-  const [reason, setReason] = useState28("none");
-  const [timestamp, setTimestamp] = useState28(() => Date.now());
-  const [details, setDetails] = useState28(void 0);
-  const [isDismissed, setIsDismissed] = useState28(() => {
+  const [isChecking, setIsChecking] = useState30(false);
+  const [reason, setReason] = useState30("none");
+  const [timestamp, setTimestamp] = useState30(() => Date.now());
+  const [details, setDetails] = useState30(void 0);
+  const [isDismissed, setIsDismissed] = useState30(() => {
     return getStorageItem(storageType, storageKey) === "true";
   });
   const onDetectedRef = useRef9(onDetected);
@@ -16571,8 +17691,8 @@ function useAdBlocker(options = {}) {
 }
 
 // src/components/ad-blocker/ad-blocker-instructions.tsx
-import { useState as useState29 } from "react";
-import { jsx as jsx88, jsxs as jsxs64 } from "react/jsx-runtime";
+import { useState as useState31 } from "react";
+import { jsx as jsx91, jsxs as jsxs68 } from "react/jsx-runtime";
 var EXTENSION_ITEMS = [
   {
     id: "ublock",
@@ -16599,8 +17719,8 @@ var AdBlockerInstructions = ({
   className
 }) => {
   const { t } = useNitxUiTranslation();
-  const [activeTab, setActiveTab] = useState29("ublock");
-  return /* @__PURE__ */ jsxs64(
+  const [activeTab, setActiveTab] = useState31("ublock");
+  return /* @__PURE__ */ jsxs68(
     "div",
     {
       className: cn(
@@ -16608,13 +17728,13 @@ var AdBlockerInstructions = ({
         className
       ),
       children: [
-        /* @__PURE__ */ jsxs64("div", { className: "mb-2", children: [
-          /* @__PURE__ */ jsx88("h4", { className: "text-xs font-semibold text-zinc-900 dark:text-zinc-100", children: t("adBlocker.howToAllow") }),
-          /* @__PURE__ */ jsx88("p", { className: "mt-0.5 text-xs text-zinc-500 dark:text-zinc-400", children: t("adBlocker.howToAllowInstructions") })
+        /* @__PURE__ */ jsxs68("div", { className: "mb-2", children: [
+          /* @__PURE__ */ jsx91("h4", { className: "text-xs font-semibold text-zinc-900 dark:text-zinc-100", children: t("adBlocker.howToAllow") }),
+          /* @__PURE__ */ jsx91("p", { className: "mt-0.5 text-xs text-zinc-500 dark:text-zinc-400", children: t("adBlocker.howToAllowInstructions") })
         ] }),
-        /* @__PURE__ */ jsx88("div", { className: "mt-3 flex flex-wrap gap-1.5 border-b border-zinc-200/70 pb-2.5 dark:border-zinc-800", children: EXTENSION_ITEMS.map((item) => {
+        /* @__PURE__ */ jsx91("div", { className: "mt-3 flex flex-wrap gap-1.5 border-b border-zinc-200/70 pb-2.5 dark:border-zinc-800", children: EXTENSION_ITEMS.map((item) => {
           const isActive = activeTab === item.id;
-          return /* @__PURE__ */ jsx88(
+          return /* @__PURE__ */ jsx91(
             "button",
             {
               type: "button",
@@ -16628,9 +17748,9 @@ var AdBlockerInstructions = ({
             item.id
           );
         }) }),
-        /* @__PURE__ */ jsx88("div", { className: "mt-2.5", children: EXTENSION_ITEMS.map((item) => {
+        /* @__PURE__ */ jsx91("div", { className: "mt-2.5", children: EXTENSION_ITEMS.map((item) => {
           if (activeTab !== item.id) return null;
-          return /* @__PURE__ */ jsx88(
+          return /* @__PURE__ */ jsx91(
             "p",
             {
               className: "text-xs leading-relaxed text-zinc-700 dark:text-zinc-300",
@@ -16645,12 +17765,12 @@ var AdBlockerInstructions = ({
 };
 
 // src/components/ad-blocker/nitx-logo-watermark.tsx
-import { jsx as jsx89, jsxs as jsxs65 } from "react/jsx-runtime";
+import { jsx as jsx92, jsxs as jsxs69 } from "react/jsx-runtime";
 var NitxLogoWatermark = ({
   className,
   ...props
 }) => {
-  return /* @__PURE__ */ jsxs65(
+  return /* @__PURE__ */ jsxs69(
     "svg",
     {
       viewBox: "0 0 68 24",
@@ -16660,42 +17780,42 @@ var NitxLogoWatermark = ({
       className: cn("w-full h-auto", className),
       ...props,
       children: [
-        /* @__PURE__ */ jsx89(
+        /* @__PURE__ */ jsx92(
           "path",
           {
             d: "M10.8406 12.8433C10.6401 13.2737 10.5255 13.5102 10.4243 13.7466C9.27475 16.5655 8.14046 19.3899 7.02145 22.2199C6.69109 23.0678 6.18887 23.4428 5.29901 23.4705C4.07879 23.5259 2.8433 23.6792 1.62308 23.7753C0.590002 23.8584 0.488794 23.7476 0.876438 22.7888C2.29907 19.2606 3.71979 15.7472 5.14243 12.219C6.27671 9.42781 7.411 6.62187 8.50328 3.81592C8.83364 2.98282 9.32249 2.58013 10.2257 2.52471C11.4459 2.45451 12.6814 2.33075 13.9016 2.14972C14.7342 2.02411 15.1219 2.33075 15.3663 3.05302C16.2848 5.67793 17.2319 8.3047 18.181 10.9296C18.2669 11.179 18.3815 11.4302 18.5839 11.8883C19.1148 10.5823 19.6476 9.26341 20.1784 7.94264C20.9403 6.03999 21.7156 4.15027 22.447 2.24762C22.7201 1.55307 23.1497 1.22056 23.8677 1.1633C25.1739 1.05247 26.4819 0.899146 27.7881 0.775381C28.7925 0.677478 28.8937 0.817867 28.5061 1.78951C26.2222 7.55472 23.9288 13.3088 21.6278 19.0556C21.3261 19.7926 21.0244 20.5278 20.7379 21.2778C20.5221 21.8338 20.1498 22.1257 19.5463 22.1811C18.0817 22.3067 16.6018 22.4305 15.1371 22.5838C14.4631 22.654 14.2759 22.2513 14.1041 21.7507C13.1856 19.1258 12.2518 16.499 11.3046 13.8741C11.1901 13.597 11.0468 13.3052 10.8444 12.847L10.8406 12.8433Z",
             fill: "currentColor"
           }
         ),
-        /* @__PURE__ */ jsx89(
+        /* @__PURE__ */ jsx92(
           "path",
           {
             d: "M37.1046 10.4268C36.9442 10.3991 36.78 10.3843 36.6157 10.3843C35.3382 10.4268 35.3096 10.3973 35.8118 9.13377C36.1135 8.35608 36.4572 7.59133 36.7303 6.80071C36.9881 6.06367 37.433 5.66097 38.1949 5.68868C38.8404 5.71639 39.1994 5.4393 39.4018 4.80016C39.6882 3.93935 40.1064 3.09147 40.4062 2.23066C40.6354 1.59152 41.023 1.27195 41.6837 1.21653C42.904 1.11863 44.1395 0.967155 45.3597 0.856321C46.1636 0.786126 46.2935 0.954224 46.0051 1.71713C45.6175 2.75897 45.2012 3.78603 44.7123 5.03661L47.1814 4.80016C47.5404 4.77245 47.8841 4.72997 48.2431 4.70226C48.732 4.65977 48.8752 4.92393 48.7167 5.35433C48.2718 6.507 47.8555 7.65968 47.3093 8.77171C47.1661 9.0765 46.62 9.35544 46.2476 9.41085C45.3291 9.5771 44.3953 9.59188 43.4768 9.71564C43.219 9.75813 42.8028 9.90961 42.7302 10.1054C41.9549 11.9804 41.2216 13.8553 40.4903 15.745L43.3909 15.4809C44.6258 15.37 45.0039 15.9026 44.5252 17.0787C44.2387 17.801 43.937 18.5232 43.6773 19.2603C43.4768 19.8163 43.1178 20.0805 42.5564 20.1211C40.7614 20.2744 38.9664 20.4536 37.1581 20.5792C34.8895 20.9394 33.9271 18.913 34.5591 17.1064C35.2485 15.1484 36.039 13.2161 36.7991 11.2858C36.9155 11.0032 37.0148 10.7168 37.1008 10.425L37.1046 10.4268Z",
             fill: "currentColor"
           }
         ),
-        /* @__PURE__ */ jsx89(
+        /* @__PURE__ */ jsx92(
           "path",
           {
             d: "M53.5041 15.97C52.6143 16.9564 51.8676 17.7341 51.1783 18.5543C50.6321 19.2064 50.0153 19.5407 49.1675 19.5813C47.6456 19.6645 46.1083 19.8307 44.5864 19.9693C44.3 19.997 44.0116 19.984 43.4941 19.997C43.8379 19.5943 44.0116 19.3578 44.2121 19.1639C46.5094 16.9971 48.7932 14.8303 51.1191 12.7041C51.8084 12.0797 51.9956 11.5644 51.6652 10.7313C51.0045 8.98008 50.4011 7.23075 49.7709 5.46665C49.5265 4.81457 49.7709 4.57813 50.4163 4.50793L55.5569 4.00733C56.1031 3.95192 56.3895 4.17358 56.548 4.67418C57.9974 9.00779 59.4525 13.3414 60.9133 17.6768C61.1138 18.2606 60.8846 18.5099 60.3251 18.5654L54.7683 19.066C54.2374 19.1214 53.9777 18.872 53.8918 18.3714C53.8058 17.6491 53.676 16.9546 53.5041 15.9682V15.97Z",
             fill: "currentColor"
           }
         ),
-        /* @__PURE__ */ jsx89(
+        /* @__PURE__ */ jsx92(
           "path",
           {
             d: "M26.7663 21.5532C26.1208 21.6086 25.4601 21.664 24.8128 21.7342C24.11 21.8044 23.9363 21.5402 24.2093 20.8863C25.1565 18.5255 26.0998 16.1629 27.0393 13.8022C27.8872 11.6908 28.7331 9.5794 29.5523 7.46802C29.8101 6.78824 30.213 6.44096 30.9597 6.38369C32.1226 6.3135 33.3008 6.16202 34.4771 6.05119C35.4529 5.95329 35.5541 6.0789 35.1798 7.0099C33.6865 10.806 32.178 14.5946 30.6561 18.3722C30.383 19.0668 30.0813 19.7613 29.8235 20.4559C29.6077 21.0526 29.2067 21.3444 28.5746 21.3721C27.9712 21.4275 27.3678 21.4977 26.7663 21.5532Z",
             fill: "currentColor"
           }
         ),
-        /* @__PURE__ */ jsx89(
+        /* @__PURE__ */ jsx92(
           "path",
           {
             d: "M67.1022 3.02453C66.8157 3.35703 66.642 3.58055 66.4414 3.77451C64.5319 5.64945 62.607 7.53916 60.6688 9.39933C59.9947 10.0514 59.7789 10.0237 59.4772 9.20537C59.1755 8.38704 58.8738 7.56687 58.5721 6.75963C58.4976 6.58784 58.4594 6.40312 58.4575 6.21839C58.5014 5.56632 60.3824 3.55099 61.0564 3.48265C62.9087 3.28869 64.761 3.10766 66.6133 2.94141C66.7775 2.95618 66.9418 2.98389 67.1022 3.02453Z",
             fill: "currentColor"
           }
         ),
-        /* @__PURE__ */ jsx89(
+        /* @__PURE__ */ jsx92(
           "path",
           {
             d: "M33.4154 4.7189C32.77 4.7891 32.1093 4.82974 31.4619 4.91286C30.8585 4.99599 30.6294 4.75954 30.8451 4.1906C31.2328 3.14876 31.6357 2.10692 32.1227 1.10757C32.3365 0.769523 32.6841 0.529382 33.0851 0.440715C34.4065 0.246756 35.7566 0.135922 37.0914 0.0103102C37.7082 -0.0598846 37.8667 0.231978 37.6509 0.775064C37.248 1.78919 36.889 2.81626 36.4154 3.78975C36.2569 4.10932 35.7699 4.40118 35.3957 4.49724C34.735 4.66349 34.0742 4.65056 33.4135 4.7189H33.4154Z",
@@ -16708,11 +17828,11 @@ var NitxLogoWatermark = ({
 };
 
 // src/components/ad-blocker/ad-blocker-page.tsx
-import { jsx as jsx90, jsxs as jsxs66 } from "react/jsx-runtime";
+import { jsx as jsx93, jsxs as jsxs70 } from "react/jsx-runtime";
 var AdBlockerBadgeIcon = ({
   className
 }) => {
-  return /* @__PURE__ */ jsxs66(
+  return /* @__PURE__ */ jsxs70(
     "svg",
     {
       viewBox: "0 0 32 32",
@@ -16721,7 +17841,7 @@ var AdBlockerBadgeIcon = ({
       className: cn("size-9 shrink-0", className),
       "aria-hidden": "true",
       children: [
-        /* @__PURE__ */ jsx90(
+        /* @__PURE__ */ jsx93(
           "path",
           {
             d: "M16 2.5C17.3 2.5 18.3 3.4 19.3 4C20.4 4.5 21.7 4.7 22.8 5.5C23.9 6.3 24.4 7.6 25.1 8.7C25.8 9.8 26.9 10.7 27.2 12C27.6 13.2 27.2 14.5 27.2 15.8C27.2 17.1 27.6 18.4 27.2 19.6C26.9 20.9 25.8 21.8 25.1 22.9C24.4 24 23.9 25.3 22.8 26.1C21.7 26.9 20.4 27.1 19.3 27.7C18.3 28.3 17.3 29.2 16 29.2C14.7 29.2 13.7 28.3 12.7 27.7C11.6 27.1 10.3 26.9 9.2 26.1C8.1 25.3 7.6 24 6.9 22.9C6.2 21.8 5.1 20.9 4.8 19.6C4.4 18.4 4.8 17.1 4.8 15.8C4.8 14.5 4.4 13.2 4.8 12C5.1 10.7 6.2 9.8 6.9 8.7C7.6 7.6 8.1 6.3 9.2 5.5C10.3 4.7 11.6 4.5 12.7 4C13.7 3.4 14.7 2.5 16 2.5Z",
@@ -16729,7 +17849,7 @@ var AdBlockerBadgeIcon = ({
             className: "dark:fill-rose-950/70"
           }
         ),
-        /* @__PURE__ */ jsx90(
+        /* @__PURE__ */ jsx93(
           "circle",
           {
             cx: "16",
@@ -16739,7 +17859,7 @@ var AdBlockerBadgeIcon = ({
             className: "dark:fill-rose-400"
           }
         ),
-        /* @__PURE__ */ jsx90(
+        /* @__PURE__ */ jsx93(
           "rect",
           {
             x: "14.8",
@@ -16767,7 +17887,7 @@ var AdBlockerPage = ({
   const { t } = useNitxUiTranslation();
   const resolvedTitle = title || t("adBlocker.title");
   const resolvedService = serviceName || t("adBlocker.pageDefaultService");
-  return /* @__PURE__ */ jsxs66(
+  return /* @__PURE__ */ jsxs70(
     "main",
     {
       role: "alert",
@@ -16776,15 +17896,15 @@ var AdBlockerPage = ({
         className
       ),
       children: [
-        /* @__PURE__ */ jsxs66("div", { className: "relative z-10 mx-auto flex max-w-lg flex-col items-center justify-center text-center", children: [
-          /* @__PURE__ */ jsx90("div", { className: "flex items-center justify-center", children: /* @__PURE__ */ jsx90(AdBlockerBadgeIcon, { className: "size-10" }) }),
-          /* @__PURE__ */ jsx90("h1", { className: "mt-4 text-base font-bold tracking-tight text-neutral-900 sm:text-lg dark:text-white", children: resolvedTitle }),
-          /* @__PURE__ */ jsx90("div", { className: "mt-2 text-xs leading-relaxed text-neutral-500 sm:text-[13px] dark:text-neutral-400", children: description ? /* @__PURE__ */ jsx90("p", { children: description }) : /* @__PURE__ */ jsxs66("p", { children: [
-            /* @__PURE__ */ jsxs66("span", { children: [
+        /* @__PURE__ */ jsxs70("div", { className: "relative z-10 mx-auto flex max-w-lg flex-col items-center justify-center text-center", children: [
+          /* @__PURE__ */ jsx93("div", { className: "flex items-center justify-center", children: /* @__PURE__ */ jsx93(AdBlockerBadgeIcon, { className: "size-10" }) }),
+          /* @__PURE__ */ jsx93("h1", { className: "mt-4 text-base font-bold tracking-tight text-neutral-900 sm:text-lg dark:text-white", children: resolvedTitle }),
+          /* @__PURE__ */ jsx93("div", { className: "mt-2 text-xs leading-relaxed text-neutral-500 sm:text-[13px] dark:text-neutral-400", children: description ? /* @__PURE__ */ jsx93("p", { children: description }) : /* @__PURE__ */ jsxs70("p", { children: [
+            /* @__PURE__ */ jsxs70("span", { children: [
               t("adBlocker.pageAllowPrefix"),
               " "
             ] }),
-            /* @__PURE__ */ jsx90(
+            /* @__PURE__ */ jsx93(
               "a",
               {
                 href: allowUrl,
@@ -16795,13 +17915,13 @@ var AdBlockerPage = ({
               }
             ),
             " ",
-            /* @__PURE__ */ jsxs66("span", { children: [
+            /* @__PURE__ */ jsxs70("span", { children: [
               t("adBlocker.pageAllowMiddle"),
               " "
             ] }),
-            /* @__PURE__ */ jsx90("span", { children: resolvedService })
+            /* @__PURE__ */ jsx93("span", { children: resolvedService })
           ] }) }),
-          showRecheckButton && /* @__PURE__ */ jsx90("div", { className: "mt-5", children: /* @__PURE__ */ jsx90(
+          showRecheckButton && /* @__PURE__ */ jsx93("div", { className: "mt-5", children: /* @__PURE__ */ jsx93(
             "button",
             {
               type: "button",
@@ -16811,12 +17931,12 @@ var AdBlockerPage = ({
             }
           ) })
         ] }),
-        /* @__PURE__ */ jsx90(
+        /* @__PURE__ */ jsx93(
           "div",
           {
             "aria-hidden": "true",
             className: "pointer-events-none absolute -bottom-10 left-1/2 z-0 w-[90vw] max-w-[1200px] -translate-x-1/2 text-[#F3F4F7] select-none sm:-bottom-16 md:-bottom-24 dark:text-[#18181A]",
-            children: /* @__PURE__ */ jsx90(NitxLogoWatermark, { className: "w-full h-auto" })
+            children: /* @__PURE__ */ jsx93(NitxLogoWatermark, { className: "w-full h-auto" })
           }
         )
       ]
@@ -16825,20 +17945,20 @@ var AdBlockerPage = ({
 };
 
 // src/components/ad-blocker/ad-blocker-notice.tsx
-import { useState as useState30 } from "react";
+import { useState as useState32 } from "react";
 import {
-  ChevronDown as ChevronDown6,
+  ChevronDown as ChevronDown7,
   ChevronUp as ChevronUp2,
   RefreshCw as RefreshCw4,
   ShieldAlert,
   WifiOff,
-  X as X7
+  X as X9
 } from "lucide-react";
 
 // src/components/ui/card.tsx
-import * as React49 from "react";
-import { jsx as jsx91 } from "react/jsx-runtime";
-var Card2 = React49.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx91(
+import * as React51 from "react";
+import { jsx as jsx94 } from "react/jsx-runtime";
+var Card2 = React51.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx94(
   "div",
   {
     ref,
@@ -16850,7 +17970,7 @@ var Card2 = React49.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */
   }
 ));
 Card2.displayName = "Card";
-var CardHeader2 = React49.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx91(
+var CardHeader2 = React51.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx94(
   "div",
   {
     ref,
@@ -16859,7 +17979,7 @@ var CardHeader2 = React49.forwardRef(({ className, ...props }, ref) => /* @__PUR
   }
 ));
 CardHeader2.displayName = "CardHeader";
-var CardTitle2 = React49.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx91(
+var CardTitle2 = React51.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx94(
   "div",
   {
     ref,
@@ -16871,7 +17991,7 @@ var CardTitle2 = React49.forwardRef(({ className, ...props }, ref) => /* @__PURE
   }
 ));
 CardTitle2.displayName = "CardTitle";
-var CardDescription2 = React49.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx91(
+var CardDescription2 = React51.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx94(
   "div",
   {
     ref,
@@ -16880,9 +18000,9 @@ var CardDescription2 = React49.forwardRef(({ className, ...props }, ref) => /* @
   }
 ));
 CardDescription2.displayName = "CardDescription";
-var CardContent2 = React49.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx91("div", { ref, className: cn("p-6 pt-0", className), ...props }));
+var CardContent2 = React51.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx94("div", { ref, className: cn("p-6 pt-0", className), ...props }));
 CardContent2.displayName = "CardContent";
-var CardFooter2 = React49.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx91(
+var CardFooter2 = React51.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx94(
   "div",
   {
     ref,
@@ -16893,7 +18013,7 @@ var CardFooter2 = React49.forwardRef(({ className, ...props }, ref) => /* @__PUR
 CardFooter2.displayName = "CardFooter";
 
 // src/components/ad-blocker/ad-blocker-notice.tsx
-import { jsx as jsx92, jsxs as jsxs67 } from "react/jsx-runtime";
+import { jsx as jsx95, jsxs as jsxs71 } from "react/jsx-runtime";
 var AdBlockerNotice = ({
   variant = "page",
   title,
@@ -16913,7 +18033,7 @@ var AdBlockerNotice = ({
   onRecheck
 }) => {
   const { t } = useNitxUiTranslation();
-  const [instructionsOpen, setInstructionsOpen] = useState30(false);
+  const [instructionsOpen, setInstructionsOpen] = useState32(false);
   const {
     isBlocked,
     isOffline,
@@ -16947,7 +18067,7 @@ var AdBlockerNotice = ({
   ];
   const featuresToDisplay = affectedFeatures || defaultFeatureList;
   if (isOffline && !forceShow) {
-    return /* @__PURE__ */ jsx92(
+    return /* @__PURE__ */ jsx95(
       "div",
       {
         role: "alert",
@@ -16955,15 +18075,15 @@ var AdBlockerNotice = ({
           "flex items-center justify-between gap-3 rounded-xl border border-zinc-200 bg-zinc-100/90 px-4 py-3 text-xs text-zinc-700 dark:border-zinc-800 dark:bg-zinc-900/90 dark:text-zinc-300 corner-squircle",
           className
         ),
-        children: /* @__PURE__ */ jsxs67("div", { className: "flex items-center gap-2.5", children: [
-          /* @__PURE__ */ jsx92(WifiOff, { className: "size-4 shrink-0 text-zinc-500" }),
-          /* @__PURE__ */ jsx92("span", { children: t("adBlocker.offlineNotice") })
+        children: /* @__PURE__ */ jsxs71("div", { className: "flex items-center gap-2.5", children: [
+          /* @__PURE__ */ jsx95(WifiOff, { className: "size-4 shrink-0 text-zinc-500" }),
+          /* @__PURE__ */ jsx95("span", { children: t("adBlocker.offlineNotice") })
         ] })
       }
     );
   }
   if (variant === "page") {
-    return /* @__PURE__ */ jsx92(
+    return /* @__PURE__ */ jsx95(
       AdBlockerPage,
       {
         title: resolvedTitle,
@@ -16977,7 +18097,7 @@ var AdBlockerNotice = ({
     );
   }
   if (variant === "card") {
-    return /* @__PURE__ */ jsxs67(
+    return /* @__PURE__ */ jsxs71(
       Card2,
       {
         role: "alert",
@@ -16986,35 +18106,35 @@ var AdBlockerNotice = ({
           className
         ),
         children: [
-          /* @__PURE__ */ jsxs67("div", { className: "flex items-start justify-between gap-3", children: [
-            /* @__PURE__ */ jsxs67("div", { className: "flex items-start gap-3", children: [
-              /* @__PURE__ */ jsx92("span", { className: "flex size-9 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 corner-squircle", children: /* @__PURE__ */ jsx92(ShieldAlert, { className: "size-5" }) }),
-              /* @__PURE__ */ jsxs67("div", { children: [
-                /* @__PURE__ */ jsx92("h3", { className: "text-sm font-semibold text-zinc-900 dark:text-zinc-100", children: resolvedTitle }),
-                /* @__PURE__ */ jsx92("p", { className: "mt-1 text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed", children: resolvedDescription })
+          /* @__PURE__ */ jsxs71("div", { className: "flex items-start justify-between gap-3", children: [
+            /* @__PURE__ */ jsxs71("div", { className: "flex items-start gap-3", children: [
+              /* @__PURE__ */ jsx95("span", { className: "flex size-9 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 corner-squircle", children: /* @__PURE__ */ jsx95(ShieldAlert, { className: "size-5" }) }),
+              /* @__PURE__ */ jsxs71("div", { children: [
+                /* @__PURE__ */ jsx95("h3", { className: "text-sm font-semibold text-zinc-900 dark:text-zinc-100", children: resolvedTitle }),
+                /* @__PURE__ */ jsx95("p", { className: "mt-1 text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed", children: resolvedDescription })
               ] })
             ] }),
-            showDismissButton && /* @__PURE__ */ jsx92(
+            showDismissButton && /* @__PURE__ */ jsx95(
               "button",
               {
                 type: "button",
                 onClick: handleDismiss,
                 className: "rounded-lg p-1 text-zinc-400 hover:bg-zinc-200/60 hover:text-zinc-700 dark:text-zinc-500 dark:hover:bg-zinc-800 dark:hover:text-zinc-200",
                 "aria-label": t("adBlocker.dismissAria"),
-                children: /* @__PURE__ */ jsx92(X7, { className: "size-4" })
+                children: /* @__PURE__ */ jsx95(X9, { className: "size-4" })
               }
             )
           ] }),
-          featuresToDisplay.length > 0 && /* @__PURE__ */ jsxs67("div", { className: "mt-3.5 rounded-lg border border-amber-500/20 bg-background/60 p-3 dark:bg-background/40", children: [
-            /* @__PURE__ */ jsx92("p", { className: "text-[11px] font-medium text-amber-900 dark:text-amber-300", children: t("adBlocker.affectedNotice") }),
-            /* @__PURE__ */ jsx92("ul", { className: "mt-1.5 space-y-1 text-xs text-zinc-600 dark:text-zinc-300", children: featuresToDisplay.map((item, index) => /* @__PURE__ */ jsxs67("li", { className: "flex items-center gap-1.5", children: [
-              /* @__PURE__ */ jsx92("span", { className: "size-1.5 rounded-full bg-amber-500 shrink-0" }),
-              /* @__PURE__ */ jsx92("span", { children: item })
+          featuresToDisplay.length > 0 && /* @__PURE__ */ jsxs71("div", { className: "mt-3.5 rounded-lg border border-amber-500/20 bg-background/60 p-3 dark:bg-background/40", children: [
+            /* @__PURE__ */ jsx95("p", { className: "text-[11px] font-medium text-amber-900 dark:text-amber-300", children: t("adBlocker.affectedNotice") }),
+            /* @__PURE__ */ jsx95("ul", { className: "mt-1.5 space-y-1 text-xs text-zinc-600 dark:text-zinc-300", children: featuresToDisplay.map((item, index) => /* @__PURE__ */ jsxs71("li", { className: "flex items-center gap-1.5", children: [
+              /* @__PURE__ */ jsx95("span", { className: "size-1.5 rounded-full bg-amber-500 shrink-0" }),
+              /* @__PURE__ */ jsx95("span", { children: item })
             ] }, index)) })
           ] }),
-          showInstructions && /* @__PURE__ */ jsx92("div", { className: "mt-3.5", children: customInstructions || /* @__PURE__ */ jsx92(AdBlockerInstructions, {}) }),
-          /* @__PURE__ */ jsxs67("div", { className: "mt-4 flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-amber-500/15", children: [
-            showDismissButton && /* @__PURE__ */ jsx92(
+          showInstructions && /* @__PURE__ */ jsx95("div", { className: "mt-3.5", children: customInstructions || /* @__PURE__ */ jsx95(AdBlockerInstructions, {}) }),
+          /* @__PURE__ */ jsxs71("div", { className: "mt-4 flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-amber-500/15", children: [
+            showDismissButton && /* @__PURE__ */ jsx95(
               Button,
               {
                 type: "button",
@@ -17024,7 +18144,7 @@ var AdBlockerNotice = ({
                 children: t("adBlocker.dismiss")
               }
             ),
-            showRecheckButton && /* @__PURE__ */ jsxs67(
+            showRecheckButton && /* @__PURE__ */ jsxs71(
               Button,
               {
                 type: "button",
@@ -17034,7 +18154,7 @@ var AdBlockerNotice = ({
                 disabled: isChecking,
                 className: "bg-amber-600 hover:bg-amber-700 text-white dark:bg-amber-600 dark:hover:bg-amber-500",
                 children: [
-                  /* @__PURE__ */ jsx92(
+                  /* @__PURE__ */ jsx95(
                     RefreshCw4,
                     {
                       className: cn("size-3.5", isChecking && "animate-spin")
@@ -17050,24 +18170,24 @@ var AdBlockerNotice = ({
     );
   }
   if (variant === "dialog") {
-    return /* @__PURE__ */ jsx92(Dialog, { open: shouldRender, onOpenChange: (open) => !open && handleDismiss(), children: /* @__PURE__ */ jsxs67(DialogContent, { className: "max-w-lg p-6 corner-squircle", children: [
-      /* @__PURE__ */ jsx92(DialogHeader, { className: "text-start", children: /* @__PURE__ */ jsxs67("div", { className: "flex items-center gap-3", children: [
-        /* @__PURE__ */ jsx92("span", { className: "flex size-10 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 corner-squircle", children: /* @__PURE__ */ jsx92(ShieldAlert, { className: "size-5" }) }),
-        /* @__PURE__ */ jsxs67("div", { children: [
-          /* @__PURE__ */ jsx92(DialogTitle, { className: "text-base font-semibold", children: resolvedTitle }),
-          /* @__PURE__ */ jsx92("p", { className: "mt-1 text-xs text-muted-foreground leading-relaxed", children: resolvedDescription })
+    return /* @__PURE__ */ jsx95(Dialog, { open: shouldRender, onOpenChange: (open) => !open && handleDismiss(), children: /* @__PURE__ */ jsxs71(DialogContent, { className: "max-w-lg p-6 corner-squircle", children: [
+      /* @__PURE__ */ jsx95(DialogHeader, { className: "text-start", children: /* @__PURE__ */ jsxs71("div", { className: "flex items-center gap-3", children: [
+        /* @__PURE__ */ jsx95("span", { className: "flex size-10 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 corner-squircle", children: /* @__PURE__ */ jsx95(ShieldAlert, { className: "size-5" }) }),
+        /* @__PURE__ */ jsxs71("div", { children: [
+          /* @__PURE__ */ jsx95(DialogTitle, { className: "text-base font-semibold", children: resolvedTitle }),
+          /* @__PURE__ */ jsx95("p", { className: "mt-1 text-xs text-muted-foreground leading-relaxed", children: resolvedDescription })
         ] })
       ] }) }),
-      featuresToDisplay.length > 0 && /* @__PURE__ */ jsxs67("div", { className: "rounded-lg border border-amber-500/20 bg-amber-500/5 p-3 dark:bg-amber-950/20", children: [
-        /* @__PURE__ */ jsx92("p", { className: "text-xs font-medium text-amber-900 dark:text-amber-300", children: t("adBlocker.affectedNotice") }),
-        /* @__PURE__ */ jsx92("ul", { className: "mt-1.5 space-y-1 text-xs text-zinc-600 dark:text-zinc-300", children: featuresToDisplay.map((item, index) => /* @__PURE__ */ jsxs67("li", { className: "flex items-center gap-1.5", children: [
-          /* @__PURE__ */ jsx92("span", { className: "size-1.5 rounded-full bg-amber-500 shrink-0" }),
-          /* @__PURE__ */ jsx92("span", { children: item })
+      featuresToDisplay.length > 0 && /* @__PURE__ */ jsxs71("div", { className: "rounded-lg border border-amber-500/20 bg-amber-500/5 p-3 dark:bg-amber-950/20", children: [
+        /* @__PURE__ */ jsx95("p", { className: "text-xs font-medium text-amber-900 dark:text-amber-300", children: t("adBlocker.affectedNotice") }),
+        /* @__PURE__ */ jsx95("ul", { className: "mt-1.5 space-y-1 text-xs text-zinc-600 dark:text-zinc-300", children: featuresToDisplay.map((item, index) => /* @__PURE__ */ jsxs71("li", { className: "flex items-center gap-1.5", children: [
+          /* @__PURE__ */ jsx95("span", { className: "size-1.5 rounded-full bg-amber-500 shrink-0" }),
+          /* @__PURE__ */ jsx95("span", { children: item })
         ] }, index)) })
       ] }),
-      showInstructions && /* @__PURE__ */ jsx92("div", { className: "mt-2", children: customInstructions || /* @__PURE__ */ jsx92(AdBlockerInstructions, {}) }),
-      /* @__PURE__ */ jsxs67("div", { className: "mt-4 flex items-center justify-end gap-2 pt-2 border-t border-border", children: [
-        showDismissButton && /* @__PURE__ */ jsx92(
+      showInstructions && /* @__PURE__ */ jsx95("div", { className: "mt-2", children: customInstructions || /* @__PURE__ */ jsx95(AdBlockerInstructions, {}) }),
+      /* @__PURE__ */ jsxs71("div", { className: "mt-4 flex items-center justify-end gap-2 pt-2 border-t border-border", children: [
+        showDismissButton && /* @__PURE__ */ jsx95(
           Button,
           {
             type: "button",
@@ -17077,7 +18197,7 @@ var AdBlockerNotice = ({
             children: t("adBlocker.dismiss")
           }
         ),
-        showRecheckButton && /* @__PURE__ */ jsxs67(
+        showRecheckButton && /* @__PURE__ */ jsxs71(
           Button,
           {
             type: "button",
@@ -17087,7 +18207,7 @@ var AdBlockerNotice = ({
             disabled: isChecking,
             className: "bg-amber-600 hover:bg-amber-700 text-white dark:bg-amber-600 dark:hover:bg-amber-500",
             children: [
-              /* @__PURE__ */ jsx92(
+              /* @__PURE__ */ jsx95(
                 RefreshCw4,
                 {
                   className: cn("size-3.5", isChecking && "animate-spin")
@@ -17100,7 +18220,7 @@ var AdBlockerNotice = ({
       ] })
     ] }) });
   }
-  return /* @__PURE__ */ jsxs67(
+  return /* @__PURE__ */ jsxs71(
     "div",
     {
       role: "alert",
@@ -17109,31 +18229,31 @@ var AdBlockerNotice = ({
         className
       ),
       children: [
-        /* @__PURE__ */ jsxs67("div", { className: "flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between", children: [
-          /* @__PURE__ */ jsxs67("div", { className: "flex items-start gap-2.5", children: [
-            /* @__PURE__ */ jsx92(ShieldAlert, { className: "size-4.5 shrink-0 text-amber-600 dark:text-amber-400 mt-0.5" }),
-            /* @__PURE__ */ jsxs67("div", { className: "space-y-0.5", children: [
-              /* @__PURE__ */ jsxs67("div", { className: "flex flex-wrap items-center gap-2", children: [
-                /* @__PURE__ */ jsx92("span", { className: "text-xs font-semibold text-zinc-900 dark:text-zinc-100", children: resolvedTitle }),
-                /* @__PURE__ */ jsx92("span", { className: "hidden text-zinc-400 dark:text-zinc-600 sm:inline", children: "\u2022" }),
-                /* @__PURE__ */ jsx92("span", { className: "text-xs text-zinc-600 dark:text-zinc-300", children: resolvedDescription })
+        /* @__PURE__ */ jsxs71("div", { className: "flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between", children: [
+          /* @__PURE__ */ jsxs71("div", { className: "flex items-start gap-2.5", children: [
+            /* @__PURE__ */ jsx95(ShieldAlert, { className: "size-4.5 shrink-0 text-amber-600 dark:text-amber-400 mt-0.5" }),
+            /* @__PURE__ */ jsxs71("div", { className: "space-y-0.5", children: [
+              /* @__PURE__ */ jsxs71("div", { className: "flex flex-wrap items-center gap-2", children: [
+                /* @__PURE__ */ jsx95("span", { className: "text-xs font-semibold text-zinc-900 dark:text-zinc-100", children: resolvedTitle }),
+                /* @__PURE__ */ jsx95("span", { className: "hidden text-zinc-400 dark:text-zinc-600 sm:inline", children: "\u2022" }),
+                /* @__PURE__ */ jsx95("span", { className: "text-xs text-zinc-600 dark:text-zinc-300", children: resolvedDescription })
               ] }),
-              showInstructions && /* @__PURE__ */ jsxs67(
+              showInstructions && /* @__PURE__ */ jsxs71(
                 "button",
                 {
                   type: "button",
                   onClick: () => setInstructionsOpen((prev) => !prev),
                   className: "inline-flex items-center gap-1 text-[11px] font-medium text-amber-700 hover:text-amber-800 dark:text-amber-400 dark:hover:text-amber-300 underline underline-offset-2",
                   children: [
-                    /* @__PURE__ */ jsx92("span", { children: t("adBlocker.howToAllow") }),
-                    instructionsOpen ? /* @__PURE__ */ jsx92(ChevronUp2, { className: "size-3" }) : /* @__PURE__ */ jsx92(ChevronDown6, { className: "size-3" })
+                    /* @__PURE__ */ jsx95("span", { children: t("adBlocker.howToAllow") }),
+                    instructionsOpen ? /* @__PURE__ */ jsx95(ChevronUp2, { className: "size-3" }) : /* @__PURE__ */ jsx95(ChevronDown7, { className: "size-3" })
                   ]
                 }
               )
             ] })
           ] }),
-          /* @__PURE__ */ jsxs67("div", { className: "flex items-center gap-2 self-end sm:self-center shrink-0", children: [
-            showRecheckButton && /* @__PURE__ */ jsxs67(
+          /* @__PURE__ */ jsxs71("div", { className: "flex items-center gap-2 self-end sm:self-center shrink-0", children: [
+            showRecheckButton && /* @__PURE__ */ jsxs71(
               Button,
               {
                 type: "button",
@@ -17143,7 +18263,7 @@ var AdBlockerNotice = ({
                 disabled: isChecking,
                 className: "h-7 px-2.5 text-xs border-amber-500/30 bg-background/80 hover:bg-amber-500/15",
                 children: [
-                  /* @__PURE__ */ jsx92(
+                  /* @__PURE__ */ jsx95(
                     RefreshCw4,
                     {
                       className: cn("size-3", isChecking && "animate-spin")
@@ -17153,39 +18273,39 @@ var AdBlockerNotice = ({
                 ]
               }
             ),
-            showDismissButton && /* @__PURE__ */ jsx92(
+            showDismissButton && /* @__PURE__ */ jsx95(
               "button",
               {
                 type: "button",
                 onClick: handleDismiss,
                 className: "rounded-lg p-1 text-zinc-500 hover:bg-amber-500/20 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100",
                 "aria-label": t("adBlocker.dismissAria"),
-                children: /* @__PURE__ */ jsx92(X7, { className: "size-4" })
+                children: /* @__PURE__ */ jsx95(X9, { className: "size-4" })
               }
             )
           ] })
         ] }),
-        showInstructions && instructionsOpen && /* @__PURE__ */ jsx92("div", { className: "mt-3 pt-3 border-t border-amber-500/20", children: customInstructions || /* @__PURE__ */ jsx92(AdBlockerInstructions, {}) })
+        showInstructions && instructionsOpen && /* @__PURE__ */ jsx95("div", { className: "mt-3 pt-3 border-t border-amber-500/20", children: customInstructions || /* @__PURE__ */ jsx95(AdBlockerInstructions, {}) })
       ]
     }
   );
 };
 
 // src/components/search/search-provider.tsx
-import * as React52 from "react";
+import * as React54 from "react";
 
 // src/components/search/search-dialog.tsx
-import * as React51 from "react";
+import * as React53 from "react";
 import * as DialogPrimitive4 from "@radix-ui/react-dialog";
-import { Loader2 as Loader27, Search as Search2, X as X8 } from "lucide-react";
+import { Loader2 as Loader28, Search as Search2, X as X10 } from "lucide-react";
 
 // src/components/ui/kbd.tsx
-import { jsx as jsx93 } from "react/jsx-runtime";
+import { jsx as jsx96 } from "react/jsx-runtime";
 function Kbd({
   className,
   ...props
 }) {
-  return /* @__PURE__ */ jsx93(
+  return /* @__PURE__ */ jsx96(
     "kbd",
     {
       className: cn(
@@ -17200,11 +18320,11 @@ function KbdGroup({
   keys,
   className
 }) {
-  return /* @__PURE__ */ jsx93("span", { dir: "ltr", className: cn("inline-flex items-center gap-1", className), children: keys.map((key) => /* @__PURE__ */ jsx93(Kbd, { children: key }, key)) });
+  return /* @__PURE__ */ jsx96("span", { dir: "ltr", className: cn("inline-flex items-center gap-1", className), children: keys.map((key) => /* @__PURE__ */ jsx96(Kbd, { children: key }, key)) });
 }
 
 // src/components/search/search-result-row.tsx
-import { jsx as jsx94, jsxs as jsxs68 } from "react/jsx-runtime";
+import { jsx as jsx97, jsxs as jsxs72 } from "react/jsx-runtime";
 function SearchResultRow({
   id,
   active,
@@ -17212,7 +18332,7 @@ function SearchResultRow({
   onChoose,
   children
 }) {
-  return /* @__PURE__ */ jsx94(
+  return /* @__PURE__ */ jsx97(
     "div",
     {
       id,
@@ -17233,16 +18353,16 @@ function SearchResultText({
   title,
   detail
 }) {
-  return /* @__PURE__ */ jsxs68("div", { className: "min-w-0 flex-1", children: [
-    /* @__PURE__ */ jsx94("p", { className: "truncate text-sm font-semibold text-foreground", children: title }),
-    detail && /* @__PURE__ */ jsx94("p", { className: "truncate text-xs text-muted-foreground", children: detail })
+  return /* @__PURE__ */ jsxs72("div", { className: "min-w-0 flex-1", children: [
+    /* @__PURE__ */ jsx97("p", { className: "truncate text-sm font-semibold text-foreground", children: title }),
+    detail && /* @__PURE__ */ jsx97("p", { className: "truncate text-xs text-muted-foreground", children: detail })
   ] });
 }
 function SearchResultIcon({
   className,
   children
 }) {
-  return /* @__PURE__ */ jsx94(
+  return /* @__PURE__ */ jsx97(
     "span",
     {
       className: cn(
@@ -17330,7 +18450,7 @@ function useSearchEngine(sources, query) {
 }
 
 // src/components/search/search-dialog.tsx
-import { Fragment as Fragment17, jsx as jsx95, jsxs as jsxs69 } from "react/jsx-runtime";
+import { Fragment as Fragment18, jsx as jsx98, jsxs as jsxs73 } from "react/jsx-runtime";
 function SearchDialog({
   open,
   onOpenChange,
@@ -17339,15 +18459,15 @@ function SearchDialog({
   rtl
 }) {
   const { t } = useNitxUiTranslation();
-  const choosingRef = React51.useRef(false);
+  const choosingRef = React53.useRef(false);
   const choose = (hit) => {
     choosingRef.current = true;
     onOpenChange(false);
     hit.open();
   };
-  return /* @__PURE__ */ jsx95(Dialog, { open, onOpenChange, children: /* @__PURE__ */ jsxs69(DialogPortal, { children: [
-    /* @__PURE__ */ jsx95(DialogOverlay, {}),
-    /* @__PURE__ */ jsxs69(
+  return /* @__PURE__ */ jsx98(Dialog, { open, onOpenChange, children: /* @__PURE__ */ jsxs73(DialogPortal, { children: [
+    /* @__PURE__ */ jsx98(DialogOverlay, {}),
+    /* @__PURE__ */ jsxs73(
       DialogPrimitive4.Content,
       {
         "aria-describedby": void 0,
@@ -17369,8 +18489,8 @@ function SearchDialog({
           "duration-200 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 md:data-[state=open]:zoom-in-95 md:data-[state=closed]:zoom-out-95"
         ),
         children: [
-          /* @__PURE__ */ jsx95(DialogPrimitive4.Title, { className: "sr-only", children: t("globalSearch.title") }),
-          /* @__PURE__ */ jsx95(SearchPanel, { sources, onChoose: choose })
+          /* @__PURE__ */ jsx98(DialogPrimitive4.Title, { className: "sr-only", children: t("globalSearch.title") }),
+          /* @__PURE__ */ jsx98(SearchPanel, { sources, onChoose: choose })
         ]
       }
     )
@@ -17381,20 +18501,20 @@ function SearchPanel({
   onChoose
 }) {
   const { t } = useNitxUiTranslation();
-  const [query, setQuery] = React51.useState("");
-  const [activeId, setActiveId] = React51.useState(null);
+  const [query, setQuery] = React53.useState("");
+  const [activeId, setActiveId] = React53.useState(null);
   const { groups, hits, loading, failed, retry } = useSearchEngine(
     sources,
     query
   );
-  const baseId = React51.useId();
+  const baseId = React53.useId();
   const listboxId = `${baseId}-listbox`;
   const optionId = (index) => `${baseId}-option-${index}`;
   const activeIndex = hits.length === 0 ? -1 : Math.max(
     0,
     hits.findIndex((hit) => hit.id === activeId)
   );
-  React51.useEffect(() => {
+  React53.useEffect(() => {
     if (activeIndex < 0) return;
     document.getElementById(`${baseId}-option-${activeIndex}`)?.scrollIntoView({ block: "nearest" });
   }, [activeIndex, baseId]);
@@ -17415,10 +18535,10 @@ function SearchPanel({
   const hasFailed = trimmed !== "" && failed;
   const isEmpty = trimmed !== "" && hits.length === 0 && !loading && !failed;
   const announcement = !trimmed ? "" : hits.length > 0 ? t("globalSearch.resultCount", { count: hits.length }) : isLoading ? t("globalSearch.loading") : hasFailed ? t("globalSearch.loadError") : t("globalSearch.noResults", { query: trimmed });
-  return /* @__PURE__ */ jsxs69(Fragment17, { children: [
-    /* @__PURE__ */ jsxs69("div", { className: "flex shrink-0 items-center gap-3.5 border-b border-border ps-5 pe-3 md:px-7", children: [
-      /* @__PURE__ */ jsx95(Search2, { "aria-hidden": true, className: "size-6 shrink-0 text-muted-foreground" }),
-      /* @__PURE__ */ jsx95(
+  return /* @__PURE__ */ jsxs73(Fragment18, { children: [
+    /* @__PURE__ */ jsxs73("div", { className: "flex shrink-0 items-center gap-3.5 border-b border-border ps-5 pe-3 md:px-7", children: [
+      /* @__PURE__ */ jsx98(Search2, { "aria-hidden": true, className: "size-6 shrink-0 text-muted-foreground" }),
+      /* @__PURE__ */ jsx98(
         "input",
         {
           role: "combobox",
@@ -17442,26 +18562,26 @@ function SearchPanel({
           className: "h-[4.5rem] min-w-0 flex-1 bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground"
         }
       ),
-      /* @__PURE__ */ jsx95(DialogPrimitive4.Close, { asChild: true, children: /* @__PURE__ */ jsx95(
+      /* @__PURE__ */ jsx98(DialogPrimitive4.Close, { asChild: true, children: /* @__PURE__ */ jsx98(
         Button,
         {
           variant: "ghost",
           size: "icon",
           "aria-label": t("globalSearch.close"),
           className: "shrink-0 rounded-md md:hidden",
-          children: /* @__PURE__ */ jsx95(X8, { "aria-hidden": true, className: "stroke-[2.75]", strokeWidth: 2.75 })
+          children: /* @__PURE__ */ jsx98(X10, { "aria-hidden": true, className: "stroke-[2.75]", strokeWidth: 2.75 })
         }
       ) })
     ] }),
-    /* @__PURE__ */ jsxs69("div", { className: "min-h-0 flex-1 overflow-y-auto overscroll-contain p-3 md:px-4", children: [
-      /* @__PURE__ */ jsx95("div", { role: "listbox", id: listboxId, "aria-label": t("globalSearch.title"), children: groups.map((group) => /* @__PURE__ */ jsxs69(
+    /* @__PURE__ */ jsxs73("div", { className: "min-h-0 flex-1 overflow-y-auto overscroll-contain p-3 md:px-4", children: [
+      /* @__PURE__ */ jsx98("div", { role: "listbox", id: listboxId, "aria-label": t("globalSearch.title"), children: groups.map((group) => /* @__PURE__ */ jsxs73(
         "div",
         {
           role: "group",
           "aria-labelledby": `${baseId}-${group.kind}`,
           className: "pb-2",
           children: [
-            /* @__PURE__ */ jsx95(
+            /* @__PURE__ */ jsx98(
               "div",
               {
                 id: `${baseId}-${group.kind}`,
@@ -17471,7 +18591,7 @@ function SearchPanel({
             ),
             group.hits.map((hit) => {
               const index = hits.indexOf(hit);
-              return /* @__PURE__ */ jsx95(
+              return /* @__PURE__ */ jsx98(
                 SearchResultRow,
                 {
                   id: optionId(index),
@@ -17487,37 +18607,37 @@ function SearchPanel({
         },
         group.kind
       )) }),
-      isLoading && /* @__PURE__ */ jsxs69("div", { className: "flex items-center gap-2.5 px-3 py-3", children: [
-        /* @__PURE__ */ jsx95(
-          Loader27,
+      isLoading && /* @__PURE__ */ jsxs73("div", { className: "flex items-center gap-2.5 px-3 py-3", children: [
+        /* @__PURE__ */ jsx98(
+          Loader28,
           {
             "aria-hidden": true,
             className: "size-4 animate-spin text-muted-foreground"
           }
         ),
-        /* @__PURE__ */ jsx95("p", { className: "text-sm text-muted-foreground", children: t("globalSearch.loading") })
+        /* @__PURE__ */ jsx98("p", { className: "text-sm text-muted-foreground", children: t("globalSearch.loading") })
       ] }),
-      hasFailed && /* @__PURE__ */ jsxs69("div", { className: "flex items-center justify-between gap-3 ps-3", children: [
-        /* @__PURE__ */ jsx95("p", { className: "text-sm text-rose-600 dark:text-rose-400", children: t("globalSearch.loadError") }),
-        /* @__PURE__ */ jsx95(Button, { variant: "ghost", size: "sm", onClick: retry, children: t("globalSearch.retry") })
+      hasFailed && /* @__PURE__ */ jsxs73("div", { className: "flex items-center justify-between gap-3 ps-3", children: [
+        /* @__PURE__ */ jsx98("p", { className: "text-sm text-rose-600 dark:text-rose-400", children: t("globalSearch.loadError") }),
+        /* @__PURE__ */ jsx98(Button, { variant: "ghost", size: "sm", onClick: retry, children: t("globalSearch.retry") })
       ] }),
-      isEmpty && /* @__PURE__ */ jsxs69("div", { className: "flex h-full flex-col items-center justify-center gap-1 px-6 text-center", children: [
-        /* @__PURE__ */ jsx95("p", { className: "max-w-full break-words text-base font-semibold text-foreground", children: t("globalSearch.noResults", { query: trimmed }) }),
-        /* @__PURE__ */ jsx95("p", { className: "text-sm text-muted-foreground", children: t("globalSearch.noResultsHint") })
+      isEmpty && /* @__PURE__ */ jsxs73("div", { className: "flex h-full flex-col items-center justify-center gap-1 px-6 text-center", children: [
+        /* @__PURE__ */ jsx98("p", { className: "max-w-full break-words text-base font-semibold text-foreground", children: t("globalSearch.noResults", { query: trimmed }) }),
+        /* @__PURE__ */ jsx98("p", { className: "text-sm text-muted-foreground", children: t("globalSearch.noResultsHint") })
       ] })
     ] }),
-    /* @__PURE__ */ jsxs69("footer", { className: "hidden shrink-0 items-center gap-6 border-t border-border px-7 py-4 md:flex", children: [
-      /* @__PURE__ */ jsx95(Hint, { keys: ["\u2191", "\u2193"], label: t("globalSearch.hintNavigate") }),
-      /* @__PURE__ */ jsx95(Hint, { keys: ["\u21B5"], label: t("globalSearch.hintOpen") }),
-      /* @__PURE__ */ jsx95(Hint, { keys: ["Esc"], label: t("globalSearch.hintClose") })
+    /* @__PURE__ */ jsxs73("footer", { className: "hidden shrink-0 items-center gap-6 border-t border-border px-7 py-4 md:flex", children: [
+      /* @__PURE__ */ jsx98(Hint, { keys: ["\u2191", "\u2193"], label: t("globalSearch.hintNavigate") }),
+      /* @__PURE__ */ jsx98(Hint, { keys: ["\u21B5"], label: t("globalSearch.hintOpen") }),
+      /* @__PURE__ */ jsx98(Hint, { keys: ["Esc"], label: t("globalSearch.hintClose") })
     ] }),
-    /* @__PURE__ */ jsx95("p", { role: "status", "aria-live": "polite", className: "sr-only", children: announcement })
+    /* @__PURE__ */ jsx98("p", { role: "status", "aria-live": "polite", className: "sr-only", children: announcement })
   ] });
 }
 function Hint({ keys, label }) {
-  return /* @__PURE__ */ jsxs69("span", { className: "flex items-center gap-1.5", children: [
-    /* @__PURE__ */ jsx95(KbdGroup, { keys }),
-    /* @__PURE__ */ jsx95("span", { className: "text-xs text-muted-foreground", children: label })
+  return /* @__PURE__ */ jsxs73("span", { className: "flex items-center gap-1.5", children: [
+    /* @__PURE__ */ jsx98(KbdGroup, { keys }),
+    /* @__PURE__ */ jsx98("span", { className: "text-xs text-muted-foreground", children: label })
   ] });
 }
 
@@ -17537,10 +18657,10 @@ function isSearchShortcut(event, apple) {
 }
 
 // src/components/search/search-provider.tsx
-import { jsx as jsx96, jsxs as jsxs70 } from "react/jsx-runtime";
-var GlobalSearchContext = React52.createContext(null);
+import { jsx as jsx99, jsxs as jsxs74 } from "react/jsx-runtime";
+var GlobalSearchContext = React54.createContext(null);
 function useGlobalSearch() {
-  const context = React52.useContext(GlobalSearchContext);
+  const context = React54.useContext(GlobalSearchContext);
   if (!context) {
     throw new Error(
       "useGlobalSearch must be used inside <GlobalSearchProvider>"
@@ -17560,18 +18680,18 @@ function GlobalSearchProvider({
   const { i18n } = useNitxUiTranslation();
   const language = i18n?.resolvedLanguage ?? i18n?.language;
   const isRtl = rtl ?? language?.toLowerCase().startsWith("ar") ?? false;
-  const [open, setOpen] = React52.useState(false);
-  const openRef = React52.useRef(open);
-  const returnFocusRef = React52.useRef(null);
-  const isApple = React52.useSyncExternalStore(
+  const [open, setOpen] = React54.useState(false);
+  const openRef = React54.useRef(open);
+  const returnFocusRef = React54.useRef(null);
+  const isApple = React54.useSyncExternalStore(
     subscribe,
     getIsApple,
     getServerIsApple
   );
-  React52.useEffect(() => {
+  React54.useEffect(() => {
     openRef.current = open;
   }, [open]);
-  const openSearch = React52.useCallback(
+  const openSearch = React54.useCallback(
     (returnFocusTo) => {
       const focused = document.activeElement;
       returnFocusRef.current = returnFocusTo ?? (focused instanceof HTMLElement ? focused : null);
@@ -17579,7 +18699,7 @@ function GlobalSearchProvider({
     },
     []
   );
-  React52.useEffect(() => {
+  React54.useEffect(() => {
     if (isApple === null) return;
     const onKeyDown = (event) => {
       if (event.repeat || event.isComposing || !isSearchShortcut(event, isApple)) {
@@ -17592,16 +18712,16 @@ function GlobalSearchProvider({
     window.addEventListener("keydown", onKeyDown, true);
     return () => window.removeEventListener("keydown", onKeyDown, true);
   }, [isApple, openSearch]);
-  const value = React52.useMemo(
+  const value = React54.useMemo(
     () => ({
       openSearch,
       shortcut: isApple === null ? null : searchShortcut(isApple)
     }),
     [isApple, openSearch]
   );
-  return /* @__PURE__ */ jsxs70(GlobalSearchContext.Provider, { value, children: [
+  return /* @__PURE__ */ jsxs74(GlobalSearchContext.Provider, { value, children: [
     children,
-    /* @__PURE__ */ jsx96(
+    /* @__PURE__ */ jsx99(
       SearchDialog,
       {
         open,
@@ -17616,12 +18736,12 @@ function GlobalSearchProvider({
 
 // src/components/search/search-trigger.tsx
 import { Search as Search3 } from "lucide-react";
-import { jsx as jsx97, jsxs as jsxs71 } from "react/jsx-runtime";
+import { jsx as jsx100, jsxs as jsxs75 } from "react/jsx-runtime";
 var triggerSurface = "rounded-[10px] border-zinc-200 bg-white shadow-none hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:hover:bg-zinc-800";
 function SearchTrigger({ className }) {
   const { t } = useNitxUiTranslation();
   const { openSearch, shortcut } = useGlobalSearch();
-  return /* @__PURE__ */ jsxs71(
+  return /* @__PURE__ */ jsxs75(
     Button,
     {
       type: "button",
@@ -17635,9 +18755,9 @@ function SearchTrigger({ className }) {
         className
       ),
       children: [
-        /* @__PURE__ */ jsx97(Search3, { "aria-hidden": true }),
-        /* @__PURE__ */ jsx97("span", { className: "flex-1 truncate text-start", children: t("globalSearch.trigger") }),
-        shortcut && /* @__PURE__ */ jsx97(KbdGroup, { keys: shortcut.keys })
+        /* @__PURE__ */ jsx100(Search3, { "aria-hidden": true }),
+        /* @__PURE__ */ jsx100("span", { className: "flex-1 truncate text-start", children: t("globalSearch.trigger") }),
+        shortcut && /* @__PURE__ */ jsx100(KbdGroup, { keys: shortcut.keys })
       ]
     }
   );
@@ -17645,7 +18765,7 @@ function SearchTrigger({ className }) {
 function SearchIconTrigger({ className }) {
   const { t } = useNitxUiTranslation();
   const { openSearch } = useGlobalSearch();
-  return /* @__PURE__ */ jsx97(
+  return /* @__PURE__ */ jsx100(
     Button,
     {
       type: "button",
@@ -17659,7 +18779,7 @@ function SearchIconTrigger({ className }) {
         triggerSurface,
         className
       ),
-      children: /* @__PURE__ */ jsx97(Search3, { "aria-hidden": true })
+      children: /* @__PURE__ */ jsx100(Search3, { "aria-hidden": true })
     }
   );
 }
