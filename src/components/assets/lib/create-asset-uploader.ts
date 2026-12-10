@@ -5,7 +5,7 @@ import Tus from "@uppy/tus";
 import { toast } from "sonner";
 import { isPermissionDenied } from "../../../lib/api-errors";
 
-const DEFAULT_MAX_UPLOAD_SIZE_BYTES = 1024 * 1024 * 1024;
+export const DEFAULT_MAX_UPLOAD_SIZE_BYTES = 1024 * 1024 * 1024;
 
 /**
  * Video uploads are intentionally extension-restricted to MP4 until the
@@ -49,6 +49,13 @@ interface CreateAssetUploaderOptions {
   uploadEndpoint: string;
   maxFileSize?: number;
   allowedFileTypes?: string[];
+  /**
+   * Set by a caller that shows its own queue (the upload modal). Failures are
+   * then left to that queue: a batch with a failed file doesn't close the
+   * modal, and a failure isn't also announced in a toast. A refused upload
+   * (403) still gets its one permission toast.
+   */
+  inlineQueue?: boolean;
 }
 
 /**
@@ -68,6 +75,7 @@ export function createAssetUploader({
   uploadEndpoint,
   maxFileSize,
   allowedFileTypes,
+  inlineQueue = false,
 }: CreateAssetUploaderOptions): Uppy {
   return new Uppy({
     autoProceed: true,
@@ -92,21 +100,34 @@ export function createAssetUploader({
       allowedMetaFields: true,
     })
     .on("upload-success", (file) => {
+      // The modal's queue already marks the file as uploaded.
+      if (inlineQueue) return;
       toast.success(
         `${file?.name ?? "File"} ${messages.fileUploadedSuccessfully}`,
       );
     })
     .on("complete", (result) => {
-      if ((result.successful ?? []).length > 0) {
+      const uploaded = (result.successful ?? []).length;
+      const failed = (result.failed ?? []).length;
+
+      if (uploaded > 0) {
         toast.loading(messages.processingUploads, {
           id: "upload-processing",
           description: messages.filesWillAppear,
         });
+        window.setTimeout(() => toast.dismiss("upload-processing"), 2000);
+      }
+
+      if (inlineQueue) {
+        // Refresh for what did upload; stay open while anything failed so the
+        // queue can show it and offer Retry.
+        if (uploaded > 0) onUploadComplete();
+        if (failed === 0 && uploaded > 0) onClose();
+        return;
       }
 
       onUploadComplete();
       onClose();
-      window.setTimeout(() => toast.dismiss("upload-processing"), 2000);
     })
     .on("error", (error) => {
       if (isPermissionDenied(error)) {
@@ -116,6 +137,7 @@ export function createAssetUploader({
         });
         return;
       }
+      if (inlineQueue) return;
       toast.error(messages.uploadFailed, {
         description: error.message || messages.pleaseTryAgain,
       });

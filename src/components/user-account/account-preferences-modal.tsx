@@ -2536,6 +2536,7 @@ export function AccountPreferencesModal({
           ownerId: settingsSpace.owner_id,
           userId: spaceSettings.currentUserId,
         })}
+        ownerId={settingsSpace.owner_id}
         isOpen={open}
         onRefreshSpaces={spaceSettings.onRefreshSpaces}
         onSpaceNameChange={(nextName) => {

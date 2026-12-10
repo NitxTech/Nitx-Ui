@@ -10,7 +10,6 @@ import { useAssetsConfig } from "../context";
 import {
   useAssetsMenuDismiss,
   useAssetsStore,
-  type AssetsSortBy,
   type AssetsViewType,
 } from "../hooks/use-assets-store";
 import {
@@ -30,6 +29,7 @@ import {
   assetListCellMdClass,
   assetListColumnsClass,
 } from "../lib/card-styles";
+import { sortItems } from "../lib/sort-items";
 import type { Asset, Folder } from "../types";
 import AssetsTabbar from "./AssetsTabbar";
 import AssetsHeader from "./AssetsHeader";
@@ -102,29 +102,6 @@ const getExtensionFromMimeType = (mimeType: string): string => {
 
   return mimeToExt[mimeType] || "";
 };
-
-/** Orders folders or assets the way the header's Filter menu asks. */
-function sortItems<T extends { name: string; created_at?: string }>(
-  items: T[],
-  sortBy: AssetsSortBy
-): T[] {
-  const time = (item: T) => new Date(item.created_at ?? 0).getTime() || 0;
-  const byName = (a: T, b: T) =>
-    a.name.localeCompare(b.name, undefined, { sensitivity: "base" });
-
-  const sorted = [...items];
-  switch (sortBy) {
-    case "oldest":
-      return sorted.sort((a, b) => time(a) - time(b));
-    case "name_asc":
-      return sorted.sort(byName);
-    case "name_desc":
-      return sorted.sort((a, b) => byName(b, a));
-    case "last_added":
-    default:
-      return sorted.sort((a, b) => time(b) - time(a));
-  }
-}
 
 const saveBlob = (blob: Blob, fileName: string) => {
   const url = window.URL.createObjectURL(blob);

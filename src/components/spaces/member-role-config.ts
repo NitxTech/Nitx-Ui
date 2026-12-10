@@ -130,3 +130,22 @@ export function resolveSpaceRole({
   if (memberRole === "owner") return typeof ownerId === "string" && ownerId.trim() ? null : "owner";
   return memberRole;
 }
+
+/**
+ * The members of a space with its owner shown as Owner.
+ *
+ * The owner is the member whose id is the space's `owner_id`. The stored role
+ * doesn't say it: Create space gives its creator the role "manager". Without an
+ * `ownerId` the members are returned as they are.
+ */
+export function withSpaceOwner<Member extends { id: string; role: MemberRole }>(
+  members: Member[],
+  ownerId: unknown,
+): Member[] {
+  if (typeof ownerId !== "string" || ownerId.trim() === "") return members;
+  return members.map((member) =>
+    sameId(member.id, ownerId) && member.role !== "owner"
+      ? { ...member, role: "owner" as const }
+      : member,
+  );
+}

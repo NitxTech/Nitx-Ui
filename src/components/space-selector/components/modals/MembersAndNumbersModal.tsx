@@ -59,6 +59,7 @@ const MembersAndNumbersModal = () => {
           ownerId: targetSpace?.owner_id,
           userId: currentUserId,
         })}
+        ownerId={targetSpace?.owner_id}
         isOpen={modal === "membersAndNumbers"}
         onRefreshSpaces={refreshSpaces}
         onSpaceNameChange={(nextSpaceName) => {

@@ -1,3 +1,4 @@
+import { withFolderUuidId } from "../../assets/lib/folder-id";
 import { ContentBrowserApi } from "../types";
 
 export const createContentBrowserApi = (client: any): ContentBrowserApi => ({
@@ -6,7 +7,8 @@ export const createContentBrowserApi = (client: any): ContentBrowserApi => ({
     const { data } = await client.get("/api/assets-and-folders", { params });
     return {
       assets: data.data?.assets ?? [],
-      folders: data.data?.folders ?? [],
+      // The id is always the folder's uuid (see withFolderUuidId).
+      folders: (data.data?.folders ?? []).map(withFolderUuidId),
     };
   },
 

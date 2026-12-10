@@ -19,6 +19,11 @@ export interface AssetThumbnailProps {
   fallbackClassName?: string;
   /** Icon size inside the fallback tile. */
   iconClassName?: string;
+  /**
+   * Render the fallback tile as a span, for a thumbnail that sits inside a
+   * button (a button may only hold phrasing content).
+   */
+  inline?: boolean;
 }
 
 const FALLBACK_ICON: Record<
@@ -47,6 +52,7 @@ const AssetThumbnail: React.FC<AssetThumbnailProps> = ({
   className,
   fallbackClassName,
   iconClassName,
+  inline = false,
 }) => {
   const [failed, setFailed] = useState(false);
 
@@ -57,8 +63,9 @@ const AssetThumbnail: React.FC<AssetThumbnailProps> = ({
 
   if (!src || failed) {
     const Icon = FALLBACK_ICON[kind];
+    const Tile = inline ? "span" : "div";
     return (
-      <div
+      <Tile
         role="img"
         aria-label={alt}
         className={cn(
@@ -72,7 +79,7 @@ const AssetThumbnail: React.FC<AssetThumbnailProps> = ({
           className={cn("size-6 stroke-[1.5]", iconClassName)}
           aria-hidden
         />
-      </div>
+      </Tile>
     );
   }
 
