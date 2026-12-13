@@ -155,9 +155,13 @@ const KebabIcon = () => (
   </svg>
 );
 
-/** The grid card's shape, shared by the card and its loading placeholder. */
+/**
+ * The grid card's shape, shared by the card and its loading placeholder.
+ * Folders and assets sit in one grid, so the card fills the row the tallest
+ * tile in it sets, and 12.5rem is the floor a row of folders alone stands at.
+ */
 const folderGridClass =
-  "relative h-[12.5rem] select-none overflow-hidden rounded-[0.958rem]";
+  "relative h-full min-h-[12.5rem] select-none overflow-hidden rounded-[0.958rem]";
 
 interface FolderCardProps {
   data: Folder;
@@ -568,7 +572,9 @@ const FolderCard = React.forwardRef<HTMLDivElement, FolderCardProps>(
                   type="button"
                   aria-label={t("assets.folderCard.moreOptions")}
                   onClick={(e) => e.stopPropagation()}
-                  className="absolute end-1 top-[10rem] z-10 flex size-8 cursor-pointer items-center justify-center rounded-lg text-primary-foreground outline-none transition-colors hover:bg-primary-foreground/15 focus-visible:ring-2 focus-visible:ring-primary-foreground"
+                  // Anchored to the foot, not 10rem down, so it stays beside
+                  // the name when the row stretches the card past 12.5rem.
+                  className="absolute end-1 bottom-2 z-10 flex size-8 cursor-pointer items-center justify-center rounded-lg text-primary-foreground outline-none transition-colors hover:bg-primary-foreground/15 focus-visible:ring-2 focus-visible:ring-primary-foreground"
                 >
                   <KebabIcon />
                 </button>

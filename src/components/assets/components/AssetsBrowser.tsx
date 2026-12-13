@@ -693,8 +693,8 @@ const AssetsBrowser = ({
 
   const isList = viewType === "list" || viewType === "grid-list";
 
-  // Folders and assets each get their own grid so a short folder row never
-  // shares a track with a tall tile. In the list both are plain rows.
+  // Folders first, then assets, in one grid, so a row never ends early while
+  // assets are waiting for the next row. In the list both are plain rows.
   const gridClass = isList
     ? "grid grid-cols-1 gap-1.5"
     : "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3";
@@ -788,18 +788,15 @@ const AssetsBrowser = ({
                 {t("assets.assetList.loading")}
               </p>
             )}
-            {initialLoading && !isList && (
-              <div className={gridClass}>
-                {FOLDER_SKELETON_VISIBILITY.map((visibility, i) => (
+            <div className={gridClass}>
+              {initialLoading &&
+                !isList &&
+                FOLDER_SKELETON_VISIBILITY.map((visibility, i) => (
                   <div key={`folder-skeleton-${i}`} className={visibility}>
                     <FolderCardSkeleton index={i} />
                   </div>
                 ))}
-              </div>
-            )}
 
-            {filteredDirectories.length > 0 && (
-              <div className={gridClass}>
               {filteredDirectories.map((folder, i) => (
                 <div
                   key={folder.id}
@@ -840,10 +837,7 @@ const AssetsBrowser = ({
                   />
                 </div>
               ))}
-              </div>
-            )}
 
-            <div className={gridClass}>
               {visibleAssets.map((asset, i) => (
                 <div
                   key={asset.uuid}
