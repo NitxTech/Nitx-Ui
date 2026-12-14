@@ -3560,7 +3560,7 @@ Label3.displayName = LabelPrimitive.Root.displayName;
 // src/components/spaces/MembersManager.tsx
 import { Loader2, X as X2 } from "lucide-react";
 
-// node_modules/uuid/dist/esm/stringify.js
+// node_modules/.pnpm/uuid@11.1.1/node_modules/uuid/dist/esm/stringify.js
 var byteToHex = [];
 for (let i = 0; i < 256; ++i) {
   byteToHex.push((i + 256).toString(16).slice(1));
@@ -3569,7 +3569,7 @@ function unsafeStringify(arr, offset = 0) {
   return (byteToHex[arr[offset + 0]] + byteToHex[arr[offset + 1]] + byteToHex[arr[offset + 2]] + byteToHex[arr[offset + 3]] + "-" + byteToHex[arr[offset + 4]] + byteToHex[arr[offset + 5]] + "-" + byteToHex[arr[offset + 6]] + byteToHex[arr[offset + 7]] + "-" + byteToHex[arr[offset + 8]] + byteToHex[arr[offset + 9]] + "-" + byteToHex[arr[offset + 10]] + byteToHex[arr[offset + 11]] + byteToHex[arr[offset + 12]] + byteToHex[arr[offset + 13]] + byteToHex[arr[offset + 14]] + byteToHex[arr[offset + 15]]).toLowerCase();
 }
 
-// node_modules/uuid/dist/esm/rng.js
+// node_modules/.pnpm/uuid@11.1.1/node_modules/uuid/dist/esm/rng.js
 import { randomFillSync } from "crypto";
 var rnds8Pool = new Uint8Array(256);
 var poolPtr = rnds8Pool.length;
@@ -3581,11 +3581,11 @@ function rng() {
   return rnds8Pool.slice(poolPtr, poolPtr += 16);
 }
 
-// node_modules/uuid/dist/esm/native.js
+// node_modules/.pnpm/uuid@11.1.1/node_modules/uuid/dist/esm/native.js
 import { randomUUID } from "crypto";
 var native_default = { randomUUID };
 
-// node_modules/uuid/dist/esm/v4.js
+// node_modules/.pnpm/uuid@11.1.1/node_modules/uuid/dist/esm/v4.js
 function v4(options, buf, offset) {
   if (native_default.randomUUID && !buf && !options) {
     return native_default.randomUUID();
@@ -9519,8 +9519,7 @@ import {
   CheckCircle,
   ChevronDown as ChevronDown4,
   SquareArrowOutUpRight,
-  SquarePlus,
-  Users2 as Users22
+  SquarePlus
 } from "lucide-react";
 
 // src/components/space-selector/ui/skeleton.tsx
@@ -9551,7 +9550,6 @@ var SpaceSelectorContent = () => {
     setActiveSpace,
     isExpanded,
     setModal,
-    setModalProps,
     className,
     triggerClassName
   } = useSpaceSelector();
@@ -9674,27 +9672,7 @@ var SpaceSelectorContent = () => {
                 ]
               }
             )
-          ] }),
-          /* @__PURE__ */ jsx53(DropdownMenuSeparator2, {}),
-          /* @__PURE__ */ jsxs39(
-            DropdownMenuItem2,
-            {
-              onClick: () => {
-                setModal("membersAndNumbers");
-                setModalProps({
-                  manageSpaceMembers: {
-                    spaceId: activeSpace?.space_uuid || "",
-                    spaceName: activeSpace?.name || ""
-                  }
-                });
-              },
-              className: "w-full flex justify-start mt-1 px-2 py-4 gap-3 items-center transition ease-in-out rounded-sm hover:bg-zinc-100/60 cursor-pointer",
-              children: [
-                /* @__PURE__ */ jsx53(Users22, { className: "w-4 h-4 stroke-[1.5]" }),
-                t("sidebar.Manage Members")
-              ]
-            }
-          )
+          ] })
         ]
       }
     )

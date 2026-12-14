@@ -1,4 +1,3 @@
-import * as react_jsx_runtime from 'react/jsx-runtime';
 import * as React$1 from 'react';
 import React__default, { ReactNode, Dispatch, SetStateAction, ComponentType, MouseEvent } from 'react';
 import Uppy from '@uppy/core';
@@ -23,7 +22,7 @@ interface ProductSwitcherProps {
     profileImage?: string;
     profileName?: string;
 }
-declare const ProductSwitcher: ({ auth_user, profileImage, profileName, }: ProductSwitcherProps) => react_jsx_runtime.JSX.Element | null;
+declare const ProductSwitcher: ({ auth_user, profileImage, profileName, }: ProductSwitcherProps) => React$1.JSX.Element | null;
 
 type MemberRole = "owner" | "manager" | "editor" | "viewer";
 interface Member {
@@ -275,7 +274,7 @@ declare function callUpdateBasicInfo(payload: UpdateBasicInfoPayload, options?: 
     apiUrl?: string;
     onUpdateUser?: (payload: UpdateBasicInfoPayload) => Promise<unknown>;
 }): Promise<any>;
-declare function AccountPreferencesModal({ open, onOpenChange, authUser, user, plan, showPlan, platform, language: controlledLanguage, onLanguageChange, theme: controlledTheme, onThemeChange, onManageAccount, myNitxUrl, apiUrl, apiClient, onUpdateUser, showDeleteAccount, requiresDeleteVerificationCode, onRequestDeleteAccountCode, onDeleteAccount, showMcp, mcpUrl, mcpServerName, mcpDocsUrl, mcpStarterPrompt, connectedMcpApps, onDisconnectMcpApp, onMcpStartCreating, sectionStatus, spaceSettings, }: AccountPreferencesModalProps): react_jsx_runtime.JSX.Element;
+declare function AccountPreferencesModal({ open, onOpenChange, authUser, user, plan, showPlan, platform, language: controlledLanguage, onLanguageChange, theme: controlledTheme, onThemeChange, onManageAccount, myNitxUrl, apiUrl, apiClient, onUpdateUser, showDeleteAccount, requiresDeleteVerificationCode, onRequestDeleteAccountCode, onDeleteAccount, showMcp, mcpUrl, mcpServerName, mcpDocsUrl, mcpStarterPrompt, connectedMcpApps, onDisconnectMcpApp, onMcpStartCreating, sectionStatus, spaceSettings, }: AccountPreferencesModalProps): React__default.JSX.Element;
 
 interface UserAccountProps {
     accounts: {
@@ -344,7 +343,7 @@ interface UserAccountProps {
 declare const assertAuthCallbackUrl: (value: unknown) => string;
 /** Builds the "Add another account" href understood by nitx-auth. */
 declare const buildAddAccountHref: (authCallbackUrl: string, authUrl?: string | undefined) => string;
-declare const UserAccount: ({ accounts, avatarBaseUrl, isExpanded, auth_user, authCallbackUrl, showPlan, platform, onOpenSettings, onSettingsClick, settingsHref, preferencesOpen, onPreferencesOpenChange, accountPreferencesProps, apiClient, apiUrl, onUpdateUser, onDeleteAccount, onRequestDeleteAccountCode, showDeleteAccount, }: UserAccountProps) => react_jsx_runtime.JSX.Element | null;
+declare const UserAccount: ({ accounts, avatarBaseUrl, isExpanded, auth_user, authCallbackUrl, showPlan, platform, onOpenSettings, onSettingsClick, settingsHref, preferencesOpen, onPreferencesOpenChange, accountPreferencesProps, apiClient, apiUrl, onUpdateUser, onDeleteAccount, onRequestDeleteAccountCode, showDeleteAccount, }: UserAccountProps) => React$1.JSX.Element | null;
 
 /**
  * The API stores a user's picture as `img_path`, which is sometimes an
@@ -379,7 +378,7 @@ interface SpaceBrowserProps {
     error?: string | null;
     onFail?: () => void;
 }
-declare const SpaceBrowser: (props: SpaceBrowserProps) => react_jsx_runtime.JSX.Element;
+declare const SpaceBrowser: (props: SpaceBrowserProps) => React__default.JSX.Element;
 
 interface MembersManagerProps {
     /** The space to invite members into */
@@ -407,7 +406,7 @@ interface MembersManagerProps {
  * It does NOT depend on the SpaceSelectorContext and can be embedded
  * anywhere — inside a modal, a sidebar panel, a settings page, etc.
  */
-declare const MembersManager: ({ spaceId, api: apiProp, initialEmail, initialRole, existingMemberEmails, onSuccess, onCancel, }: MembersManagerProps) => react_jsx_runtime.JSX.Element | null;
+declare const MembersManager: ({ spaceId, api: apiProp, initialEmail, initialRole, existingMemberEmails, onSuccess, onCancel, }: MembersManagerProps) => React__default.JSX.Element | null;
 
 interface SpaceSelectorProps {
     spaces: ProxySpace[];
@@ -434,7 +433,7 @@ interface SpaceSelectorProps {
     MembersManager?: MembersManagerProps;
     enableImageUpload?: boolean;
 }
-declare const SpaceSelector: (props: SpaceSelectorProps) => react_jsx_runtime.JSX.Element;
+declare const SpaceSelector: (props: SpaceSelectorProps) => React$1.JSX.Element;
 
 interface SpaceSelectorContextType {
     activeSpace: ProxySpace | undefined;
@@ -479,7 +478,7 @@ interface SpaceSelectorProviderProps {
     error?: string | null;
     onFail?: () => void;
 }
-declare const SpaceSelectorProvider: ({ children, activeSpace, spaces, onSpaceSelect, onRefreshSpaces, authUser, currentUserId, api, isExpanded, className, triggerClassName, enableImageUpload, isLoading, error, onFail, }: SpaceSelectorProviderProps) => react_jsx_runtime.JSX.Element;
+declare const SpaceSelectorProvider: ({ children, activeSpace, spaces, onSpaceSelect, onRefreshSpaces, authUser, currentUserId, api, isExpanded, className, triggerClassName, enableImageUpload, isLoading, error, onFail, }: SpaceSelectorProviderProps) => React__default.JSX.Element;
 
 declare const createSpaceSelectorApi: (client: any) => SpaceSelectorApi;
 
@@ -536,7 +535,7 @@ interface SpaceAvatarProps {
     fallbackType?: "initials" | "icon" | "cardBuilding";
 }
 
-declare const SpaceAvatar: ({ space, name, spaceName, imageUrl, className, imageClassName, fallbackClassName, size, fallbackType, }: SpaceAvatarProps) => react_jsx_runtime.JSX.Element;
+declare const SpaceAvatar: ({ space, name, spaceName, imageUrl, className, imageClassName, fallbackClassName, size, fallbackType, }: SpaceAvatarProps) => React__default.JSX.Element;
 
 interface SpaceAvatarUploadProps {
     currentImageUrl?: string | null;
@@ -547,7 +546,7 @@ interface SpaceAvatarUploadProps {
     size?: "md" | "lg" | "xl";
     showRemoveButton?: boolean;
 }
-declare const SpaceAvatarUpload: ({ currentImageUrl, spaceName, onImageChange, disabled, className, size, showRemoveButton, }: SpaceAvatarUploadProps) => react_jsx_runtime.JSX.Element;
+declare const SpaceAvatarUpload: ({ currentImageUrl, spaceName, onImageChange, disabled, className, size, showRemoveButton, }: SpaceAvatarUploadProps) => React__default.JSX.Element;
 
 interface MembersAndNumbersProps {
     spaceId: string;
@@ -582,7 +581,7 @@ interface MembersAndNumbersProps {
      */
     layout?: "tabs" | "embedded";
 }
-declare const MembersAndNumbers: ({ spaceId, spaceName, spaceImage, enableImageUpload, api, isOpen, onRefreshSpaces, onSpaceNameChange, onSpaceImageChange, currentUserRole, ownerId, layout, }: MembersAndNumbersProps) => react_jsx_runtime.JSX.Element | null;
+declare const MembersAndNumbers: ({ spaceId, spaceName, spaceImage, enableImageUpload, api, isOpen, onRefreshSpaces, onSpaceNameChange, onSpaceImageChange, currentUserRole, ownerId, layout, }: MembersAndNumbersProps) => React$1.JSX.Element | null;
 
 /** The member role a value names ("Owner", " owner "...), or undefined when it isn't one. */
 declare function toMemberRole(value: unknown): MemberRole | undefined;
@@ -625,7 +624,7 @@ interface ErrorStateProps {
     /** Label for the retry button — defaults to "Try again" */
     retryLabel?: string;
 }
-declare const ErrorState: ({ message, title, onRetry, retryLabel, }: ErrorStateProps) => react_jsx_runtime.JSX.Element;
+declare const ErrorState: ({ message, title, onRetry, retryLabel, }: ErrorStateProps) => React__default.JSX.Element;
 
 type TabId = "Assets" | "Links" | "Apps" | "Sequences" | "Layout" | "Channels" | "Canvas";
 interface Folder$1 {
@@ -763,9 +762,9 @@ interface UploadModalProps {
     onUploadComplete?: () => void;
 }
 
-declare const AddContentModal: ({ open, onClose, onSelect, api, spaceUuid, allowedTabs, onUploadClick, singleSelect, emptyAction, }: AddContentModalProps) => react_jsx_runtime.JSX.Element;
+declare const AddContentModal: ({ open, onClose, onSelect, api, spaceUuid, allowedTabs, onUploadClick, singleSelect, emptyAction, }: AddContentModalProps) => React__default.JSX.Element;
 
-declare const UploadModal: ({ open, onClose, uploadEndpoint, accessToken, spaceUuid, currentFolderUuid, companionUrl, onUploadComplete, }: UploadModalProps) => react_jsx_runtime.JSX.Element;
+declare const UploadModal: ({ open, onClose, uploadEndpoint, accessToken, spaceUuid, currentFolderUuid, companionUrl, onUploadComplete, }: UploadModalProps) => React$1.JSX.Element;
 
 declare const createContentBrowserApi: (client: any) => ContentBrowserApi;
 
@@ -1016,7 +1015,7 @@ interface AssetsConfig {
     documentPreview?: AssetsDocumentPreviewConfig;
     rtl: boolean;
 }
-declare function AssetsProvider({ client, api, spaceUuid, features, upload, navigation, images, documentPreview, rtl, children, }: AssetsProviderProps): react_jsx_runtime.JSX.Element;
+declare function AssetsProvider({ client, api, spaceUuid, features, upload, navigation, images, documentPreview, rtl, children, }: AssetsProviderProps): React$1.JSX.Element;
 declare function useAssetsConfig(): AssetsConfig;
 declare function useOptionalAssetsConfig(): AssetsConfig | null;
 
@@ -1188,13 +1187,13 @@ interface AssetsBrowserProps {
     /** Extra folder dropdown menu items (e.g. signage's "create sequence"). */
     renderFolderMenuItems?: (folder: Folder) => React__default.ReactNode;
 }
-declare const AssetsBrowser: ({ className, onTitleChange, emptyStateImages, renderAssetActions, renderFolderMenuItems, }: AssetsBrowserProps) => react_jsx_runtime.JSX.Element;
+declare const AssetsBrowser: ({ className, onTitleChange, emptyStateImages, renderAssetActions, renderFolderMenuItems, }: AssetsBrowserProps) => React__default.JSX.Element;
 
 interface AssetsTabbarProps {
     className?: string;
     sticky?: boolean;
 }
-declare const AssetsTabbar: ({ className, sticky }: AssetsTabbarProps) => react_jsx_runtime.JSX.Element;
+declare const AssetsTabbar: ({ className, sticky }: AssetsTabbarProps) => React__default.JSX.Element;
 
 interface AssetsPathProps {
     className?: string;
@@ -1222,7 +1221,7 @@ interface AssetsUploadModalProps {
  * Uppy keeps doing the transport (tus, resumable, Google Drive and Dropbox
  * through Companion); every control on screen is drawn here.
  */
-declare function AssetsUploadModal({ open, onClose, folderUuid, onUploadComplete, }: AssetsUploadModalProps): react_jsx_runtime.JSX.Element | null;
+declare function AssetsUploadModal({ open, onClose, folderUuid, onUploadComplete, }: AssetsUploadModalProps): React__default.JSX.Element | null;
 
 interface LinkEditorTitleInfo {
     title: string;
@@ -1248,7 +1247,7 @@ type LinkEditorProps = ({
  * and provide navigation via the AssetsProvider's `navigation` config —
  * saving or cancelling calls `navigation.fromLinksBack()` in create mode.
  */
-declare const LinkEditor: (props: LinkEditorProps) => react_jsx_runtime.JSX.Element;
+declare const LinkEditor: (props: LinkEditorProps) => React__default.JSX.Element;
 
 interface SidebarNavItem$1 {
     id: string;
@@ -1315,7 +1314,7 @@ interface SidebarShellProps {
  * The same `gap-3` separates header, body sections and footer so the rhythm
  * is identical at every root font-size.
  */
-declare function SidebarShell({ collapsed, dir, header, children, footer, className, }: SidebarShellProps): react_jsx_runtime.JSX.Element;
+declare function SidebarShell({ collapsed, dir, header, children, footer, className, }: SidebarShellProps): React$1.JSX.Element;
 interface SidebarToggleProps {
     collapsed: boolean;
     onToggle: () => void;
@@ -1325,7 +1324,7 @@ interface SidebarToggleProps {
     className?: string;
 }
 /** Panel-toggle button for the expanded header (inline icon, no icon-library dependency). */
-declare function SidebarToggle({ collapsed, onToggle, label, dir, className, }: SidebarToggleProps): react_jsx_runtime.JSX.Element;
+declare function SidebarToggle({ collapsed, onToggle, label, dir, className, }: SidebarToggleProps): React$1.JSX.Element;
 interface SidebarBrandToggleProps {
     /** The brand mark shown at rest (collapsed rail). */
     mark: ReactNode;
@@ -1339,7 +1338,7 @@ interface SidebarBrandToggleProps {
  * button — the mark shows at rest and cross-fades into the panel icon on
  * hover/focus; clicking expands the sidebar.
  */
-declare function SidebarBrandToggle({ mark, onToggle, label, dir, className, }: SidebarBrandToggleProps): react_jsx_runtime.JSX.Element;
+declare function SidebarBrandToggle({ mark, onToggle, label, dir, className, }: SidebarBrandToggleProps): React$1.JSX.Element;
 
 interface SidebarNavProps {
     groups: SidebarNavGroup[];
@@ -1348,7 +1347,7 @@ interface SidebarNavProps {
     LinkComponent?: SidebarLinkComponent;
     className?: string;
 }
-declare function SidebarNav({ groups, collapsed, dir, LinkComponent, className, }: SidebarNavProps): react_jsx_runtime.JSX.Element;
+declare function SidebarNav({ groups, collapsed, dir, LinkComponent, className, }: SidebarNavProps): React$1.JSX.Element;
 
 interface SidebarNavItemProps {
     item: SidebarNavItem$1;
@@ -1359,7 +1358,7 @@ interface SidebarNavItemProps {
 /** Hover surface shared by rows and their collapsed tooltips. */
 declare const RAIL_HOVER = "bg-neutral-100 dark:bg-zinc-800";
 /** One nav row. A single class list serves both the expanded and collapsed rail. */
-declare function SidebarNavItem({ item, collapsed, dir, LinkComponent, }: SidebarNavItemProps): react_jsx_runtime.JSX.Element;
+declare function SidebarNavItem({ item, collapsed, dir, LinkComponent, }: SidebarNavItemProps): React$1.JSX.Element;
 
 interface SidebarCreditsCardProps {
     collapsed: boolean;
@@ -1376,7 +1375,7 @@ interface SidebarCreditsCardProps {
     dir?: SidebarDirection;
     className?: string;
 }
-declare function SidebarCreditsCard({ collapsed, label, hoverLabel, value, percent, icon, onClick, dir, className, }: SidebarCreditsCardProps): react_jsx_runtime.JSX.Element;
+declare function SidebarCreditsCard({ collapsed, label, hoverLabel, value, percent, icon, onClick, dir, className, }: SidebarCreditsCardProps): React$1.JSX.Element;
 
 type AdBlockerStorageType = "session" | "local" | "memory";
 type AdBlockerDetectionReason = "network_probe_blocked" | "dom_probe_hidden" | "script_blocked"
@@ -1727,16 +1726,16 @@ interface GlobalSearchProviderProps {
  * The package owns all of that. What a product can find, and where each
  * result opens, comes in through `sources`.
  */
-declare function GlobalSearchProvider({ sources, rtl, children, }: GlobalSearchProviderProps): react_jsx_runtime.JSX.Element;
+declare function GlobalSearchProvider({ sources, rtl, children, }: GlobalSearchProviderProps): React$1.JSX.Element;
 
 /** Opens search. The full field, for an expanded sidebar. */
 declare function SearchTrigger({ className }: {
     className?: string;
-}): react_jsx_runtime.JSX.Element;
+}): React$1.JSX.Element;
 /** Compact trigger for a collapsed rail or a narrow screen, where there is no shortcut to show. */
 declare function SearchIconTrigger({ className }: {
     className?: string;
-}): react_jsx_runtime.JSX.Element;
+}): React$1.JSX.Element;
 
 interface SearchResultRowProps {
     id: string;
@@ -1753,7 +1752,7 @@ interface SearchResultRowProps {
  * row looking selected. Mouse down is prevented so the field keeps focus and
  * goes on driving the list.
  */
-declare function SearchResultRow({ id, active, onActivate, onChoose, children, }: SearchResultRowProps): react_jsx_runtime.JSX.Element;
+declare function SearchResultRow({ id, active, onActivate, onChoose, children, }: SearchResultRowProps): React$1.JSX.Element;
 /**
  * The usual row body: a title with an optional second line, both clipped.
  * A source can ignore this and render whatever it likes.
@@ -1761,12 +1760,12 @@ declare function SearchResultRow({ id, active, onActivate, onChoose, children, }
 declare function SearchResultText({ title, detail, }: {
     title: string;
     detail?: string;
-}): react_jsx_runtime.JSX.Element;
+}): React$1.JSX.Element;
 /** A 44px leading tile, for a source's icon or thumbnail. */
 declare function SearchResultIcon({ className, children, }: {
     className?: string;
     children: React$1.ReactNode;
-}): react_jsx_runtime.JSX.Element;
+}): React$1.JSX.Element;
 
 /**
  * Runs the host's sources against a query and returns grouped, ranked rows.
@@ -1809,7 +1808,7 @@ interface ButtonProps extends React$1.ButtonHTMLAttributes<HTMLButtonElement>, V
 }
 declare const Button: React$1.ForwardRefExoticComponent<ButtonProps & React$1.RefAttributes<HTMLButtonElement>>;
 
-declare function Skeleton({ className, ...props }: React__default.HTMLAttributes<HTMLDivElement>): react_jsx_runtime.JSX.Element;
+declare function Skeleton({ className, ...props }: React__default.HTMLAttributes<HTMLDivElement>): React__default.JSX.Element;
 
 declare const Card: React$1.ForwardRefExoticComponent<React$1.HTMLAttributes<HTMLDivElement> & React$1.RefAttributes<HTMLDivElement>>;
 declare const CardHeader: React$1.ForwardRefExoticComponent<React$1.HTMLAttributes<HTMLDivElement> & React$1.RefAttributes<HTMLDivElement>>;
@@ -1838,18 +1837,18 @@ declare const DialogContent: React$1.ForwardRefExoticComponent<Omit<DialogPrimit
     hideClose?: boolean;
 } & React$1.RefAttributes<HTMLDivElement>>;
 declare const DialogHeader: {
-    ({ className, ...props }: React$1.HTMLAttributes<HTMLDivElement>): react_jsx_runtime.JSX.Element;
+    ({ className, ...props }: React$1.HTMLAttributes<HTMLDivElement>): React$1.JSX.Element;
     displayName: string;
 };
 declare const DialogFooter: {
-    ({ className, ...props }: React$1.HTMLAttributes<HTMLDivElement>): react_jsx_runtime.JSX.Element;
+    ({ className, ...props }: React$1.HTMLAttributes<HTMLDivElement>): React$1.JSX.Element;
     displayName: string;
 };
 declare const DialogTitle: React$1.ForwardRefExoticComponent<Omit<DialogPrimitive.DialogTitleProps & React$1.RefAttributes<HTMLHeadingElement>, "ref"> & React$1.RefAttributes<HTMLHeadingElement>>;
 declare const DialogDescription: React$1.ForwardRefExoticComponent<Omit<DialogPrimitive.DialogDescriptionProps & React$1.RefAttributes<HTMLParagraphElement>, "ref"> & React$1.RefAttributes<HTMLParagraphElement>>;
 
 declare const Drawer: {
-    ({ shouldScaleBackground, ...props }: React$1.ComponentProps<typeof Drawer$1.Root>): react_jsx_runtime.JSX.Element;
+    ({ shouldScaleBackground, ...props }: React$1.ComponentProps<typeof Drawer$1.Root>): React$1.JSX.Element;
     displayName: string;
 };
 declare const DrawerTrigger: React$1.ForwardRefExoticComponent<DialogPrimitive.DialogTriggerProps & React$1.RefAttributes<HTMLButtonElement>>;
@@ -1860,11 +1859,11 @@ declare const DrawerContent: React$1.ForwardRefExoticComponent<Omit<Omit<DialogP
     overlayClassName?: string;
 } & React$1.RefAttributes<HTMLDivElement>>;
 declare const DrawerHeader: {
-    ({ className, ...props }: React$1.HTMLAttributes<HTMLDivElement>): react_jsx_runtime.JSX.Element;
+    ({ className, ...props }: React$1.HTMLAttributes<HTMLDivElement>): React$1.JSX.Element;
     displayName: string;
 };
 declare const DrawerFooter: {
-    ({ className, ...props }: React$1.HTMLAttributes<HTMLDivElement>): react_jsx_runtime.JSX.Element;
+    ({ className, ...props }: React$1.HTMLAttributes<HTMLDivElement>): React$1.JSX.Element;
     displayName: string;
 };
 declare const DrawerTitle: React$1.ForwardRefExoticComponent<Omit<DialogPrimitive.DialogTitleProps & React$1.RefAttributes<HTMLHeadingElement>, "ref"> & React$1.RefAttributes<HTMLHeadingElement>>;
@@ -1891,7 +1890,7 @@ declare const DropdownMenuLabel: React$1.ForwardRefExoticComponent<Omit<Dropdown
 } & React$1.RefAttributes<HTMLDivElement>>;
 declare const DropdownMenuSeparator: React$1.ForwardRefExoticComponent<Omit<DropdownMenuPrimitive.DropdownMenuSeparatorProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & React$1.RefAttributes<HTMLDivElement>>;
 declare const DropdownMenuShortcut: {
-    ({ className, ...props }: React$1.HTMLAttributes<HTMLSpanElement>): react_jsx_runtime.JSX.Element;
+    ({ className, ...props }: React$1.HTMLAttributes<HTMLSpanElement>): React$1.JSX.Element;
     displayName: string;
 };
 
@@ -1977,7 +1976,7 @@ interface TabBarProps {
  * It does not navigate. A tab that changes the route calls `router.push` from
  * the host's `onTabChange`, which keeps the library free of a router.
  */
-declare function TabBar({ items, tabs, activeTab: controlledActiveTab, defaultActiveTab, onTabChange, variant, tone, size, sticky, fullWidth, action, rightElement, ariaLabel, className, }: TabBarProps): react_jsx_runtime.JSX.Element;
+declare function TabBar({ items, tabs, activeTab: controlledActiveTab, defaultActiveTab, onTabChange, variant, tone, size, sticky, fullWidth, action, rightElement, ariaLabel, className, }: TabBarProps): React$1.JSX.Element;
 /** Name the dashboards' local copies used. Keeps a migration a one-line diff. */
 declare const CustomTabbar: typeof TabBar;
 type TabItem = TabBarItem;
@@ -2059,7 +2058,7 @@ interface DrawerDialogProps {
     hideClose?: boolean;
     dir?: "ltr" | "rtl";
 }
-declare function DrawerDialog({ title, accessibleTitle, description, children, className, bodyClassName, headerClassName, overlayClassName, drawerClassName, size, back, backLabel, onClose, onOpenChange, open, hideClose, dir, }: DrawerDialogProps): react_jsx_runtime.JSX.Element | null;
+declare function DrawerDialog({ title, accessibleTitle, description, children, className, bodyClassName, headerClassName, overlayClassName, drawerClassName, size, back, backLabel, onClose, onOpenChange, open, hideClose, dir, }: DrawerDialogProps): React$1.JSX.Element | null;
 
 declare function cn(...inputs: ClassValue[]): string;
 declare function cx(...args: ClassValue[]): string;
