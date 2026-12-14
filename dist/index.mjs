@@ -10485,7 +10485,7 @@ var KebabIcon = () => /* @__PURE__ */ jsxs42("svg", { width: "4", height: "14", 
   /* @__PURE__ */ jsx59("path", { d: "M1.55556 8.55556C0.696446 8.55556 0 7.85911 0 7C0 6.14089 0.696446 5.44444 1.55556 5.44444C2.41467 5.44444 3.11111 6.14089 3.11111 7C3.11111 7.85911 2.41467 8.55556 1.55556 8.55556Z", fill: "currentColor" }),
   /* @__PURE__ */ jsx59("path", { d: "M1.55556 14C0.696446 14 0 13.3036 0 12.4444C0 11.5853 0.696446 10.8889 1.55556 10.8889C2.41467 10.8889 3.11111 11.5853 3.11111 12.4444C3.11111 13.3036 2.41467 14 1.55556 14Z", fill: "currentColor" })
 ] });
-var folderGridClass = "relative h-[12.5rem] select-none overflow-hidden rounded-[0.958rem]";
+var folderGridClass = "relative h-full min-h-[12.5rem] select-none overflow-hidden rounded-[0.958rem]";
 var FolderCard = React30.forwardRef(
   ({
     data,
@@ -10850,7 +10850,7 @@ var FolderCard = React30.forwardRef(
                     type: "button",
                     "aria-label": t("assets.folderCard.moreOptions"),
                     onClick: (e) => e.stopPropagation(),
-                    className: "absolute end-1 top-[10rem] z-10 flex size-8 cursor-pointer items-center justify-center rounded-lg text-primary-foreground outline-none transition-colors hover:bg-primary-foreground/15 focus-visible:ring-2 focus-visible:ring-primary-foreground",
+                    className: "absolute end-1 bottom-2 z-10 flex size-8 cursor-pointer items-center justify-center rounded-lg text-primary-foreground outline-none transition-colors hover:bg-primary-foreground/15 focus-visible:ring-2 focus-visible:ring-primary-foreground",
                     children: /* @__PURE__ */ jsx59(KebabIcon, {})
                   }
                 )
@@ -10889,7 +10889,7 @@ var FolderCard_default = FolderCard;
 
 // src/components/assets/components/AssetCard.tsx
 import { Fragment as Fragment10, jsx as jsx60, jsxs as jsxs43 } from "react/jsx-runtime";
-var GRID_TILE_CLASS = "aspect-[8/7] w-full rounded-[14px]";
+var GRID_TILE_CLASS = "aspect-[8/7] min-h-[12.5rem] w-full rounded-[14px]";
 var RenameIcon = /* @__PURE__ */ jsxs43(
   "svg",
   {
@@ -16640,37 +16640,37 @@ var AssetsBrowser = ({
             children: [
               listHeader,
               initialLoading && /* @__PURE__ */ jsx84("p", { role: "status", className: "sr-only", children: t("assets.assetList.loading") }),
-              initialLoading && !isList && /* @__PURE__ */ jsx84("div", { className: gridClass, children: FOLDER_SKELETON_VISIBILITY.map((visibility, i) => /* @__PURE__ */ jsx84("div", { className: visibility, children: /* @__PURE__ */ jsx84(FolderCardSkeleton, { index: i }) }, `folder-skeleton-${i}`)) }),
-              filteredDirectories.length > 0 && /* @__PURE__ */ jsx84("div", { className: gridClass, children: filteredDirectories.map((folder, i) => /* @__PURE__ */ jsx84(
-                "div",
-                {
-                  className: "animate-in fade-in slide-in-from-bottom-4 duration-200",
-                  style: { transitionDelay: `${i * 30}ms` },
-                  children: /* @__PURE__ */ jsx84(
-                    FolderCard_default,
-                    {
-                      data: folder,
-                      viewType,
-                      onMove: handleMove,
-                      allowSelect: enableCheckbox,
-                      onClick: handleFolderClick,
-                      onMouseEnter: () => !enableCheckbox && handleFolderHover(folder.id),
-                      selected: selected.includes(folder.id),
-                      onDragOver: features.dragDrop ? handleFolderDragOver : void 0,
-                      onDragEnter: features.dragDrop ? (e) => handleFolderDragEnter(e, folder.id) : void 0,
-                      onDragLeave: features.dragDrop ? handleFolderDragLeave : void 0,
-                      onDrop: features.dragDrop ? (e) => handleFolderDrop(e, folder.id) : void 0,
-                      isDropTarget: dropTarget === folder.id,
-                      onDelete: () => requestDeleteFolder(folder),
-                      onRename: (newName) => handleRenameFolder(folder, newName),
-                      onDownload: onDownloadFolder,
-                      renderMenuItems: renderFolderMenuItems
-                    }
-                  )
-                },
-                folder.id
-              )) }),
               /* @__PURE__ */ jsxs62("div", { className: gridClass, children: [
+                initialLoading && !isList && FOLDER_SKELETON_VISIBILITY.map((visibility, i) => /* @__PURE__ */ jsx84("div", { className: visibility, children: /* @__PURE__ */ jsx84(FolderCardSkeleton, { index: i }) }, `folder-skeleton-${i}`)),
+                filteredDirectories.map((folder, i) => /* @__PURE__ */ jsx84(
+                  "div",
+                  {
+                    className: "animate-in fade-in slide-in-from-bottom-4 duration-200",
+                    style: { transitionDelay: `${i * 30}ms` },
+                    children: /* @__PURE__ */ jsx84(
+                      FolderCard_default,
+                      {
+                        data: folder,
+                        viewType,
+                        onMove: handleMove,
+                        allowSelect: enableCheckbox,
+                        onClick: handleFolderClick,
+                        onMouseEnter: () => !enableCheckbox && handleFolderHover(folder.id),
+                        selected: selected.includes(folder.id),
+                        onDragOver: features.dragDrop ? handleFolderDragOver : void 0,
+                        onDragEnter: features.dragDrop ? (e) => handleFolderDragEnter(e, folder.id) : void 0,
+                        onDragLeave: features.dragDrop ? handleFolderDragLeave : void 0,
+                        onDrop: features.dragDrop ? (e) => handleFolderDrop(e, folder.id) : void 0,
+                        isDropTarget: dropTarget === folder.id,
+                        onDelete: () => requestDeleteFolder(folder),
+                        onRename: (newName) => handleRenameFolder(folder, newName),
+                        onDownload: onDownloadFolder,
+                        renderMenuItems: renderFolderMenuItems
+                      }
+                    )
+                  },
+                  folder.id
+                )),
                 visibleAssets.map((asset, i) => /* @__PURE__ */ jsx84(
                   "div",
                   {

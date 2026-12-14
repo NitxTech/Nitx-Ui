@@ -62,8 +62,12 @@ export interface AssetCardProps {
   renderActions?: (asset: Asset) => React.ReactNode;
 }
 
-/** Grid tile geometry from the design: a near-square photo with 8px corners. */
-const GRID_TILE_CLASS = "aspect-[8/7] w-full rounded-[14px]";
+/**
+ * Grid tile geometry from the design: a near-square photo with 8px corners.
+ * The 12.5rem floor is the folder card's, so the row where folders meet assets
+ * holds one height for both.
+ */
+const GRID_TILE_CLASS = "aspect-[8/7] min-h-[12.5rem] w-full rounded-[14px]";
 
 const RenameIcon = (
   <svg
