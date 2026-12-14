@@ -7,7 +7,6 @@ import {
   ChevronDown,
   SquareArrowOutUpRight,
   SquarePlus,
-  Users2,
 } from "lucide-react";
 import { cn } from "../lib/utils";
 import {
@@ -33,7 +32,6 @@ export const SpaceSelectorContent = () => {
     setActiveSpace,
     isExpanded,
     setModal,
-    setModalProps,
     className,
     triggerClassName,
   } = useSpaceSelector();
@@ -179,22 +177,6 @@ export const SpaceSelectorContent = () => {
                 {t("sidebar.New Space")}
               </DropdownMenuItem>
             </div>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem
-              onClick={() => {
-                setModal("membersAndNumbers");
-                setModalProps({
-                  manageSpaceMembers: {
-                    spaceId: activeSpace?.space_uuid || "",
-                    spaceName: activeSpace?.name || "",
-                  },
-                });
-              }}
-              className="w-full flex justify-start mt-1 px-2 py-4 gap-3 items-center transition ease-in-out rounded-sm hover:bg-zinc-100/60 cursor-pointer"
-            >
-              <Users2 className="w-4 h-4 stroke-[1.5]" />
-              {t("sidebar.Manage Members")}
-            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
