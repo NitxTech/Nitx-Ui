@@ -74,7 +74,7 @@ Checked on each repo's `origin/dev` on 15 December 2026.
 | my-nitx-dash | i18next | None | Add `not-found`, `error`, `global-error` |
 | nitx-pay | i18next | None | Add `not-found`, `error`, `global-error` |
 | nitx-auth | No i18next, no nitxui | None | Install nitxui; add all three, plus `InvalidLinkPage` and `TooManyRequestsPage` where its flows need them |
-| nitx-main-landing | next-intl, no nitxui | `app/[locale]/not-found.tsx` | Install nitxui; replace it; add `error`, `global-error` |
+| nitx-main-landing | next-intl, no nitxui | `app/not-found.tsx`, `app/[locale]/not-found.tsx` | Install nitxui; replace both; add `error`, `global-error` |
 | nitx-screen | No i18next, no nitxui | None | Install nitxui; add `not-found`, `error`, `global-error` |
 | nitx-admin-dash | i18next | `app/not-found.tsx`, `app/error.tsx`, `app/global-error.tsx` | Replace all three |
 | nitx-ads-landing | i18next, no nitxui | None | Install nitxui; add `not-found`, `error`, `global-error` |
