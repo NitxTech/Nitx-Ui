@@ -675,6 +675,59 @@
   "errorState": {
     "title": "Couldn't load data"
   },
+  "errorPages": {
+    "statusAlt": "Error {{status}}",
+    "sessionExpired": {
+      "title": "Your session dozed off.",
+      "description": "You were signed out after a while without activity. Sign in again to pick up where you left off.",
+      "signIn": "Sign in again"
+    },
+    "accessDenied": {
+      "title": "This page is a tight squeeze.",
+      "description": "You don't have permission to view this page. Request access, or switch to an account that has it.",
+      "requestAccess": "Request access",
+      "switchAccount": "Switch account"
+    },
+    "notFound": {
+      "title": "Oops. This page lost its balance.",
+      "description": "The page you're looking for couldn't be found. Let's get you back on track.",
+      "backToHome": "Back to home"
+    },
+    "invalidLink": {
+      "title": "This link didn't hold up.",
+      "description": "The link you followed is invalid or has expired. Ask for a new one to continue.",
+      "requestLink": "Request a new link"
+    },
+    "tooManyRequests": {
+      "title": "Whoa, that's a lot at once.",
+      "description": "You've made too many requests in a short time. Please wait a moment, then try again.",
+      "tryAgainIn": "Try again in {{time}}",
+      "seconds": "{{count}}s",
+      "minutes": "{{count}} min"
+    },
+    "serverError": {
+      "title": "We couldn't hold this one up.",
+      "description": "Something went wrong on our side. Please try again in a moment."
+    },
+    "badGateway": {
+      "title": "Running hard, getting nowhere.",
+      "description": "One of our servers got an invalid response from another. Please try again in a moment."
+    },
+    "serviceUnavailable": {
+      "title": "Back after a quick snack.",
+      "description": "The service is temporarily unavailable. Please try again shortly."
+    },
+    "gatewayTimeout": {
+      "title": "This one's taking its time.",
+      "description": "Our server took too long to respond. Please try again."
+    },
+    "offline": {
+      "title": "Still searching for a signal.",
+      "description": "Check your Wi-Fi or network connection, then retry.",
+      "retry": "Retry",
+      "stillOffline": "You're still offline."
+    }
+  },
   "buttons": {
     "tryAgain": "Try again",
     "try_again": "Try again"

@@ -12,6 +12,8 @@ export default defineConfig({
   // Every component in this bundle is a client component; tsup strips
   // module-level directives when bundling, so re-assert it on the output.
   banner: { js: '"use client";' },
+  // Inlined so apps need no asset setup and the offline page needs no request.
+  loader: { ".webp": "dataurl" },
   noExternal: ["uuid"],
   external: [
     /^react/, // react, react-dom, react/jsx-runtime

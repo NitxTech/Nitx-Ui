@@ -58,10 +58,13 @@ const resolveTranslation = (
   return key;
 };
 
-export const useNitxUiTranslation = () => {
+/** Follows the app's i18next language, or `languageOverride` for apps without i18next. */
+export const useNitxUiTranslation = (languageOverride?: string) => {
   const translation = useTranslation();
   const language = getSupportedLanguage(
-    translation.i18n?.resolvedLanguage ?? translation.i18n?.language,
+    languageOverride ??
+      translation.i18n?.resolvedLanguage ??
+      translation.i18n?.language,
   );
 
   const t = useMemo(
@@ -72,6 +75,7 @@ export const useNitxUiTranslation = () => {
 
   return {
     t,
+    language,
     i18n: translation.i18n,
   };
 };
