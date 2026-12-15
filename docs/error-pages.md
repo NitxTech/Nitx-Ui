@@ -57,8 +57,14 @@ The pages only draw the screen. They don't set the HTTP status; the route that
 renders them does. When the server in front of an app answers with 502, 503 or
 504, the app never runs, so those responses need static HTML on that server.
 
-Illustrations are inlined in the package as WebP, between 45 and 92 KB each.
-Import only the pages you need, so the bundler can drop the rest.
+Illustrations are WebP files in the package, between 42 and 69 KB each. Next.js
+serves them as static files, with no setup in the app, and the browser downloads
+one only when its page is shown. The offline illustration is embedded in the
+JavaScript instead, about 45 KB, so it shows without a connection.
+
+Use nitxui 2.5.6 or later. Version 2.5.5 embeds all ten illustrations, which adds
+about 528 KB of compressed JavaScript to apps that import the whole package, for
+example with `import("nitxui")`.
 
 ## Where each app plugs them in
 
