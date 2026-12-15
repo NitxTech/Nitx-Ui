@@ -1701,7 +1701,7 @@ declare const BadGatewayPage: React__default.FC<RetryPageProps>;
 declare const ServiceUnavailablePage: React__default.FC<RetryPageProps>;
 /** 504: a server took too long to answer. */
 declare const GatewayTimeoutPage: React__default.FC<RetryPageProps>;
-/** The browser has no connection. Its illustration is inlined, so it shows offline. */
+/** The browser has no connection. Its illustration is embedded, so it shows offline. */
 declare const OfflinePage: React__default.FC<RetryPageProps>;
 
 interface SearchShortcut {

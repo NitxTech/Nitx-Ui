@@ -2,16 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useNitxUiTranslation } from "../../i18n/nitxuilib";
 import { ErrorPage } from "./error-page";
 import { useRetryCountdown } from "./use-retry-countdown";
-import accessDeniedImage from "./illustrations/access-denied.webp";
-import badGatewayImage from "./illustrations/bad-gateway.webp";
-import gatewayTimeoutImage from "./illustrations/gateway-timeout.webp";
-import invalidLinkImage from "./illustrations/invalid-link.webp";
-import notFoundImage from "./illustrations/not-found.webp";
 import offlineImage from "./illustrations/offline.webp";
-import serverErrorImage from "./illustrations/server-error.webp";
-import serviceUnavailableImage from "./illustrations/service-unavailable.webp";
-import sessionExpiredImage from "./illustrations/session-expired.webp";
-import tooManyRequestsImage from "./illustrations/too-many-requests.webp";
 import type {
   AccessDeniedPageProps,
   ErrorPageProps,
@@ -22,8 +13,10 @@ import type {
   TooManyRequestsPageProps,
 } from "./types";
 
-// Each page is its own export and the only user of its illustration, so an
-// app's bundler drops the illustrations of the pages it doesn't import.
+// Illustrations are separate files, so the browser downloads one only when its
+// page is shown. Keep each `new URL("...", import.meta.url)` written out in
+// full: bundlers find the file by that exact pattern. The offline illustration
+// is imported instead, which embeds it, because it must show without a connection.
 
 const reloadPage = () => window.location.reload();
 
@@ -39,7 +32,7 @@ export const SessionExpiredPage: React.FC<SessionExpiredPageProps> = ({
   return (
     <ErrorPage
       status={401}
-      illustration={sessionExpiredImage}
+      illustration={new URL("./illustrations/session-expired.webp", import.meta.url).href}
       title={title ?? t("errorPages.sessionExpired.title")}
       description={description ?? t("errorPages.sessionExpired.description")}
       primaryAction={{ ...signIn, label: signIn.label ?? t("errorPages.sessionExpired.signIn") }}
@@ -62,7 +55,7 @@ export const AccessDeniedPage: React.FC<AccessDeniedPageProps> = ({
   return (
     <ErrorPage
       status={403}
-      illustration={accessDeniedImage}
+      illustration={new URL("./illustrations/access-denied.webp", import.meta.url).href}
       title={title ?? t("errorPages.accessDenied.title")}
       description={description ?? t("errorPages.accessDenied.description")}
       primaryAction={
@@ -95,7 +88,7 @@ export const NotFoundPage: React.FC<NotFoundPageProps> = ({
   return (
     <ErrorPage
       status={404}
-      illustration={notFoundImage}
+      illustration={new URL("./illustrations/not-found.webp", import.meta.url).href}
       title={title ?? t("errorPages.notFound.title")}
       description={description ?? t("errorPages.notFound.description")}
       primaryAction={{ href: homeHref, label: t("errorPages.notFound.backToHome") }}
@@ -116,7 +109,7 @@ export const InvalidLinkPage: React.FC<InvalidLinkPageProps> = ({
   const { t } = useNitxUiTranslation(language);
   return (
     <ErrorPage
-      illustration={invalidLinkImage}
+      illustration={new URL("./illustrations/invalid-link.webp", import.meta.url).href}
       title={title ?? t("errorPages.invalidLink.title")}
       description={description ?? t("errorPages.invalidLink.description")}
       primaryAction={{
@@ -148,7 +141,7 @@ export const TooManyRequestsPage: React.FC<TooManyRequestsPageProps> = ({
   return (
     <ErrorPage
       status={429}
-      illustration={tooManyRequestsImage}
+      illustration={new URL("./illustrations/too-many-requests.webp", import.meta.url).href}
       title={title ?? t("errorPages.tooManyRequests.title")}
       description={description ?? t("errorPages.tooManyRequests.description")}
       primaryAction={{
@@ -193,12 +186,22 @@ const RetryErrorPage = ({
 
 /** 500, and any unexpected error an error boundary catches. */
 export const ServerErrorPage: React.FC<RetryPageProps> = (props) => (
-  <RetryErrorPage {...props} name="serverError" status={500} illustration={serverErrorImage} />
+  <RetryErrorPage
+    {...props}
+    name="serverError"
+    status={500}
+    illustration={new URL("./illustrations/server-error.webp", import.meta.url).href}
+  />
 );
 
 /** 502: a server got an invalid response from another one. */
 export const BadGatewayPage: React.FC<RetryPageProps> = (props) => (
-  <RetryErrorPage {...props} name="badGateway" status={502} illustration={badGatewayImage} />
+  <RetryErrorPage
+    {...props}
+    name="badGateway"
+    status={502}
+    illustration={new URL("./illustrations/bad-gateway.webp", import.meta.url).href}
+  />
 );
 
 /** 503: the service is down for a short while. */
@@ -207,16 +210,21 @@ export const ServiceUnavailablePage: React.FC<RetryPageProps> = (props) => (
     {...props}
     name="serviceUnavailable"
     status={503}
-    illustration={serviceUnavailableImage}
+    illustration={new URL("./illustrations/service-unavailable.webp", import.meta.url).href}
   />
 );
 
 /** 504: a server took too long to answer. */
 export const GatewayTimeoutPage: React.FC<RetryPageProps> = (props) => (
-  <RetryErrorPage {...props} name="gatewayTimeout" status={504} illustration={gatewayTimeoutImage} />
+  <RetryErrorPage
+    {...props}
+    name="gatewayTimeout"
+    status={504}
+    illustration={new URL("./illustrations/gateway-timeout.webp", import.meta.url).href}
+  />
 );
 
-/** The browser has no connection. Its illustration is inlined, so it shows offline. */
+/** The browser has no connection. Its illustration is embedded, so it shows offline. */
 export const OfflinePage: React.FC<RetryPageProps> = ({
   onRetry = reloadPage,
   title,
