@@ -1,3 +1,4 @@
+import * as react_jsx_runtime from 'react/jsx-runtime';
 import * as React$1 from 'react';
 import React__default, { ReactNode, Dispatch, SetStateAction, ComponentType, MouseEvent } from 'react';
 import Uppy from '@uppy/core';
@@ -22,7 +23,7 @@ interface ProductSwitcherProps {
     profileImage?: string;
     profileName?: string;
 }
-declare const ProductSwitcher: ({ auth_user, profileImage, profileName, }: ProductSwitcherProps) => React$1.JSX.Element | null;
+declare const ProductSwitcher: ({ auth_user, profileImage, profileName, }: ProductSwitcherProps) => react_jsx_runtime.JSX.Element | null;
 
 type MemberRole = "owner" | "manager" | "editor" | "viewer";
 interface Member {
@@ -274,7 +275,7 @@ declare function callUpdateBasicInfo(payload: UpdateBasicInfoPayload, options?: 
     apiUrl?: string;
     onUpdateUser?: (payload: UpdateBasicInfoPayload) => Promise<unknown>;
 }): Promise<any>;
-declare function AccountPreferencesModal({ open, onOpenChange, authUser, user, plan, showPlan, platform, language: controlledLanguage, onLanguageChange, theme: controlledTheme, onThemeChange, onManageAccount, myNitxUrl, apiUrl, apiClient, onUpdateUser, showDeleteAccount, requiresDeleteVerificationCode, onRequestDeleteAccountCode, onDeleteAccount, showMcp, mcpUrl, mcpServerName, mcpDocsUrl, mcpStarterPrompt, connectedMcpApps, onDisconnectMcpApp, onMcpStartCreating, sectionStatus, spaceSettings, }: AccountPreferencesModalProps): React__default.JSX.Element;
+declare function AccountPreferencesModal({ open, onOpenChange, authUser, user, plan, showPlan, platform, language: controlledLanguage, onLanguageChange, theme: controlledTheme, onThemeChange, onManageAccount, myNitxUrl, apiUrl, apiClient, onUpdateUser, showDeleteAccount, requiresDeleteVerificationCode, onRequestDeleteAccountCode, onDeleteAccount, showMcp, mcpUrl, mcpServerName, mcpDocsUrl, mcpStarterPrompt, connectedMcpApps, onDisconnectMcpApp, onMcpStartCreating, sectionStatus, spaceSettings, }: AccountPreferencesModalProps): react_jsx_runtime.JSX.Element;
 
 interface UserAccountProps {
     accounts: {
@@ -343,7 +344,7 @@ interface UserAccountProps {
 declare const assertAuthCallbackUrl: (value: unknown) => string;
 /** Builds the "Add another account" href understood by nitx-auth. */
 declare const buildAddAccountHref: (authCallbackUrl: string, authUrl?: string | undefined) => string;
-declare const UserAccount: ({ accounts, avatarBaseUrl, isExpanded, auth_user, authCallbackUrl, showPlan, platform, onOpenSettings, onSettingsClick, settingsHref, preferencesOpen, onPreferencesOpenChange, accountPreferencesProps, apiClient, apiUrl, onUpdateUser, onDeleteAccount, onRequestDeleteAccountCode, showDeleteAccount, }: UserAccountProps) => React$1.JSX.Element | null;
+declare const UserAccount: ({ accounts, avatarBaseUrl, isExpanded, auth_user, authCallbackUrl, showPlan, platform, onOpenSettings, onSettingsClick, settingsHref, preferencesOpen, onPreferencesOpenChange, accountPreferencesProps, apiClient, apiUrl, onUpdateUser, onDeleteAccount, onRequestDeleteAccountCode, showDeleteAccount, }: UserAccountProps) => react_jsx_runtime.JSX.Element | null;
 
 /**
  * The API stores a user's picture as `img_path`, which is sometimes an
@@ -378,7 +379,7 @@ interface SpaceBrowserProps {
     error?: string | null;
     onFail?: () => void;
 }
-declare const SpaceBrowser: (props: SpaceBrowserProps) => React__default.JSX.Element;
+declare const SpaceBrowser: (props: SpaceBrowserProps) => react_jsx_runtime.JSX.Element;
 
 interface MembersManagerProps {
     /** The space to invite members into */
@@ -406,7 +407,7 @@ interface MembersManagerProps {
  * It does NOT depend on the SpaceSelectorContext and can be embedded
  * anywhere — inside a modal, a sidebar panel, a settings page, etc.
  */
-declare const MembersManager: ({ spaceId, api: apiProp, initialEmail, initialRole, existingMemberEmails, onSuccess, onCancel, }: MembersManagerProps) => React__default.JSX.Element | null;
+declare const MembersManager: ({ spaceId, api: apiProp, initialEmail, initialRole, existingMemberEmails, onSuccess, onCancel, }: MembersManagerProps) => react_jsx_runtime.JSX.Element | null;
 
 interface SpaceSelectorProps {
     spaces: ProxySpace[];
@@ -433,7 +434,7 @@ interface SpaceSelectorProps {
     MembersManager?: MembersManagerProps;
     enableImageUpload?: boolean;
 }
-declare const SpaceSelector: (props: SpaceSelectorProps) => React$1.JSX.Element;
+declare const SpaceSelector: (props: SpaceSelectorProps) => react_jsx_runtime.JSX.Element;
 
 interface SpaceSelectorContextType {
     activeSpace: ProxySpace | undefined;
@@ -478,7 +479,7 @@ interface SpaceSelectorProviderProps {
     error?: string | null;
     onFail?: () => void;
 }
-declare const SpaceSelectorProvider: ({ children, activeSpace, spaces, onSpaceSelect, onRefreshSpaces, authUser, currentUserId, api, isExpanded, className, triggerClassName, enableImageUpload, isLoading, error, onFail, }: SpaceSelectorProviderProps) => React__default.JSX.Element;
+declare const SpaceSelectorProvider: ({ children, activeSpace, spaces, onSpaceSelect, onRefreshSpaces, authUser, currentUserId, api, isExpanded, className, triggerClassName, enableImageUpload, isLoading, error, onFail, }: SpaceSelectorProviderProps) => react_jsx_runtime.JSX.Element;
 
 declare const createSpaceSelectorApi: (client: any) => SpaceSelectorApi;
 
@@ -535,7 +536,7 @@ interface SpaceAvatarProps {
     fallbackType?: "initials" | "icon" | "cardBuilding";
 }
 
-declare const SpaceAvatar: ({ space, name, spaceName, imageUrl, className, imageClassName, fallbackClassName, size, fallbackType, }: SpaceAvatarProps) => React__default.JSX.Element;
+declare const SpaceAvatar: ({ space, name, spaceName, imageUrl, className, imageClassName, fallbackClassName, size, fallbackType, }: SpaceAvatarProps) => react_jsx_runtime.JSX.Element;
 
 interface SpaceAvatarUploadProps {
     currentImageUrl?: string | null;
@@ -546,7 +547,7 @@ interface SpaceAvatarUploadProps {
     size?: "md" | "lg" | "xl";
     showRemoveButton?: boolean;
 }
-declare const SpaceAvatarUpload: ({ currentImageUrl, spaceName, onImageChange, disabled, className, size, showRemoveButton, }: SpaceAvatarUploadProps) => React__default.JSX.Element;
+declare const SpaceAvatarUpload: ({ currentImageUrl, spaceName, onImageChange, disabled, className, size, showRemoveButton, }: SpaceAvatarUploadProps) => react_jsx_runtime.JSX.Element;
 
 interface MembersAndNumbersProps {
     spaceId: string;
@@ -581,7 +582,7 @@ interface MembersAndNumbersProps {
      */
     layout?: "tabs" | "embedded";
 }
-declare const MembersAndNumbers: ({ spaceId, spaceName, spaceImage, enableImageUpload, api, isOpen, onRefreshSpaces, onSpaceNameChange, onSpaceImageChange, currentUserRole, ownerId, layout, }: MembersAndNumbersProps) => React$1.JSX.Element | null;
+declare const MembersAndNumbers: ({ spaceId, spaceName, spaceImage, enableImageUpload, api, isOpen, onRefreshSpaces, onSpaceNameChange, onSpaceImageChange, currentUserRole, ownerId, layout, }: MembersAndNumbersProps) => react_jsx_runtime.JSX.Element | null;
 
 /** The member role a value names ("Owner", " owner "...), or undefined when it isn't one. */
 declare function toMemberRole(value: unknown): MemberRole | undefined;
@@ -624,7 +625,7 @@ interface ErrorStateProps {
     /** Label for the retry button — defaults to "Try again" */
     retryLabel?: string;
 }
-declare const ErrorState: ({ message, title, onRetry, retryLabel, }: ErrorStateProps) => React__default.JSX.Element;
+declare const ErrorState: ({ message, title, onRetry, retryLabel, }: ErrorStateProps) => react_jsx_runtime.JSX.Element;
 
 type TabId = "Assets" | "Links" | "Apps" | "Sequences" | "Layout" | "Channels" | "Canvas";
 interface Folder$1 {
@@ -762,9 +763,9 @@ interface UploadModalProps {
     onUploadComplete?: () => void;
 }
 
-declare const AddContentModal: ({ open, onClose, onSelect, api, spaceUuid, allowedTabs, onUploadClick, singleSelect, emptyAction, }: AddContentModalProps) => React__default.JSX.Element;
+declare const AddContentModal: ({ open, onClose, onSelect, api, spaceUuid, allowedTabs, onUploadClick, singleSelect, emptyAction, }: AddContentModalProps) => react_jsx_runtime.JSX.Element;
 
-declare const UploadModal: ({ open, onClose, uploadEndpoint, accessToken, spaceUuid, currentFolderUuid, companionUrl, onUploadComplete, }: UploadModalProps) => React$1.JSX.Element;
+declare const UploadModal: ({ open, onClose, uploadEndpoint, accessToken, spaceUuid, currentFolderUuid, companionUrl, onUploadComplete, }: UploadModalProps) => react_jsx_runtime.JSX.Element;
 
 declare const createContentBrowserApi: (client: any) => ContentBrowserApi;
 
@@ -1015,7 +1016,7 @@ interface AssetsConfig {
     documentPreview?: AssetsDocumentPreviewConfig;
     rtl: boolean;
 }
-declare function AssetsProvider({ client, api, spaceUuid, features, upload, navigation, images, documentPreview, rtl, children, }: AssetsProviderProps): React$1.JSX.Element;
+declare function AssetsProvider({ client, api, spaceUuid, features, upload, navigation, images, documentPreview, rtl, children, }: AssetsProviderProps): react_jsx_runtime.JSX.Element;
 declare function useAssetsConfig(): AssetsConfig;
 declare function useOptionalAssetsConfig(): AssetsConfig | null;
 
@@ -1187,13 +1188,13 @@ interface AssetsBrowserProps {
     /** Extra folder dropdown menu items (e.g. signage's "create sequence"). */
     renderFolderMenuItems?: (folder: Folder) => React__default.ReactNode;
 }
-declare const AssetsBrowser: ({ className, onTitleChange, emptyStateImages, renderAssetActions, renderFolderMenuItems, }: AssetsBrowserProps) => React__default.JSX.Element;
+declare const AssetsBrowser: ({ className, onTitleChange, emptyStateImages, renderAssetActions, renderFolderMenuItems, }: AssetsBrowserProps) => react_jsx_runtime.JSX.Element;
 
 interface AssetsTabbarProps {
     className?: string;
     sticky?: boolean;
 }
-declare const AssetsTabbar: ({ className, sticky }: AssetsTabbarProps) => React__default.JSX.Element;
+declare const AssetsTabbar: ({ className, sticky }: AssetsTabbarProps) => react_jsx_runtime.JSX.Element;
 
 interface AssetsPathProps {
     className?: string;
@@ -1221,7 +1222,7 @@ interface AssetsUploadModalProps {
  * Uppy keeps doing the transport (tus, resumable, Google Drive and Dropbox
  * through Companion); every control on screen is drawn here.
  */
-declare function AssetsUploadModal({ open, onClose, folderUuid, onUploadComplete, }: AssetsUploadModalProps): React__default.JSX.Element | null;
+declare function AssetsUploadModal({ open, onClose, folderUuid, onUploadComplete, }: AssetsUploadModalProps): react_jsx_runtime.JSX.Element | null;
 
 interface LinkEditorTitleInfo {
     title: string;
@@ -1247,7 +1248,7 @@ type LinkEditorProps = ({
  * and provide navigation via the AssetsProvider's `navigation` config —
  * saving or cancelling calls `navigation.fromLinksBack()` in create mode.
  */
-declare const LinkEditor: (props: LinkEditorProps) => React__default.JSX.Element;
+declare const LinkEditor: (props: LinkEditorProps) => react_jsx_runtime.JSX.Element;
 
 interface SidebarNavItem$1 {
     id: string;
@@ -1314,7 +1315,7 @@ interface SidebarShellProps {
  * The same `gap-3` separates header, body sections and footer so the rhythm
  * is identical at every root font-size.
  */
-declare function SidebarShell({ collapsed, dir, header, children, footer, className, }: SidebarShellProps): React$1.JSX.Element;
+declare function SidebarShell({ collapsed, dir, header, children, footer, className, }: SidebarShellProps): react_jsx_runtime.JSX.Element;
 interface SidebarToggleProps {
     collapsed: boolean;
     onToggle: () => void;
@@ -1324,7 +1325,7 @@ interface SidebarToggleProps {
     className?: string;
 }
 /** Panel-toggle button for the expanded header (inline icon, no icon-library dependency). */
-declare function SidebarToggle({ collapsed, onToggle, label, dir, className, }: SidebarToggleProps): React$1.JSX.Element;
+declare function SidebarToggle({ collapsed, onToggle, label, dir, className, }: SidebarToggleProps): react_jsx_runtime.JSX.Element;
 interface SidebarBrandToggleProps {
     /** The brand mark shown at rest (collapsed rail). */
     mark: ReactNode;
@@ -1338,7 +1339,7 @@ interface SidebarBrandToggleProps {
  * button — the mark shows at rest and cross-fades into the panel icon on
  * hover/focus; clicking expands the sidebar.
  */
-declare function SidebarBrandToggle({ mark, onToggle, label, dir, className, }: SidebarBrandToggleProps): React$1.JSX.Element;
+declare function SidebarBrandToggle({ mark, onToggle, label, dir, className, }: SidebarBrandToggleProps): react_jsx_runtime.JSX.Element;
 
 interface SidebarNavProps {
     groups: SidebarNavGroup[];
@@ -1347,7 +1348,7 @@ interface SidebarNavProps {
     LinkComponent?: SidebarLinkComponent;
     className?: string;
 }
-declare function SidebarNav({ groups, collapsed, dir, LinkComponent, className, }: SidebarNavProps): React$1.JSX.Element;
+declare function SidebarNav({ groups, collapsed, dir, LinkComponent, className, }: SidebarNavProps): react_jsx_runtime.JSX.Element;
 
 interface SidebarNavItemProps {
     item: SidebarNavItem$1;
@@ -1358,7 +1359,7 @@ interface SidebarNavItemProps {
 /** Hover surface shared by rows and their collapsed tooltips. */
 declare const RAIL_HOVER = "bg-neutral-100 dark:bg-zinc-800";
 /** One nav row. A single class list serves both the expanded and collapsed rail. */
-declare function SidebarNavItem({ item, collapsed, dir, LinkComponent, }: SidebarNavItemProps): React$1.JSX.Element;
+declare function SidebarNavItem({ item, collapsed, dir, LinkComponent, }: SidebarNavItemProps): react_jsx_runtime.JSX.Element;
 
 interface SidebarCreditsCardProps {
     collapsed: boolean;
@@ -1375,7 +1376,7 @@ interface SidebarCreditsCardProps {
     dir?: SidebarDirection;
     className?: string;
 }
-declare function SidebarCreditsCard({ collapsed, label, hoverLabel, value, percent, icon, onClick, dir, className, }: SidebarCreditsCardProps): React$1.JSX.Element;
+declare function SidebarCreditsCard({ collapsed, label, hoverLabel, value, percent, icon, onClick, dir, className, }: SidebarCreditsCardProps): react_jsx_runtime.JSX.Element;
 
 type AdBlockerStorageType = "session" | "local" | "memory";
 type AdBlockerDetectionReason = "network_probe_blocked" | "dom_probe_hidden" | "script_blocked"
@@ -1609,6 +1610,100 @@ declare const NitxLogoWatermark: React__default.FC<NitxLogoWatermarkProps>;
 
 declare const AdBlockerNotice: React__default.FC<AdBlockerNoticeProps>;
 
+/** A button on an error page. Give it an `href` to render a link instead. */
+interface ErrorPageAction {
+    /** Overrides the default label. */
+    label?: string;
+    href?: string;
+    onClick?: () => void;
+    disabled?: boolean;
+}
+/** Props every error page accepts. */
+interface ErrorPageBaseProps {
+    /** Overrides the default headline. */
+    title?: string;
+    /** Overrides the default supporting text. */
+    description?: string;
+    /** "en" or "ar". Follows i18next by default; set it in apps that don't use i18next. */
+    language?: string;
+    className?: string;
+}
+interface ErrorPageProps extends ErrorPageBaseProps {
+    title: string;
+    description: string;
+    /** Image URL, or the object Next.js returns for an imported image. */
+    illustration: string | {
+        src: string;
+    };
+    /** HTTP status drawn in the illustration, read out by screen readers. */
+    status?: number;
+    primaryAction?: ErrorPageAction & {
+        label: string;
+    };
+    secondaryAction?: ErrorPageAction & {
+        label: string;
+    };
+    /** Short message announced below the buttons, such as a failed retry. */
+    notice?: React__default.ReactNode;
+}
+interface NotFoundPageProps extends ErrorPageBaseProps {
+    /** Where "Back to home" goes. Defaults to "/". */
+    homeHref?: string;
+}
+interface SessionExpiredPageProps extends ErrorPageBaseProps {
+    /** Signs the user in again. */
+    signIn: ErrorPageAction;
+}
+interface AccessDeniedPageProps extends ErrorPageBaseProps {
+    /**
+     * The default description mentions both actions. Pass your own
+     * `description` when you leave one out.
+     */
+    requestAccess?: ErrorPageAction;
+    switchAccount?: ErrorPageAction;
+}
+interface InvalidLinkPageProps extends ErrorPageBaseProps {
+    /** Asks for a new link. */
+    requestLink: ErrorPageAction;
+}
+/** Pages whose only action is trying again. */
+interface RetryPageProps extends ErrorPageBaseProps {
+    /** Runs on "Try again", e.g. `reset` in error.tsx. Reloads the page by default. */
+    onRetry?: () => void;
+}
+interface TooManyRequestsPageProps extends RetryPageProps {
+    /** Seconds from the `Retry-After` header. The button counts down, then unlocks. */
+    retryAfter?: number;
+}
+
+/**
+ * Full-screen error layout: logo, illustration, headline, supporting text and
+ * up to two actions. Apps normally use a ready-made page such as NotFoundPage;
+ * use this one directly for an error the library has no page for.
+ */
+declare const ErrorPage: React__default.FC<ErrorPageProps>;
+
+/** 401: the session ended and the user has to sign in again. */
+declare const SessionExpiredPage: React__default.FC<SessionExpiredPageProps>;
+/** 403: the user is signed in but may not see this page. */
+declare const AccessDeniedPage: React__default.FC<AccessDeniedPageProps>;
+/** 404: the page doesn't exist. */
+declare const NotFoundPage: React__default.FC<NotFoundPageProps>;
+/** An invitation, reset or share link that is invalid or has expired. */
+declare const InvalidLinkPage: React__default.FC<InvalidLinkPageProps>;
+/** 429: too many requests. Counts down `retryAfter` before allowing a retry. */
+declare const TooManyRequestsPage: React__default.FC<TooManyRequestsPageProps>;
+/** 500, and any unexpected error an error boundary catches. */
+declare const ServerErrorPage: React__default.FC<RetryPageProps>;
+/** 502: a server got an invalid response from another one. */
+declare const BadGatewayPage: React__default.FC<RetryPageProps>;
+/** 503: the service is down for a short while. */
+declare const ServiceUnavailablePage: React__default.FC<RetryPageProps>;
+/** 504: a server took too long to answer. */
+declare const GatewayTimeoutPage: React__default.FC<RetryPageProps>;
+/** The browser has no connection. Its illustration is inlined, so it shows offline. */
+declare const OfflinePage: React__default.FC<RetryPageProps>;
+
 interface SearchShortcut {
     /** Keys as printed on the keyboard, one per <kbd>. */
     keys: readonly string[];
@@ -1726,16 +1821,16 @@ interface GlobalSearchProviderProps {
  * The package owns all of that. What a product can find, and where each
  * result opens, comes in through `sources`.
  */
-declare function GlobalSearchProvider({ sources, rtl, children, }: GlobalSearchProviderProps): React$1.JSX.Element;
+declare function GlobalSearchProvider({ sources, rtl, children, }: GlobalSearchProviderProps): react_jsx_runtime.JSX.Element;
 
 /** Opens search. The full field, for an expanded sidebar. */
 declare function SearchTrigger({ className }: {
     className?: string;
-}): React$1.JSX.Element;
+}): react_jsx_runtime.JSX.Element;
 /** Compact trigger for a collapsed rail or a narrow screen, where there is no shortcut to show. */
 declare function SearchIconTrigger({ className }: {
     className?: string;
-}): React$1.JSX.Element;
+}): react_jsx_runtime.JSX.Element;
 
 interface SearchResultRowProps {
     id: string;
@@ -1752,7 +1847,7 @@ interface SearchResultRowProps {
  * row looking selected. Mouse down is prevented so the field keeps focus and
  * goes on driving the list.
  */
-declare function SearchResultRow({ id, active, onActivate, onChoose, children, }: SearchResultRowProps): React$1.JSX.Element;
+declare function SearchResultRow({ id, active, onActivate, onChoose, children, }: SearchResultRowProps): react_jsx_runtime.JSX.Element;
 /**
  * The usual row body: a title with an optional second line, both clipped.
  * A source can ignore this and render whatever it likes.
@@ -1760,12 +1855,12 @@ declare function SearchResultRow({ id, active, onActivate, onChoose, children, }
 declare function SearchResultText({ title, detail, }: {
     title: string;
     detail?: string;
-}): React$1.JSX.Element;
+}): react_jsx_runtime.JSX.Element;
 /** A 44px leading tile, for a source's icon or thumbnail. */
 declare function SearchResultIcon({ className, children, }: {
     className?: string;
     children: React$1.ReactNode;
-}): React$1.JSX.Element;
+}): react_jsx_runtime.JSX.Element;
 
 /**
  * Runs the host's sources against a query and returns grouped, ranked rows.
@@ -1808,7 +1903,7 @@ interface ButtonProps extends React$1.ButtonHTMLAttributes<HTMLButtonElement>, V
 }
 declare const Button: React$1.ForwardRefExoticComponent<ButtonProps & React$1.RefAttributes<HTMLButtonElement>>;
 
-declare function Skeleton({ className, ...props }: React__default.HTMLAttributes<HTMLDivElement>): React__default.JSX.Element;
+declare function Skeleton({ className, ...props }: React__default.HTMLAttributes<HTMLDivElement>): react_jsx_runtime.JSX.Element;
 
 declare const Card: React$1.ForwardRefExoticComponent<React$1.HTMLAttributes<HTMLDivElement> & React$1.RefAttributes<HTMLDivElement>>;
 declare const CardHeader: React$1.ForwardRefExoticComponent<React$1.HTMLAttributes<HTMLDivElement> & React$1.RefAttributes<HTMLDivElement>>;
@@ -1837,18 +1932,18 @@ declare const DialogContent: React$1.ForwardRefExoticComponent<Omit<DialogPrimit
     hideClose?: boolean;
 } & React$1.RefAttributes<HTMLDivElement>>;
 declare const DialogHeader: {
-    ({ className, ...props }: React$1.HTMLAttributes<HTMLDivElement>): React$1.JSX.Element;
+    ({ className, ...props }: React$1.HTMLAttributes<HTMLDivElement>): react_jsx_runtime.JSX.Element;
     displayName: string;
 };
 declare const DialogFooter: {
-    ({ className, ...props }: React$1.HTMLAttributes<HTMLDivElement>): React$1.JSX.Element;
+    ({ className, ...props }: React$1.HTMLAttributes<HTMLDivElement>): react_jsx_runtime.JSX.Element;
     displayName: string;
 };
 declare const DialogTitle: React$1.ForwardRefExoticComponent<Omit<DialogPrimitive.DialogTitleProps & React$1.RefAttributes<HTMLHeadingElement>, "ref"> & React$1.RefAttributes<HTMLHeadingElement>>;
 declare const DialogDescription: React$1.ForwardRefExoticComponent<Omit<DialogPrimitive.DialogDescriptionProps & React$1.RefAttributes<HTMLParagraphElement>, "ref"> & React$1.RefAttributes<HTMLParagraphElement>>;
 
 declare const Drawer: {
-    ({ shouldScaleBackground, ...props }: React$1.ComponentProps<typeof Drawer$1.Root>): React$1.JSX.Element;
+    ({ shouldScaleBackground, ...props }: React$1.ComponentProps<typeof Drawer$1.Root>): react_jsx_runtime.JSX.Element;
     displayName: string;
 };
 declare const DrawerTrigger: React$1.ForwardRefExoticComponent<DialogPrimitive.DialogTriggerProps & React$1.RefAttributes<HTMLButtonElement>>;
@@ -1859,11 +1954,11 @@ declare const DrawerContent: React$1.ForwardRefExoticComponent<Omit<Omit<DialogP
     overlayClassName?: string;
 } & React$1.RefAttributes<HTMLDivElement>>;
 declare const DrawerHeader: {
-    ({ className, ...props }: React$1.HTMLAttributes<HTMLDivElement>): React$1.JSX.Element;
+    ({ className, ...props }: React$1.HTMLAttributes<HTMLDivElement>): react_jsx_runtime.JSX.Element;
     displayName: string;
 };
 declare const DrawerFooter: {
-    ({ className, ...props }: React$1.HTMLAttributes<HTMLDivElement>): React$1.JSX.Element;
+    ({ className, ...props }: React$1.HTMLAttributes<HTMLDivElement>): react_jsx_runtime.JSX.Element;
     displayName: string;
 };
 declare const DrawerTitle: React$1.ForwardRefExoticComponent<Omit<DialogPrimitive.DialogTitleProps & React$1.RefAttributes<HTMLHeadingElement>, "ref"> & React$1.RefAttributes<HTMLHeadingElement>>;
@@ -1890,7 +1985,7 @@ declare const DropdownMenuLabel: React$1.ForwardRefExoticComponent<Omit<Dropdown
 } & React$1.RefAttributes<HTMLDivElement>>;
 declare const DropdownMenuSeparator: React$1.ForwardRefExoticComponent<Omit<DropdownMenuPrimitive.DropdownMenuSeparatorProps & React$1.RefAttributes<HTMLDivElement>, "ref"> & React$1.RefAttributes<HTMLDivElement>>;
 declare const DropdownMenuShortcut: {
-    ({ className, ...props }: React$1.HTMLAttributes<HTMLSpanElement>): React$1.JSX.Element;
+    ({ className, ...props }: React$1.HTMLAttributes<HTMLSpanElement>): react_jsx_runtime.JSX.Element;
     displayName: string;
 };
 
@@ -1976,7 +2071,7 @@ interface TabBarProps {
  * It does not navigate. A tab that changes the route calls `router.push` from
  * the host's `onTabChange`, which keeps the library free of a router.
  */
-declare function TabBar({ items, tabs, activeTab: controlledActiveTab, defaultActiveTab, onTabChange, variant, tone, size, sticky, fullWidth, action, rightElement, ariaLabel, className, }: TabBarProps): React$1.JSX.Element;
+declare function TabBar({ items, tabs, activeTab: controlledActiveTab, defaultActiveTab, onTabChange, variant, tone, size, sticky, fullWidth, action, rightElement, ariaLabel, className, }: TabBarProps): react_jsx_runtime.JSX.Element;
 /** Name the dashboards' local copies used. Keeps a migration a one-line diff. */
 declare const CustomTabbar: typeof TabBar;
 type TabItem = TabBarItem;
@@ -2058,7 +2153,7 @@ interface DrawerDialogProps {
     hideClose?: boolean;
     dir?: "ltr" | "rtl";
 }
-declare function DrawerDialog({ title, accessibleTitle, description, children, className, bodyClassName, headerClassName, overlayClassName, drawerClassName, size, back, backLabel, onClose, onOpenChange, open, hideClose, dir, }: DrawerDialogProps): React$1.JSX.Element | null;
+declare function DrawerDialog({ title, accessibleTitle, description, children, className, bodyClassName, headerClassName, overlayClassName, drawerClassName, size, back, backLabel, onClose, onOpenChange, open, hideClose, dir, }: DrawerDialogProps): react_jsx_runtime.JSX.Element | null;
 
 declare function cn(...inputs: ClassValue[]): string;
 declare function cx(...args: ClassValue[]): string;
@@ -2066,4 +2161,4 @@ declare function cx(...args: ClassValue[]): string;
 declare const setSharedApiClient: (client: any) => void;
 declare const getSharedApiClient: () => any;
 
-export { ALLOWED_ASSET_UPLOAD_FILE_TYPES, AccountPreferencesModal, type AccountPreferencesModalProps, AdBlockerBadgeIcon, type AdBlockerDetectionReason, type AdBlockerDetectionResult, type AdBlockerDetectorOptions, AdBlockerInstructions, type AdBlockerInstructionsProps, AdBlockerNotice, type AdBlockerNoticeProps, AdBlockerPage, type AdBlockerPageProps, type AdBlockerProbeOutcome, type AdBlockerState, type AdBlockerStorageType, AddContentModal, type AddContentModalProps, type App, type AppInstance, type Asset, type AssetApp, type AssetCanvas, type AssetDocument, type AssetImage, type AssetImagesMap, type AssetLink, type AssetType, type AssetVideo, type AssetsApi, AssetsBrowser, type AssetsBrowserProps, type AssetsConfig, type AssetsDocumentPreviewConfig, type AssetsFeatureFlags, type AssetsNavigation, AssetsPath, AssetsProvider, type AssetsProviderProps, type AssetsSortBy, type AssetsTab, AssetsTabbar, type AssetsUploadConfig, AssetsUploadModal, type AssetsUploadModalProps, type AssetsViewType, Avatar, AvatarFallback, AvatarImage, Button, type ButtonProps, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, type Channel, Checkbox, type Asset$1 as ContentAsset, type ContentBrowserApi, type Folder$1 as ContentFolder, type ContentItem, CustomTabbar, type CustomTabbarProps, DEFAULT_ASSET_IMAGES, DEFAULT_AVATAR_BASE_URL, type DeleteAccountPayload, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, Drawer, DrawerClose, DrawerContent, DrawerDescription, DrawerDialog, type DrawerDialogProps, type DrawerDialogSize, DrawerFooter, DrawerHeader, DrawerOverlay, DrawerPortal, DrawerTitle, DrawerTrigger, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, ErrorState, type ErrorStateProps, FloatingBar, type FloatingBarProps, type Folder, GlobalSearchProvider, type GlobalSearchProviderProps, Input, type Invitation, Label, type Layout, type LinkDetail, LinkEditor, type LinkEditorProps, type LinkEditorTitleInfo, type LinkInput, type McpAppTabKey, type McpConnectedApp, type Member, type MemberRole, MembersAndNumbers, type MembersAndNumbersProps, MembersManager, type MembersManagerProps, DrawerDialog as Modal, DrawerDialog as ModalShell, NitxLogoWatermark, type NitxLogoWatermarkProps, type Path, ProductSwitcher, type ProxySpace, RAIL_CONTROL, RAIL_HOVER, SPACE_RECENT_EVENT_NAME, SPACE_RECENT_STORAGE_PREFIX, type SearchGroup, type SearchHit, SearchIconTrigger, SearchResultIcon, SearchResultRow, SearchResultText, type SearchResults, type SearchShortcut, type SearchSource, type SearchSourceState, SearchTrigger, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue, type Sequence, SequenceDuration, type SequenceDurationProps, type SettingsSectionKey, type SettingsSectionStatus, SidebarBrandToggle, type SidebarBrandToggleProps, SidebarCreditsCard, type SidebarCreditsCardProps, type SidebarDirection, type SidebarLinkComponent, type SidebarLinkProps, SidebarNav, type SidebarNavGroup, SidebarNavItem, type SidebarNavItem$1 as SidebarNavItemModel, type SidebarNavItemProps, type SidebarNavProps, SidebarShell, type SidebarShellProps, SidebarToggle, type SidebarToggleProps, Skeleton, SpaceAvatar, type SpaceAvatarProps, SpaceAvatarUpload, type SpaceAvatarUploadProps, SpaceBrowser, type SpaceBrowserProps, type SpaceFeature, SpaceSelector, type SpaceSelectorApi, type SpaceSelectorProps$1 as SpaceSelectorProps, SpaceSelectorProvider, Switch, TabBar, type TabBarItem, type TabBarProps, type TabId, type TabItem, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, type UpdateBasicInfoPayload, UploadModal, type UploadModalProps, type UseAdBlockerOptions, UserAccount, type UserAccountProps, assertAuthCallbackUrl, assetCardIconButtonClass, assetKeys, buildAddAccountHref, buttonVariants, callUpdateBasicInfo, canManageSpace, cn, cookieDomain, createAssetUploader, createAssetsApi, createContentBrowserApi, createSpaceSelectorApi, cx, detectAdBlocker, dialogOverlayClassName, displayModeToTheme, getRecentSpacesMap, getRecentSpacesStorageKey, getSharedApiClient, getSpaceIdentifier, getSpaceImageUrl, getSpaceInitials, getSpaceTimestamp, isApplePlatform, isBrowserOffline, isSameSpace, isSearchShortcut, matchRank, modalOverlayClassName, normalizeSearchText, rankMatches, readLanguageCookie, readThemeCookie, recordSpaceUsage, removeSpaceRecent, resolveAvatarUrl, resolveSpaceRole, searchShortcut, setSharedApiClient, sortSpacesByLastUsed, splitDisplayName, testDomCosmeticFiltering, themeToDisplayMode, toMemberRole, useAdBlocker, useAssetsConfig, useAssetsQuery, useAssetsStore, useBulkDeleteFoldersMutation, useCreateFolderMutation, useDeleteAssetMutation, useDeleteFolderMutation, useGlobalSearch, useLazyLoading, useMoveAssetMutation, useMoveFolderMutation, useOptionalAssetsConfig, useOptionalSpaceSelector, useRenameAssetMutation, useRenameFolderMutation, useSearchEngine, useSpaceSelector, writeLanguageCookie, writeThemeCookie };
+export { ALLOWED_ASSET_UPLOAD_FILE_TYPES, AccessDeniedPage, type AccessDeniedPageProps, AccountPreferencesModal, type AccountPreferencesModalProps, AdBlockerBadgeIcon, type AdBlockerDetectionReason, type AdBlockerDetectionResult, type AdBlockerDetectorOptions, AdBlockerInstructions, type AdBlockerInstructionsProps, AdBlockerNotice, type AdBlockerNoticeProps, AdBlockerPage, type AdBlockerPageProps, type AdBlockerProbeOutcome, type AdBlockerState, type AdBlockerStorageType, AddContentModal, type AddContentModalProps, type App, type AppInstance, type Asset, type AssetApp, type AssetCanvas, type AssetDocument, type AssetImage, type AssetImagesMap, type AssetLink, type AssetType, type AssetVideo, type AssetsApi, AssetsBrowser, type AssetsBrowserProps, type AssetsConfig, type AssetsDocumentPreviewConfig, type AssetsFeatureFlags, type AssetsNavigation, AssetsPath, AssetsProvider, type AssetsProviderProps, type AssetsSortBy, type AssetsTab, AssetsTabbar, type AssetsUploadConfig, AssetsUploadModal, type AssetsUploadModalProps, type AssetsViewType, Avatar, AvatarFallback, AvatarImage, BadGatewayPage, Button, type ButtonProps, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, type Channel, Checkbox, type Asset$1 as ContentAsset, type ContentBrowserApi, type Folder$1 as ContentFolder, type ContentItem, CustomTabbar, type CustomTabbarProps, DEFAULT_ASSET_IMAGES, DEFAULT_AVATAR_BASE_URL, type DeleteAccountPayload, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, Drawer, DrawerClose, DrawerContent, DrawerDescription, DrawerDialog, type DrawerDialogProps, type DrawerDialogSize, DrawerFooter, DrawerHeader, DrawerOverlay, DrawerPortal, DrawerTitle, DrawerTrigger, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, ErrorPage, type ErrorPageAction, type ErrorPageBaseProps, type ErrorPageProps, ErrorState, type ErrorStateProps, FloatingBar, type FloatingBarProps, type Folder, GatewayTimeoutPage, GlobalSearchProvider, type GlobalSearchProviderProps, Input, InvalidLinkPage, type InvalidLinkPageProps, type Invitation, Label, type Layout, type LinkDetail, LinkEditor, type LinkEditorProps, type LinkEditorTitleInfo, type LinkInput, type McpAppTabKey, type McpConnectedApp, type Member, type MemberRole, MembersAndNumbers, type MembersAndNumbersProps, MembersManager, type MembersManagerProps, DrawerDialog as Modal, DrawerDialog as ModalShell, NitxLogoWatermark, type NitxLogoWatermarkProps, NotFoundPage, type NotFoundPageProps, OfflinePage, type Path, ProductSwitcher, type ProxySpace, RAIL_CONTROL, RAIL_HOVER, type RetryPageProps, SPACE_RECENT_EVENT_NAME, SPACE_RECENT_STORAGE_PREFIX, type SearchGroup, type SearchHit, SearchIconTrigger, SearchResultIcon, SearchResultRow, SearchResultText, type SearchResults, type SearchShortcut, type SearchSource, type SearchSourceState, SearchTrigger, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue, type Sequence, SequenceDuration, type SequenceDurationProps, ServerErrorPage, ServiceUnavailablePage, SessionExpiredPage, type SessionExpiredPageProps, type SettingsSectionKey, type SettingsSectionStatus, SidebarBrandToggle, type SidebarBrandToggleProps, SidebarCreditsCard, type SidebarCreditsCardProps, type SidebarDirection, type SidebarLinkComponent, type SidebarLinkProps, SidebarNav, type SidebarNavGroup, SidebarNavItem, type SidebarNavItem$1 as SidebarNavItemModel, type SidebarNavItemProps, type SidebarNavProps, SidebarShell, type SidebarShellProps, SidebarToggle, type SidebarToggleProps, Skeleton, SpaceAvatar, type SpaceAvatarProps, SpaceAvatarUpload, type SpaceAvatarUploadProps, SpaceBrowser, type SpaceBrowserProps, type SpaceFeature, SpaceSelector, type SpaceSelectorApi, type SpaceSelectorProps$1 as SpaceSelectorProps, SpaceSelectorProvider, Switch, TabBar, type TabBarItem, type TabBarProps, type TabId, type TabItem, TooManyRequestsPage, type TooManyRequestsPageProps, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, type UpdateBasicInfoPayload, UploadModal, type UploadModalProps, type UseAdBlockerOptions, UserAccount, type UserAccountProps, assertAuthCallbackUrl, assetCardIconButtonClass, assetKeys, buildAddAccountHref, buttonVariants, callUpdateBasicInfo, canManageSpace, cn, cookieDomain, createAssetUploader, createAssetsApi, createContentBrowserApi, createSpaceSelectorApi, cx, detectAdBlocker, dialogOverlayClassName, displayModeToTheme, getRecentSpacesMap, getRecentSpacesStorageKey, getSharedApiClient, getSpaceIdentifier, getSpaceImageUrl, getSpaceInitials, getSpaceTimestamp, isApplePlatform, isBrowserOffline, isSameSpace, isSearchShortcut, matchRank, modalOverlayClassName, normalizeSearchText, rankMatches, readLanguageCookie, readThemeCookie, recordSpaceUsage, removeSpaceRecent, resolveAvatarUrl, resolveSpaceRole, searchShortcut, setSharedApiClient, sortSpacesByLastUsed, splitDisplayName, testDomCosmeticFiltering, themeToDisplayMode, toMemberRole, useAdBlocker, useAssetsConfig, useAssetsQuery, useAssetsStore, useBulkDeleteFoldersMutation, useCreateFolderMutation, useDeleteAssetMutation, useDeleteFolderMutation, useGlobalSearch, useLazyLoading, useMoveAssetMutation, useMoveFolderMutation, useOptionalAssetsConfig, useOptionalSpaceSelector, useRenameAssetMutation, useRenameFolderMutation, useSearchEngine, useSpaceSelector, writeLanguageCookie, writeThemeCookie };
