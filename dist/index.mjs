@@ -15794,7 +15794,6 @@ var UploadModal_default2 = AssetsUploadModal;
 
 // src/components/assets/components/modals/NewLinkModal.tsx
 import { useState as useState28, useEffect as useEffect22 } from "react";
-import QRCode from "react-qr-code";
 import { toast as toast10 } from "sonner";
 import { useQueryClient as useQueryClient3 } from "@tanstack/react-query";
 
@@ -15822,6 +15821,11 @@ var Checkbox = React44.forwardRef(({ className, ...props }, ref) => /* @__PURE__
   }
 ));
 Checkbox.displayName = CheckboxPrimitive.Root.displayName;
+
+// src/components/ui/qr-code.tsx
+import * as qrModule from "react-qr-code";
+var { QRCode: Named, default: Default } = qrModule;
+var QRCode = Named ?? Default;
 
 // src/components/assets/components/modals/NewLinkModal.tsx
 import { jsx as jsx81, jsxs as jsxs60 } from "react/jsx-runtime";
@@ -16198,7 +16202,8 @@ var AssetsBrowser = ({
   onTitleChange,
   emptyStateImages,
   renderAssetActions,
-  renderFolderMenuItems
+  renderFolderMenuItems,
+  onCreateLinkClick
 }) => {
   const { t } = useNitxUiTranslation();
   const { api, spaceUuid, features, rtl } = useAssetsConfig();
@@ -16704,7 +16709,7 @@ var AssetsBrowser = ({
               onSearch: (e) => setSearchTerm(e.target.value),
               onUploadClick: () => setShowUploadModal(true),
               onNewFolderClick: () => setShowCreateFolderModal(true),
-              onCreateLinkClick: features.links ? () => setShowNewLinkModal(true) : void 0
+              onCreateLinkClick: features.links ? onCreateLinkClick ?? (() => setShowNewLinkModal(true)) : void 0
             }
           ) })
         ] }),
@@ -16862,7 +16867,6 @@ var AssetsBrowser_default = AssetsBrowser;
 
 // src/components/assets/links/LinkEditor.tsx
 import React49 from "react";
-import QRCode2 from "react-qr-code";
 import { toast as toast12 } from "sonner";
 import { useQueryClient as useQueryClient5 } from "@tanstack/react-query";
 
@@ -17049,7 +17053,7 @@ var LinkEditor = (props) => {
         "div",
         {
           className: `absolute z-10 p-1 ${qrPositionToClass2(qrPosition)}`,
-          children: /* @__PURE__ */ jsx86(QRCode2, { value: previewUrl, size: 60 })
+          children: /* @__PURE__ */ jsx86(QRCode, { value: previewUrl, size: 60 })
         }
       )
     ] }) : /* @__PURE__ */ jsx86("div", { className: "w-full h-full min-h-[320px] flex items-center justify-center text-muted-foreground", children: /* @__PURE__ */ jsx86("p", { children: t("assets.newLinkModal.previewWillAppearHere") }) }) })

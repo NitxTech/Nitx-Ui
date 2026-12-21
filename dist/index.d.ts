@@ -1187,8 +1187,13 @@ interface AssetsBrowserProps {
     renderAssetActions?: (asset: Asset) => React__default.ReactNode;
     /** Extra folder dropdown menu items (e.g. signage's "create sequence"). */
     renderFolderMenuItems?: (folder: Folder) => React__default.ReactNode;
+    /**
+     * Opens the consumer's own create-link screen. Without it, Create Link opens
+     * the bundled modal. Only used when `features.links` is enabled.
+     */
+    onCreateLinkClick?: () => void;
 }
-declare const AssetsBrowser: ({ className, onTitleChange, emptyStateImages, renderAssetActions, renderFolderMenuItems, }: AssetsBrowserProps) => react_jsx_runtime.JSX.Element;
+declare const AssetsBrowser: ({ className, onTitleChange, emptyStateImages, renderAssetActions, renderFolderMenuItems, onCreateLinkClick, }: AssetsBrowserProps) => react_jsx_runtime.JSX.Element;
 
 interface AssetsTabbarProps {
     className?: string;
