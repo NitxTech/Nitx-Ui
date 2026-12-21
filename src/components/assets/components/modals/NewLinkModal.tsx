@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import QRCode from "react-qr-code";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -17,6 +16,7 @@ import {
   SelectItem,
 } from "../../../ui/select";
 import { Button } from "../../../ui/button";
+import { QRCode } from "../../../ui/qr-code";
 import { useNitxUiTranslation } from "../../../../i18n/nitxuilib";
 import { useAssetsConfig } from "../../context";
 import { assetKeys } from "../../hooks/use-assets-query";
