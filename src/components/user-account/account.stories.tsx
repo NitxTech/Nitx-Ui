@@ -144,6 +144,21 @@ export const SettingsWithConnectedMcp: Story = {
   },
 };
 
+/**
+ * Connect to MCP as Signage shows it: no MCP props, so the URL follows the
+ * environment and the starter prompt fits Signage.
+ */
+export const SettingsWithMcpSignage: Story = {
+  args: {
+    accounts: mockAccounts,
+    isExpanded: true,
+    auth_user: "0",
+    authCallbackUrl: "https://signage.nitx.io",
+    platform: "signage",
+    preferencesOpen: true,
+  },
+};
+
 export const SettingsWithSpaceOwner: Story = {
   args: {
     accounts: mockAccounts,

@@ -60,6 +60,15 @@ import {
   type SavedSpaceName,
   type SpaceSettingsConfig,
 } from "./space-settings";
+import {
+  CHATGPT_PLUGINS_URL,
+  CLAUDE_CONNECTORS_URL,
+  MCP_CONNECTOR_NAME,
+  MCP_SERVER_NAME,
+  getMcpStarterPrompt,
+  resolveMcpUrl,
+  resolveNitxApiBaseUrl,
+} from "./mcp-connect";
 
 export type SettingsSectionKey = "profile" | "preferences" | "space" | "plan" | "mcp";
 
@@ -148,19 +157,22 @@ export interface AccountPreferencesModalProps {
   onDeleteAccount?: (payload?: DeleteAccountPayload) => Promise<unknown>;
   /** Whether to show the Connect to MCP section (defaults to true). */
   showMcp?: boolean;
-  /** MCP connector endpoint URL (defaults to "https://mcp.nitx.io/mcp"). */
+  /**
+   * MCP server URL. Leave it out: the section then uses NEXT_PUBLIC_MCP_URL,
+   * or the API URL of the environment with "/mcp" (see resolveMcpUrl).
+   */
   mcpUrl?: string;
-  /** MCP server key used in CLI/JSON snippets (defaults to "nitx-studio"). */
+  /** MCP server key used in CLI/JSON snippets (defaults to "nitx"). */
   mcpServerName?: string;
-  /** Documentation link for full MCP setup guide. */
+  /** Link to a full MCP setup guide. The link shows only when this is passed. */
   mcpDocsUrl?: string;
-  /** Starter prompt copied by the "Copy starter prompt" actions. */
+  /** Starter prompt for the "starter prompt" actions (defaults to one that fits `platform`). */
   mcpStarterPrompt?: string;
-  /** Connected AI apps displayed in the Connected apps card. */
+  /** Connected AI apps. The Connected apps card shows only when this is passed. */
   connectedMcpApps?: McpConnectedApp[];
   /** Optional handler to disconnect a connected AI app. */
   onDisconnectMcpApp?: (appId: string) => Promise<unknown>;
-  /** Optional handler when clicking "Start creating" in the Claude tab. */
+  /** Optional handler for the starter prompt button in the Claude tab. */
   onMcpStartCreating?: (app: McpAppTabKey) => void;
   /**
    * Shows the Space Settings section for the dashboard's selected space: its
@@ -367,23 +379,7 @@ async function postToNitxApi(
     return await client.post(path, payload);
   }
 
-  const rawBaseUrl =
-    options?.apiUrl ||
-    (typeof process !== "undefined" ? process.env.NEXT_PUBLIC_API_URL : undefined);
-
-  let baseUrl = rawBaseUrl || "";
-  if (!baseUrl && typeof window !== "undefined") {
-    const host = window.location.hostname;
-    if (host.includes(".dev.") || host === "localhost" || host === "127.0.0.1") {
-      baseUrl = "https://api.dev.nitx.app";
-    } else if (host.endsWith(".nitx.app")) {
-      baseUrl = "https://api.nitx.app";
-    } else if (host.endsWith(".nitx.io")) {
-      baseUrl = "https://api.nitx.io";
-    } else {
-      baseUrl = "https://api.dev.nitx.app";
-    }
-  }
+  const baseUrl = resolveNitxApiBaseUrl(options?.apiUrl);
 
   const endpoint = `${baseUrl ? baseUrl.replace(/\/$/, "") : ""}${path}`;
   const headers: Record<string, string> = {
@@ -448,11 +444,11 @@ export function AccountPreferencesModal({
   onRequestDeleteAccountCode,
   onDeleteAccount,
   showMcp = true,
-  mcpUrl = "https://mcp.nitx.io/mcp",
-  mcpServerName = "nitx-studio",
-  mcpDocsUrl = "https://docs.nitx.io/mcp",
+  mcpUrl: mcpUrlProp,
+  mcpServerName = MCP_SERVER_NAME,
+  mcpDocsUrl,
   mcpStarterPrompt,
-  connectedMcpApps = [],
+  connectedMcpApps,
   onDisconnectMcpApp,
   onMcpStartCreating,
   sectionStatus,
@@ -512,6 +508,11 @@ export function AccountPreferencesModal({
   const [disconnectingAppId, setDisconnectingAppId] = useState<string | null>(null);
   const [mcpError, setMcpError] = useState<string | null>(null);
   const mcpTabId = useId();
+  // Follows the environment the dashboard was built for (see resolveMcpUrl).
+  const mcpUrl = useMemo(
+    () => resolveMcpUrl({ mcpUrl: mcpUrlProp, apiUrl }),
+    [mcpUrlProp, apiUrl]
+  );
 
   // Space Settings: the name saved here, shown until the host passes the space again
   const [savedSpaceName, setSavedSpaceName] = useState<SavedSpaceName | null>(null);
@@ -1641,9 +1642,13 @@ export function AccountPreferencesModal({
       { key: "codex", label: "Codex" },
     ];
 
-    const resolvedStarterPrompt =
-      mcpStarterPrompt ||
-      `Use ${platformDisplayName} to create a new project and summarize my recent assets.`;
+    // One server serves every Nitx product, so the connector is named once.
+    const connectorName = MCP_CONNECTOR_NAME;
+    const resolvedStarterPrompt = mcpStarterPrompt || getMcpStarterPrompt(platform);
+    // The card shows only when the host has the list, so it never claims that
+    // nothing is connected when it simply doesn't know.
+    const showConnectedApps = connectedMcpApps !== undefined;
+    const connectedApps = connectedMcpApps ?? [];
 
     const claudeCodeCommand = `claude mcp add --transport http ${mcpServerName} ${mcpUrl}`;
     const cursorConfigJson = JSON.stringify(
@@ -1765,6 +1770,40 @@ export function AccountPreferencesModal({
       );
     };
 
+    const renderStep = (
+      num: number,
+      title: string,
+      text: string,
+      children?: React.ReactNode
+    ) => (
+      <div className="flex items-start gap-3">
+        {renderStepBadge(num)}
+        <div className="flex-1 min-w-0 flex flex-col gap-2">
+          <h4 className="text-[15px] sm:text-[15.5px] font-semibold text-zinc-900 dark:text-zinc-100">
+            {title}
+          </h4>
+          <p className="text-[12.5px] text-zinc-600 dark:text-zinc-400">{text}</p>
+          {children}
+        </div>
+      </div>
+    );
+
+    const renderStepNote = (text: string) => (
+      <p className="text-[12px] text-zinc-500 dark:text-zinc-400">{text}</p>
+    );
+
+    const renderOpenLink = (href: string, label: string) => (
+      <a
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="w-full min-h-[40px] px-4 py-2.5 rounded-[10px] corner-squircle bg-white dark:bg-zinc-900 border border-[#d9dae4] dark:border-zinc-700 text-[13.5px] font-medium text-zinc-900 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800 inline-flex items-center justify-center gap-2 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+      >
+        <span>{label}</span>
+        <ExternalLink className="size-4 shrink-0" aria-hidden="true" />
+      </a>
+    );
+
     const renderStarterPromptButton = (variant: "dark" | "green") => {
       const isCopied = copiedMcpKey === `prompt-${activeMcpTab}`;
       return (
@@ -1860,65 +1899,41 @@ export function AccountPreferencesModal({
           >
             {activeMcpTab === "claude" && (
               <>
-                <div className="flex items-start gap-3">
-                  {renderStepBadge(1)}
-                  <div className="flex-1 min-w-0 flex flex-col gap-2">
-                    <h4 className="text-[15px] sm:text-[15.5px] font-semibold text-zinc-900 dark:text-zinc-100">
-                      {isRTL
-                        ? `انسخ رابط موصل ${platformDisplayName}`
-                        : `Copy the ${platformDisplayName} connector URL`}
-                    </h4>
-                    <p className="text-[12.5px] text-zinc-600 dark:text-zinc-400">
-                      {isRTL
-                        ? "ستلصق هذا الرابط في Claude في الخطوة التالية."
-                        : "You'll paste this URL into Claude in the next step."}
-                    </p>
-                    {renderCopyBox("claude-url", mcpUrl)}
-                  </div>
-                </div>
+                {renderStep(
+                  1,
+                  isRTL ? `انسخ رابط موصل ${connectorName}` : `Copy the ${connectorName} connector URL`,
+                  isRTL
+                    ? "ستلصق هذا الرابط في Claude في الخطوة التالية."
+                    : "You'll paste this URL into Claude in the next step.",
+                  renderCopyBox("claude-url", mcpUrl)
+                )}
 
-                <div className="flex items-start gap-3">
-                  {renderStepBadge(2)}
-                  <div className="flex-1 min-w-0 flex flex-col gap-2">
-                    <h4 className="text-[15px] sm:text-[15.5px] font-semibold text-zinc-900 dark:text-zinc-100">
-                      {isRTL
-                        ? `أضف ${platformDisplayName} كموصل مخصص`
-                        : `Add ${platformDisplayName} as a custom connector`}
-                    </h4>
-                    <p className="text-[12.5px] text-zinc-600 dark:text-zinc-400">
-                      {isRTL
-                        ? `في تطبيق Claude أو claude.ai، افتح Customize ثم Connectors ثم + Add ثم Add custom connector. سمه ${platformDisplayName} والصق الرابط واضغط Add.`
-                        : `In the Claude desktop app or claude.ai, open Customize -> Connectors, then + Add -> Add custom connector. Name it ${platformDisplayName}, paste the URL and click Add.`}
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        handleCopyMcp(
-                          "claude-connector",
-                          mcpUrl,
-                          isRTL
-                            ? "تم نسخ الرابط. الصقه في إعدادات موصل Claude."
-                            : "Connector URL copied. Paste it in Claude's connector settings."
-                        );
-                      }}
-                      className="w-full min-h-[40px] px-4 py-2.5 rounded-[10px] corner-squircle bg-white dark:bg-zinc-900 border border-[#d9dae4] dark:border-zinc-700 text-[13.5px] font-medium text-zinc-900 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
-                    >
-                      {isRTL ? "إضافة موصل مخصص" : "Add custom connector"}
-                    </button>
-                  </div>
-                </div>
+                {renderStep(
+                  2,
+                  isRTL ? `أضف ${connectorName} كموصل مخصص` : `Add ${connectorName} as a custom connector`,
+                  isRTL
+                    ? "في صفحة الموصلات في Claude، اضغط + Add ثم Add custom connector. الصق الرابط واضغط Continue. اختر OAuth كطريقة لتسجيل الدخول مع Automatic registration (DCR)، ثم اضغط Add."
+                    : "On Claude's connectors page, click + Add, then Add custom connector. Paste the URL and click Continue. Choose OAuth as the sign-in method with Automatic registration (DCR), then click Add.",
+                  <>
+                    {renderOpenLink(
+                      CLAUDE_CONNECTORS_URL,
+                      isRTL ? "فتح موصلات Claude" : "Open Claude connectors"
+                    )}
+                    {renderStepNote(
+                      isRTL
+                        ? "في خطط Team و Enterprise، يضيف مالك المؤسسة الموصل أولا."
+                        : "On Team and Enterprise plans, an owner adds the connector for the organization first."
+                    )}
+                  </>
+                )}
 
-                <div className="flex items-start gap-3">
-                  {renderStepBadge(3)}
-                  <div className="flex-1 min-w-0 flex flex-col gap-2">
-                    <h4 className="text-[15px] sm:text-[15.5px] font-semibold text-zinc-900 dark:text-zinc-100">
-                      {isRTL ? "سجل الدخول وابدأ الإنشاء" : "Sign in and start creating"}
-                    </h4>
-                    <p className="text-[12.5px] text-zinc-600 dark:text-zinc-400">
-                      {isRTL
-                        ? `اضغط Connect على ${platformDisplayName} وسجل الدخول، ثم افتح Claude مع جاهزية الموجه.`
-                        : `Click Connect on ${platformDisplayName} and sign in, then open Claude with the prompt ready.`}
-                    </p>
+                {renderStep(
+                  3,
+                  isRTL ? "سجل الدخول وجربه" : "Sign in and try it",
+                  isRTL
+                    ? `اضغط Connect على ${connectorName} وسجل الدخول بحساب Nitx. ثم افتح Claude مع موجه بداية جاهز.`
+                    : `Click Connect on ${connectorName} and sign in with your Nitx account. Then open Claude with a starter prompt.`,
+                  <>
                     <button
                       type="button"
                       onClick={() => {
@@ -1935,200 +1950,156 @@ export function AccountPreferencesModal({
                       className="w-full sm:w-auto sm:min-w-[260px] max-w-[462px] min-h-[40px] px-5 py-2.5 rounded-[12px] corner-squircle bg-[#eb8f70] hover:bg-[#e07d5c] text-white text-[14px] font-medium inline-flex items-center justify-center gap-2 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb8f70] focus-visible:ring-offset-2"
                     >
                       <Sparkles className="size-4 shrink-0" />
-                      <span>{isRTL ? "ابدأ الإنشاء" : "Start creating"}</span>
+                      <span>
+                        {isRTL ? "افتح Claude مع موجه البداية" : "Open Claude with a starter prompt"}
+                      </span>
                     </button>
-                    <p className="text-[12px] text-zinc-500 dark:text-zinc-400">
-                      {isRTL
+                    {renderStepNote(
+                      isRTL
                         ? "يتطلب إكمال الخطوتين 1 و 2 أولا."
-                        : "Requires steps 1 and 2 completed first."}
-                    </p>
-                  </div>
-                </div>
+                        : "Requires steps 1 and 2 completed first."
+                    )}
+                  </>
+                )}
               </>
             )}
 
             {activeMcpTab === "chatgpt" && (
               <>
-                <div className="flex items-start gap-3">
-                  {renderStepBadge(1)}
-                  <div className="flex-1 min-w-0 flex flex-col gap-2">
-                    <h4 className="text-[15px] sm:text-[15.5px] font-semibold text-zinc-900 dark:text-zinc-100">
-                      {isRTL
-                        ? `انسخ رابط موصل ${platformDisplayName}`
-                        : `Copy the ${platformDisplayName} connector URL`}
-                    </h4>
-                    <p className="text-[12.5px] text-zinc-600 dark:text-zinc-400">
-                      {isRTL
-                        ? "ستلصق هذا الرابط في ChatGPT في الخطوة التالية."
-                        : "You'll paste this URL into ChatGPT in the next step."}
-                    </p>
-                    {renderCopyBox("chatgpt-url", mcpUrl)}
-                  </div>
-                </div>
+                {renderStep(
+                  1,
+                  isRTL ? `انسخ رابط خادم ${connectorName}` : `Copy the ${connectorName} server URL`,
+                  isRTL
+                    ? "ستلصق هذا الرابط في ChatGPT في الخطوة التالية."
+                    : "You'll paste this URL into ChatGPT in the next step.",
+                  renderCopyBox("chatgpt-url", mcpUrl)
+                )}
 
-                <div className="flex items-start gap-3">
-                  {renderStepBadge(2)}
-                  <div className="flex-1 min-w-0 flex flex-col gap-2">
-                    <h4 className="text-[15px] sm:text-[15.5px] font-semibold text-zinc-900 dark:text-zinc-100">
-                      {isRTL ? "اربط حسابك في Nitx" : "Connect your Nitx account"}
-                    </h4>
-                    <p className="text-[12.5px] text-zinc-600 dark:text-zinc-400">
-                      {isRTL
-                        ? `اتبع الخطوات في ChatGPT لتسجيل الدخول إلى ${platformDisplayName} والاتصال.`
-                        : `Follow the prompts in ChatGPT to sign in to ${platformDisplayName} and connect.`}
-                    </p>
-                  </div>
-                </div>
+                {renderStep(
+                  2,
+                  isRTL ? `أضف ${connectorName} كخادم MCP مخصص` : `Add ${connectorName} as a custom MCP server`,
+                  isRTL
+                    ? `في صفحة الإضافات في ChatGPT، اضغط زر الإضافة (+) ثم Add custom MCP server. سمه ${connectorName}، والصق الرابط في Server URL واختر OAuth للمصادقة. وافق على التنبيه ثم اختر Create as a plugin.`
+                    : `On the ChatGPT plugins page, select the plus button, then Add custom MCP server. Name it ${connectorName}, paste the URL as the Server URL and choose OAuth as the authentication. Accept the warning, then select Create as a plugin.`,
+                  renderOpenLink(
+                    CHATGPT_PLUGINS_URL,
+                    isRTL ? "فتح إضافات ChatGPT" : "Open ChatGPT plugins"
+                  )
+                )}
 
-                <div className="flex items-start gap-3">
-                  {renderStepBadge(3)}
-                  <div className="flex-1 min-w-0 flex flex-col gap-2">
-                    <h4 className="text-[15px] sm:text-[15.5px] font-semibold text-zinc-900 dark:text-zinc-100">
-                      {isRTL ? "ابدأ الإنشاء في ChatGPT" : "Start creating in ChatGPT"}
-                    </h4>
-                    <p className="text-[12.5px] text-zinc-600 dark:text-zinc-400">
-                      {isRTL
-                        ? `بعد الاتصال، اطلب من ChatGPT الإنشاء باستخدام ${platformDisplayName}. جرب هذا الموجه مع صورة منتج.`
-                        : `Once connected, ask ChatGPT to create with ${platformDisplayName}. Try this prompt with a product image.`}
-                    </p>
+                {renderStep(
+                  3,
+                  isRTL ? "سجل الدخول وجربه" : "Sign in and try it",
+                  isRTL
+                    ? `سجل الدخول بحساب Nitx عندما يطلب ChatGPT ذلك. في المحادثة، اكتب @ واختر ${connectorName} ثم أرسل طلبك.`
+                    : `Sign in with your Nitx account when ChatGPT asks. In a chat, type @ and select ${connectorName}, then send your request.`,
+                  <>
                     {renderStarterPromptButton("dark")}
-                  </div>
-                </div>
+                    {renderStepNote(isRTL ? "الصقه في محادثة ChatGPT." : "Paste it into the ChatGPT chat.")}
+                  </>
+                )}
               </>
             )}
 
             {activeMcpTab === "claude-code" && (
               <>
-                <div className="flex items-start gap-3">
-                  {renderStepBadge(1)}
-                  <div className="flex-1 min-w-0 flex flex-col gap-2">
-                    <h4 className="text-[15px] sm:text-[15.5px] font-semibold text-zinc-900 dark:text-zinc-100">
-                      {isRTL ? `أضف ${platformDisplayName}` : `Add ${platformDisplayName}`}
-                    </h4>
-                    <p className="text-[12.5px] text-zinc-600 dark:text-zinc-400">
-                      {isRTL
-                        ? `شغل هذا الأمر في الطرفية لإضافة خادم MCP الخاص بـ ${platformDisplayName}.`
-                        : `Run this command in your terminal to add the ${platformDisplayName} MCP server.`}
-                    </p>
-                    {renderCopyBox("claude-code-cmd", claudeCodeCommand, true)}
-                  </div>
-                </div>
+                {renderStep(
+                  1,
+                  isRTL ? `أضف خادم ${connectorName}` : `Add the ${connectorName} server`,
+                  isRTL ? "شغل هذا الأمر في الطرفية." : "Run this command in your terminal.",
+                  renderCopyBox("claude-code-cmd", claudeCodeCommand, true)
+                )}
 
-                <div className="flex items-start gap-3">
-                  {renderStepBadge(2)}
-                  <div className="flex-1 min-w-0 flex flex-col gap-2">
-                    <h4 className="text-[15px] sm:text-[15.5px] font-semibold text-zinc-900 dark:text-zinc-100">
-                      {isRTL ? "اتصل وابدأ الإنشاء" : "Connect and start creating"}
-                    </h4>
-                    <p className="text-[12.5px] text-zinc-600 dark:text-zinc-400">
-                      {isRTL
-                        ? `شغل /mcp في Claude Code وسجل الدخول، ثم اطلب من Claude Code الإنشاء باستخدام ${platformDisplayName}.`
-                        : `Run /mcp in Claude Code and sign in, then ask Claude Code to create with ${platformDisplayName}.`}
-                    </p>
-                  </div>
-                </div>
+                {renderStep(
+                  2,
+                  isRTL ? "سجل الدخول وجربه" : "Sign in and try it",
+                  isRTL
+                    ? `شغل /mcp في Claude Code واختر ${mcpServerName} وسجل الدخول عبر المتصفح. ثم اطلب من Claude Code ما تحتاجه.`
+                    : `Run /mcp in Claude Code, select ${mcpServerName} and sign in through the browser. Then ask Claude Code for what you need.`,
+                  <>
+                    {renderStarterPromptButton("dark")}
+                    {renderStepNote(isRTL ? "الصقه في Claude Code." : "Paste it into Claude Code.")}
+                  </>
+                )}
               </>
             )}
 
             {activeMcpTab === "cursor" && (
               <>
-                <div className="flex items-start gap-3">
-                  {renderStepBadge(1)}
-                  <div className="flex-1 min-w-0 flex flex-col gap-2">
-                    <h4 className="text-[15px] sm:text-[15.5px] font-semibold text-zinc-900 dark:text-zinc-100">
-                      {isRTL
-                        ? `أضف ${platformDisplayName} إلى إعدادات MCP`
-                        : `Add ${platformDisplayName} to your MCP config`}
-                    </h4>
-                    <p className="text-[12.5px] text-zinc-600 dark:text-zinc-400">
-                      {isRTL
-                        ? "أضف هذا الإعداد في ~/.cursor/mcp.json أو ملف .cursor/mcp.json داخل المشروع."
-                        : "Drop this into ~/.cursor/mcp.json, or the project's .cursor/mcp.json."}
-                    </p>
-                    {renderCopyBox("cursor-json", cursorConfigJson, true)}
-                  </div>
-                </div>
+                {renderStep(
+                  1,
+                  isRTL ? `أضف ${connectorName} إلى إعدادات MCP` : `Add ${connectorName} to your MCP config`,
+                  isRTL
+                    ? "أضف هذا الإعداد في ~/.cursor/mcp.json أو ملف .cursor/mcp.json داخل المشروع."
+                    : "Add this to ~/.cursor/mcp.json, or to .cursor/mcp.json in your project.",
+                  renderCopyBox("cursor-json", cursorConfigJson, true)
+                )}
 
-                <div className="flex items-start gap-3">
-                  {renderStepBadge(2)}
-                  <div className="flex-1 min-w-0 flex flex-col gap-2">
-                    <h4 className="text-[15px] sm:text-[15.5px] font-semibold text-zinc-900 dark:text-zinc-100">
-                      {isRTL ? "ابدأ الإنشاء في Cursor" : "Start creating in Cursor"}
-                    </h4>
-                    <p className="text-[12.5px] text-zinc-600 dark:text-zinc-400">
-                      {isRTL
-                        ? `يسجل Cursor الدخول عبر المتصفح في المرة الأولى التي يستدعي فيها أداة ${platformDisplayName}.`
-                        : `Cursor signs in through the browser the first time it calls a ${platformDisplayName} tool.`}
-                    </p>
+                {renderStep(
+                  2,
+                  isRTL ? "سجل الدخول وجربه" : "Sign in and try it",
+                  isRTL
+                    ? `يسجل Cursor الدخول عبر المتصفح في المرة الأولى التي يستخدم فيها أداة من ${connectorName}.`
+                    : `Cursor signs in through the browser the first time it uses a ${connectorName} tool.`,
+                  <>
                     {renderStarterPromptButton("green")}
-                    <p className="text-[12px] text-zinc-500 dark:text-zinc-400">
-                      {isRTL ? "الصقه في محادثة Cursor." : "Paste into Cursor's chat."}
-                    </p>
-                  </div>
-                </div>
+                    {renderStepNote(isRTL ? "الصقه في محادثة Cursor." : "Paste it into the Cursor chat.")}
+                  </>
+                )}
               </>
             )}
 
             {activeMcpTab === "codex" && (
               <>
-                <div className="flex items-start gap-3">
-                  {renderStepBadge(1)}
-                  <div className="flex-1 min-w-0 flex flex-col gap-2">
-                    <h4 className="text-[15px] sm:text-[15.5px] font-semibold text-zinc-900 dark:text-zinc-100">
-                      {isRTL ? `أضف خادم ${platformDisplayName}` : `Add the ${platformDisplayName} server`}
-                    </h4>
-                    <p className="text-[12.5px] text-zinc-600 dark:text-zinc-400">
-                      {isRTL
-                        ? "أمران: أضف الخادم، ثم سجل الدخول عبر المتصفح."
-                        : "Two commands: add the server, then sign in through the browser."}
-                    </p>
-                    {renderCopyBox("codex-cmds", codexCommands, true)}
-                  </div>
-                </div>
+                {renderStep(
+                  1,
+                  isRTL ? `أضف خادم ${connectorName}` : `Add the ${connectorName} server`,
+                  isRTL
+                    ? "أمران: أضف الخادم، ثم سجل الدخول عبر المتصفح."
+                    : "Two commands: add the server, then sign in through the browser.",
+                  renderCopyBox("codex-cmds", codexCommands, true)
+                )}
 
-                <div className="flex items-start gap-3">
-                  {renderStepBadge(2)}
-                  <div className="flex-1 min-w-0 flex flex-col gap-2">
-                    <h4 className="text-[15px] sm:text-[15.5px] font-semibold text-zinc-900 dark:text-zinc-100">
-                      {isRTL ? "ابدأ الإنشاء في Codex" : "Start creating in Codex"}
-                    </h4>
-                    <p className="text-[12.5px] text-zinc-600 dark:text-zinc-400">
-                      {isRTL
-                        ? `وجه Codex إلى ${platformDisplayName} ثم اطلب المهمة.`
-                        : `Point Codex at ${platformDisplayName}, then at the job.`}
-                    </p>
+                {renderStep(
+                  2,
+                  isRTL ? "جربه في Codex" : "Try it in Codex",
+                  isRTL
+                    ? `اطلب من Codex ما تحتاجه من ${connectorName}.`
+                    : `Ask Codex for what you need from ${connectorName}.`,
+                  <>
                     {renderStarterPromptButton("dark")}
-                    <p className="text-[12px] text-zinc-500 dark:text-zinc-400">
-                      {isRTL ? "الصقه في محادثة Codex." : "Paste into Codex's chat."}
-                    </p>
-                  </div>
-                </div>
+                    {renderStepNote(isRTL ? "الصقه في محادثة Codex." : "Paste it into the Codex chat.")}
+                  </>
+                )}
               </>
             )}
 
-            <div>
-              <a
-                href={mcpDocsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[12.5px] text-zinc-900 dark:text-zinc-200 underline underline-offset-4 hover:opacity-80 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded-[4px]"
-              >
-                {isRTL
-                  ? "دليل الإعداد الكامل في وثائق Nitx"
-                  : "Full setup guide in the Nitx docs"}
-              </a>
-            </div>
+            {mcpDocsUrl && (
+              <div>
+                <a
+                  href={mcpDocsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[12.5px] text-zinc-900 dark:text-zinc-200 underline underline-offset-4 hover:opacity-80 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded-[4px]"
+                >
+                  {isRTL
+                    ? "دليل الإعداد الكامل في وثائق Nitx"
+                    : "Full setup guide in the Nitx docs"}
+                </a>
+              </div>
+            )}
           </div>
         </div>
 
         {/* Secondary Card: Connected apps */}
+        {showConnectedApps && (
         <div className="w-full bg-white dark:bg-zinc-900 border border-[#e6e7ec] dark:border-zinc-800/90 rounded-[14px] sm:rounded-[16px] corner-squircle px-5 py-4 shadow-[0_1px_2px_rgba(0,0,0,0.02)] flex flex-col gap-3">
           <div className="flex flex-col gap-1">
             <h4 className="text-[15px] sm:text-[16px] font-medium text-zinc-900 dark:text-zinc-100">
               {isRTL ? "التطبيقات المتصلة" : "Connected apps"}
             </h4>
             <p className="text-[12px] sm:text-[13px] text-zinc-500 dark:text-zinc-400">
-              {connectedMcpApps.length === 0
+              {connectedApps.length === 0
                 ? isRTL
                   ? "لا توجد تطبيقات ذكاء اصطناعي متصلة بعد. اتبع الخطوات أعلاه لربط تطبيق."
                   : "No AI apps connected yet. Follow the steps above to connect one."
@@ -2138,9 +2109,9 @@ export function AccountPreferencesModal({
             </p>
           </div>
 
-          {connectedMcpApps.length > 0 && (
+          {connectedApps.length > 0 && (
             <div className="flex flex-col divide-y divide-zinc-200/80 dark:divide-zinc-800/80">
-              {connectedMcpApps.map((app) => {
+              {connectedApps.map((app) => {
                 const isConnected = app.status !== "disconnected";
                 const isDisconnecting = disconnectingAppId === app.id;
                 const metaParts = [app.scope, app.lastUsed].filter(Boolean);
@@ -2205,6 +2176,7 @@ export function AccountPreferencesModal({
             </div>
           )}
         </div>
+        )}
       </div>
     );
   };
