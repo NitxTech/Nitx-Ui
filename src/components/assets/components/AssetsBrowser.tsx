@@ -74,6 +74,11 @@ export interface AssetsBrowserProps {
   renderAssetActions?: (asset: Asset) => React.ReactNode;
   /** Extra folder dropdown menu items (e.g. signage's "create sequence"). */
   renderFolderMenuItems?: (folder: Folder) => React.ReactNode;
+  /**
+   * Opens the consumer's own create-link screen. Without it, Create Link opens
+   * the bundled modal. Only used when `features.links` is enabled.
+   */
+  onCreateLinkClick?: () => void;
 }
 
 const getExtensionFromMimeType = (mimeType: string): string => {
@@ -120,6 +125,7 @@ const AssetsBrowser = ({
   emptyStateImages,
   renderAssetActions,
   renderFolderMenuItems,
+  onCreateLinkClick,
 }: AssetsBrowserProps) => {
   const { t } = useNitxUiTranslation();
   const { api, spaceUuid, features, rtl } = useAssetsConfig();
@@ -752,7 +758,9 @@ const AssetsBrowser = ({
             onUploadClick={() => setShowUploadModal(true)}
             onNewFolderClick={() => setShowCreateFolderModal(true)}
             onCreateLinkClick={
-              features.links ? () => setShowNewLinkModal(true) : undefined
+              features.links
+                ? (onCreateLinkClick ?? (() => setShowNewLinkModal(true)))
+                : undefined
             }
           />
         </div>

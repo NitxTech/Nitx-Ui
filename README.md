@@ -296,7 +296,9 @@ export default function AssetsPage() {
 
 Optional props: `onTitleChange` (feed your topbar), `emptyStateImages`,
 `renderAssetActions` (extra per-asset buttons, e.g. signage's send-to-screen),
-`renderFolderMenuItems` (extra folder menu entries, e.g. create-sequence).
+`renderFolderMenuItems` (extra folder menu entries, e.g. create-sequence),
+`onCreateLinkClick` (open your own create-link screen instead of the bundled
+modal).
 
 Links flows are page-content components rendered by your own route shells:
 

@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import QRCode from "react-qr-code";
+import { QRCode } from "../../ui/qr-code";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
 
