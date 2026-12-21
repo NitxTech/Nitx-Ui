@@ -4956,13 +4956,13 @@ var getSpaceImageUrl = (space, overrideUrl) => {
 };
 var getSpaceInitials = (name) => {
   if (!name) return "SP";
-  const trimmed = name.trim();
-  if (!trimmed) return "SP";
-  const words = trimmed.split(/\s+/).filter(Boolean);
+  const trimmed2 = name.trim();
+  if (!trimmed2) return "SP";
+  const words = trimmed2.split(/\s+/).filter(Boolean);
   if (words.length >= 2) {
     return (words[0][0] + words[1][0]).toUpperCase();
   }
-  return trimmed.slice(0, 2).toUpperCase();
+  return trimmed2.slice(0, 2).toUpperCase();
 };
 
 // src/components/space-selector/components/SpaceAvatar.tsx
@@ -5867,6 +5867,51 @@ function withSpaceImage(space, imageUrl) {
   };
 }
 
+// src/components/user-account/mcp-connect.ts
+var MCP_PATH = "/mcp";
+var MCP_SERVER_NAME = "nitx";
+var MCP_CONNECTOR_NAME = "Nitx";
+var CLAUDE_CONNECTORS_URL = "https://claude.ai/customize/connectors";
+var CHATGPT_PLUGINS_URL = "https://chatgpt.com/plugins";
+var trimmed = (value) => (value ?? "").trim();
+function resolveNitxApiBaseUrl(apiUrl, hostname) {
+  const fromEnv = typeof process !== "undefined" ? process.env.NEXT_PUBLIC_API_URL : void 0;
+  const given = trimmed(apiUrl) || trimmed(fromEnv);
+  if (given) return given;
+  const host = hostname ?? (typeof window !== "undefined" ? window.location.hostname : "");
+  if (!host) return "";
+  if (host.includes(".dev.") || host === "localhost" || host === "127.0.0.1") {
+    return "https://api.dev.nitx.app";
+  }
+  if (host.endsWith(".nitx.app")) return "https://api.nitx.app";
+  if (host.endsWith(".nitx.io")) return "https://api.nitx.io";
+  return "https://api.dev.nitx.app";
+}
+function resolveMcpUrl(options = {}) {
+  const fromProp = trimmed(options.mcpUrl);
+  if (fromProp) return fromProp;
+  const fromEnv = trimmed(
+    typeof process !== "undefined" ? process.env.NEXT_PUBLIC_MCP_URL : void 0
+  );
+  if (fromEnv) return fromEnv;
+  const apiBaseUrl = resolveNitxApiBaseUrl(options.apiUrl, options.hostname);
+  if (!apiBaseUrl) return "";
+  try {
+    return new URL(MCP_PATH, apiBaseUrl).toString();
+  } catch {
+    return `${apiBaseUrl.replace(/\/+$/, "")}${MCP_PATH}`;
+  }
+}
+function getMcpStarterPrompt(platform) {
+  if (platform === "signage") {
+    return "Use Nitx to list my screens and tell me which ones are offline.";
+  }
+  if (platform === "studio") {
+    return "Use Nitx to generate an image for a summer sale campaign.";
+  }
+  return "Use Nitx to show my spaces and how much of my plan I have used.";
+}
+
 // src/components/user-account/account-preferences-modal.tsx
 import { Fragment as Fragment5, jsx as jsx33, jsxs as jsxs26 } from "react/jsx-runtime";
 var SETTINGS_PANEL_HEIGHT_PX = 736;
@@ -6008,13 +6053,13 @@ function writeLanguageCookie(lang) {
   }
 }
 function splitDisplayName(name) {
-  const trimmed = (name ?? "").trim().replace(/\s+/g, " ");
-  if (!trimmed) return { firstName: "", lastName: "" };
-  const spaceAt = trimmed.indexOf(" ");
-  if (spaceAt === -1) return { firstName: trimmed, lastName: "" };
+  const trimmed2 = (name ?? "").trim().replace(/\s+/g, " ");
+  if (!trimmed2) return { firstName: "", lastName: "" };
+  const spaceAt = trimmed2.indexOf(" ");
+  if (spaceAt === -1) return { firstName: trimmed2, lastName: "" };
   return {
-    firstName: trimmed.slice(0, spaceAt),
-    lastName: trimmed.slice(spaceAt + 1)
+    firstName: trimmed2.slice(0, spaceAt),
+    lastName: trimmed2.slice(spaceAt + 1)
   };
 }
 async function callUpdateBasicInfo(payload, options) {
@@ -6028,20 +6073,7 @@ async function postToNitxApi(path, payload, options) {
   if (client && typeof client.post === "function") {
     return await client.post(path, payload);
   }
-  const rawBaseUrl = options?.apiUrl || (typeof process !== "undefined" ? process.env.NEXT_PUBLIC_API_URL : void 0);
-  let baseUrl = rawBaseUrl || "";
-  if (!baseUrl && typeof window !== "undefined") {
-    const host = window.location.hostname;
-    if (host.includes(".dev.") || host === "localhost" || host === "127.0.0.1") {
-      baseUrl = "https://api.dev.nitx.app";
-    } else if (host.endsWith(".nitx.app")) {
-      baseUrl = "https://api.nitx.app";
-    } else if (host.endsWith(".nitx.io")) {
-      baseUrl = "https://api.nitx.io";
-    } else {
-      baseUrl = "https://api.dev.nitx.app";
-    }
-  }
+  const baseUrl = resolveNitxApiBaseUrl(options?.apiUrl);
   const endpoint = `${baseUrl ? baseUrl.replace(/\/$/, "") : ""}${path}`;
   const headers = {
     "Content-Type": "application/json",
@@ -6089,11 +6121,11 @@ function AccountPreferencesModal({
   onRequestDeleteAccountCode,
   onDeleteAccount,
   showMcp = true,
-  mcpUrl = "https://mcp.nitx.io/mcp",
-  mcpServerName = "nitx-studio",
-  mcpDocsUrl = "https://docs.nitx.io/mcp",
+  mcpUrl: mcpUrlProp,
+  mcpServerName = MCP_SERVER_NAME,
+  mcpDocsUrl,
   mcpStarterPrompt,
-  connectedMcpApps = [],
+  connectedMcpApps,
   onDisconnectMcpApp,
   onMcpStartCreating,
   sectionStatus,
@@ -6135,6 +6167,10 @@ function AccountPreferencesModal({
   const [disconnectingAppId, setDisconnectingAppId] = useState7(null);
   const [mcpError, setMcpError] = useState7(null);
   const mcpTabId = useId2();
+  const mcpUrl = useMemo6(
+    () => resolveMcpUrl({ mcpUrl: mcpUrlProp, apiUrl }),
+    [mcpUrlProp, apiUrl]
+  );
   const [savedSpaceName, setSavedSpaceName] = useState7(null);
   useEffect7(() => {
     setFirstNameInput(initialFirstName);
@@ -6961,7 +6997,10 @@ function AccountPreferencesModal({
       { key: "cursor", label: "Cursor" },
       { key: "codex", label: "Codex" }
     ];
-    const resolvedStarterPrompt = mcpStarterPrompt || `Use ${platformDisplayName} to create a new project and summarize my recent assets.`;
+    const connectorName = MCP_CONNECTOR_NAME;
+    const resolvedStarterPrompt = mcpStarterPrompt || getMcpStarterPrompt(platform);
+    const showConnectedApps = connectedMcpApps !== void 0;
+    const connectedApps = connectedMcpApps ?? [];
     const claudeCodeCommand = `claude mcp add --transport http ${mcpServerName} ${mcpUrl}`;
     const cursorConfigJson = JSON.stringify(
       {
@@ -7058,6 +7097,28 @@ codex mcp login ${mcpServerName}`;
         }
       );
     };
+    const renderStep = (num, title, text, children) => /* @__PURE__ */ jsxs26("div", { className: "flex items-start gap-3", children: [
+      renderStepBadge(num),
+      /* @__PURE__ */ jsxs26("div", { className: "flex-1 min-w-0 flex flex-col gap-2", children: [
+        /* @__PURE__ */ jsx33("h4", { className: "text-[15px] sm:text-[15.5px] font-semibold text-zinc-900 dark:text-zinc-100", children: title }),
+        /* @__PURE__ */ jsx33("p", { className: "text-[12.5px] text-zinc-600 dark:text-zinc-400", children: text }),
+        children
+      ] })
+    ] });
+    const renderStepNote = (text) => /* @__PURE__ */ jsx33("p", { className: "text-[12px] text-zinc-500 dark:text-zinc-400", children: text });
+    const renderOpenLink = (href, label) => /* @__PURE__ */ jsxs26(
+      "a",
+      {
+        href,
+        target: "_blank",
+        rel: "noopener noreferrer",
+        className: "w-full min-h-[40px] px-4 py-2.5 rounded-[10px] corner-squircle bg-white dark:bg-zinc-900 border border-[#d9dae4] dark:border-zinc-700 text-[13.5px] font-medium text-zinc-900 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800 inline-flex items-center justify-center gap-2 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600",
+        children: [
+          /* @__PURE__ */ jsx33("span", { children: label }),
+          /* @__PURE__ */ jsx33(ExternalLink, { className: "size-4 shrink-0", "aria-hidden": "true" })
+        ]
+      }
+    );
     const renderStarterPromptButton = (variant) => {
       const isCopied = copiedMcpKey === `prompt-${activeMcpTab}`;
       return /* @__PURE__ */ jsxs26(
@@ -7128,41 +7189,31 @@ codex mcp login ${mcpServerName}`;
             className: "p-5 sm:p-6 flex flex-col gap-6",
             children: [
               activeMcpTab === "claude" && /* @__PURE__ */ jsxs26(Fragment5, { children: [
-                /* @__PURE__ */ jsxs26("div", { className: "flex items-start gap-3", children: [
-                  renderStepBadge(1),
-                  /* @__PURE__ */ jsxs26("div", { className: "flex-1 min-w-0 flex flex-col gap-2", children: [
-                    /* @__PURE__ */ jsx33("h4", { className: "text-[15px] sm:text-[15.5px] font-semibold text-zinc-900 dark:text-zinc-100", children: isRTL ? `\u0627\u0646\u0633\u062E \u0631\u0627\u0628\u0637 \u0645\u0648\u0635\u0644 ${platformDisplayName}` : `Copy the ${platformDisplayName} connector URL` }),
-                    /* @__PURE__ */ jsx33("p", { className: "text-[12.5px] text-zinc-600 dark:text-zinc-400", children: isRTL ? "\u0633\u062A\u0644\u0635\u0642 \u0647\u0630\u0627 \u0627\u0644\u0631\u0627\u0628\u0637 \u0641\u064A Claude \u0641\u064A \u0627\u0644\u062E\u0637\u0648\u0629 \u0627\u0644\u062A\u0627\u0644\u064A\u0629." : "You'll paste this URL into Claude in the next step." }),
-                    renderCopyBox("claude-url", mcpUrl)
-                  ] })
-                ] }),
-                /* @__PURE__ */ jsxs26("div", { className: "flex items-start gap-3", children: [
-                  renderStepBadge(2),
-                  /* @__PURE__ */ jsxs26("div", { className: "flex-1 min-w-0 flex flex-col gap-2", children: [
-                    /* @__PURE__ */ jsx33("h4", { className: "text-[15px] sm:text-[15.5px] font-semibold text-zinc-900 dark:text-zinc-100", children: isRTL ? `\u0623\u0636\u0641 ${platformDisplayName} \u0643\u0645\u0648\u0635\u0644 \u0645\u062E\u0635\u0635` : `Add ${platformDisplayName} as a custom connector` }),
-                    /* @__PURE__ */ jsx33("p", { className: "text-[12.5px] text-zinc-600 dark:text-zinc-400", children: isRTL ? `\u0641\u064A \u062A\u0637\u0628\u064A\u0642 Claude \u0623\u0648 claude.ai\u060C \u0627\u0641\u062A\u062D Customize \u062B\u0645 Connectors \u062B\u0645 + Add \u062B\u0645 Add custom connector. \u0633\u0645\u0647 ${platformDisplayName} \u0648\u0627\u0644\u0635\u0642 \u0627\u0644\u0631\u0627\u0628\u0637 \u0648\u0627\u0636\u063A\u0637 Add.` : `In the Claude desktop app or claude.ai, open Customize -> Connectors, then + Add -> Add custom connector. Name it ${platformDisplayName}, paste the URL and click Add.` }),
-                    /* @__PURE__ */ jsx33(
-                      "button",
-                      {
-                        type: "button",
-                        onClick: () => {
-                          handleCopyMcp(
-                            "claude-connector",
-                            mcpUrl,
-                            isRTL ? "\u062A\u0645 \u0646\u0633\u062E \u0627\u0644\u0631\u0627\u0628\u0637. \u0627\u0644\u0635\u0642\u0647 \u0641\u064A \u0625\u0639\u062F\u0627\u062F\u0627\u062A \u0645\u0648\u0635\u0644 Claude." : "Connector URL copied. Paste it in Claude's connector settings."
-                          );
-                        },
-                        className: "w-full min-h-[40px] px-4 py-2.5 rounded-[10px] corner-squircle bg-white dark:bg-zinc-900 border border-[#d9dae4] dark:border-zinc-700 text-[13.5px] font-medium text-zinc-900 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600",
-                        children: isRTL ? "\u0625\u0636\u0627\u0641\u0629 \u0645\u0648\u0635\u0644 \u0645\u062E\u0635\u0635" : "Add custom connector"
-                      }
+                renderStep(
+                  1,
+                  isRTL ? `\u0627\u0646\u0633\u062E \u0631\u0627\u0628\u0637 \u0645\u0648\u0635\u0644 ${connectorName}` : `Copy the ${connectorName} connector URL`,
+                  isRTL ? "\u0633\u062A\u0644\u0635\u0642 \u0647\u0630\u0627 \u0627\u0644\u0631\u0627\u0628\u0637 \u0641\u064A Claude \u0641\u064A \u0627\u0644\u062E\u0637\u0648\u0629 \u0627\u0644\u062A\u0627\u0644\u064A\u0629." : "You'll paste this URL into Claude in the next step.",
+                  renderCopyBox("claude-url", mcpUrl)
+                ),
+                renderStep(
+                  2,
+                  isRTL ? `\u0623\u0636\u0641 ${connectorName} \u0643\u0645\u0648\u0635\u0644 \u0645\u062E\u0635\u0635` : `Add ${connectorName} as a custom connector`,
+                  isRTL ? "\u0641\u064A \u0635\u0641\u062D\u0629 \u0627\u0644\u0645\u0648\u0635\u0644\u0627\u062A \u0641\u064A Claude\u060C \u0627\u0636\u063A\u0637 + Add \u062B\u0645 Add custom connector. \u0627\u0644\u0635\u0642 \u0627\u0644\u0631\u0627\u0628\u0637 \u0648\u0627\u0636\u063A\u0637 Continue. \u0627\u062E\u062A\u0631 OAuth \u0643\u0637\u0631\u064A\u0642\u0629 \u0644\u062A\u0633\u062C\u064A\u0644 \u0627\u0644\u062F\u062E\u0648\u0644 \u0645\u0639 Automatic registration (DCR)\u060C \u062B\u0645 \u0627\u0636\u063A\u0637 Add." : "On Claude's connectors page, click + Add, then Add custom connector. Paste the URL and click Continue. Choose OAuth as the sign-in method with Automatic registration (DCR), then click Add.",
+                  /* @__PURE__ */ jsxs26(Fragment5, { children: [
+                    renderOpenLink(
+                      CLAUDE_CONNECTORS_URL,
+                      isRTL ? "\u0641\u062A\u062D \u0645\u0648\u0635\u0644\u0627\u062A Claude" : "Open Claude connectors"
+                    ),
+                    renderStepNote(
+                      isRTL ? "\u0641\u064A \u062E\u0637\u0637 Team \u0648 Enterprise\u060C \u064A\u0636\u064A\u0641 \u0645\u0627\u0644\u0643 \u0627\u0644\u0645\u0624\u0633\u0633\u0629 \u0627\u0644\u0645\u0648\u0635\u0644 \u0623\u0648\u0644\u0627." : "On Team and Enterprise plans, an owner adds the connector for the organization first."
                     )
                   ] })
-                ] }),
-                /* @__PURE__ */ jsxs26("div", { className: "flex items-start gap-3", children: [
-                  renderStepBadge(3),
-                  /* @__PURE__ */ jsxs26("div", { className: "flex-1 min-w-0 flex flex-col gap-2", children: [
-                    /* @__PURE__ */ jsx33("h4", { className: "text-[15px] sm:text-[15.5px] font-semibold text-zinc-900 dark:text-zinc-100", children: isRTL ? "\u0633\u062C\u0644 \u0627\u0644\u062F\u062E\u0648\u0644 \u0648\u0627\u0628\u062F\u0623 \u0627\u0644\u0625\u0646\u0634\u0627\u0621" : "Sign in and start creating" }),
-                    /* @__PURE__ */ jsx33("p", { className: "text-[12.5px] text-zinc-600 dark:text-zinc-400", children: isRTL ? `\u0627\u0636\u063A\u0637 Connect \u0639\u0644\u0649 ${platformDisplayName} \u0648\u0633\u062C\u0644 \u0627\u0644\u062F\u062E\u0648\u0644\u060C \u062B\u0645 \u0627\u0641\u062A\u062D Claude \u0645\u0639 \u062C\u0627\u0647\u0632\u064A\u0629 \u0627\u0644\u0645\u0648\u062C\u0647.` : `Click Connect on ${platformDisplayName} and sign in, then open Claude with the prompt ready.` }),
+                ),
+                renderStep(
+                  3,
+                  isRTL ? "\u0633\u062C\u0644 \u0627\u0644\u062F\u062E\u0648\u0644 \u0648\u062C\u0631\u0628\u0647" : "Sign in and try it",
+                  isRTL ? `\u0627\u0636\u063A\u0637 Connect \u0639\u0644\u0649 ${connectorName} \u0648\u0633\u062C\u0644 \u0627\u0644\u062F\u062E\u0648\u0644 \u0628\u062D\u0633\u0627\u0628 Nitx. \u062B\u0645 \u0627\u0641\u062A\u062D Claude \u0645\u0639 \u0645\u0648\u062C\u0647 \u0628\u062F\u0627\u064A\u0629 \u062C\u0627\u0647\u0632.` : `Click Connect on ${connectorName} and sign in with your Nitx account. Then open Claude with a starter prompt.`,
+                  /* @__PURE__ */ jsxs26(Fragment5, { children: [
                     /* @__PURE__ */ jsxs26(
                       "button",
                       {
@@ -7181,95 +7232,94 @@ codex mcp login ${mcpServerName}`;
                         className: "w-full sm:w-auto sm:min-w-[260px] max-w-[462px] min-h-[40px] px-5 py-2.5 rounded-[12px] corner-squircle bg-[#eb8f70] hover:bg-[#e07d5c] text-white text-[14px] font-medium inline-flex items-center justify-center gap-2 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb8f70] focus-visible:ring-offset-2",
                         children: [
                           /* @__PURE__ */ jsx33(Sparkles, { className: "size-4 shrink-0" }),
-                          /* @__PURE__ */ jsx33("span", { children: isRTL ? "\u0627\u0628\u062F\u0623 \u0627\u0644\u0625\u0646\u0634\u0627\u0621" : "Start creating" })
+                          /* @__PURE__ */ jsx33("span", { children: isRTL ? "\u0627\u0641\u062A\u062D Claude \u0645\u0639 \u0645\u0648\u062C\u0647 \u0627\u0644\u0628\u062F\u0627\u064A\u0629" : "Open Claude with a starter prompt" })
                         ]
                       }
                     ),
-                    /* @__PURE__ */ jsx33("p", { className: "text-[12px] text-zinc-500 dark:text-zinc-400", children: isRTL ? "\u064A\u062A\u0637\u0644\u0628 \u0625\u0643\u0645\u0627\u0644 \u0627\u0644\u062E\u0637\u0648\u062A\u064A\u0646 1 \u0648 2 \u0623\u0648\u0644\u0627." : "Requires steps 1 and 2 completed first." })
+                    renderStepNote(
+                      isRTL ? "\u064A\u062A\u0637\u0644\u0628 \u0625\u0643\u0645\u0627\u0644 \u0627\u0644\u062E\u0637\u0648\u062A\u064A\u0646 1 \u0648 2 \u0623\u0648\u0644\u0627." : "Requires steps 1 and 2 completed first."
+                    )
                   ] })
-                ] })
+                )
               ] }),
               activeMcpTab === "chatgpt" && /* @__PURE__ */ jsxs26(Fragment5, { children: [
-                /* @__PURE__ */ jsxs26("div", { className: "flex items-start gap-3", children: [
-                  renderStepBadge(1),
-                  /* @__PURE__ */ jsxs26("div", { className: "flex-1 min-w-0 flex flex-col gap-2", children: [
-                    /* @__PURE__ */ jsx33("h4", { className: "text-[15px] sm:text-[15.5px] font-semibold text-zinc-900 dark:text-zinc-100", children: isRTL ? `\u0627\u0646\u0633\u062E \u0631\u0627\u0628\u0637 \u0645\u0648\u0635\u0644 ${platformDisplayName}` : `Copy the ${platformDisplayName} connector URL` }),
-                    /* @__PURE__ */ jsx33("p", { className: "text-[12.5px] text-zinc-600 dark:text-zinc-400", children: isRTL ? "\u0633\u062A\u0644\u0635\u0642 \u0647\u0630\u0627 \u0627\u0644\u0631\u0627\u0628\u0637 \u0641\u064A ChatGPT \u0641\u064A \u0627\u0644\u062E\u0637\u0648\u0629 \u0627\u0644\u062A\u0627\u0644\u064A\u0629." : "You'll paste this URL into ChatGPT in the next step." }),
-                    renderCopyBox("chatgpt-url", mcpUrl)
+                renderStep(
+                  1,
+                  isRTL ? `\u0627\u0646\u0633\u062E \u0631\u0627\u0628\u0637 \u062E\u0627\u062F\u0645 ${connectorName}` : `Copy the ${connectorName} server URL`,
+                  isRTL ? "\u0633\u062A\u0644\u0635\u0642 \u0647\u0630\u0627 \u0627\u0644\u0631\u0627\u0628\u0637 \u0641\u064A ChatGPT \u0641\u064A \u0627\u0644\u062E\u0637\u0648\u0629 \u0627\u0644\u062A\u0627\u0644\u064A\u0629." : "You'll paste this URL into ChatGPT in the next step.",
+                  renderCopyBox("chatgpt-url", mcpUrl)
+                ),
+                renderStep(
+                  2,
+                  isRTL ? `\u0623\u0636\u0641 ${connectorName} \u0643\u062E\u0627\u062F\u0645 MCP \u0645\u062E\u0635\u0635` : `Add ${connectorName} as a custom MCP server`,
+                  isRTL ? `\u0641\u064A \u0635\u0641\u062D\u0629 \u0627\u0644\u0625\u0636\u0627\u0641\u0627\u062A \u0641\u064A ChatGPT\u060C \u0627\u0636\u063A\u0637 \u0632\u0631 \u0627\u0644\u0625\u0636\u0627\u0641\u0629 (+) \u062B\u0645 Add custom MCP server. \u0633\u0645\u0647 ${connectorName}\u060C \u0648\u0627\u0644\u0635\u0642 \u0627\u0644\u0631\u0627\u0628\u0637 \u0641\u064A Server URL \u0648\u0627\u062E\u062A\u0631 OAuth \u0644\u0644\u0645\u0635\u0627\u062F\u0642\u0629. \u0648\u0627\u0641\u0642 \u0639\u0644\u0649 \u0627\u0644\u062A\u0646\u0628\u064A\u0647 \u062B\u0645 \u0627\u062E\u062A\u0631 Create as a plugin.` : `On the ChatGPT plugins page, select the plus button, then Add custom MCP server. Name it ${connectorName}, paste the URL as the Server URL and choose OAuth as the authentication. Accept the warning, then select Create as a plugin.`,
+                  renderOpenLink(
+                    CHATGPT_PLUGINS_URL,
+                    isRTL ? "\u0641\u062A\u062D \u0625\u0636\u0627\u0641\u0627\u062A ChatGPT" : "Open ChatGPT plugins"
+                  )
+                ),
+                renderStep(
+                  3,
+                  isRTL ? "\u0633\u062C\u0644 \u0627\u0644\u062F\u062E\u0648\u0644 \u0648\u062C\u0631\u0628\u0647" : "Sign in and try it",
+                  isRTL ? `\u0633\u062C\u0644 \u0627\u0644\u062F\u062E\u0648\u0644 \u0628\u062D\u0633\u0627\u0628 Nitx \u0639\u0646\u062F\u0645\u0627 \u064A\u0637\u0644\u0628 ChatGPT \u0630\u0644\u0643. \u0641\u064A \u0627\u0644\u0645\u062D\u0627\u062F\u062B\u0629\u060C \u0627\u0643\u062A\u0628 @ \u0648\u0627\u062E\u062A\u0631 ${connectorName} \u062B\u0645 \u0623\u0631\u0633\u0644 \u0637\u0644\u0628\u0643.` : `Sign in with your Nitx account when ChatGPT asks. In a chat, type @ and select ${connectorName}, then send your request.`,
+                  /* @__PURE__ */ jsxs26(Fragment5, { children: [
+                    renderStarterPromptButton("dark"),
+                    renderStepNote(isRTL ? "\u0627\u0644\u0635\u0642\u0647 \u0641\u064A \u0645\u062D\u0627\u062F\u062B\u0629 ChatGPT." : "Paste it into the ChatGPT chat.")
                   ] })
-                ] }),
-                /* @__PURE__ */ jsxs26("div", { className: "flex items-start gap-3", children: [
-                  renderStepBadge(2),
-                  /* @__PURE__ */ jsxs26("div", { className: "flex-1 min-w-0 flex flex-col gap-2", children: [
-                    /* @__PURE__ */ jsx33("h4", { className: "text-[15px] sm:text-[15.5px] font-semibold text-zinc-900 dark:text-zinc-100", children: isRTL ? "\u0627\u0631\u0628\u0637 \u062D\u0633\u0627\u0628\u0643 \u0641\u064A Nitx" : "Connect your Nitx account" }),
-                    /* @__PURE__ */ jsx33("p", { className: "text-[12.5px] text-zinc-600 dark:text-zinc-400", children: isRTL ? `\u0627\u062A\u0628\u0639 \u0627\u0644\u062E\u0637\u0648\u0627\u062A \u0641\u064A ChatGPT \u0644\u062A\u0633\u062C\u064A\u0644 \u0627\u0644\u062F\u062E\u0648\u0644 \u0625\u0644\u0649 ${platformDisplayName} \u0648\u0627\u0644\u0627\u062A\u0635\u0627\u0644.` : `Follow the prompts in ChatGPT to sign in to ${platformDisplayName} and connect.` })
-                  ] })
-                ] }),
-                /* @__PURE__ */ jsxs26("div", { className: "flex items-start gap-3", children: [
-                  renderStepBadge(3),
-                  /* @__PURE__ */ jsxs26("div", { className: "flex-1 min-w-0 flex flex-col gap-2", children: [
-                    /* @__PURE__ */ jsx33("h4", { className: "text-[15px] sm:text-[15.5px] font-semibold text-zinc-900 dark:text-zinc-100", children: isRTL ? "\u0627\u0628\u062F\u0623 \u0627\u0644\u0625\u0646\u0634\u0627\u0621 \u0641\u064A ChatGPT" : "Start creating in ChatGPT" }),
-                    /* @__PURE__ */ jsx33("p", { className: "text-[12.5px] text-zinc-600 dark:text-zinc-400", children: isRTL ? `\u0628\u0639\u062F \u0627\u0644\u0627\u062A\u0635\u0627\u0644\u060C \u0627\u0637\u0644\u0628 \u0645\u0646 ChatGPT \u0627\u0644\u0625\u0646\u0634\u0627\u0621 \u0628\u0627\u0633\u062A\u062E\u062F\u0627\u0645 ${platformDisplayName}. \u062C\u0631\u0628 \u0647\u0630\u0627 \u0627\u0644\u0645\u0648\u062C\u0647 \u0645\u0639 \u0635\u0648\u0631\u0629 \u0645\u0646\u062A\u062C.` : `Once connected, ask ChatGPT to create with ${platformDisplayName}. Try this prompt with a product image.` }),
-                    renderStarterPromptButton("dark")
-                  ] })
-                ] })
+                )
               ] }),
               activeMcpTab === "claude-code" && /* @__PURE__ */ jsxs26(Fragment5, { children: [
-                /* @__PURE__ */ jsxs26("div", { className: "flex items-start gap-3", children: [
-                  renderStepBadge(1),
-                  /* @__PURE__ */ jsxs26("div", { className: "flex-1 min-w-0 flex flex-col gap-2", children: [
-                    /* @__PURE__ */ jsx33("h4", { className: "text-[15px] sm:text-[15.5px] font-semibold text-zinc-900 dark:text-zinc-100", children: isRTL ? `\u0623\u0636\u0641 ${platformDisplayName}` : `Add ${platformDisplayName}` }),
-                    /* @__PURE__ */ jsx33("p", { className: "text-[12.5px] text-zinc-600 dark:text-zinc-400", children: isRTL ? `\u0634\u063A\u0644 \u0647\u0630\u0627 \u0627\u0644\u0623\u0645\u0631 \u0641\u064A \u0627\u0644\u0637\u0631\u0641\u064A\u0629 \u0644\u0625\u0636\u0627\u0641\u0629 \u062E\u0627\u062F\u0645 MCP \u0627\u0644\u062E\u0627\u0635 \u0628\u0640 ${platformDisplayName}.` : `Run this command in your terminal to add the ${platformDisplayName} MCP server.` }),
-                    renderCopyBox("claude-code-cmd", claudeCodeCommand, true)
+                renderStep(
+                  1,
+                  isRTL ? `\u0623\u0636\u0641 \u062E\u0627\u062F\u0645 ${connectorName}` : `Add the ${connectorName} server`,
+                  isRTL ? "\u0634\u063A\u0644 \u0647\u0630\u0627 \u0627\u0644\u0623\u0645\u0631 \u0641\u064A \u0627\u0644\u0637\u0631\u0641\u064A\u0629." : "Run this command in your terminal.",
+                  renderCopyBox("claude-code-cmd", claudeCodeCommand, true)
+                ),
+                renderStep(
+                  2,
+                  isRTL ? "\u0633\u062C\u0644 \u0627\u0644\u062F\u062E\u0648\u0644 \u0648\u062C\u0631\u0628\u0647" : "Sign in and try it",
+                  isRTL ? `\u0634\u063A\u0644 /mcp \u0641\u064A Claude Code \u0648\u0627\u062E\u062A\u0631 ${mcpServerName} \u0648\u0633\u062C\u0644 \u0627\u0644\u062F\u062E\u0648\u0644 \u0639\u0628\u0631 \u0627\u0644\u0645\u062A\u0635\u0641\u062D. \u062B\u0645 \u0627\u0637\u0644\u0628 \u0645\u0646 Claude Code \u0645\u0627 \u062A\u062D\u062A\u0627\u062C\u0647.` : `Run /mcp in Claude Code, select ${mcpServerName} and sign in through the browser. Then ask Claude Code for what you need.`,
+                  /* @__PURE__ */ jsxs26(Fragment5, { children: [
+                    renderStarterPromptButton("dark"),
+                    renderStepNote(isRTL ? "\u0627\u0644\u0635\u0642\u0647 \u0641\u064A Claude Code." : "Paste it into Claude Code.")
                   ] })
-                ] }),
-                /* @__PURE__ */ jsxs26("div", { className: "flex items-start gap-3", children: [
-                  renderStepBadge(2),
-                  /* @__PURE__ */ jsxs26("div", { className: "flex-1 min-w-0 flex flex-col gap-2", children: [
-                    /* @__PURE__ */ jsx33("h4", { className: "text-[15px] sm:text-[15.5px] font-semibold text-zinc-900 dark:text-zinc-100", children: isRTL ? "\u0627\u062A\u0635\u0644 \u0648\u0627\u0628\u062F\u0623 \u0627\u0644\u0625\u0646\u0634\u0627\u0621" : "Connect and start creating" }),
-                    /* @__PURE__ */ jsx33("p", { className: "text-[12.5px] text-zinc-600 dark:text-zinc-400", children: isRTL ? `\u0634\u063A\u0644 /mcp \u0641\u064A Claude Code \u0648\u0633\u062C\u0644 \u0627\u0644\u062F\u062E\u0648\u0644\u060C \u062B\u0645 \u0627\u0637\u0644\u0628 \u0645\u0646 Claude Code \u0627\u0644\u0625\u0646\u0634\u0627\u0621 \u0628\u0627\u0633\u062A\u062E\u062F\u0627\u0645 ${platformDisplayName}.` : `Run /mcp in Claude Code and sign in, then ask Claude Code to create with ${platformDisplayName}.` })
-                  ] })
-                ] })
+                )
               ] }),
               activeMcpTab === "cursor" && /* @__PURE__ */ jsxs26(Fragment5, { children: [
-                /* @__PURE__ */ jsxs26("div", { className: "flex items-start gap-3", children: [
-                  renderStepBadge(1),
-                  /* @__PURE__ */ jsxs26("div", { className: "flex-1 min-w-0 flex flex-col gap-2", children: [
-                    /* @__PURE__ */ jsx33("h4", { className: "text-[15px] sm:text-[15.5px] font-semibold text-zinc-900 dark:text-zinc-100", children: isRTL ? `\u0623\u0636\u0641 ${platformDisplayName} \u0625\u0644\u0649 \u0625\u0639\u062F\u0627\u062F\u0627\u062A MCP` : `Add ${platformDisplayName} to your MCP config` }),
-                    /* @__PURE__ */ jsx33("p", { className: "text-[12.5px] text-zinc-600 dark:text-zinc-400", children: isRTL ? "\u0623\u0636\u0641 \u0647\u0630\u0627 \u0627\u0644\u0625\u0639\u062F\u0627\u062F \u0641\u064A ~/.cursor/mcp.json \u0623\u0648 \u0645\u0644\u0641 .cursor/mcp.json \u062F\u0627\u062E\u0644 \u0627\u0644\u0645\u0634\u0631\u0648\u0639." : "Drop this into ~/.cursor/mcp.json, or the project's .cursor/mcp.json." }),
-                    renderCopyBox("cursor-json", cursorConfigJson, true)
-                  ] })
-                ] }),
-                /* @__PURE__ */ jsxs26("div", { className: "flex items-start gap-3", children: [
-                  renderStepBadge(2),
-                  /* @__PURE__ */ jsxs26("div", { className: "flex-1 min-w-0 flex flex-col gap-2", children: [
-                    /* @__PURE__ */ jsx33("h4", { className: "text-[15px] sm:text-[15.5px] font-semibold text-zinc-900 dark:text-zinc-100", children: isRTL ? "\u0627\u0628\u062F\u0623 \u0627\u0644\u0625\u0646\u0634\u0627\u0621 \u0641\u064A Cursor" : "Start creating in Cursor" }),
-                    /* @__PURE__ */ jsx33("p", { className: "text-[12.5px] text-zinc-600 dark:text-zinc-400", children: isRTL ? `\u064A\u0633\u062C\u0644 Cursor \u0627\u0644\u062F\u062E\u0648\u0644 \u0639\u0628\u0631 \u0627\u0644\u0645\u062A\u0635\u0641\u062D \u0641\u064A \u0627\u0644\u0645\u0631\u0629 \u0627\u0644\u0623\u0648\u0644\u0649 \u0627\u0644\u062A\u064A \u064A\u0633\u062A\u062F\u0639\u064A \u0641\u064A\u0647\u0627 \u0623\u062F\u0627\u0629 ${platformDisplayName}.` : `Cursor signs in through the browser the first time it calls a ${platformDisplayName} tool.` }),
+                renderStep(
+                  1,
+                  isRTL ? `\u0623\u0636\u0641 ${connectorName} \u0625\u0644\u0649 \u0625\u0639\u062F\u0627\u062F\u0627\u062A MCP` : `Add ${connectorName} to your MCP config`,
+                  isRTL ? "\u0623\u0636\u0641 \u0647\u0630\u0627 \u0627\u0644\u0625\u0639\u062F\u0627\u062F \u0641\u064A ~/.cursor/mcp.json \u0623\u0648 \u0645\u0644\u0641 .cursor/mcp.json \u062F\u0627\u062E\u0644 \u0627\u0644\u0645\u0634\u0631\u0648\u0639." : "Add this to ~/.cursor/mcp.json, or to .cursor/mcp.json in your project.",
+                  renderCopyBox("cursor-json", cursorConfigJson, true)
+                ),
+                renderStep(
+                  2,
+                  isRTL ? "\u0633\u062C\u0644 \u0627\u0644\u062F\u062E\u0648\u0644 \u0648\u062C\u0631\u0628\u0647" : "Sign in and try it",
+                  isRTL ? `\u064A\u0633\u062C\u0644 Cursor \u0627\u0644\u062F\u062E\u0648\u0644 \u0639\u0628\u0631 \u0627\u0644\u0645\u062A\u0635\u0641\u062D \u0641\u064A \u0627\u0644\u0645\u0631\u0629 \u0627\u0644\u0623\u0648\u0644\u0649 \u0627\u0644\u062A\u064A \u064A\u0633\u062A\u062E\u062F\u0645 \u0641\u064A\u0647\u0627 \u0623\u062F\u0627\u0629 \u0645\u0646 ${connectorName}.` : `Cursor signs in through the browser the first time it uses a ${connectorName} tool.`,
+                  /* @__PURE__ */ jsxs26(Fragment5, { children: [
                     renderStarterPromptButton("green"),
-                    /* @__PURE__ */ jsx33("p", { className: "text-[12px] text-zinc-500 dark:text-zinc-400", children: isRTL ? "\u0627\u0644\u0635\u0642\u0647 \u0641\u064A \u0645\u062D\u0627\u062F\u062B\u0629 Cursor." : "Paste into Cursor's chat." })
+                    renderStepNote(isRTL ? "\u0627\u0644\u0635\u0642\u0647 \u0641\u064A \u0645\u062D\u0627\u062F\u062B\u0629 Cursor." : "Paste it into the Cursor chat.")
                   ] })
-                ] })
+                )
               ] }),
               activeMcpTab === "codex" && /* @__PURE__ */ jsxs26(Fragment5, { children: [
-                /* @__PURE__ */ jsxs26("div", { className: "flex items-start gap-3", children: [
-                  renderStepBadge(1),
-                  /* @__PURE__ */ jsxs26("div", { className: "flex-1 min-w-0 flex flex-col gap-2", children: [
-                    /* @__PURE__ */ jsx33("h4", { className: "text-[15px] sm:text-[15.5px] font-semibold text-zinc-900 dark:text-zinc-100", children: isRTL ? `\u0623\u0636\u0641 \u062E\u0627\u062F\u0645 ${platformDisplayName}` : `Add the ${platformDisplayName} server` }),
-                    /* @__PURE__ */ jsx33("p", { className: "text-[12.5px] text-zinc-600 dark:text-zinc-400", children: isRTL ? "\u0623\u0645\u0631\u0627\u0646: \u0623\u0636\u0641 \u0627\u0644\u062E\u0627\u062F\u0645\u060C \u062B\u0645 \u0633\u062C\u0644 \u0627\u0644\u062F\u062E\u0648\u0644 \u0639\u0628\u0631 \u0627\u0644\u0645\u062A\u0635\u0641\u062D." : "Two commands: add the server, then sign in through the browser." }),
-                    renderCopyBox("codex-cmds", codexCommands, true)
-                  ] })
-                ] }),
-                /* @__PURE__ */ jsxs26("div", { className: "flex items-start gap-3", children: [
-                  renderStepBadge(2),
-                  /* @__PURE__ */ jsxs26("div", { className: "flex-1 min-w-0 flex flex-col gap-2", children: [
-                    /* @__PURE__ */ jsx33("h4", { className: "text-[15px] sm:text-[15.5px] font-semibold text-zinc-900 dark:text-zinc-100", children: isRTL ? "\u0627\u0628\u062F\u0623 \u0627\u0644\u0625\u0646\u0634\u0627\u0621 \u0641\u064A Codex" : "Start creating in Codex" }),
-                    /* @__PURE__ */ jsx33("p", { className: "text-[12.5px] text-zinc-600 dark:text-zinc-400", children: isRTL ? `\u0648\u062C\u0647 Codex \u0625\u0644\u0649 ${platformDisplayName} \u062B\u0645 \u0627\u0637\u0644\u0628 \u0627\u0644\u0645\u0647\u0645\u0629.` : `Point Codex at ${platformDisplayName}, then at the job.` }),
+                renderStep(
+                  1,
+                  isRTL ? `\u0623\u0636\u0641 \u062E\u0627\u062F\u0645 ${connectorName}` : `Add the ${connectorName} server`,
+                  isRTL ? "\u0623\u0645\u0631\u0627\u0646: \u0623\u0636\u0641 \u0627\u0644\u062E\u0627\u062F\u0645\u060C \u062B\u0645 \u0633\u062C\u0644 \u0627\u0644\u062F\u062E\u0648\u0644 \u0639\u0628\u0631 \u0627\u0644\u0645\u062A\u0635\u0641\u062D." : "Two commands: add the server, then sign in through the browser.",
+                  renderCopyBox("codex-cmds", codexCommands, true)
+                ),
+                renderStep(
+                  2,
+                  isRTL ? "\u062C\u0631\u0628\u0647 \u0641\u064A Codex" : "Try it in Codex",
+                  isRTL ? `\u0627\u0637\u0644\u0628 \u0645\u0646 Codex \u0645\u0627 \u062A\u062D\u062A\u0627\u062C\u0647 \u0645\u0646 ${connectorName}.` : `Ask Codex for what you need from ${connectorName}.`,
+                  /* @__PURE__ */ jsxs26(Fragment5, { children: [
                     renderStarterPromptButton("dark"),
-                    /* @__PURE__ */ jsx33("p", { className: "text-[12px] text-zinc-500 dark:text-zinc-400", children: isRTL ? "\u0627\u0644\u0635\u0642\u0647 \u0641\u064A \u0645\u062D\u0627\u062F\u062B\u0629 Codex." : "Paste into Codex's chat." })
+                    renderStepNote(isRTL ? "\u0627\u0644\u0635\u0642\u0647 \u0641\u064A \u0645\u062D\u0627\u062F\u062B\u0629 Codex." : "Paste it into the Codex chat.")
                   ] })
-                ] })
+                )
               ] }),
-              /* @__PURE__ */ jsx33("div", { children: /* @__PURE__ */ jsx33(
+              mcpDocsUrl && /* @__PURE__ */ jsx33("div", { children: /* @__PURE__ */ jsx33(
                 "a",
                 {
                   href: mcpDocsUrl,
@@ -7283,12 +7333,12 @@ codex mcp login ${mcpServerName}`;
           }
         )
       ] }),
-      /* @__PURE__ */ jsxs26("div", { className: "w-full bg-white dark:bg-zinc-900 border border-[#e6e7ec] dark:border-zinc-800/90 rounded-[14px] sm:rounded-[16px] corner-squircle px-5 py-4 shadow-[0_1px_2px_rgba(0,0,0,0.02)] flex flex-col gap-3", children: [
+      showConnectedApps && /* @__PURE__ */ jsxs26("div", { className: "w-full bg-white dark:bg-zinc-900 border border-[#e6e7ec] dark:border-zinc-800/90 rounded-[14px] sm:rounded-[16px] corner-squircle px-5 py-4 shadow-[0_1px_2px_rgba(0,0,0,0.02)] flex flex-col gap-3", children: [
         /* @__PURE__ */ jsxs26("div", { className: "flex flex-col gap-1", children: [
           /* @__PURE__ */ jsx33("h4", { className: "text-[15px] sm:text-[16px] font-medium text-zinc-900 dark:text-zinc-100", children: isRTL ? "\u0627\u0644\u062A\u0637\u0628\u064A\u0642\u0627\u062A \u0627\u0644\u0645\u062A\u0635\u0644\u0629" : "Connected apps" }),
-          /* @__PURE__ */ jsx33("p", { className: "text-[12px] sm:text-[13px] text-zinc-500 dark:text-zinc-400", children: connectedMcpApps.length === 0 ? isRTL ? "\u0644\u0627 \u062A\u0648\u062C\u062F \u062A\u0637\u0628\u064A\u0642\u0627\u062A \u0630\u0643\u0627\u0621 \u0627\u0635\u0637\u0646\u0627\u0639\u064A \u0645\u062A\u0635\u0644\u0629 \u0628\u0639\u062F. \u0627\u062A\u0628\u0639 \u0627\u0644\u062E\u0637\u0648\u0627\u062A \u0623\u0639\u0644\u0627\u0647 \u0644\u0631\u0628\u0637 \u062A\u0637\u0628\u064A\u0642." : "No AI apps connected yet. Follow the steps above to connect one." : isRTL ? "\u0627\u0644\u062A\u0637\u0628\u064A\u0642\u0627\u062A \u0627\u0644\u062A\u064A \u064A\u0645\u0643\u0646\u0647\u0627 \u0627\u0644\u0648\u0635\u0648\u0644 \u0625\u0644\u0649 Nitx \u0646\u064A\u0627\u0628\u0629 \u0639\u0646\u0643" : "Apps that can access Nitx on your behalf" })
+          /* @__PURE__ */ jsx33("p", { className: "text-[12px] sm:text-[13px] text-zinc-500 dark:text-zinc-400", children: connectedApps.length === 0 ? isRTL ? "\u0644\u0627 \u062A\u0648\u062C\u062F \u062A\u0637\u0628\u064A\u0642\u0627\u062A \u0630\u0643\u0627\u0621 \u0627\u0635\u0637\u0646\u0627\u0639\u064A \u0645\u062A\u0635\u0644\u0629 \u0628\u0639\u062F. \u0627\u062A\u0628\u0639 \u0627\u0644\u062E\u0637\u0648\u0627\u062A \u0623\u0639\u0644\u0627\u0647 \u0644\u0631\u0628\u0637 \u062A\u0637\u0628\u064A\u0642." : "No AI apps connected yet. Follow the steps above to connect one." : isRTL ? "\u0627\u0644\u062A\u0637\u0628\u064A\u0642\u0627\u062A \u0627\u0644\u062A\u064A \u064A\u0645\u0643\u0646\u0647\u0627 \u0627\u0644\u0648\u0635\u0648\u0644 \u0625\u0644\u0649 Nitx \u0646\u064A\u0627\u0628\u0629 \u0639\u0646\u0643" : "Apps that can access Nitx on your behalf" })
         ] }),
-        connectedMcpApps.length > 0 && /* @__PURE__ */ jsx33("div", { className: "flex flex-col divide-y divide-zinc-200/80 dark:divide-zinc-800/80", children: connectedMcpApps.map((app) => {
+        connectedApps.length > 0 && /* @__PURE__ */ jsx33("div", { className: "flex flex-col divide-y divide-zinc-200/80 dark:divide-zinc-800/80", children: connectedApps.map((app) => {
           const isConnected = app.status !== "disconnected";
           const isDisconnecting = disconnectingAppId === app.id;
           const metaParts = [app.scope, app.lastUsed].filter(Boolean);
@@ -10617,10 +10667,10 @@ var FolderCard = React30.forwardRef(
       return () => cancelAnimationFrame(frame);
     }, [isRenaming, data.name]);
     const handleRename = useCallback3(async () => {
-      const trimmed = newTitle.trim();
-      if (data.name !== trimmed && trimmed !== "") {
+      const trimmed2 = newTitle.trim();
+      if (data.name !== trimmed2 && trimmed2 !== "") {
         if (onRename) {
-          await onRename(trimmed);
+          await onRename(trimmed2);
         }
       } else {
         setNewTitle(data.name);
@@ -11081,10 +11131,10 @@ var AssetCard = ({
     return () => cancelAnimationFrame(frame);
   }, [isRenaming, data.name]);
   const handleRename = useCallback4(async () => {
-    const trimmed = newTitle.trim();
-    if (data.name !== trimmed && trimmed !== "") {
+    const trimmed2 = newTitle.trim();
+    if (data.name !== trimmed2 && trimmed2 !== "") {
       if (onRename) {
-        await onRename(trimmed);
+        await onRename(trimmed2);
       }
     } else {
       setNewTitle(data.name);
@@ -18943,11 +18993,11 @@ function SearchPanel({
       onChoose(hits[activeIndex]);
     }
   };
-  const trimmed = query.trim();
+  const trimmed2 = query.trim();
   const isLoading = loading;
-  const hasFailed = trimmed !== "" && failed;
-  const isEmpty = trimmed !== "" && hits.length === 0 && !loading && !failed;
-  const announcement = !trimmed ? "" : hits.length > 0 ? t("globalSearch.resultCount", { count: hits.length }) : isLoading ? t("globalSearch.loading") : hasFailed ? t("globalSearch.loadError") : t("globalSearch.noResults", { query: trimmed });
+  const hasFailed = trimmed2 !== "" && failed;
+  const isEmpty = trimmed2 !== "" && hits.length === 0 && !loading && !failed;
+  const announcement = !trimmed2 ? "" : hits.length > 0 ? t("globalSearch.resultCount", { count: hits.length }) : isLoading ? t("globalSearch.loading") : hasFailed ? t("globalSearch.loadError") : t("globalSearch.noResults", { query: trimmed2 });
   return /* @__PURE__ */ jsxs74(Fragment18, { children: [
     /* @__PURE__ */ jsxs74("div", { className: "flex shrink-0 items-center gap-3.5 border-b border-border ps-5 pe-3 md:px-7", children: [
       /* @__PURE__ */ jsx100(Search2, { "aria-hidden": true, className: "size-6 shrink-0 text-muted-foreground" }),
@@ -19035,7 +19085,7 @@ function SearchPanel({
         /* @__PURE__ */ jsx100(Button, { variant: "ghost", size: "sm", onClick: retry, children: t("globalSearch.retry") })
       ] }),
       isEmpty && /* @__PURE__ */ jsxs74("div", { className: "flex h-full flex-col items-center justify-center gap-1 px-6 text-center", children: [
-        /* @__PURE__ */ jsx100("p", { className: "max-w-full break-words text-base font-semibold text-foreground", children: t("globalSearch.noResults", { query: trimmed }) }),
+        /* @__PURE__ */ jsx100("p", { className: "max-w-full break-words text-base font-semibold text-foreground", children: t("globalSearch.noResults", { query: trimmed2 }) }),
         /* @__PURE__ */ jsx100("p", { className: "text-sm text-muted-foreground", children: t("globalSearch.noResultsHint") })
       ] })
     ] }),
