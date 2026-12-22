@@ -237,17 +237,24 @@ interface AccountPreferencesModalProps {
      * or the API URL of the environment with "/mcp" (see resolveMcpUrl).
      */
     mcpUrl?: string;
-    /** MCP server key used in CLI/JSON snippets (defaults to "nitx"). */
+    /**
+     * Address of the Nitx Development Platform, which holds the guide the agent
+     * follows and the manual setup pages. Leave it out: the section then uses
+     * NEXT_PUBLIC_NDP_URL. With neither, the prompt carries the server details
+     * itself and the Manual setup link is hidden.
+     */
+    ndpUrl?: string;
+    /** @deprecated No longer used: the agent guide names the server. */
     mcpServerName?: string;
-    /** Link to a full MCP setup guide. The link shows only when this is passed. */
+    /** Where the Manual setup link goes. Defaults to the AI guides on the Nitx Development Platform. */
     mcpDocsUrl?: string;
-    /** Starter prompt for the "starter prompt" actions (defaults to one that fits `platform`). */
+    /** The first request under "Then try asking" (defaults to one that fits `platform`). */
     mcpStarterPrompt?: string;
     /** Connected AI apps. The Connected apps card shows only when this is passed. */
     connectedMcpApps?: McpConnectedApp[];
     /** Optional handler to disconnect a connected AI app. */
     onDisconnectMcpApp?: (appId: string) => Promise<unknown>;
-    /** Optional handler for the starter prompt button in the Claude tab. */
+    /** @deprecated No longer used: the section has no per-app buttons. */
     onMcpStartCreating?: (app: McpAppTabKey) => void;
     /**
      * Shows the Space Settings section for the dashboard's selected space: its
@@ -278,7 +285,7 @@ declare function callUpdateBasicInfo(payload: UpdateBasicInfoPayload, options?: 
     apiUrl?: string;
     onUpdateUser?: (payload: UpdateBasicInfoPayload) => Promise<unknown>;
 }): Promise<any>;
-declare function AccountPreferencesModal({ open, onOpenChange, authUser, user, plan, showPlan, platform, language: controlledLanguage, onLanguageChange, theme: controlledTheme, onThemeChange, onManageAccount, myNitxUrl, apiUrl, apiClient, onUpdateUser, showDeleteAccount, requiresDeleteVerificationCode, onRequestDeleteAccountCode, onDeleteAccount, showMcp, mcpUrl: mcpUrlProp, mcpServerName, mcpDocsUrl, mcpStarterPrompt, connectedMcpApps, onDisconnectMcpApp, onMcpStartCreating, sectionStatus, spaceSettings, }: AccountPreferencesModalProps): react_jsx_runtime.JSX.Element;
+declare function AccountPreferencesModal({ open, onOpenChange, authUser, user, plan, showPlan, platform, language: controlledLanguage, onLanguageChange, theme: controlledTheme, onThemeChange, onManageAccount, myNitxUrl, apiUrl, apiClient, onUpdateUser, showDeleteAccount, requiresDeleteVerificationCode, onRequestDeleteAccountCode, onDeleteAccount, showMcp, mcpUrl: mcpUrlProp, ndpUrl, mcpDocsUrl, mcpStarterPrompt, connectedMcpApps, onDisconnectMcpApp, sectionStatus, spaceSettings, }: AccountPreferencesModalProps): react_jsx_runtime.JSX.Element;
 
 interface UserAccountProps {
     accounts: {
