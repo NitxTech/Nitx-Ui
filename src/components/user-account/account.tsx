@@ -319,13 +319,15 @@ export const UserAccount = ({
           ) : (
             <div
               className={cn(
-                "w-10 h-10 lg:w-full lg:h-auto border border-zinc-100 dark:border-zinc-700/50 bg-zinc-100 dark:bg-zinc-900 p-1.5 lg:p-2 rounded-[16px] corner-squircle flex items-center gap-2 overflow-hidden cursor-pointer transition-all duration-300 hover:border-primary",
+                // Below lg (a top bar) only the avatar shows, so the box is
+                // the avatar itself: padding here would crop it.
+                "w-10 h-10 lg:w-full lg:h-auto border border-zinc-100 dark:border-zinc-700/50 bg-zinc-100 dark:bg-zinc-900 p-0 lg:p-2 rounded-[10px] lg:rounded-[16px] corner-squircle flex items-center gap-2 overflow-hidden cursor-pointer transition-all duration-300 hover:border-primary",
                 onOpen && "border-primary"
               )}
             >
               <Avatar
                 className={cn(
-                  "rounded-[10px] corner-squircle size-10 lg:size-12 overflow-clip shrink-0"
+                  "rounded-[9px] lg:rounded-[10px] corner-squircle size-full lg:size-12 overflow-clip shrink-0"
                 )}
               >
                 <AvatarImage src={resolveAvatarUrl(activeAccount?.imageUrl, avatarBaseUrl)} />
@@ -357,16 +359,17 @@ export const UserAccount = ({
           )}
         </DropdownMenuTrigger>
         <DropdownMenuContent
-          style={{
-            width: shouldShowCompact
-              ? undefined
-              : "var(--radix-dropdown-menu-trigger-width)",
-          }}
           className={cn(
             "w-full bg-white dark:bg-zinc-900 rounded-[20px] corner-squircle p-1 shadow-sm dark:shadow-none border dark:border-zinc-700/50 mb-1 flex-col gap-1",
+            // Never taller than the space Radix leaves on screen: scroll instead
+            // of cutting off Sign out on short screens.
+            "max-h-[var(--radix-dropdown-menu-content-available-height)] overflow-y-auto",
+            // The expanded trigger is only as wide as the menu needs from lg
+            // up (the sidebar). Below lg it is a 40px avatar, so the menu takes
+            // the compact width there instead of shrinking to 40px.
             shouldShowCompact
               ? "w-64"
-              : "w-[var(--radix-dropdown-menu-trigger-width)] min-w-[var(--radix-dropdown-menu-trigger-width)] max-w-[var(--radix-dropdown-menu-trigger-width)]"
+              : "w-64 lg:w-[var(--radix-dropdown-menu-trigger-width)] lg:min-w-[var(--radix-dropdown-menu-trigger-width)] lg:max-w-[var(--radix-dropdown-menu-trigger-width)]"
           )}
         >
           {sortedAccounts.map((account) =>
