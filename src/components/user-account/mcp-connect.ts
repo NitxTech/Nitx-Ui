@@ -50,7 +50,7 @@ export const MCP_CHAT_APPS: readonly McpChatApp[] = [
   {
     key: "claude",
     name: "Claude",
-    addUrl: "https://claude.ai/customize/connectors",
+    addUrl: "https://claude.ai/plugins",
     guidePath: `${MCP_MANUAL_SETUP_PATH}/claude`,
   },
   {

@@ -1744,17 +1744,17 @@ export function AccountPreferencesModal({
       chatApp.key === "claude"
         ? {
             addTitle: isRTL ? "أضفه في Claude" : "Add it in Claude",
-            openLabel: isRTL ? "فتح موصلات Claude" : "Open Claude connectors",
+            openLabel: isRTL ? "فتح إضافات Claude" : "Open Claude plugins",
             addSteps: isRTL
               ? [
-                  "في صفحة الموصلات، اضغط **+ Add** ثم **Add custom connector**.",
+                  "في صفحة الإضافات، اضغط **Add** أعلى الصفحة ثم **Add custom connector**.",
                   "الصق عنوان Nitx واضغط **Continue**.",
                   `تحقق من الاسم. يمكنك تغييره إلى **${MCP_CONNECTOR_NAME}**.`,
                   "اترك **Sign-in method** على **OAuth**.",
                   "اضغط **Add**.",
                 ]
               : [
-                  "On the connectors page, select **+ Add**, then **Add custom connector**.",
+                  "On the plugins page, select **Add** at the top right, then **Add custom connector**.",
                   "Paste your Nitx address and select **Continue**.",
                   `Check the name. You can change it to **${MCP_CONNECTOR_NAME}**.`,
                   "Leave **Sign-in method** on **OAuth**.",
