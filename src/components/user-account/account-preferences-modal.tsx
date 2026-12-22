@@ -1738,34 +1738,78 @@ export function AccountPreferencesModal({
     const chatApp = MCP_CHAT_APPS.find((app) => app.key === activeMcpChatApp) ?? MCP_CHAT_APPS[0];
     const ndpBaseUrl = resolveNdpUrl(ndpUrl);
     const chatAppGuideUrl = ndpBaseUrl ? `${ndpBaseUrl}${chatApp.guidePath}` : "";
+    // Words between ** are labels as the app shows them. They stay in English,
+    // because that is what the person looks for on the screen.
     const chatAppCopy =
       chatApp.key === "claude"
         ? {
             addTitle: isRTL ? "أضفه في Claude" : "Add it in Claude",
-            addText: isRTL
-              ? "في صفحة الموصلات، اضغط + Add ثم Add custom connector. الصق العنوان واضغط Continue، ثم Add."
-              : "On the connectors page, select + Add, then Add custom connector. Paste the address, select Continue, then Add.",
             openLabel: isRTL ? "فتح موصلات Claude" : "Open Claude connectors",
+            addSteps: isRTL
+              ? [
+                  "في صفحة الموصلات، اضغط **+ Add** ثم **Add custom connector**.",
+                  "الصق عنوان Nitx واضغط **Continue**.",
+                  `تحقق من الاسم. يمكنك تغييره إلى **${MCP_CONNECTOR_NAME}**.`,
+                  "اترك **Sign-in method** على **OAuth**.",
+                  "اضغط **Add**.",
+                ]
+              : [
+                  "On the connectors page, select **+ Add**, then **Add custom connector**.",
+                  "Paste your Nitx address and select **Continue**.",
+                  `Check the name. You can change it to **${MCP_CONNECTOR_NAME}**.`,
+                  "Leave **Sign-in method** on **OAuth**.",
+                  "Select **Add**.",
+                ],
             note: isRTL
               ? "في خطط Team و Enterprise، يضيف مالك المؤسسة الموصل أولا."
               : "On Team and Enterprise plans, an owner adds the connector for the organization first.",
             signInText: isRTL
-              ? `اضغط Connect على ${MCP_CONNECTOR_NAME} ووافق على الطلب في صفحة Nitx التي تفتح. بعدها يعمل على هاتفك أيضا.`
-              : `Select Connect on ${MCP_CONNECTOR_NAME} and approve the request on the Nitx page that opens. After that it works on your phone too.`,
+              ? `اضغط **Connect** على ${MCP_CONNECTOR_NAME} ووافق على الطلب في صفحة Nitx التي تفتح. بعدها يعمل على هاتفك أيضا.`
+              : `Select **Connect** on ${MCP_CONNECTOR_NAME} and approve the request on the Nitx page that opens. After that it works on your phone too.`,
           }
         : {
             addTitle: isRTL ? "أضفه في ChatGPT" : "Add it in ChatGPT",
-            addText: isRTL
-              ? `في صفحة الإضافات، اضغط زر الإضافة (+) ثم Add custom MCP server. سمه ${MCP_CONNECTOR_NAME}، والصق العنوان، واختر OAuth، ثم اختر Create as a plugin.`
-              : `On the plugins page, select the plus button, then Add custom MCP server. Name it ${MCP_CONNECTOR_NAME}, paste the address, choose OAuth, then select Create as a plugin.`,
             openLabel: isRTL ? "فتح إضافات ChatGPT" : "Open ChatGPT plugins",
+            addSteps: isRTL
+              ? [
+                  "في صفحة الإضافات، اضغط **Add** أعلى الصفحة ثم **Add custom MCP server**.",
+                  `في خانة **Name** اكتب **${MCP_CONNECTOR_NAME}**.`,
+                  "تحت **Connection** أبق **Server URL** محددا والصق عنوان Nitx.",
+                  "اترك **Authentication** على **OAuth**.",
+                  "ضع علامة على **I understand and want to continue**.",
+                  "اضغط **Create as a plugin**.",
+                ]
+              : [
+                  "On the plugins page, select **Add** at the top right, then **Add custom MCP server**.",
+                  `In **Name**, type **${MCP_CONNECTOR_NAME}**.`,
+                  "Under **Connection**, keep **Server URL** and paste your Nitx address.",
+                  "Leave **Authentication** on **OAuth**.",
+                  "Tick **I understand and want to continue**.",
+                  "Select **Create as a plugin**.",
+                ],
             note: isRTL
-              ? "إذا لم يظهر هذا الخيار، فخطتك أو مساحة عملك لا تسمح به بعد."
-              : "If the option is missing, your plan or workspace does not allow it yet.",
+              ? "إذا لم يظهر زر Add، فخطتك أو مساحة عملك لا تسمح به بعد."
+              : "If there is no Add button, your plan or workspace does not allow it yet.",
             signInText: isRTL
               ? `وافق على الطلب في صفحة Nitx التي تفتح. ثم اكتب @ في المحادثة واختر ${MCP_CONNECTOR_NAME}.`
               : `Approve the request on the Nitx page that opens. Then type @ in a chat and select ${MCP_CONNECTOR_NAME}.`,
           };
+
+    /** Shows the **labels** in a line as the app's own words. */
+    const renderWithLabels = (text: string) =>
+      text.split("**").map((part, index) =>
+        index % 2 === 1 ? (
+          <strong
+            key={index}
+            dir="ltr"
+            className="font-semibold text-zinc-900 dark:text-zinc-100"
+          >
+            {part}
+          </strong>
+        ) : (
+          <React.Fragment key={index}>{part}</React.Fragment>
+        )
+      );
 
     const renderStepBadge = (num: number) => (
       <span
@@ -2025,9 +2069,6 @@ export function AccountPreferencesModal({
                   <h4 className="text-[14px] font-semibold text-zinc-900 dark:text-zinc-100">
                     {chatAppCopy.addTitle}
                   </h4>
-                  <p className="text-[12.5px] text-zinc-600 dark:text-zinc-400">
-                    {chatAppCopy.addText}
-                  </p>
                   <a
                     href={chatApp.addUrl}
                     target="_blank"
@@ -2037,6 +2078,16 @@ export function AccountPreferencesModal({
                     <span>{chatAppCopy.openLabel}</span>
                     <ExternalLink className="size-4 shrink-0" aria-hidden="true" />
                   </a>
+                  <ol className="flex flex-col gap-1.5 list-decimal ps-5 marker:text-zinc-400 dark:marker:text-zinc-500 marker:text-[12px]">
+                    {chatAppCopy.addSteps.map((line) => (
+                      <li
+                        key={line}
+                        className="ps-1 text-[12.5px] leading-relaxed text-zinc-600 dark:text-zinc-400"
+                      >
+                        {renderWithLabels(line)}
+                      </li>
+                    ))}
+                  </ol>
                   {chatAppCopy.note && (
                     <p className="text-[12px] text-zinc-500 dark:text-zinc-400">
                       {chatAppCopy.note}
@@ -2052,7 +2103,7 @@ export function AccountPreferencesModal({
                     {isRTL ? "سجل الدخول بحساب Nitx" : "Sign in with your Nitx account"}
                   </h4>
                   <p className="text-[12.5px] text-zinc-600 dark:text-zinc-400">
-                    {chatAppCopy.signInText}
+                    {renderWithLabels(chatAppCopy.signInText)}
                   </p>
                 </div>
               </li>
