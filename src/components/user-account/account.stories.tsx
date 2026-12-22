@@ -148,7 +148,27 @@ export const SettingsWithConnectedMcp: Story = {
  * Connect to MCP as Signage shows it: no MCP props, so the URL follows the
  * environment and the starter prompt fits Signage.
  */
+/**
+ * Connect to MCP as a dashboard with the Nitx Development Platform address
+ * shows it: the prompt points the agent at the guide there, and Manual setup
+ * opens the AI guides.
+ */
 export const SettingsWithMcpSignage: Story = {
+  args: {
+    accounts: mockAccounts,
+    isExpanded: true,
+    auth_user: "0",
+    authCallbackUrl: "https://signage.nitx.io",
+    platform: "signage",
+    preferencesOpen: true,
+    accountPreferencesProps: {
+      ndpUrl: "https://ndp.example.test",
+    },
+  },
+};
+
+/** No Nitx Development Platform address: the prompt stands alone and Manual setup is hidden. */
+export const SettingsWithMcpNoDeveloperPlatform: Story = {
   args: {
     accounts: mockAccounts,
     isExpanded: true,

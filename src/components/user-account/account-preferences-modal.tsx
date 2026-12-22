@@ -61,12 +61,15 @@ import {
   type SpaceSettingsConfig,
 } from "./space-settings";
 import {
-  CHATGPT_PLUGINS_URL,
-  CLAUDE_CONNECTORS_URL,
+  MCP_CHAT_APPS,
   MCP_CONNECTOR_NAME,
-  MCP_SERVER_NAME,
-  getMcpStarterPrompt,
+  MCP_SUPPORTED_APPS,
+  buildMcpConnectPrompt,
+  type McpChatAppKey,
+  getMcpExampleRequests,
+  resolveMcpGuideUrls,
   resolveMcpUrl,
+  resolveNdpUrl,
   resolveNitxApiBaseUrl,
 } from "./mcp-connect";
 
@@ -162,17 +165,24 @@ export interface AccountPreferencesModalProps {
    * or the API URL of the environment with "/mcp" (see resolveMcpUrl).
    */
   mcpUrl?: string;
-  /** MCP server key used in CLI/JSON snippets (defaults to "nitx"). */
+  /**
+   * Address of the Nitx Development Platform, which holds the guide the agent
+   * follows and the manual setup pages. Leave it out: the section then uses
+   * NEXT_PUBLIC_NDP_URL. With neither, the prompt carries the server details
+   * itself and the Manual setup link is hidden.
+   */
+  ndpUrl?: string;
+  /** @deprecated No longer used: the agent guide names the server. */
   mcpServerName?: string;
-  /** Link to a full MCP setup guide. The link shows only when this is passed. */
+  /** Where the Manual setup link goes. Defaults to the AI guides on the Nitx Development Platform. */
   mcpDocsUrl?: string;
-  /** Starter prompt for the "starter prompt" actions (defaults to one that fits `platform`). */
+  /** The first request under "Then try asking" (defaults to one that fits `platform`). */
   mcpStarterPrompt?: string;
   /** Connected AI apps. The Connected apps card shows only when this is passed. */
   connectedMcpApps?: McpConnectedApp[];
   /** Optional handler to disconnect a connected AI app. */
   onDisconnectMcpApp?: (appId: string) => Promise<unknown>;
-  /** Optional handler for the starter prompt button in the Claude tab. */
+  /** @deprecated No longer used: the section has no per-app buttons. */
   onMcpStartCreating?: (app: McpAppTabKey) => void;
   /**
    * Shows the Space Settings section for the dashboard's selected space: its
@@ -445,12 +455,11 @@ export function AccountPreferencesModal({
   onDeleteAccount,
   showMcp = true,
   mcpUrl: mcpUrlProp,
-  mcpServerName = MCP_SERVER_NAME,
+  ndpUrl,
   mcpDocsUrl,
   mcpStarterPrompt,
   connectedMcpApps,
   onDisconnectMcpApp,
-  onMcpStartCreating,
   sectionStatus,
   spaceSettings,
 }: AccountPreferencesModalProps) {
@@ -503,11 +512,10 @@ export function AccountPreferencesModal({
   const [isAccountDeleted, setIsAccountDeleted] = useState(false);
 
   // Connect to MCP section state
-  const [activeMcpTab, setActiveMcpTab] = useState<McpAppTabKey>("claude");
+  const [activeMcpChatApp, setActiveMcpChatApp] = useState<McpChatAppKey>("claude");
   const [copiedMcpKey, setCopiedMcpKey] = useState<string | null>(null);
   const [disconnectingAppId, setDisconnectingAppId] = useState<string | null>(null);
   const [mcpError, setMcpError] = useState<string | null>(null);
-  const mcpTabId = useId();
   // Follows the environment the dashboard was built for (see resolveMcpUrl).
   const mcpUrl = useMemo(
     () => resolveMcpUrl({ mcpUrl: mcpUrlProp, apiUrl }),
@@ -1634,42 +1642,29 @@ export function AccountPreferencesModal({
 
   // Render detail contents for Connect to MCP
   const renderMcpDetail = () => {
-    const mcpTabs: Array<{ key: McpAppTabKey; label: string }> = [
-      { key: "claude", label: "Claude" },
-      { key: "chatgpt", label: "ChatGPT" },
-      { key: "claude-code", label: "Claude Code" },
-      { key: "cursor", label: "Cursor" },
-      { key: "codex", label: "Codex" },
-    ];
-
-    // One server serves every Nitx product, so the connector is named once.
-    const connectorName = MCP_CONNECTOR_NAME;
-    const resolvedStarterPrompt = mcpStarterPrompt || getMcpStarterPrompt(platform);
     // The card shows only when the host has the list, so it never claims that
     // nothing is connected when it simply doesn't know.
     const showConnectedApps = connectedMcpApps !== undefined;
     const connectedApps = connectedMcpApps ?? [];
 
-    const claudeCodeCommand = `claude mcp add --transport http ${mcpServerName} ${mcpUrl}`;
-    const cursorConfigJson = JSON.stringify(
-      {
-        mcpServers: {
-          [mcpServerName]: {
-            type: "http",
-            url: mcpUrl,
-          },
-        },
-      },
-      null,
-      2
-    );
-    const codexCommands = `codex mcp add ${mcpServerName} --url ${mcpUrl}\ncodex mcp login ${mcpServerName}`;
+    // The agent reads how to connect from the guide on the Nitx Development
+    // Platform, so the steps can be corrected there without a new release here.
+    const guideUrls = resolveMcpGuideUrls(ndpUrl);
+    const manualSetupUrl = mcpDocsUrl || guideUrls.manualSetup;
+    const connectPrompt = mcpUrl
+      ? buildMcpConnectPrompt({ mcpUrl, agentGuideUrl: guideUrls.agentGuide })
+      : "";
+    const defaultRequests = getMcpExampleRequests(platform, isRTL ? "ar" : "en");
+    const exampleRequests = mcpStarterPrompt
+      ? [mcpStarterPrompt, ...defaultRequests.slice(1)]
+      : defaultRequests;
 
     const handleCopyMcp = async (key: string, value: string, successLabel?: string) => {
       try {
-        if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
-          await navigator.clipboard.writeText(value);
+        if (typeof navigator === "undefined" || !navigator.clipboard?.writeText) {
+          throw new Error("Clipboard is not available");
         }
+        await navigator.clipboard.writeText(value);
         setCopiedMcpKey(key);
         toast.success(
           successLabel || (isRTL ? "تم النسخ إلى الحافظة" : "Copied to clipboard")
@@ -1678,28 +1673,11 @@ export function AccountPreferencesModal({
           setCopiedMcpKey((prev) => (prev === key ? null : prev));
         }, 2000);
       } catch {
-        toast.error(isRTL ? "تعذر النسخ إلى الحافظة" : "Could not copy to clipboard");
-      }
-    };
-
-    const handleMcpTabKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
-      const last = mcpTabs.length - 1;
-      let nextIndex: number | null = null;
-      if (e.key === "ArrowRight") {
-        nextIndex = isRTL ? (index === 0 ? last : index - 1) : (index === last ? 0 : index + 1);
-      } else if (e.key === "ArrowLeft") {
-        nextIndex = isRTL ? (index === last ? 0 : index + 1) : (index === 0 ? last : index - 1);
-      } else if (e.key === "Home") {
-        nextIndex = 0;
-      } else if (e.key === "End") {
-        nextIndex = last;
-      }
-      if (nextIndex !== null) {
-        e.preventDefault();
-        const nextTab = mcpTabs[nextIndex];
-        setActiveMcpTab(nextTab.key);
-        const btn = document.getElementById(`${mcpTabId}-tab-${nextTab.key}`);
-        btn?.focus();
+        toast.error(
+          isRTL
+            ? "تعذر النسخ. حدد النص وانسخه يدويا."
+            : "Could not copy. Select the text and copy it yourself."
+        );
       }
     };
 
@@ -1732,362 +1710,410 @@ export function AccountPreferencesModal({
       }
     };
 
+    const steps = [
+      {
+        title: isRTL ? "انسخ الموجه" : "Copy the prompt",
+        text: isRTL
+          ? "يحتوي على عنوان Nitx الخاص بك وما يجب على التطبيق فعله."
+          : "It holds your Nitx address and what the app should do.",
+      },
+      {
+        title: isRTL ? "الصقه في تطبيق الذكاء الاصطناعي" : "Paste it into your AI app",
+        text: isRTL
+          ? "يضيف التطبيق Nitx ويفتح لك صفحة تسجيل الدخول."
+          : "The app adds Nitx and opens the sign-in for you.",
+      },
+      {
+        title: isRTL ? "سجل الدخول بحساب Nitx" : "Sign in with your Nitx account",
+        text: isRTL
+          ? "وافق على الطلب في صفحة Nitx التي تفتح في متصفحك."
+          : "Approve the request on the Nitx page that opens in your browser.",
+      },
+    ];
+
+    const isPromptCopied = copiedMcpKey === "connect-prompt";
+
+    // The chat apps cannot add a server from a prompt: the person pastes the
+    // address into the app. The wording follows each app's own screens.
+    const chatApp = MCP_CHAT_APPS.find((app) => app.key === activeMcpChatApp) ?? MCP_CHAT_APPS[0];
+    const ndpBaseUrl = resolveNdpUrl(ndpUrl);
+    const chatAppGuideUrl = ndpBaseUrl ? `${ndpBaseUrl}${chatApp.guidePath}` : "";
+    // Words between ** are labels as the app shows them. They stay in English,
+    // because that is what the person looks for on the screen.
+    const chatAppCopy =
+      chatApp.key === "claude"
+        ? {
+            addTitle: isRTL ? "أضفه في Claude" : "Add it in Claude",
+            openLabel: isRTL ? "فتح إضافات Claude" : "Open Claude plugins",
+            addSteps: isRTL
+              ? [
+                  "في صفحة الإضافات، اضغط **Add** أعلى الصفحة ثم **Add custom connector**.",
+                  "الصق عنوان Nitx واضغط **Continue**.",
+                  `في خانة **Name** اكتب **${MCP_CONNECTOR_NAME}**.`,
+                  "اترك **Sign-in method** على **OAuth** و **OAuth client** على **Automatic registration (DCR)**.",
+                  "اضغط **Add**.",
+                ]
+              : [
+                  "On the plugins page, select **Add** at the top right, then **Add custom connector**.",
+                  "Paste your Nitx address and select **Continue**.",
+                  `In **Name**, type **${MCP_CONNECTOR_NAME}**.`,
+                  "Leave **Sign-in method** on **OAuth** and **OAuth client** on **Automatic registration (DCR)**.",
+                  "Select **Add**.",
+                ],
+            note: isRTL
+              ? "في خطط Team و Enterprise، يضيف مالك المؤسسة الموصل أولا."
+              : "On Team and Enterprise plans, an owner adds the connector for the organization first.",
+            signInText: isRTL
+              ? `اضغط **Connect** على ${MCP_CONNECTOR_NAME} ووافق على الطلب في صفحة Nitx التي تفتح. بعدها يعمل على هاتفك أيضا.`
+              : `Select **Connect** on ${MCP_CONNECTOR_NAME} and approve the request on the Nitx page that opens. After that it works on your phone too.`,
+          }
+        : {
+            addTitle: isRTL ? "أضفه في ChatGPT" : "Add it in ChatGPT",
+            openLabel: isRTL ? "فتح إضافات ChatGPT" : "Open ChatGPT plugins",
+            addSteps: isRTL
+              ? [
+                  "في صفحة الإضافات، اضغط **Add** أعلى الصفحة ثم **Add custom MCP server**.",
+                  `في خانة **Name** اكتب **${MCP_CONNECTOR_NAME}**.`,
+                  "تحت **Connection** أبق **Server URL** محددا والصق عنوان Nitx.",
+                  "اترك **Authentication** على **OAuth**.",
+                  "ضع علامة على **I understand and want to continue**.",
+                  "اضغط **Create as a plugin**.",
+                ]
+              : [
+                  "On the plugins page, select **Add** at the top right, then **Add custom MCP server**.",
+                  `In **Name**, type **${MCP_CONNECTOR_NAME}**.`,
+                  "Under **Connection**, keep **Server URL** and paste your Nitx address.",
+                  "Leave **Authentication** on **OAuth**.",
+                  "Tick **I understand and want to continue**.",
+                  "Select **Create as a plugin**.",
+                ],
+            note: isRTL
+              ? "إذا لم يظهر زر Add، فخطتك أو مساحة عملك لا تسمح به بعد."
+              : "If there is no Add button, your plan or workspace does not allow it yet.",
+            signInText: isRTL
+              ? `وافق على الطلب في صفحة Nitx التي تفتح. ثم اكتب @ في المحادثة واختر ${MCP_CONNECTOR_NAME}.`
+              : `Approve the request on the Nitx page that opens. Then type @ in a chat and select ${MCP_CONNECTOR_NAME}.`,
+          };
+
+    /** Shows the **labels** in a line as the app's own words. */
+    const renderWithLabels = (text: string) =>
+      text.split("**").map((part, index) =>
+        index % 2 === 1 ? (
+          <strong
+            key={index}
+            dir="ltr"
+            className="font-semibold text-zinc-900 dark:text-zinc-100"
+          >
+            {part}
+          </strong>
+        ) : (
+          <React.Fragment key={index}>{part}</React.Fragment>
+        )
+      );
+
     const renderStepBadge = (num: number) => (
-      <span className="size-[22px] rounded-full bg-[#212121] dark:bg-zinc-100 text-white dark:text-zinc-900 text-[11.5px] font-medium flex items-center justify-center shrink-0 mt-0.5">
+      <span
+        aria-hidden="true"
+        className="size-[22px] rounded-full bg-[#212121] dark:bg-zinc-100 text-white dark:text-zinc-900 text-[11.5px] font-medium flex items-center justify-center shrink-0 mt-0.5"
+      >
         {num}
       </span>
     );
 
-    const renderCopyBox = (copyKey: string, text: string, multiline = false) => {
-      const isCopied = copiedMcpKey === copyKey;
-      return (
-        <div
-          dir="ltr"
-          className="w-full rounded-[10px] corner-squircle bg-[#fafafa] dark:bg-zinc-950 border border-[#d9dae4] dark:border-zinc-800 px-3.5 py-3 flex items-start justify-between gap-3"
-        >
-          {multiline ? (
-            <pre className="flex-1 min-w-0 font-mono text-[12px] sm:text-[12.5px] text-zinc-900 dark:text-zinc-100 whitespace-pre-wrap break-all leading-relaxed m-0">
-              {text}
-            </pre>
-          ) : (
-            <code className="flex-1 min-w-0 font-mono text-[12.5px] sm:text-[13px] text-zinc-900 dark:text-zinc-100 break-all leading-normal">
-              {text}
-            </code>
-          )}
-          <button
-            type="button"
-            onClick={() => handleCopyMcp(copyKey, text)}
-            aria-label={isRTL ? "نسخ" : "Copy"}
-            className="shrink-0 p-1 rounded-[6px] text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 hover:bg-zinc-200/60 dark:hover:bg-zinc-800 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
-          >
-            {isCopied ? (
-              <Check className="size-4 text-emerald-600 dark:text-emerald-400" />
-            ) : (
-              <Copy className="size-4" />
-            )}
-          </button>
-        </div>
-      );
-    };
-
-    const renderStep = (
-      num: number,
-      title: string,
-      text: string,
-      children?: React.ReactNode
-    ) => (
-      <div className="flex items-start gap-3">
-        {renderStepBadge(num)}
-        <div className="flex-1 min-w-0 flex flex-col gap-2">
-          <h4 className="text-[15px] sm:text-[15.5px] font-semibold text-zinc-900 dark:text-zinc-100">
-            {title}
-          </h4>
-          <p className="text-[12.5px] text-zinc-600 dark:text-zinc-400">{text}</p>
-          {children}
-        </div>
-      </div>
-    );
-
-    const renderStepNote = (text: string) => (
-      <p className="text-[12px] text-zinc-500 dark:text-zinc-400">{text}</p>
-    );
-
-    const renderOpenLink = (href: string, label: string) => (
+    const renderGuideLink = (href: string, label: string) => (
       <a
         href={href}
         target="_blank"
         rel="noopener noreferrer"
-        className="w-full min-h-[40px] px-4 py-2.5 rounded-[10px] corner-squircle bg-white dark:bg-zinc-900 border border-[#d9dae4] dark:border-zinc-700 text-[13.5px] font-medium text-zinc-900 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800 inline-flex items-center justify-center gap-2 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+        className="self-start inline-flex items-center gap-1.5 text-[12.5px] font-medium text-zinc-900 dark:text-zinc-200 underline underline-offset-4 hover:opacity-80 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded-[4px]"
       >
         <span>{label}</span>
-        <ExternalLink className="size-4 shrink-0" aria-hidden="true" />
+        <ExternalLink className="size-3.5 shrink-0" aria-hidden="true" />
       </a>
     );
-
-    const renderStarterPromptButton = (variant: "dark" | "green") => {
-      const isCopied = copiedMcpKey === `prompt-${activeMcpTab}`;
-      return (
-        <button
-          type="button"
-          onClick={() =>
-            handleCopyMcp(
-              `prompt-${activeMcpTab}`,
-              resolvedStarterPrompt,
-              isRTL ? "تم نسخ موجه البداية" : "Starter prompt copied"
-            )
-          }
-          className={cn(
-            "w-full min-h-[40px] px-4 py-2.5 rounded-[10px] corner-squircle text-[13.5px] font-medium inline-flex items-center justify-center gap-2 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600",
-            variant === "green"
-              ? "bg-[#71d083] hover:bg-[#5ec271] text-[#212121]"
-              : "bg-[#212121] hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-zinc-200 text-white dark:text-zinc-900"
-          )}
-        >
-          {isCopied ? <Check className="size-4 shrink-0" /> : <Copy className="size-4 shrink-0" />}
-          <span>
-            {isCopied
-              ? isRTL
-                ? "تم النسخ"
-                : "Copied"
-              : isRTL
-              ? "نسخ موجه البداية"
-              : "Copy starter prompt"}
-          </span>
-        </button>
-      );
-    };
 
     return (
       <div className="flex flex-col gap-4">
         {mcpError && renderErrorBanner(mcpError)}
 
-        {/* Main Card: Connect to MCP */}
+        {/* Main Card: one prompt that connects the person's AI app */}
         <div className="w-full bg-white dark:bg-zinc-900 border border-[#d9dae4] dark:border-zinc-800/90 rounded-[14px] sm:rounded-[16px] corner-squircle shadow-[0_1px_2px_rgba(0,0,0,0.02)] overflow-hidden">
           <div className="px-5 sm:px-6 pt-5 pb-4">
             <h3 className="text-[15.5px] font-semibold text-[#212121] dark:text-zinc-100">
-              {isRTL ? "الاتصال بـ MCP" : "Connect to MCP"}
+              {isRTL ? "اربط Nitx بتطبيق الذكاء الاصطناعي" : "Connect Nitx to your AI app"}
             </h3>
             <p className="text-[12.5px] text-zinc-600 dark:text-zinc-400 mt-1">
               {isRTL
-                ? `استخدم ${platformDisplayName} من تطبيق الذكاء الاصطناعي الخاص بك`
-                : `Use ${platformDisplayName} from your AI app`}
+                ? "الصق موجها واحدا وسيتصل تطبيقك بنفسه. عليك فقط تسجيل الدخول."
+                : "Paste one prompt and your AI app connects itself. You only sign in."}
             </p>
-          </div>
-
-          <div className="h-px w-full bg-[#d9dae4] dark:bg-zinc-800" />
-
-          {/* App Tablist */}
-          <div
-            role="tablist"
-            aria-label={isRTL ? "اختر تطبيق الذكاء الاصطناعي" : "Choose your AI app"}
-            className="px-4 py-3 flex items-center gap-1 flex-wrap"
-          >
-            {mcpTabs.map((tab, idx) => {
-              const isSelected = activeMcpTab === tab.key;
-              return (
-                <button
-                  key={tab.key}
-                  id={`${mcpTabId}-tab-${tab.key}`}
-                  role="tab"
-                  type="button"
-                  aria-selected={isSelected}
-                  aria-controls={`${mcpTabId}-panel`}
-                  tabIndex={isSelected ? 0 : -1}
-                  onClick={() => setActiveMcpTab(tab.key)}
-                  onKeyDown={(e) => handleMcpTabKeyDown(e, idx)}
-                  className={cn(
-                    "px-3 py-1.5 rounded-[8px] corner-squircle text-[13.5px] font-medium transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600",
-                    isSelected
-                      ? "bg-[#212121] dark:bg-white text-white dark:text-zinc-900"
-                      : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800/60"
-                  )}
+            <div className="mt-3 flex flex-wrap items-center gap-1.5">
+              <span className="text-[12px] text-zinc-500 dark:text-zinc-400">
+                {isRTL ? "يعمل في" : "Works in"}
+              </span>
+              {MCP_SUPPORTED_APPS.map((app) => (
+                <span
+                  key={app}
+                  dir="ltr"
+                  className="px-2 py-0.5 rounded-full border border-[#d9dae4] dark:border-zinc-700 bg-[#fafafa] dark:bg-zinc-950 text-[12px] font-medium text-zinc-800 dark:text-zinc-200"
                 >
-                  {tab.label}
-                </button>
-              );
-            })}
+                  {app}
+                </span>
+              ))}
+            </div>
           </div>
 
           <div className="h-px w-full bg-[#d9dae4] dark:bg-zinc-800" />
 
-          {/* Tabpanel */}
-          <div
-            id={`${mcpTabId}-panel`}
-            role="tabpanel"
-            aria-labelledby={`${mcpTabId}-tab-${activeMcpTab}`}
-            className="p-5 sm:p-6 flex flex-col gap-6"
-          >
-            {activeMcpTab === "claude" && (
-              <>
-                {renderStep(
-                  1,
-                  isRTL ? `انسخ رابط موصل ${connectorName}` : `Copy the ${connectorName} connector URL`,
-                  isRTL
-                    ? "ستلصق هذا الرابط في Claude في الخطوة التالية."
-                    : "You'll paste this URL into Claude in the next step.",
-                  renderCopyBox("claude-url", mcpUrl)
-                )}
-
-                {renderStep(
-                  2,
-                  isRTL ? `أضف ${connectorName} كموصل مخصص` : `Add ${connectorName} as a custom connector`,
-                  isRTL
-                    ? "في صفحة الموصلات في Claude، اضغط + Add ثم Add custom connector. الصق الرابط واضغط Continue. اختر OAuth كطريقة لتسجيل الدخول مع Automatic registration (DCR)، ثم اضغط Add."
-                    : "On Claude's connectors page, click + Add, then Add custom connector. Paste the URL and click Continue. Choose OAuth as the sign-in method with Automatic registration (DCR), then click Add.",
-                  <>
-                    {renderOpenLink(
-                      CLAUDE_CONNECTORS_URL,
-                      isRTL ? "فتح موصلات Claude" : "Open Claude connectors"
-                    )}
-                    {renderStepNote(
-                      isRTL
-                        ? "في خطط Team و Enterprise، يضيف مالك المؤسسة الموصل أولا."
-                        : "On Team and Enterprise plans, an owner adds the connector for the organization first."
-                    )}
-                  </>
-                )}
-
-                {renderStep(
-                  3,
-                  isRTL ? "سجل الدخول وجربه" : "Sign in and try it",
-                  isRTL
-                    ? `اضغط Connect على ${connectorName} وسجل الدخول بحساب Nitx. ثم افتح Claude مع موجه بداية جاهز.`
-                    : `Click Connect on ${connectorName} and sign in with your Nitx account. Then open Claude with a starter prompt.`,
-                  <>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (onMcpStartCreating) {
-                          onMcpStartCreating("claude");
-                        } else if (typeof window !== "undefined") {
-                          window.open(
-                            `https://claude.ai/new?q=${encodeURIComponent(resolvedStarterPrompt)}`,
-                            "_blank",
-                            "noopener,noreferrer"
-                          );
-                        }
-                      }}
-                      className="w-full sm:w-auto sm:min-w-[260px] max-w-[462px] min-h-[40px] px-5 py-2.5 rounded-[12px] corner-squircle bg-[#eb8f70] hover:bg-[#e07d5c] text-white text-[14px] font-medium inline-flex items-center justify-center gap-2 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb8f70] focus-visible:ring-offset-2"
-                    >
-                      <Sparkles className="size-4 shrink-0" />
-                      <span>
-                        {isRTL ? "افتح Claude مع موجه البداية" : "Open Claude with a starter prompt"}
-                      </span>
-                    </button>
-                    {renderStepNote(
-                      isRTL
-                        ? "يتطلب إكمال الخطوتين 1 و 2 أولا."
-                        : "Requires steps 1 and 2 completed first."
-                    )}
-                  </>
-                )}
-              </>
-            )}
-
-            {activeMcpTab === "chatgpt" && (
-              <>
-                {renderStep(
-                  1,
-                  isRTL ? `انسخ رابط خادم ${connectorName}` : `Copy the ${connectorName} server URL`,
-                  isRTL
-                    ? "ستلصق هذا الرابط في ChatGPT في الخطوة التالية."
-                    : "You'll paste this URL into ChatGPT in the next step.",
-                  renderCopyBox("chatgpt-url", mcpUrl)
-                )}
-
-                {renderStep(
-                  2,
-                  isRTL ? `أضف ${connectorName} كخادم MCP مخصص` : `Add ${connectorName} as a custom MCP server`,
-                  isRTL
-                    ? `في صفحة الإضافات في ChatGPT، اضغط زر الإضافة (+) ثم Add custom MCP server. سمه ${connectorName}، والصق الرابط في Server URL واختر OAuth للمصادقة. وافق على التنبيه ثم اختر Create as a plugin.`
-                    : `On the ChatGPT plugins page, select the plus button, then Add custom MCP server. Name it ${connectorName}, paste the URL as the Server URL and choose OAuth as the authentication. Accept the warning, then select Create as a plugin.`,
-                  renderOpenLink(
-                    CHATGPT_PLUGINS_URL,
-                    isRTL ? "فتح إضافات ChatGPT" : "Open ChatGPT plugins"
-                  )
-                )}
-
-                {renderStep(
-                  3,
-                  isRTL ? "سجل الدخول وجربه" : "Sign in and try it",
-                  isRTL
-                    ? `سجل الدخول بحساب Nitx عندما يطلب ChatGPT ذلك. في المحادثة، اكتب @ واختر ${connectorName} ثم أرسل طلبك.`
-                    : `Sign in with your Nitx account when ChatGPT asks. In a chat, type @ and select ${connectorName}, then send your request.`,
-                  <>
-                    {renderStarterPromptButton("dark")}
-                    {renderStepNote(isRTL ? "الصقه في محادثة ChatGPT." : "Paste it into the ChatGPT chat.")}
-                  </>
-                )}
-              </>
-            )}
-
-            {activeMcpTab === "claude-code" && (
-              <>
-                {renderStep(
-                  1,
-                  isRTL ? `أضف خادم ${connectorName}` : `Add the ${connectorName} server`,
-                  isRTL ? "شغل هذا الأمر في الطرفية." : "Run this command in your terminal.",
-                  renderCopyBox("claude-code-cmd", claudeCodeCommand, true)
-                )}
-
-                {renderStep(
-                  2,
-                  isRTL ? "سجل الدخول وجربه" : "Sign in and try it",
-                  isRTL
-                    ? `شغل /mcp في Claude Code واختر ${mcpServerName} وسجل الدخول عبر المتصفح. ثم اطلب من Claude Code ما تحتاجه.`
-                    : `Run /mcp in Claude Code, select ${mcpServerName} and sign in through the browser. Then ask Claude Code for what you need.`,
-                  <>
-                    {renderStarterPromptButton("dark")}
-                    {renderStepNote(isRTL ? "الصقه في Claude Code." : "Paste it into Claude Code.")}
-                  </>
-                )}
-              </>
-            )}
-
-            {activeMcpTab === "cursor" && (
-              <>
-                {renderStep(
-                  1,
-                  isRTL ? `أضف ${connectorName} إلى إعدادات MCP` : `Add ${connectorName} to your MCP config`,
-                  isRTL
-                    ? "أضف هذا الإعداد في ~/.cursor/mcp.json أو ملف .cursor/mcp.json داخل المشروع."
-                    : "Add this to ~/.cursor/mcp.json, or to .cursor/mcp.json in your project.",
-                  renderCopyBox("cursor-json", cursorConfigJson, true)
-                )}
-
-                {renderStep(
-                  2,
-                  isRTL ? "سجل الدخول وجربه" : "Sign in and try it",
-                  isRTL
-                    ? `يسجل Cursor الدخول عبر المتصفح في المرة الأولى التي يستخدم فيها أداة من ${connectorName}.`
-                    : `Cursor signs in through the browser the first time it uses a ${connectorName} tool.`,
-                  <>
-                    {renderStarterPromptButton("green")}
-                    {renderStepNote(isRTL ? "الصقه في محادثة Cursor." : "Paste it into the Cursor chat.")}
-                  </>
-                )}
-              </>
-            )}
-
-            {activeMcpTab === "codex" && (
-              <>
-                {renderStep(
-                  1,
-                  isRTL ? `أضف خادم ${connectorName}` : `Add the ${connectorName} server`,
-                  isRTL
-                    ? "أمران: أضف الخادم، ثم سجل الدخول عبر المتصفح."
-                    : "Two commands: add the server, then sign in through the browser.",
-                  renderCopyBox("codex-cmds", codexCommands, true)
-                )}
-
-                {renderStep(
-                  2,
-                  isRTL ? "جربه في Codex" : "Try it in Codex",
-                  isRTL
-                    ? `اطلب من Codex ما تحتاجه من ${connectorName}.`
-                    : `Ask Codex for what you need from ${connectorName}.`,
-                  <>
-                    {renderStarterPromptButton("dark")}
-                    {renderStepNote(isRTL ? "الصقه في محادثة Codex." : "Paste it into the Codex chat.")}
-                  </>
-                )}
-              </>
-            )}
-
-            {mcpDocsUrl && (
-              <div>
-                <a
-                  href={mcpDocsUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-[12.5px] text-zinc-900 dark:text-zinc-200 underline underline-offset-4 hover:opacity-80 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded-[4px]"
+          <div className="p-5 sm:p-6 flex flex-col gap-6">
+            {/* The prompt */}
+            <div className="flex flex-col gap-3">
+              {connectPrompt ? (
+                <p
+                  dir="ltr"
+                  data-testid="mcp-connect-prompt"
+                  className="w-full rounded-[10px] corner-squircle bg-[#fafafa] dark:bg-zinc-950 border border-[#d9dae4] dark:border-zinc-800 px-3.5 py-3 text-left text-[13px] leading-relaxed text-zinc-900 dark:text-zinc-100 [overflow-wrap:anywhere] select-all"
+                >
+                  {connectPrompt}
+                </p>
+              ) : (
+                <p
+                  role="status"
+                  className="w-full rounded-[10px] corner-squircle bg-[#fafafa] dark:bg-zinc-950 border border-[#d9dae4] dark:border-zinc-800 px-3.5 py-3 text-[13px] text-zinc-600 dark:text-zinc-400"
                 >
                   {isRTL
-                    ? "دليل الإعداد الكامل في وثائق Nitx"
-                    : "Full setup guide in the Nitx docs"}
-                </a>
-              </div>
-            )}
+                    ? "تعذر تحديد عنوان Nitx الخاص بك. أعد تحميل الصفحة وحاول مرة أخرى."
+                    : "We could not find your Nitx address. Reload the page and try again."}
+                </p>
+              )}
+              <button
+                type="button"
+                disabled={!connectPrompt}
+                onClick={() =>
+                  handleCopyMcp(
+                    "connect-prompt",
+                    connectPrompt,
+                    isRTL ? "تم نسخ الموجه" : "Prompt copied"
+                  )
+                }
+                className="w-full sm:w-auto sm:self-start min-h-[40px] px-5 py-2.5 rounded-[10px] corner-squircle bg-[#212121] hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-zinc-200 text-white dark:text-zinc-900 text-[13.5px] font-medium inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-zinc-900"
+              >
+                {isPromptCopied ? (
+                  <Check className="size-4 shrink-0" aria-hidden="true" />
+                ) : (
+                  <Copy className="size-4 shrink-0" aria-hidden="true" />
+                )}
+                <span>
+                  {isPromptCopied
+                    ? isRTL
+                      ? "تم النسخ"
+                      : "Copied"
+                    : isRTL
+                    ? "نسخ الموجه"
+                    : "Copy prompt"}
+                </span>
+              </button>
+            </div>
+
+            {/* What happens next */}
+            <ol className="flex flex-col gap-4">
+              {steps.map((step, index) => (
+                <li key={step.title} className="flex items-start gap-3">
+                  {renderStepBadge(index + 1)}
+                  <div className="flex-1 min-w-0 flex flex-col gap-0.5">
+                    <h4 className="text-[14px] font-semibold text-zinc-900 dark:text-zinc-100">
+                      {step.title}
+                    </h4>
+                    <p className="text-[12.5px] text-zinc-600 dark:text-zinc-400">{step.text}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+
+            {/* Things to ask once connected */}
+            <div className="flex flex-col gap-2">
+              <h4 className="text-[13px] font-semibold text-zinc-900 dark:text-zinc-100">
+                {isRTL ? "ثم جرب أن تسأل" : "Then try asking"}
+              </h4>
+              <ul className="flex flex-col rounded-[10px] corner-squircle border border-[#d9dae4] dark:border-zinc-800 divide-y divide-[#e6e7ec] dark:divide-zinc-800 overflow-hidden">
+                {exampleRequests.map((request, index) => {
+                  const copyKey = `example-${index}`;
+                  const isCopied = copiedMcpKey === copyKey;
+                  return (
+                    <li
+                      key={request}
+                      className="flex items-center justify-between gap-3 px-3.5 py-2.5"
+                    >
+                      <span
+                        dir="auto"
+                        className="min-w-0 flex-1 text-[13px] text-zinc-800 dark:text-zinc-200 [overflow-wrap:anywhere]"
+                      >
+                        {request}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => handleCopyMcp(copyKey, request)}
+                        aria-label={
+                          isRTL ? `نسخ الطلب: ${request}` : `Copy the request: ${request}`
+                        }
+                        className="shrink-0 p-1.5 rounded-[6px] text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 hover:bg-zinc-200/60 dark:hover:bg-zinc-800 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                      >
+                        {isCopied ? (
+                          <Check
+                            className="size-4 text-emerald-600 dark:text-emerald-400"
+                            aria-hidden="true"
+                          />
+                        ) : (
+                          <Copy className="size-4" aria-hidden="true" />
+                        )}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+
+            {manualSetupUrl && renderGuideLink(manualSetupUrl, isRTL ? "الإعداد اليدوي" : "Manual setup")}
+          </div>
+        </div>
+
+        {/* Second Card: the chat apps, where Nitx is added by its address */}
+        <div className="w-full bg-white dark:bg-zinc-900 border border-[#d9dae4] dark:border-zinc-800/90 rounded-[14px] sm:rounded-[16px] corner-squircle shadow-[0_1px_2px_rgba(0,0,0,0.02)] overflow-hidden">
+          <div className="px-5 sm:px-6 pt-5 pb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div className="min-w-0">
+              <h3 className="text-[15.5px] font-semibold text-[#212121] dark:text-zinc-100">
+                {isRTL ? "تستخدم تطبيق Claude أو ChatGPT؟" : "Using the Claude or ChatGPT app?"}
+              </h3>
+              <p className="text-[12.5px] text-zinc-600 dark:text-zinc-400 mt-1">
+                {isRTL
+                  ? "أضف Nitx بعنوانه مرة واحدة، ثم سجل الدخول."
+                  : "Add Nitx by its address once, then sign in."}
+              </p>
+            </div>
+            <div
+              role="group"
+              aria-label={isRTL ? "اختر التطبيق" : "Choose the app"}
+              className="self-start shrink-0 inline-flex items-center gap-1 p-1 rounded-[10px] corner-squircle bg-zinc-100 dark:bg-zinc-800/70"
+            >
+              {MCP_CHAT_APPS.map((app) => {
+                const isSelected = app.key === chatApp.key;
+                return (
+                  <button
+                    key={app.key}
+                    type="button"
+                    aria-pressed={isSelected}
+                    onClick={() => setActiveMcpChatApp(app.key)}
+                    className={cn(
+                      "px-3 py-1.5 rounded-[7px] corner-squircle text-[13px] font-medium transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600",
+                      isSelected
+                        ? "bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 shadow-[0_1px_2px_rgba(0,0,0,0.08)]"
+                        : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100"
+                    )}
+                  >
+                    {app.name}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="h-px w-full bg-[#d9dae4] dark:bg-zinc-800" />
+
+          <div className="p-5 sm:p-6 flex flex-col gap-5">
+            <ol className="flex flex-col gap-5">
+              <li className="flex items-start gap-3">
+                {renderStepBadge(1)}
+                <div className="flex-1 min-w-0 flex flex-col gap-2">
+                  <h4 className="text-[14px] font-semibold text-zinc-900 dark:text-zinc-100">
+                    {isRTL ? "انسخ عنوان Nitx" : "Copy your Nitx address"}
+                  </h4>
+                  <div
+                    dir="ltr"
+                    className="w-full rounded-[10px] corner-squircle bg-[#fafafa] dark:bg-zinc-950 border border-[#d9dae4] dark:border-zinc-800 ps-3.5 pe-2 py-2 flex items-center justify-between gap-3"
+                  >
+                    <code
+                      data-testid="mcp-server-address"
+                      className="flex-1 min-w-0 font-mono text-[12.5px] sm:text-[13px] text-zinc-900 dark:text-zinc-100 break-all"
+                    >
+                      {mcpUrl}
+                    </code>
+                    <button
+                      type="button"
+                      disabled={!mcpUrl}
+                      onClick={() =>
+                        handleCopyMcp(
+                          "server-address",
+                          mcpUrl,
+                          isRTL ? "تم نسخ العنوان" : "Address copied"
+                        )
+                      }
+                      aria-label={isRTL ? "نسخ عنوان Nitx" : "Copy your Nitx address"}
+                      className="shrink-0 p-1.5 rounded-[6px] text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 hover:bg-zinc-200/60 dark:hover:bg-zinc-800 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                    >
+                      {copiedMcpKey === "server-address" ? (
+                        <Check
+                          className="size-4 text-emerald-600 dark:text-emerald-400"
+                          aria-hidden="true"
+                        />
+                      ) : (
+                        <Copy className="size-4" aria-hidden="true" />
+                      )}
+                    </button>
+                  </div>
+                </div>
+              </li>
+
+              <li className="flex items-start gap-3">
+                {renderStepBadge(2)}
+                <div className="flex-1 min-w-0 flex flex-col gap-2">
+                  <h4 className="text-[14px] font-semibold text-zinc-900 dark:text-zinc-100">
+                    {chatAppCopy.addTitle}
+                  </h4>
+                  <a
+                    href={chatApp.addUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="self-start min-h-[38px] px-4 py-2 rounded-[10px] corner-squircle bg-white dark:bg-zinc-900 border border-[#d9dae4] dark:border-zinc-700 text-[13px] font-medium text-zinc-900 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800 inline-flex items-center justify-center gap-2 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                  >
+                    <span>{chatAppCopy.openLabel}</span>
+                    <ExternalLink className="size-4 shrink-0" aria-hidden="true" />
+                  </a>
+                  <ol className="flex flex-col gap-1.5 list-decimal ps-5 marker:text-zinc-400 dark:marker:text-zinc-500 marker:text-[12px]">
+                    {chatAppCopy.addSteps.map((line) => (
+                      <li
+                        key={line}
+                        className="ps-1 text-[12.5px] leading-relaxed text-zinc-600 dark:text-zinc-400"
+                      >
+                        {renderWithLabels(line)}
+                      </li>
+                    ))}
+                  </ol>
+                  {chatAppCopy.note && (
+                    <p className="text-[12px] text-zinc-500 dark:text-zinc-400">
+                      {chatAppCopy.note}
+                    </p>
+                  )}
+                </div>
+              </li>
+
+              <li className="flex items-start gap-3">
+                {renderStepBadge(3)}
+                <div className="flex-1 min-w-0 flex flex-col gap-0.5">
+                  <h4 className="text-[14px] font-semibold text-zinc-900 dark:text-zinc-100">
+                    {isRTL ? "سجل الدخول بحساب Nitx" : "Sign in with your Nitx account"}
+                  </h4>
+                  <p className="text-[12.5px] text-zinc-600 dark:text-zinc-400">
+                    {renderWithLabels(chatAppCopy.signInText)}
+                  </p>
+                </div>
+              </li>
+            </ol>
+
+            {chatAppGuideUrl &&
+              renderGuideLink(
+                chatAppGuideUrl,
+                isRTL ? `الخطوات كاملة لتطبيق ${chatApp.name}` : `Full steps for ${chatApp.name}`
+              )}
           </div>
         </div>
 
