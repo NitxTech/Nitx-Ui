@@ -180,7 +180,10 @@ export interface AssetsFeatureFlags {
 export interface AssetsUploadConfig {
   /** TUS endpoint, e.g. `${NEXT_PUBLIC_API_URL}/api/tus`. */
   endpoint: string;
-  /** Uppy Companion URL for Dropbox / Google Drive imports. */
+  /**
+   * Uppy Companion URL for Dropbox / Google Drive imports. An empty string
+   * means there is none: only device uploads are offered.
+   */
   companionUrl?: string;
   /** Getter, not a value — tokens refresh between renders. */
   getAccessToken: () => string | undefined;

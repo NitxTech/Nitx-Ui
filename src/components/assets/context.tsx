@@ -3,6 +3,7 @@
 import * as React from "react";
 
 import { useNitxUiTranslation } from "../../i18n/nitxuilib";
+import { resolveCompanionUrl } from "../../lib/companion-url";
 import { useAssetsStore } from "./hooks/use-assets-store";
 import { createAssetsApi } from "./lib/create-api";
 import {
@@ -106,10 +107,10 @@ export function AssetsProvider({
     return {
       endpoint:
         upload.endpoint ?? `${process.env.NEXT_PUBLIC_API_URL}/api/tus`,
-      companionUrl:
-        upload.companionUrl ??
-        process.env.NEXT_PUBLIC_COMPANION_URL ??
-        "http://localhost:3020",
+      companionUrl: resolveCompanionUrl(
+        upload.companionUrl,
+        process.env.NEXT_PUBLIC_COMPANION_URL,
+      ),
       getAccessToken: upload.getAccessToken,
       maxFileSize: upload.maxFileSize,
       allowedFileTypes: upload.allowedFileTypes,

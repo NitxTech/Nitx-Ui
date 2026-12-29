@@ -123,7 +123,10 @@ export interface UploadModalProps {
   accessToken: string;
   spaceUuid: string;
   currentFolderUuid?: string;
-  /** Uppy companion URL for Dropbox/Google Drive. Defaults to "http://localhost:3020" */
+  /**
+   * Uppy companion URL for Dropbox/Google Drive. Defaults to "http://localhost:3020".
+   * An empty string means there is none: only device uploads are offered.
+   */
   companionUrl?: string;
   onUploadComplete?: () => void;
 }
