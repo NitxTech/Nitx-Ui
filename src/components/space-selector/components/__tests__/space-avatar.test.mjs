@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { getSpaceImageUrl, getSpaceInitials } from "../../lib/space-avatar-utils.ts";
+import { getSpaceImageUrl, getSpaceInitials, withFreshSpaceImage } from "../../lib/space-avatar-utils.ts";
 
 // Read messages JSON files directly
 const enMessages = JSON.parse(
@@ -89,4 +89,31 @@ test("UI messages contain spaceAvatar keys and zero em or en dashes", () => {
 
   checkNoDashes(enMessages.spaceAvatar, "en.spaceAvatar.");
   checkNoDashes(arMessages.spaceAvatar, "ar.spaceAvatar.");
+});
+
+test("withFreshSpaceImage gives a space the server's current image", () => {
+  const saved = { space_uuid: "s1", proxyId: "p1", name: "Saved name" };
+  const fresh = [
+    { space_uuid: "s2", image: "https://example.com/other.png" },
+    { space_uuid: "s1", name: "Server name", image: "https://example.com/new.png" },
+  ];
+
+  const result = withFreshSpaceImage(saved, fresh);
+  assert.equal(getSpaceImageUrl(result), "https://example.com/new.png");
+  // Only the image is taken, so the host keeps control of everything else.
+  assert.equal(result.name, "Saved name");
+  assert.equal(result.proxyId, "p1");
+});
+
+test("withFreshSpaceImage drops an image the server no longer has", () => {
+  const saved = { space_uuid: "s1", avatar: "https://example.com/old.png" };
+  const result = withFreshSpaceImage(saved, [{ space_uuid: "s1" }]);
+  assert.equal(getSpaceImageUrl(result), undefined);
+});
+
+test("withFreshSpaceImage leaves a space alone when the server list lacks it", () => {
+  const saved = { uuid: "s1", avatar: "https://example.com/old.png" };
+  assert.equal(withFreshSpaceImage(saved, null), saved);
+  assert.equal(withFreshSpaceImage(saved, [{ space_uuid: "s9" }]), saved);
+  assert.equal(withFreshSpaceImage({ name: "No id" }, [{ name: "No id", image: "x.png" }]).image, undefined);
 });

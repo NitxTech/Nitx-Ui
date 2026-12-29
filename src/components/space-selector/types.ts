@@ -102,6 +102,8 @@ export interface SpaceSelectorProps {
 }
 
 export interface SpaceSelectorApi {
+  /** The current space list from the server. With it, the selector shows each space's latest image even when the host's own list is out of date. */
+  fetchSpaces?: () => Promise<ProxySpace[]>;
   createSpace: (name: string, image?: File | string | null) => Promise<ProxySpace>;
   deleteSpace: (id: string) => Promise<void>;
   renameSpace: (id: string, name: string, image?: File | string | null) => Promise<void>;

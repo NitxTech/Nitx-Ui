@@ -5,6 +5,7 @@ import React, {
   useEffect,
   useCallback,
   useMemo,
+  useRef,
   ReactNode,
   Dispatch,
   SetStateAction,
@@ -16,6 +17,7 @@ import {
   sortSpacesByLastUsed,
   SPACE_RECENT_EVENT_NAME,
 } from "./lib/space-recent";
+import { withFreshSpaceImage } from "./lib/space-avatar-utils";
 
 interface SpaceSelectorContextType {
   // State
@@ -111,6 +113,41 @@ export const SpaceSelectorProvider = ({
     getRecentSpacesMap(authUser)
   );
 
+  const [freshSpaces, setFreshSpaces] = useState<ProxySpace[] | null>(null);
+
+  // A ref, so a host that builds its api object on every render does not
+  // start a new request each time.
+  const fetchSpacesRef = useRef(api?.fetchSpaces);
+  fetchSpacesRef.current = api?.fetchSpaces;
+
+  const loadFreshSpaces = useCallback(async () => {
+    const fetchSpaces = fetchSpacesRef.current;
+    if (!fetchSpaces) return;
+    try {
+      setFreshSpaces(await fetchSpaces());
+    } catch {
+      // The host's own list still renders, so a failed lookup needs no error state.
+    }
+  }, []);
+
+  useEffect(() => {
+    loadFreshSpaces();
+  }, [authUser, loadFreshSpaces]);
+
+  const refreshSpaces = useCallback(async () => {
+    await Promise.all([onRefreshSpaces?.(), loadFreshSpaces()]);
+  }, [onRefreshSpaces, loadFreshSpaces]);
+
+  const spacesWithImages = useMemo(
+    () => spaces.map((space) => withFreshSpaceImage(space, freshSpaces)),
+    [spaces, freshSpaces]
+  );
+
+  const activeSpaceWithImage = useMemo(
+    () => (activeSpace ? withFreshSpaceImage(activeSpace, freshSpaces) : undefined),
+    [activeSpace, freshSpaces]
+  );
+
   // Synchronize recentMap whenever authUser changes or when storage events fire
   useEffect(() => {
     setRecentMap(getRecentSpacesMap(authUser));
@@ -147,8 +184,8 @@ export const SpaceSelectorProvider = ({
   );
 
   const sortedSpaces = useMemo(() => {
-    return sortSpacesByLastUsed(spaces, recentMap, activeSpace);
-  }, [spaces, recentMap, activeSpace]);
+    return sortSpacesByLastUsed(spacesWithImages, recentMap, activeSpace);
+  }, [spacesWithImages, recentMap, activeSpace]);
 
   const setModal = (modal: string | null) => {
     setActiveModal(modal);
@@ -158,15 +195,15 @@ export const SpaceSelectorProvider = ({
   return (
     <SpaceSelectorContext.Provider
       value={{
-        activeSpace,
+        activeSpace: activeSpaceWithImage,
         spaces: sortedSpaces,
         sortedSpaces,
-        rawSpaces: spaces,
+        rawSpaces: spacesWithImages,
         isExpanded,
         className,
         triggerClassName,
         setActiveSpace: handleSpaceSelect,
-        refreshSpaces: onRefreshSpaces || (() => { }),
+        refreshSpaces,
         recordRecentSpace: (space: ProxySpace) => {
           const updated = recordSpaceUsage(space, authUser);
           setRecentMap(updated);
