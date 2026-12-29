@@ -98,7 +98,7 @@ export function AssetsUploadModal({
       accessToken,
       spaceUuid,
       currentFolderUuid: currentFolderUuid ?? undefined,
-      companionUrl: upload.companionUrl ?? "http://localhost:3020",
+      companionUrl: upload.companionUrl,
       maxFileSize: upload.maxFileSize,
       allowedFileTypes: upload.allowedFileTypes,
       inlineQueue: true,

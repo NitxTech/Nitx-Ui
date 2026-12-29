@@ -40,7 +40,8 @@ interface UploadMessages {
 
 interface CreateAssetUploaderOptions {
   accessToken: string;
-  companionUrl: string;
+  /** Without one, Google Drive and Dropbox are left out. */
+  companionUrl?: string;
   currentFolderUuid?: string;
   messages: UploadMessages;
   onClose: () => void;
@@ -77,16 +78,19 @@ export function createAssetUploader({
   allowedFileTypes,
   inlineQueue = false,
 }: CreateAssetUploaderOptions): Uppy {
-  return new Uppy({
+  const uppy = new Uppy({
     autoProceed: true,
     allowMultipleUploadBatches: true,
     restrictions: {
       maxFileSize: maxFileSize ?? DEFAULT_MAX_UPLOAD_SIZE_BYTES,
       allowedFileTypes: allowedFileTypes ?? [...ALLOWED_ASSET_UPLOAD_FILE_TYPES],
     },
-  })
-    .use(Dropbox, { companionUrl })
-    .use(GoogleDrive, { companionUrl })
+  });
+  if (companionUrl) {
+    uppy.use(Dropbox, { companionUrl }).use(GoogleDrive, { companionUrl });
+  }
+
+  return uppy
     .use(Tus, {
       endpoint: uploadEndpoint,
       chunkSize: 5 * 1024 * 1024,

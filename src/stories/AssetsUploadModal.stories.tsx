@@ -36,7 +36,7 @@ const UploadModalStory = ({ theme, dir, endpoint, companionUrl }: StoryArgs) => 
         spaceUuid="storybook-space"
         upload={{
           endpoint,
-          companionUrl: companionUrl || undefined,
+          companionUrl,
           getAccessToken: () => "storybook-token",
         }}
       >

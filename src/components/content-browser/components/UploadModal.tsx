@@ -12,13 +12,14 @@ import { useNitxUiTranslation } from "../../../i18n/nitxuilib";
 import { DrawerDialog } from "../../space-selector/ui/drawer-dialog";
 import { UploadModalProps } from "../types";
 import { isPermissionDenied } from "../../../lib/api-errors";
+import { resolveCompanionUrl } from "../../../lib/companion-url";
 
 function createUppy(
   uploadEndpoint: string,
   accessToken: string,
   spaceUuid: string,
   currentFolderUuid: string,
-  companionUrl: string,
+  companionUrl: string | undefined,
   onComplete: () => void,
   onCloseModal: () => void,
   translations: {
@@ -30,7 +31,7 @@ function createUppy(
     noUploadPermission: string;
   },
 ) {
-  return new Uppy({
+  const uppy = new Uppy({
     autoProceed: true,
     allowMultipleUploadBatches: true,
     restrictions: {
@@ -48,9 +49,12 @@ function createUppy(
         "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
       ],
     },
-  })
-    .use(Dropbox, { companionUrl })
-    .use(GoogleDrive, { companionUrl })
+  });
+  if (companionUrl) {
+    uppy.use(Dropbox, { companionUrl }).use(GoogleDrive, { companionUrl });
+  }
+
+  return uppy
     .use(Tus, {
       endpoint: uploadEndpoint,
       chunkSize: 5 * 1024 * 1024,
@@ -96,7 +100,7 @@ const UploadModal = ({
   accessToken,
   spaceUuid,
   currentFolderUuid,
-  companionUrl = "http://localhost:3020",
+  companionUrl,
   onUploadComplete,
 }: UploadModalProps) => {
   const { t } = useNitxUiTranslation();
@@ -122,7 +126,7 @@ const UploadModal = ({
         accessToken,
         spaceUuid,
         currentFolderUuid || "root",
-        companionUrl,
+        resolveCompanionUrl(companionUrl),
         () => onUploadComplete?.(),
         onClose,
         {
