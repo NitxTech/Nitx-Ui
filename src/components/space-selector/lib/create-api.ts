@@ -8,6 +8,10 @@ export const createSpaceSelectorApi = (client: any): SpaceSelectorApi => {
     setSharedApiClient(client);
   }
   return {
+    fetchSpaces: async () => {
+      const { data } = await client.get("/api/spaces");
+      return data.data ?? [];
+    },
     createSpace: async (name: string, image?: File | string | null) => {
       if (typeof FormData !== "undefined" && image instanceof File) {
         const formData = new FormData();

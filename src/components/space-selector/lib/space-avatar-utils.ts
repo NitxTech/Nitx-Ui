@@ -26,3 +26,30 @@ export const getSpaceInitials = (name?: string | null): string => {
   return trimmed.slice(0, 2).toUpperCase();
 };
 
+
+const spaceKey = (space?: Partial<ProxySpace> | null): string | undefined =>
+  space?.space_uuid || space?.uuid || undefined;
+
+/**
+ * Gives a space the image the server has for it now. Host apps keep their own
+ * copy of the space list, and some only replace it when spaces are added or
+ * removed, so an image set in another dashboard would otherwise never show.
+ */
+export const withFreshSpaceImage = <T extends Partial<ProxySpace>>(
+  space: T,
+  freshSpaces: Partial<ProxySpace>[] | null | undefined
+): T => {
+  const key = spaceKey(space);
+  const fresh = key
+    ? freshSpaces?.find((candidate) => spaceKey(candidate) === key)
+    : undefined;
+  if (!fresh) return space;
+
+  return {
+    ...space,
+    avatar: fresh.avatar,
+    image: fresh.image,
+    image_url: fresh.image_url,
+    icon: fresh.icon,
+  };
+};
