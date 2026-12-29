@@ -113,6 +113,8 @@ interface SpaceSelectorProps$1 {
     enableImageUpload?: boolean;
 }
 interface SpaceSelectorApi {
+    /** The current space list from the server. With it, the selector shows each space's latest image even when the host's own list is out of date. */
+    fetchSpaces?: () => Promise<ProxySpace[]>;
     createSpace: (name: string, image?: File | string | null) => Promise<ProxySpace>;
     deleteSpace: (id: string) => Promise<void>;
     renameSpace: (id: string, name: string, image?: File | string | null) => Promise<void>;
@@ -768,7 +770,10 @@ interface UploadModalProps {
     accessToken: string;
     spaceUuid: string;
     currentFolderUuid?: string;
-    /** Uppy companion URL for Dropbox/Google Drive. Defaults to "http://localhost:3020" */
+    /**
+     * Uppy companion URL for Dropbox/Google Drive. Defaults to "http://localhost:3020".
+     * An empty string means there is none: only device uploads are offered.
+     */
     companionUrl?: string;
     onUploadComplete?: () => void;
 }
@@ -962,7 +967,10 @@ interface AssetsFeatureFlags {
 interface AssetsUploadConfig {
     /** TUS endpoint, e.g. `${NEXT_PUBLIC_API_URL}/api/tus`. */
     endpoint: string;
-    /** Uppy Companion URL for Dropbox / Google Drive imports. */
+    /**
+     * Uppy Companion URL for Dropbox / Google Drive imports. An empty string
+     * means there is none: only device uploads are offered.
+     */
     companionUrl?: string;
     /** Getter, not a value — tokens refresh between renders. */
     getAccessToken: () => string | undefined;
@@ -1074,7 +1082,8 @@ interface UploadMessages {
 }
 interface CreateAssetUploaderOptions {
     accessToken: string;
-    companionUrl: string;
+    /** Without one, Google Drive and Dropbox are left out. */
+    companionUrl?: string;
     currentFolderUuid?: string;
     messages: UploadMessages;
     onClose: () => void;
